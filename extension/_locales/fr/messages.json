@@ -174,7 +174,7 @@
     "description": "Settings section heading (General tab)."
   },
   "optionsAppearanceDescription": {
-    "message": "Choisissez l’apparence du panneau, des notifications et des paramètres de l’extension. Système suit l’apparence de votre appareil.",
+    "message": "Choisissez l’apparence du panneau, des notifications et des paramètres de l’extension. L’option Système suit l’apparence de votre appareil.",
     "description": "Text under optionsAppearanceHeading. System is optionsThemeSystem."
   },
   "optionsThemeChoices": {
@@ -273,7 +273,7 @@
     "description": "Text under optionsTextSavingHeading. Save to Keepall is the extension's right-click menu item. Keep the <strong> tags."
   },
   "optionsTextSavingExisting": {
-    "message": "Si la page est déjà dans votre bibliothèque, le texte est ajouté sous sa note existante. Votre collection, vos étiquettes et ce que vous avez déjà écrit restent en place. Enregistrer à nouveau le même passage n’en ajoute pas de copie.",
+    "message": "Si la page est déjà dans votre bibliothèque, le texte est ajouté sous sa note existante. Votre collection, vos étiquettes et ce que vous avez déjà écrit restent en place. Si vous enregistrez à nouveau le même passage, aucune copie n’est ajoutée.",
     "description": "Hint at the end of the selected text section."
   },
 
@@ -440,7 +440,7 @@
     "description": "Step 2 of optionsManageHeading. The <strong> texts are Chrome's own labels on its extension details page: use Chrome's translations."
   },
   "optionsManageStep3": {
-    "message": "Gardez <strong>https://www.keepall.app</strong> parmi les sites autorisés pour que l’extension puisse enregistrer dans votre bibliothèque. Pour les tests en local, gardez aussi autorisée l’adresse localhost de votre bibliothèque.",
+    "message": "Gardez <strong>https://www.keepall.app</strong> parmi les sites autorisés pour que l’extension puisse enregistrer dans votre bibliothèque. Pour les tests en local, conservez aussi l’adresse localhost de votre bibliothèque dans cette liste.",
     "description": "Step 3 of optionsManageHeading. Keep the address unchanged."
   },
   "optionsManageStep4": {
@@ -973,7 +973,7 @@
     "description": "Capture drawer message after the link changed in Keepall during the save and its latest version was loaded."
   },
   "pageUiConflictRemoved": {
-    "message": "Ce lien n’est plus dans Keepall. L’enregistrer l’ajoutera de nouveau.",
+    "message": "Ce lien n’est plus dans Keepall. Si vous l’enregistrez, il sera de nouveau ajouté.",
     "description": "Capture drawer message when the link being edited was removed from Keepall during the save."
   },
   "pageUiConflictLoading": {
