@@ -12,7 +12,7 @@ export const demoSamples: AboutDemoSamples = {
     summary: "Un livre près de la fenêtre. Le temps de réfléchir.",
     paragraph: "Un livre près de la fenêtre. Un après-midi tranquille. Parfois, un peu d’espace suffit.",
   },
-  note: "# Un dimanche sans se presser\n\nEmportez un **livre préféré**.\n\nGardez l’après-midi libre.",
+  note: "# Un dimanche sans se presser\n\nPrenez votre **livre préféré**.\n\nGardez l’après-midi libre.",
   importFiles: { PDF: "Notes de terrain", MD: "Liste de lecture", JPG: "Côte" },
   preview: {
     image: { title: "Soir sur la côte", alt: "Une côte paisible au crépuscule" },
