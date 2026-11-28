@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n, extensionCatalogue } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 const offscreenSource = readFileSync("extension/offscreen.js", "utf8");
@@ -9,6 +10,7 @@ function worker() {
   let listener!: (message: object, sender: object, reply: (result: unknown) => void) => void;
   const session: Record<string, unknown> = {};
   const chrome = {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
       get: vi.fn(async (key: string | null) => key ? { [key]: session[key] } : { ...session }),
       set: vi.fn(async (values: object) => Object.assign(session, values)), remove: vi.fn(async () => {}),
@@ -63,7 +65,7 @@ function offscreen() {
   const chrome = { runtime: { id: "test", onMessage: { addListener: (fn: typeof listener) => { listener = fn; } } } };
   const decode = vi.fn(atob);
   runInNewContext(offscreenSource, { chrome, window: { addEventListener: (_type: string, fn: typeof message) => { message = fn; } }, document: { createElement: () => frame, body: { append: vi.fn() } }, crypto, atob: decode, Uint8Array, setTimeout, clearTimeout });
-  const request = (operation: string, payload = {}, sender: object = { id: "test" }) => new Promise<Record<string, unknown>>(resolve => listener({ target: "offscreen", type: "file-action", origin: "https://www.keepall.app", tabId: 1, editorId: crypto.randomUUID(), operation, payload }, sender, result => resolve(result as Record<string, unknown>)));
+  const request = (operation: string, payload = {}, sender: object = { id: "test" }) => new Promise<Record<string, unknown>>(resolve => listener({ target: "offscreen", type: "file-action", origin: "https://www.keepall.app", interfaceText, tabId: 1, editorId: crypto.randomUUID(), operation, payload }, sender, result => resolve(result as Record<string, unknown>)));
   const incoming = (data: object) => message({ source: frame.contentWindow, origin: "https://www.keepall.app", data: { channel: "keepall-extension", ...data } });
   return { request, incoming, postMessage, decode };
 }
@@ -98,6 +100,8 @@ test("lost offscreen replies time out with recovery instructions", async () => {
   await vi.advanceTimersByTimeAsync(15001);
   await expect(reply).resolves.toMatchObject({ success: false, error: expect.stringContaining("Check status") });
 });
+// The worker sends the offscreen document the text it may show (offscreen documents have no chrome.i18n).
+const interfaceText = Object.fromEntries(Object.entries(extensionCatalogue()).filter(([key]) => key.startsWith("offscreen")).map(([key, { message }]) => [key, message]));
 
 test("selected text keeps the page's line breaks only when the words match Chrome's text", async () => {
   const { chrome, context } = worker();

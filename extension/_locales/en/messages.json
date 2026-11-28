@@ -458,5 +458,364 @@
   "optionsPrivacyPolicyLink": {
     "message": "Read Keepall Capture's privacy policy",
     "description": "Link at the end of the Image access tab."
+  },
+  "workerMenuSave": {
+    "message": "Save to Keepall",
+    "description": "Right-click menu item on an image, link or selected text."
+  },
+  "workerMenuSaveVideo": {
+    "message": "Save video to Keepall",
+    "description": "Right-click menu item on a video."
+  },
+  "workerMenuSavePageWithScreenshot": {
+    "message": "Save page with screenshot",
+    "description": "Right-click menu item on a page: saves the page's link with a screenshot of what is visible."
+  },
+  "workerMenuOpenLibrary": {
+    "message": "Open Keepall library",
+    "description": "Menu item when right-clicking the extension's toolbar button."
+  },
+  "workerMenuReviewAgentChanges": {
+    "message": "Review agent changes",
+    "description": "Menu item when right-clicking the extension's toolbar button, shown while an AI agent's suggested changes wait for review."
+  },
+  "workerMenuReviewAgentChangesCount": {
+    "message": "Review agent changes ($COUNT$)",
+    "description": "Same menu item as workerMenuReviewAgentChanges, with the number of items waiting for review.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "workerAgentReviewTitle_one": {
+    "message": "Save page to Keepall. $AGENT$ suggested changes to $COUNT$ item.",
+    "description": "Tooltip on the extension's toolbar button while an AI agent's suggested changes wait for review. Start with your translation of manifestActionTitle.",
+    "placeholders": { "count": { "content": "$1", "example": "1" }, "agent": { "content": "$2", "example": "Claude" } }
+  },
+  "workerAgentReviewTitle_other": {
+    "message": "Save page to Keepall. $AGENT$ suggested changes to $COUNT$ items.",
+    "description": "Plural of workerAgentReviewTitle_one.",
+    "placeholders": { "count": { "content": "$1", "example": "3" }, "agent": { "content": "$2", "example": "Claude" } }
+  },
+  "workerAgentReviewTitleUnnamed_one": {
+    "message": "Save page to Keepall. An agent suggested changes to $COUNT$ item.",
+    "description": "workerAgentReviewTitle_one when the agent did not give its name.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "workerAgentReviewTitleUnnamed_other": {
+    "message": "Save page to Keepall. An agent suggested changes to $COUNT$ items.",
+    "description": "Plural of workerAgentReviewTitleUnnamed_one.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "workerOpenLibraryFailed": {
+    "message": "Could not open your Keepall library. Try again.",
+    "description": "Toolbar button tooltip after Open Keepall library failed."
+  },
+  "workerLostLibraryAccess": {
+    "message": "Keepall Capture lost access to your library. Open settings and choose Restore library access.",
+    "description": "Error in the save notification when Chrome no longer lets the extension reach the library. Restore library access is a button on the settings page: use your translation of it."
+  },
+  "workerScreenshotSavedPagesOnly": {
+    "message": "Screenshots can be added to saved pages only.",
+    "description": "Error in the save notification when its screenshot action is used on something other than a saved page."
+  },
+  "workerScreenshotPageChanged": {
+    "message": "This page changed. Save it again to add screenshots.",
+    "description": "Error in the save notification when the tab moved to another page before the screenshot."
+  },
+  "workerScreenshotSwitchBack": {
+    "message": "Switch back to this tab to capture it.",
+    "description": "Error in the save notification when the tab is in the background, so Chrome cannot capture it."
+  },
+  "workerScreenshotCantCapture": {
+    "message": "Can't capture this page.",
+    "description": "Error in the save notification when Chrome refused to capture the page."
+  },
+  "workerScreenshotNotConfirmed": {
+    "message": "Keepall did not confirm the screenshot. Try again.",
+    "description": "Error in the save notification when the library did not confirm a screenshot."
+  },
+  "workerNotificationExpired": {
+    "message": "This notification has expired. Open Keepall to find your item.",
+    "description": "Error in the save notification when its action is used after it expired."
+  },
+  "workerCannotUndo": {
+    "message": "This save cannot be undone from this notification.",
+    "description": "Error in the save notification when Undo is no longer available."
+  },
+  "workerUndoNotConfirmed": {
+    "message": "Keepall did not confirm Undo. Try again.",
+    "description": "Error in the save notification when the library did not confirm Undo. Undo is the notification's button: use your translation of it."
+  },
+  "workerChooseCollection": {
+    "message": "Choose a collection and try again.",
+    "description": "Error in the save notification's organizer when the chosen collection is not valid."
+  },
+  "workerChooseTag": {
+    "message": "Choose a tag and try again.",
+    "description": "Error in the save notification's organizer when the chosen tag is not valid."
+  },
+  "workerActionNotConfirmed": {
+    "message": "Keepall did not confirm this action. Try again.",
+    "description": "Error in the save notification's organizer when the library did not confirm a collection or tag change."
+  },
+  "workerPageCannotBeSaved": {
+    "message": "This page cannot be saved to Keepall.",
+    "description": "Toolbar button tooltip or save notification on a page that is not a website, such as a browser page."
+  },
+  "workerSavingPage": {
+    "message": "Saving to Keepall…",
+    "description": "Toolbar button tooltip while a page saves."
+  },
+  "workerUpToDate": {
+    "message": "Keepall is up to date",
+    "description": "Save notification when saving changed nothing."
+  },
+  "workerSaved": {
+    "message": "Saved to Keepall",
+    "description": "Save notification after saving from the capture drawer."
+  },
+  "workerLinkSaved": {
+    "message": "Link saved to Keepall",
+    "description": "Save notification after saving a page or link."
+  },
+  "workerMovedTo": {
+    "message": "Moved to $COLLECTION$",
+    "description": "Save notification after a saved link moved to another collection.",
+    "placeholders": { "collection": { "content": "$1", "example": "Reading list" } }
+  },
+  "workerChangesSaved": {
+    "message": "Your changes were saved",
+    "description": "Save notification after updating a link that was already saved."
+  },
+  "workerLinkAlreadySaved": {
+    "message": "This link was already saved",
+    "description": "Save notification when the link was saved before."
+  },
+  "workerSaveFailed": {
+    "message": "Could not save to Keepall",
+    "description": "Save notification when a page save failed for an unknown reason."
+  },
+  "workerUpdateForScreenshots": {
+    "message": "Update Keepall to save screenshots.",
+    "description": "Reason after workerScreenshotFailed when the library app is too old for screenshots."
+  },
+  "workerPageAndScreenshotSaved": {
+    "message": "Page and screenshot saved",
+    "description": "Save notification after Save page with screenshot."
+  },
+  "workerScreenshotAdded": {
+    "message": "Screenshot added ($COUNT$)",
+    "description": "Save notification after adding another screenshot to a saved page, with how many it now has.",
+    "placeholders": { "count": { "content": "$1", "example": "2" } }
+  },
+  "workerScreenshotFailed": {
+    "message": "$SAVED$. Screenshot failed: $REASON$",
+    "description": "Save notification when the page saved but its screenshot did not. SAVED is a save notification such as workerLinkSaved, REASON is an error sentence.",
+    "placeholders": { "saved": { "content": "$1", "example": "Link saved to Keepall" }, "reason": { "content": "$2", "example": "Can't capture this page." } }
+  },
+  "workerTryAgain": {
+    "message": "Try again.",
+    "description": "Reason after workerScreenshotFailed when there is no better one."
+  },
+  "workerSelectionTooLong": {
+    "message": "This selection is too long. Select less text and try again.",
+    "description": "Save notification when the selected text is over 10,000 characters."
+  },
+  "workerSavingText": {
+    "message": "Saving text to Keepall…",
+    "description": "Toolbar button tooltip while selected text saves."
+  },
+  "workerTextNotConfirmed": {
+    "message": "Keepall did not confirm the text save. Try again.",
+    "description": "Save notification when the library did not confirm a text save."
+  },
+  "workerTextAlreadySaved": {
+    "message": "This text was already saved",
+    "description": "Save notification when the selected text was saved before."
+  },
+  "workerTextAddedToLink": {
+    "message": "Text added to your saved link",
+    "description": "Save notification when the selected text was added to the page's saved link."
+  },
+  "workerTextSaved": {
+    "message": "Text saved to Keepall",
+    "description": "Save notification after saving selected text."
+  },
+  "workerTextSaveFailed": {
+    "message": "Could not save this text to Keepall.",
+    "description": "Save notification when a text save failed for an unknown reason."
+  },
+  "workerLinkCannotBeSaved": {
+    "message": "This link cannot be saved to Keepall.",
+    "description": "Save notification for a right-clicked link that is not a web address."
+  },
+  "workerImageDownloadFailed": {
+    "message": "Could not download this image.",
+    "description": "Save notification when the image could not be downloaded."
+  },
+  "workerImageFormat": {
+    "message": "Use a PNG, JPEG, GIF, WebP, or AVIF image.",
+    "description": "Save notification for an image in another format. Keep the format names."
+  },
+  "workerImageTooLarge": {
+    "message": "Image must be 20 MiB or smaller.",
+    "description": "Save notification for an image over the size limit."
+  },
+  "workerImageEmpty": {
+    "message": "Image file is empty.",
+    "description": "Save notification for an empty image file."
+  },
+  "workerImageCannotBeSaved": {
+    "message": "This image cannot be saved to Keepall.",
+    "description": "Save notification for an image or page that is not a web address."
+  },
+  "workerImageHostPermission": {
+    "message": "Keepall needs permission for $HOST$ to save this image. Right-click it again and choose Allow, or allow all websites in settings.",
+    "description": "Save notification when Chrome's permission prompt for the image's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
+    "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
+  },
+  "workerSavingImage": {
+    "message": "Saving image to Keepall…",
+    "description": "Toolbar button tooltip while an image saves."
+  },
+  "workerImageNotConfirmed": {
+    "message": "Keepall did not confirm the image save.",
+    "description": "Save notification when the library did not confirm an image save."
+  },
+  "workerImageSaved": {
+    "message": "Image saved to Keepall",
+    "description": "Save notification after saving an image."
+  },
+  "workerImageAlreadySaved": {
+    "message": "This image was already saved",
+    "description": "Save notification when the image was saved before."
+  },
+  "workerImageSaveFailed": {
+    "message": "Could not save this image to Keepall.",
+    "description": "Save notification when an image save failed for an unknown reason."
+  },
+  "workerVideoNotConfirmed": {
+    "message": "Keepall did not confirm the video save.",
+    "description": "Save notification when the library did not confirm a video save."
+  },
+  "workerVideoStillSaving": {
+    "message": "Keepall is still saving this video. Check your library in a moment.",
+    "description": "Save notification when a video save takes over two minutes."
+  },
+  "workerVideoSaveFailed": {
+    "message": "Could not save this video to Keepall.",
+    "description": "Save notification when a video save failed for an unknown reason."
+  },
+  "workerVideoStreamed": {
+    "message": "This video streams in pieces, so Keepall can't save it as a file.",
+    "description": "Save notification for a streamed video that has no single file to download."
+  },
+  "workerVideoDownloadFailed": {
+    "message": "Could not download this video.",
+    "description": "Save notification when the video could not be downloaded."
+  },
+  "workerVideoHostAccess": {
+    "message": "Allow Keepall to access $HOST$: in Keepall Capture options, choose Allow access to all websites, then try again.",
+    "description": "Save notification when the video's website blocks the download without a permission. Allow access to all websites is a button on the settings page: use your translation of it.",
+    "placeholders": { "host": { "content": "$1", "example": "v1.pinimg.com" } }
+  },
+  "workerPlaylistTooLarge": {
+    "message": "This video playlist is too large.",
+    "description": "Save notification when a streamed video's playlist is over 1 MiB."
+  },
+  "workerPlaylistEmpty": {
+    "message": "This video playlist is empty.",
+    "description": "Save notification when a streamed video's playlist is empty."
+  },
+  "workerVideoTooLarge": {
+    "message": "Video must be 100 MiB or smaller.",
+    "description": "Save notification for a video over the size limit."
+  },
+  "workerVideoEmpty": {
+    "message": "Video file is empty.",
+    "description": "Save notification for an empty video file."
+  },
+  "workerVideoFormat": {
+    "message": "Keepall can save MP4 or WebM videos. This one uses another format.",
+    "description": "Save notification for a video in another format. Keep the format names."
+  },
+  "workerVideoCannotBeSaved": {
+    "message": "This video cannot be saved to Keepall.",
+    "description": "Save notification for a video or page that is not a web address."
+  },
+  "workerSavingVideo": {
+    "message": "Saving video to Keepall…",
+    "description": "Toolbar button tooltip while a video saves."
+  },
+  "workerVideoHostPermission": {
+    "message": "Keepall needs permission for $HOST$ to save this video. Right-click it again and choose Allow, or allow all websites in settings.",
+    "description": "Save notification when Chrome's permission prompt for the video's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
+    "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
+  },
+  "workerVideoSavedWithoutSound": {
+    "message": "Video saved to Keepall without sound",
+    "description": "Save notification after saving a video whose sound is stored separately and was left out."
+  },
+  "workerVideoSaved": {
+    "message": "Video saved to Keepall",
+    "description": "Save notification after saving a video."
+  },
+  "workerEditorNotRegistered": {
+    "message": "This file editor is not registered. Reopen it and try again.",
+    "description": "Error in the capture drawer's file section when the drawer is not known to the extension."
+  },
+  "workerEditorExpired": {
+    "message": "This file editor has expired. Reopen it and try again.",
+    "description": "Error in the capture drawer's file section after 10 minutes without use."
+  },
+  "workerSavedFileActionExpired": {
+    "message": "This saved-file action has expired.",
+    "description": "Error in the capture drawer when opening saved files more than 10 minutes later."
+  },
+  "workerFileActionNotConfirmed": {
+    "message": "Keepall did not confirm this file action. Check status before retrying.",
+    "description": "Error in the capture drawer's file section when the library did not answer."
+  },
+  "workerOrganizationsUnreachable": {
+    "message": "Could not reach Keepall, so collections and tags didn't load. Open Keepall in a tab, then choose Retry.",
+    "description": "Error in the capture drawer when the library could not be reached. Retry is the button beside it: use your translation of it."
+  },
+  "workerOrganizationsFailed": {
+    "message": "Could not load collections and tags. You can save now and organize it later in Keepall.",
+    "description": "Error in the capture drawer when collections and tags did not load for another reason."
+  },
+  "workerCannotOpenHere": {
+    "message": "Keepall can't open on this page. Chrome blocks extensions here.",
+    "description": "Toolbar button tooltip when the capture drawer's shortcut is used on a browser page."
+  },
+  "workerFileActionFailed": {
+    "message": "Could not complete this file action.",
+    "description": "Error in the capture drawer's file section when a file action failed for an unknown reason."
+  },
+  "workerFeedbackActionFailed": {
+    "message": "Could not complete this action. Try again.",
+    "description": "Error in the save notification when one of its actions failed for an unknown reason."
+  },
+  "offscreenUnreachable": {
+    "message": "Could not reach Keepall. Open your library, then try again.",
+    "description": "Error in the save notification or capture drawer when the library did not load in the background."
+  },
+  "offscreenSaveNotConfirmed": {
+    "message": "Keepall did not confirm the save",
+    "description": "Save notification when the library did not confirm a save in time."
+  },
+  "offscreenScreenshotsUnsupported": {
+    "message": "This Keepall app does not support screenshots yet. Deploy the matching app version, then reload the extension.",
+    "description": "Error in the save notification when the library app is too old for screenshots."
+  },
+  "offscreenFileCaptureUnsupported": {
+    "message": "This Keepall app does not support local file capture yet. Deploy the matching app version, then reload the extension.",
+    "description": "Error in the capture drawer's file section when the library app is too old for files."
+  },
+  "offscreenFileActionBusy": {
+    "message": "Wait for the previous file action before continuing.",
+    "description": "Error in the capture drawer's file section when too many file actions are running."
+  },
+  "offscreenFileActionNotConfirmed": {
+    "message": "Keepall did not confirm this file action. Check status, then retransmit the same IDs if the session expired.",
+    "description": "Error in the capture drawer's file section when the library did not answer a file action in time."
   }
 }
