@@ -31,6 +31,7 @@ import {
   useState,
 } from "react";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   item: Item | null;
@@ -135,6 +136,7 @@ export function LibraryInspect({
   pinError,
   onTogglePin,
 }: Props) {
+  const t = useTranslations("LibraryInspect");
   const reduceMotion = useReducedMotion();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -205,10 +207,10 @@ export function LibraryInspect({
   const title = item ? itemListTitle(item) : "";
   const typeLabel = item
     ? item.type === "link"
-      ? "Link"
+      ? t("type.link")
       : item.type === "image"
-        ? "Image"
-        : "Note"
+        ? t("type.image")
+        : t("type.note")
     : "";
 
   return (
@@ -223,7 +225,7 @@ export function LibraryInspect({
         >
           <motion.button
             type="button"
-            aria-label="Close detail"
+            aria-label={t("closeDetail")}
             className="absolute inset-0 bg-bg-overlay/40"
             initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -270,13 +272,13 @@ export function LibraryInspect({
                     type="button"
                     className={`${BTN} pointer-events-auto bg-bg-surface/95 backdrop-blur-sm`}
                     disabled={mutationBusy || imageSlide === 0}
-                    aria-label="Previous image"
+                    aria-label={t("previousImage")}
                     onClick={() => onSlideChange(imageSlide - 1)}
                   >
-                    Previous
+                    {t("previous")}
                   </button>
                   <span className="rounded-md bg-bg-overlay/70 px-2 py-1 text-xs font-medium text-text-on-media">
-                    {imageSlide + 1} / {imageSlideCount}
+                    {t("slidePosition", { current: imageSlide + 1, total: imageSlideCount })}
                   </span>
                   <button
                     type="button"
@@ -284,10 +286,10 @@ export function LibraryInspect({
                     disabled={
                       mutationBusy || imageSlide >= imageSlideCount - 1
                     }
-                    aria-label="Next image"
+                    aria-label={t("nextImage")}
                     onClick={() => onSlideChange(imageSlide + 1)}
                   >
-                    Next
+                    {t("next")}
                   </button>
                 </div>
               ) : null}
@@ -296,7 +298,7 @@ export function LibraryInspect({
                 className={`${BTN} absolute right-3 top-3 bg-bg-surface/95 backdrop-blur-sm`}
                 onClick={onClose}
               >
-                Close
+                {t("close")}
               </button>
             </div>
 
@@ -340,8 +342,8 @@ export function LibraryInspect({
               ) : null}
 
               {!editing && item.type === "link" && item.noteContent ? (
-                <section aria-label="My note" className="mt-6 border-t border-border-control pt-5">
-                  <h3 className="text-sm font-semibold text-text-primary">My note</h3>
+                <section aria-label={t("myNote")} className="mt-6 border-t border-border-control pt-5">
+                  <h3 className="text-sm font-semibold text-text-primary">{t("myNote")}</h3>
                   <NoteContent content={item.noteContent} format={item.noteFormat === "markdown" ? "markdown" : "plain"} className="mt-3 text-text-primary" />
                 </section>
               ) : null}
@@ -408,7 +410,7 @@ export function LibraryInspect({
                   {collectionNames.length > 0 ? (
                     <ul
                       className="mt-3 flex flex-wrap gap-1.5"
-                      aria-label="Collections"
+                      aria-label={t("collections")}
                     >
                       {collectionNames.map((name) => (
                         <li
@@ -443,7 +445,7 @@ export function LibraryInspect({
                           );
                         }}
                       >
-                        {fetchingPreview ? "Fetching…" : "Fetch preview"}
+                        {fetchingPreview ? t("fetching") : t("fetchPreview")}
                       </button>
                     </div>
                   ) : null}
@@ -458,13 +460,13 @@ export function LibraryInspect({
                       >
                         {pendingMutation?.op === "pin-item" &&
                         pendingMutation.itemId === item.id
-                          ? "Pinning…"
+                          ? t("pinning")
                           : pendingMutation?.op === "unpin-item" &&
                               pendingMutation.itemId === item.id
-                            ? "Unpinning…"
+                            ? t("unpinning")
                             : pinned
-                              ? "Unpin from collection"
-                              : "Pin to top of collection"}
+                              ? t("unpin")
+                              : t("pin")}
                       </button>
                       {pinError ? (
                         <p className="mt-2 text-sm text-text-danger" role="alert">
@@ -479,7 +481,7 @@ export function LibraryInspect({
                       setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right");
                       setOrganizerOpen(true);
                     }}>
-                    <LayersIcon className="size-4" />Organize
+                    <LayersIcon className="size-4" />{t("organize")}
                   </button>
                   <ItemOrganizerDrawer
                     key={item.id}
@@ -540,8 +542,8 @@ export function LibraryInspect({
                       >
                         {pendingMutation?.op === "append-image" &&
                         pendingMutation.id === item.id
-                          ? "Adding…"
-                          : "Add images"}
+                          ? t("adding")
+                          : t("addImages")}
                       </button>
                       <button
                         type="button"
@@ -551,8 +553,8 @@ export function LibraryInspect({
                       >
                         {pendingMutation?.op === "replace-image-slide" &&
                         pendingMutation.id === item.id
-                          ? "Replacing…"
-                          : "Replace this image"}
+                          ? t("replacing")
+                          : t("replaceImage")}
                       </button>
                     </div>
                   ) : null}
@@ -569,7 +571,7 @@ export function LibraryInspect({
                       disabled={mutationBusy}
                       onClick={onStartEdit}
                     >
-                      Edit
+                      {t("edit")}
                     </button>
                     <button
                       type="button"
@@ -577,7 +579,7 @@ export function LibraryInspect({
                       disabled={mutationBusy}
                       onClick={onStartDelete}
                     >
-                      <DeleteIcon className="size-4" />Move to Trash
+                      <DeleteIcon className="size-4" />{t("moveToTrash")}
                     </button>
                   </div>
                 </>
@@ -631,13 +633,14 @@ function EditLink({
   onSaveLink: () => void;
   onCancelEdit: () => void;
 }) {
+  const t = useTranslations("LibraryInspect");
   return (
     <div className="mt-3 flex flex-col gap-2">
       <label
         className="text-sm font-medium"
         htmlFor={`inspect-edit-link-url-${itemId}`}
       >
-        URL
+        {t("url")}
       </label>
       <input
         className="rounded-md border border-border-edge bg-bg-surface px-3 py-2 disabled:opacity-60"
@@ -652,7 +655,7 @@ function EditLink({
         className="text-sm font-medium"
         htmlFor={`inspect-edit-link-title-${itemId}`}
       >
-        Title
+        {t("title")}
       </label>
       <input
         className="rounded-md border border-border-edge bg-bg-surface px-3 py-2 disabled:opacity-60"
@@ -663,7 +666,7 @@ function EditLink({
         onKeyDown={(event) => onEditSaveShortcut(event, onSaveLink)}
       />
       <label className="text-sm font-medium" htmlFor={`inspect-edit-link-note-${itemId}`}>
-        My note (optional)
+        {t("myNoteOptional")}
       </label>
       <ScrollTextarea
         className="ui-field min-h-40 resize-y px-3 py-2 text-sm"
@@ -675,8 +678,8 @@ function EditLink({
       />
       <NoteFormatControl format={noteFormatDraft} onChange={onNoteFormatChange} disabled={mutationBusy} />
       {noteFormatDraft === "markdown" && linkNoteDraft.trim() ? (
-        <section aria-label="My note preview" className="rounded-control-md border border-border-control bg-bg-raised p-4">
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-text-secondary">Preview</p>
+        <section aria-label={t("myNotePreview")} className="rounded-control-md border border-border-control bg-bg-raised p-4">
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-text-secondary">{t("preview")}</p>
           <NoteContent content={linkNoteDraft} format="markdown" />
         </section>
       ) : null}
@@ -693,8 +696,8 @@ function EditLink({
           onClick={onSaveLink}
         >
           {pendingMutation?.op === "save-link" && pendingMutation.id === itemId
-            ? "Saving…"
-            : "Save link"}
+            ? t("saving")
+            : t("saveLink")}
         </button>
         <button
           className={BTN}
@@ -702,7 +705,7 @@ function EditLink({
           disabled={mutationBusy}
           onClick={onCancelEdit}
         >
-          Cancel edit
+          {t("cancelEdit")}
         </button>
       </div>
     </div>
@@ -747,9 +750,10 @@ function EditImage({
   onSaveImage: () => void;
   onCancelEdit: () => void;
 }) {
+  const t = useTranslations("LibraryInspect");
   return (
     <div className="mt-3 flex flex-col gap-2">
-      <label className="text-sm font-medium" htmlFor={`inspect-edit-image-title-${itemId}`}>Title (optional)</label>
+      <label className="text-sm font-medium" htmlFor={`inspect-edit-image-title-${itemId}`}>{t("titleOptional")}</label>
       <input
         className="rounded-md border border-border-edge bg-bg-surface px-3 py-2 disabled:opacity-60"
         id={`inspect-edit-image-title-${itemId}`}
@@ -758,12 +762,12 @@ function EditImage({
         onChange={(event) => onEditImageTitleChange(event.target.value)}
         onKeyDown={(event) => onEditSaveShortcut(event, onSaveImage)}
       />
-      {sourceFileName ? <p className="break-words text-xs text-text-secondary">Original filename: {sourceFileName}</p> : null}
+      {sourceFileName ? <p className="break-words text-xs text-text-secondary">{t("originalFilename", { name: sourceFileName })}</p> : null}
       <label
         className="text-sm font-medium"
         htmlFor={`inspect-edit-image-caption-${itemId}`}
       >
-        Caption
+        {t("caption")}
       </label>
       <ScrollTextarea
         className="min-h-20 rounded-md border border-border-edge bg-bg-surface px-3 py-2 disabled:opacity-60"
@@ -778,7 +782,7 @@ function EditImage({
         className="text-sm font-medium"
         htmlFor={`inspect-edit-image-source-${itemId}`}
       >
-        Source URL
+        {t("sourceUrl")}
       </label>
       <input
         className="rounded-md border border-border-edge bg-bg-surface px-3 py-2 disabled:opacity-60"
@@ -801,8 +805,8 @@ function EditImage({
           onClick={onSaveImage}
         >
           {pendingMutation?.op === "save-image" && pendingMutation.id === itemId
-            ? "Saving…"
-            : "Save image"}
+            ? t("saving")
+            : t("saveImage")}
         </button>
         <button
           className={BTN}
@@ -810,7 +814,7 @@ function EditImage({
           disabled={mutationBusy}
           onClick={onCancelEdit}
         >
-          Cancel edit
+          {t("cancelEdit")}
         </button>
       </div>
     </div>
