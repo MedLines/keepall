@@ -16,7 +16,7 @@ export const focusedGuides: Guide[] = [
         title: "Rechercher des mots et des expressions",
         paragraphs: [
           "La recherche porte sur les titres, les notes personnelles, les légendes, les adresses sources, les noms de fichiers, les étiquettes et les articles enregistrés. Elle inclut aussi le contenu des documents et le texte reconnu dans les images.",
-          "Dans les PDF, la recherche utilise le texte sélectionnable. Les images de pages numérisées et le son des vidéos ne sont pas consultables.",
+          "Dans les PDF, la recherche utilise le texte sélectionnable. Les images de pages numérisées et le son des vidéos ne sont pas pris en compte par la recherche.",
           "Chaque mot doit correspondre à l’élément, mais les mots peuvent se trouver dans des champs différents. La recherche ne tient pas compte des majuscules.",
           "Par exemple, recette dîner peut trouver recette dans un titre et dîner dans une note.",
           "Les extraits de résultats indiquent où le mot a été trouvé : dans le contenu d’un fichier, une note personnelle, un article enregistré ou le texte d’une image. Les mots correspondants sont surlignés.",
@@ -162,14 +162,14 @@ export const focusedGuides: Guide[] = [
     ], action: { label: "Ouvrir votre bibliothèque", href: "/" },
   },
   {
-    slug: "preview", category: "Navigation", title: "Parcourir sans perdre votre place",
+    slug: "preview", category: "Navigation", title: "Parcourir sans perdre le fil",
     summary: "Parcourez vos éléments dans un aperçu rapide, puis ouvrez l’élément complet quand vous voulez en voir plus.", minutes: "3 min de lecture",
     sections: [
       {
         id: "open",
         title: "Ouvrir l’aperçu rapide",
         paragraphs: [
-          "Aperçu parcourt la collection, l’étiquette ou les résultats de recherche actuels. Il commence au dernier élément ciblé ou au premier résultat.",
+          "Aperçu parcourt la collection, l’étiquette ou les résultats de recherche actuels. Il commence au dernier élément qui avait le focus, ou au premier résultat.",
           "Récupérer l’aperçu et Actualiser l’aperçu sont des actions différentes. Elles demandent en ligne les métadonnées du lien, comme un titre, une description et une couverture.",
           "Enregistrer pour lire hors ligne et Mettre à jour l’article enregistré enregistrent le texte lisible de l’article. Ce texte apparaît sur la page de l’élément complet.",
         ],
@@ -249,7 +249,7 @@ export const focusedGuides: Guide[] = [
         title: "Mettre en forme une note avec Markdown",
         paragraphs: [
           "Markdown prend en charge les titres, les listes, le gras, l’italique, le surlignage, le code en ligne, les blocs de code délimités et les tableaux.",
-          "Les listes de cases à cocher affichées sont en lecture seule. Modifier le Markdown dans Modifier met à jour les cases.",
+          "Les listes de cases à cocher affichées sont en lecture seule. Les modifications apportées au Markdown dans Modifier mettent à jour les cases.",
         ],
         steps: [
           "Pour un titre, commencez la ligne par # suivi d’une espace.",

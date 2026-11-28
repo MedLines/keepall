@@ -8,7 +8,7 @@ export const siteHelpMessages: CatalogueOf<typeof english> = {
     metaDescription: "Guides pour enregistrer, lire des documents et des articles, écrire des notes, rechercher, sauvegarder et utiliser votre bibliothèque Keepall avec des agents IA.",
     guideMetaTitle: "{title} · Aide Keepall",
     pill: "Aide Keepall",
-    title: "Enregistrez, lisez,<br></br><accent>et retrouvez vos éléments.</accent>",
+    title: "Enregistrez, lisez<br></br><accent>et retrouvez vos éléments.</accent>",
     intro: "Choisissez un guide sur les fichiers, la recherche, les notes ou les sauvegardes.",
     quickStart: "Pour commencer",
     installEyebrow: "Sur votre ordinateur ou votre téléphone",
@@ -52,7 +52,7 @@ export const siteHelpMessages: CatalogueOf<typeof english> = {
         button: "Installer",
         firstStep: "Repérez l’icône d’installation",
         secondStep: "Confirmez l’installation",
-        caption: "Illustration de l’installation. L’icône d’installation de Chrome se trouve à droite de la barre d’adresse. Installer la page en tant qu’application est aussi disponible dans le menu. L’apparence dépend de la version du navigateur.",
+        caption: "Illustration de l’installation. L’icône d’installation de Chrome se trouve à droite de la barre d’adresse. L’option Installer la page en tant qu’application se trouve aussi dans le menu. L’apparence dépend de la version du navigateur.",
       },
       android: {
         prompt: "Installer et créer un raccourci",

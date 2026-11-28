@@ -26,7 +26,7 @@ import { agentsGuide } from "./agents-guide.fr";
  */
 export const guides: Guide[] = [
   {
-    slug: "getting-started", category: "Les bases", title: "Commencer votre bibliothèque",
+    slug: "getting-started", category: "Les bases", title: "Créer votre bibliothèque",
     summary: "Enregistrez votre premier lien, note, image, vidéo ou document. Aucun compte n’est nécessaire.", minutes: "2 min de lecture",
     sections: [
       {
@@ -590,8 +590,8 @@ export const guides: Guide[] = [
           "La progression s’affiche pendant la reconnaissance. Annuler l’arrête. Réessayer d’extraire le texte relance une tentative qui a échoué. Extraire à nouveau le texte remplace les résultats précédents.",
           "Le bouton de copie copie le résultat et affiche une coche. La carte Texte de la capture d’écran peut être réduite ou développée. La reconnaissance peut faire des erreurs.",
           "Chaque image d’une galerie a sa propre palette et son propre texte reconnu. Remplacer ou retirer une image supprime son analyse. Les sauvegardes incluent ces résultats.",
-          "La reconnaissance s’exécute sur votre appareil, sans envoyer les images. La première utilisation télécharge le moteur et les données anglaises depuis les fichiers de Keepall : elle nécessite donc une connexion.",
-          "Ensuite, la reconnaissance hors ligne nécessite tous les fichiers du moteur et l’app en cache. Les fichiers manquants nécessitent une connexion Internet. Les résultats existants restent lisibles et consultables localement.",
+          "La reconnaissance s’exécute sur votre appareil, sans envoyer les images. La première utilisation télécharge le moteur et les données de langue anglaise depuis les fichiers de Keepall : elle nécessite donc une connexion.",
+          "Ensuite, la reconnaissance hors ligne nécessite tous les fichiers du moteur et l’app en cache. Les fichiers manquants nécessitent une connexion Internet. Les résultats existants restent disponibles localement, pour la lecture comme pour la recherche.",
           "Extraire le texte ne reconnaît pas les pages de PDF numérisées et ne transcrit pas les vidéos. L’analyse accepte les images jusqu’à 32 mégapixels. La limite d’enregistrement est de 20 MiB.",
         ],
         steps: [
@@ -813,7 +813,7 @@ export const guides: Guide[] = [
         id: "space",
         title: "Vérifier l’espace de stockage",
         paragraphs: [
-          "Stockage et sauvegardes indique une estimation de l’espace utilisé par le navigateur, l’espace disponible et la protection du stockage. Ces valeurs peuvent changer. La protection du stockage ne remplace pas une sauvegarde.",
+          "Stockage et sauvegardes indique une estimation de l’espace utilisé par le navigateur et de l’espace alloué, ainsi que l’état de la protection du stockage. Ces valeurs peuvent changer. La protection du stockage ne remplace pas une sauvegarde.",
           "Les grandes images et les vidéos prennent plus de place.",
         ],
         steps: [

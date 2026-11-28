@@ -86,7 +86,7 @@ export const agentsGuide: Guide = {
         "Exportez les résultats actuels avec Exporter dans la barre d’outils de la bibliothèque, ou exportez les éléments sélectionnés depuis la barre de sélection. Avant le téléchargement, vous voyez le nombre d’éléments et une estimation de la taille du texte.",
       ],
       steps: [
-        "Recherchez ou filtrez jusqu’aux éléments voulus, ou sélectionnez-les.",
+        "Affichez les éléments voulus avec une recherche ou un filtre, ou sélectionnez-les.",
         "Sélectionnez Exporter, nommez le pack et choisissez Inclure les fichiers ou Texte uniquement.",
         "Décompressez-le dans votre projet, par exemple dans references/.",
         "Copiez la ligne proposée par Keepall dans le fichier AGENTS.md de votre projet, pour que les agents sachent où chercher.",
