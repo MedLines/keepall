@@ -1,18 +1,25 @@
 import { MAX_LOCAL_IMAGE_BYTES } from "@/domain/image";
+import type { Translations } from "@/i18n/use-translations";
+
+/** Why an import might run out of browser storage. */
+export type StorageQuotaWarning =
+  | { kind: "large-without-estimate" }
+  | { kind: "nearly-full"; percent: number }
+  | { kind: "large" };
 
 /**
  * Warn when a folder import would push browser storage near its limit.
- * Returns user-facing copy, or null when no warning is needed.
+ * Returns null when no warning is needed; format the warning with storageQuotaWarningText.
  */
 export async function storageQuotaWarningForImport(
   additionalBytes: number,
-): Promise<string | null> {
+): Promise<StorageQuotaWarning | null> {
   if (additionalBytes <= 0) {
     return null;
   }
   if (typeof navigator === "undefined" || !navigator.storage?.estimate) {
     if (additionalBytes >= 50 * 1024 * 1024) {
-      return "This import is large (50MB+). IndexedDB may run out of space on some browsers.";
+      return { kind: "large-without-estimate" };
     }
     return null;
   }
@@ -27,17 +34,20 @@ export async function storageQuotaWarningForImport(
     const projected = usage + additionalBytes;
     const ratio = projected / quota;
     if (ratio >= 0.85) {
-      const pct = Math.round(ratio * 100);
-      return `Storage would be about ${pct}% full after this import. Consider exporting a backup first.`;
+      return { kind: "nearly-full", percent: Math.round(ratio * 100) };
     }
     if (additionalBytes >= 100 * 1024 * 1024 && ratio >= 0.6) {
-      return "This import is large. You may want a backup before continuing.";
+      return { kind: "large" };
     }
   } catch {
     return null;
   }
 
   return null;
+}
+
+export function storageQuotaWarningText(t: Translations<"StorageQuotaWarning">, warning: StorageQuotaWarning): string {
+  return warning.kind === "nearly-full" ? t("nearly-full", { percent: warning.percent }) : t(warning.kind);
 }
 
 export function sumImportableFolderBytes(files: File[]): number {

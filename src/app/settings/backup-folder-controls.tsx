@@ -2,10 +2,9 @@
 
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useEffect, useRef, useState } from "react";
-import { BackupFolderError } from "@/persistence/backup-folder";
 import { BackupIcon, ClockIcon, EditIcon } from "../shell-icons";
 import {
-  backupFailureMessage, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
+  backupFailureReason, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
   observeBackupFolderStatus, saveFolderBackup, supportsFolderBackups,
   type BackupFolderHandle, type BackupFolderSettings,
 } from "@/persistence/backup-settings";
@@ -14,6 +13,7 @@ import { buttonClassName } from "@/components/ui/button";
 type View = { supported: boolean; settings?: BackupFolderSettings; permission: PermissionState; hasPendingChanges?: boolean };
 type Action = "choose" | "save" | "reconnect";
 type T = Translations<"BackupFolder">;
+type FailureT = Translations<"BackupFolderFailure">;
 
 function useBackupFolderView(t: T) {
   const [view, setView] = useState<View | null>(null);
@@ -52,7 +52,7 @@ function useBackupFolderView(t: T) {
   return { view, error: error === "read" ? t("readError") : null };
 }
 
-function useBackupFolderActions(t: T, disabled: boolean, onBusyChange?: (busy: boolean) => void) {
+function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, onBusyChange?: (busy: boolean) => void) {
   const [action, setAction] = useState<Action | null>(null);
   const [turningOff, setTurningOff] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +72,7 @@ function useBackupFolderActions(t: T, disabled: boolean, onBusyChange?: (busy: b
     onBusyChange?.(true);
     try { await job(controller.signal); }
     catch (caught) {
-      if (!controller.signal.aborted) setError(backupFailureMessage(caught));
+      if (!controller.signal.aborted) setError(failureText(backupFailureReason(caught)));
     } finally {
       if (active.current === controller) {
         active.current = null;
@@ -97,7 +97,8 @@ function useBackupFolderActions(t: T, disabled: boolean, onBusyChange?: (busy: b
     void run("reconnect", async (signal) => {
       // Request access only here, while handling the user's reconnect/enable click.
       if (await directory.requestPermission({ mode: "readwrite" }) !== "granted") {
-        throw new BackupFolderError("permission-required", t("permissionNotGranted"));
+        if (!signal.aborted) setError(t("permissionNotGranted"));
+        return;
       }
       signal.throwIfAborted();
       setAction("save");
@@ -173,6 +174,7 @@ function FolderBackupContent({ view, disabled, actions, status }: {
   const enabled = settings?.enabled ?? false;
   const needsAccess = enabled && view.permission !== "granted";
   const t = useTranslations("BackupFolder");
+  const failureText = useTranslations("BackupFolderFailure");
   return <>
     <p className="mt-3 text-xs leading-5 text-text-secondary">
       {t.rich("intro", { name: (chunks) => <span className="font-medium">{chunks}</span> })}
@@ -187,7 +189,7 @@ function FolderBackupContent({ view, disabled, actions, status }: {
     </ul>
     <p className="mt-3 text-xs leading-5 text-text-secondary">{t("runsWhileOpen")}</p>
     {settings && !enabled ? <p className="mt-2 text-xs leading-5 text-text-secondary">{t("offNote")}</p> : null}
-    {settings?.cleanupWarning && enabled ? <p className="mt-2 text-sm text-text-secondary">{settings.cleanupWarning}</p> : null}
+    {settings?.cleanupWarning && enabled ? <p className="mt-2 text-sm text-text-secondary">{failureText("cleanupWarning")}</p> : null}
   </>;
 }
 
@@ -196,11 +198,14 @@ export function BackupFolderControls({ disabled = false, onBusyChange }: {
   onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useTranslations("BackupFolder");
+  const failureText = useTranslations("BackupFolderFailure");
   const { view, error } = useBackupFolderView(t);
-  const actions = useBackupFolderActions(t, disabled, onBusyChange);
+  const actions = useBackupFolderActions(t, failureText, disabled, onBusyChange);
   const settings = view?.settings;
   const enabled = settings?.enabled ?? false;
-  const failure = actions.error ?? error ?? (enabled ? settings?.lastError : null);
+  // Failures saved before reasons were stored keep their English text.
+  const savedFailure = enabled && settings?.lastError ? settings.lastErrorReason ? failureText(settings.lastErrorReason) : settings.lastError : null;
+  const failure = actions.error ?? error ?? savedFailure;
   const status = statusLabel(t, settings, actions.action, view?.permission ?? "prompt", !!failure);
 
   return (

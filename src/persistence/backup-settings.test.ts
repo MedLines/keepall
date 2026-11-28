@@ -142,7 +142,7 @@ test("backup coverage observes library edits and only clears them after a verifi
 test("a failed first backup keeps the connection pending and never claims success", async () => {
   writeAutomaticBackup.mockRejectedValue(new Error("Disk full"));
   await expect(connectBackupFolder(handle())).rejects.toThrow();
-  expect(await getBackupFolderSettings()).toMatchObject({ enabled: true, completed: [], lastError: expect.any(String) });
+  expect(await getBackupFolderSettings()).toMatchObject({ enabled: true, completed: [], lastError: "Couldn't save the backup. Check folder access and disk space, then try again.", lastErrorReason: "unknown" });
   expect(pruneAutomaticBackups).not.toHaveBeenCalled();
 });
 
@@ -174,7 +174,7 @@ test("a cleanup warning leaves the new backup recorded as successful", async () 
     backups: completed, cleanupError: new Error("Permission lost during cleanup"),
   }));
   await connectBackupFolder(handle());
-  expect(await getBackupFolderSettings()).toMatchObject({ lastError: null, cleanupWarning: expect.any(String) });
+  expect(await getBackupFolderSettings()).toMatchObject({ lastError: null, lastErrorReason: null, cleanupWarning: "Backup saved, but older backups couldn't be removed. Try Back up now again later." });
   expect((await getBackupFolderSettings())?.completed).toHaveLength(1);
 });
 
@@ -264,7 +264,7 @@ test("an unexpectedly empty library pauses writes and pruning until items are re
   expect(await runScheduledFolderBackup(due)).toBe("failed");
   expect(writeAutomaticBackup).toHaveBeenCalledOnce();
   expect(pruneAutomaticBackups).toHaveBeenCalledOnce();
-  expect((await getBackupFolderSettings())?.lastError).toMatch(/empty/i);
+  expect(await getBackupFolderSettings()).toMatchObject({ lastError: expect.stringMatching(/empty/i), lastErrorReason: "library-empty" });
   await expect(saveFolderBackup()).rejects.toThrow(/empty/i);
   await getDb().items.add(note);
   expect(await runScheduledFolderBackup(due + AUTOMATIC_BACKUP_INTERVAL_MS)).toBe("saved");

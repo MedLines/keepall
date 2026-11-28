@@ -11,7 +11,7 @@ import { listCollections } from "@/persistence/collections";
 import { importImageFolder } from "@/persistence/image-folder-import";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "./shell-icons";
-import { storageQuotaWarningForImport, sumImportableFolderBytes } from "./storage-quota-warning";
+import { storageQuotaWarningForImport, storageQuotaWarningText, sumImportableFolderBytes } from "./storage-quota-warning";
 import { readImageDirectory, type ImageDirectoryPicker } from "./read-image-directory";
 import { buttonClassName as controlButtonClassName } from "@/components/ui/button";
 
@@ -30,6 +30,7 @@ type Props = {
 export function ImageFolderImport({ buttonClassName, label, disabled = false, defaultCollectionName, onBusyChange, onOpenFolder }: Props) {
   const router = useRouter();
   const t = useTranslations("ImageFolderImport");
+  const quotaText = useTranslations("StorageQuotaWarning");
   const locale = useFormatLocale();
   const reducedMotion = useReducedMotion();
   const imageFolderInputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +68,8 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
     }
     setPendingImageFiles(files);
     setImageCollectionDraft(normalizeCollectionName(defaultCollectionName || folderName || suggestImageFolderCollectionName(files)));
-    setImageQuotaWarning(await storageQuotaWarningForImport(sumImportableFolderBytes(files)));
+    const quotaWarning = await storageQuotaWarningForImport(sumImportableFolderBytes(files));
+    setImageQuotaWarning(quotaWarning ? storageQuotaWarningText(quotaText, quotaWarning) : null);
   }
 
   async function chooseImageFolder() {
