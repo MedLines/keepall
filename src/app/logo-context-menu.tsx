@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
+import { useSitePath } from "./use-site-path";
 
 const LINKS = [
   ["/about", "about"],
@@ -16,6 +17,7 @@ const LINKS = [
 
 export function LogoContextMenu({ children }: { children: ReactElement }) {
   const t = useTranslations("LogoMenu");
+  const sitePath = useSitePath();
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger render={children} />
@@ -25,7 +27,7 @@ export function LogoContextMenu({ children }: { children: ReactElement }) {
             {LINKS.map(([href, key]) => (
               <ContextMenu.LinkItem
                 key={href}
-                render={<Link href={href} />}
+                render={<Link href={sitePath(href)} />}
                 closeOnClick
                 className={menuItemClassName({ layout: "none" })}
               >

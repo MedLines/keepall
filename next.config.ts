@@ -44,8 +44,18 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
+  async redirects() {
+    // French website pages live under /fr/<page>; /fr itself has no page.
+    return [{ source: "/fr", destination: "/fr/about", permanent: false }];
+  },
   async headers() {
     return [
+      {
+        // <html lang> is rendered as "en" and set per route by LANGUAGE_INIT_SCRIPT; this header
+        // tells crawlers that do not run scripts what language the French pages are in.
+        source: "/fr/:path*",
+        headers: [{ key: "Content-Language", value: "fr" }],
+      },
       {
         source: "/:path((?!extension-bridge).*)",
         headers: [

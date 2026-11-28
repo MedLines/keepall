@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "@/i18n/use-translations";
 import { FullScreenIcon, PauseIcon, PlayIcon } from "../shell-icons";
 
 export function RecordedDemo({ active, name, src, poster, onComplete }: { active: boolean; name: string; src: string; poster: ReactNode; onComplete?: () => void }) {
+  const t = useTranslations("AboutRecordedDemo");
   const video = useRef<HTMLVideoElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const visible = useRef(false);
@@ -74,11 +76,11 @@ export function RecordedDemo({ active, name, src, poster, onComplete }: { active
     }
   }
 
-  const action = playing ? "Pause" : state === "ended" ? "Replay" : state === "paused" ? "Resume" : "Play";
+  const action = playing ? "pause" : state === "ended" ? "replay" : state === "paused" ? "resume" : "play";
   return <div ref={container} className="ka-recording" data-playing={playing}>
     {poster}
     {/* eslint-disable-next-line shadcn/no-inline-styles -- Hides the video until its first frame decodes. */}
-    <video ref={video} className="ka-recording-video" style={{ opacity: hasFrame ? 1 : 0 }} width={1440} height={860} preload="none" muted playsInline aria-label={`${name} demonstration recorded in Keepall`} onLoadedData={() => setHasFrame(true)} onPlaying={() => setState("playing")} onPause={() => { if (!video.current?.ended) setState("paused"); }} onEnded={() => {
+    <video ref={video} className="ka-recording-video" style={{ opacity: hasFrame ? 1 : 0 }} width={1440} height={860} preload="none" muted playsInline aria-label={t("videoLabel", { name })} onLoadedData={() => setHasFrame(true)} onPlaying={() => setState("playing")} onPause={() => { if (!video.current?.ended) setState("paused"); }} onEnded={() => {
       setState("ended");
       if (active && visible.current && !document.hidden && !manuallyPaused.current &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches && !container.current?.querySelector(":focus-visible")) onComplete?.();
@@ -93,12 +95,12 @@ export function RecordedDemo({ active, name, src, poster, onComplete }: { active
       <source src={`${src}.mp4`} type="video/mp4" />
     </video>
     <div className="ka-recording-controls">
-      <button type="button" className="ui-control ui-primary" onClick={togglePlayback} aria-busy={state === "loading"} aria-label={`${action} ${name} demo`}>
+      <button type="button" className="ui-control ui-primary" onClick={togglePlayback} aria-busy={state === "loading"} aria-label={t("actionLabel", { action, name })}>
         {playing ? <PauseIcon /> : <PlayIcon />}
-        {state === "loading" ? "Loading…" : `${action} demo`}
+        {state === "loading" ? t("loading") : t("action", { action })}
       </button>
-      <span className="ka-recording-caption">{error ? "Couldn’t load. Try again." : "Recorded in Keepall"}</span>
-      <a className="ka-recording-expand ui-control" href={`${src}.mp4`} target="_blank" rel="noreferrer" aria-label={`Open ${name} demo full size`} onClick={() => { manuallyPaused.current = true; video.current?.pause(); }}><FullScreenIcon /></a>
+      <span className="ka-recording-caption">{error ? t("loadFailed") : t("recorded")}</span>
+      <a className="ka-recording-expand ui-control" href={`${src}.mp4`} target="_blank" rel="noreferrer" aria-label={t("openFullSize", { name })} onClick={() => { manuallyPaused.current = true; video.current?.pause(); }}><FullScreenIcon /></a>
     </div>
     {/* eslint-disable-next-line shadcn/no-inline-styles -- Progress follows playback; reset skips the transition. */}
     <div className="ka-recording-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress.value})`, transitionDuration: progress.reset ? "0ms" : undefined }} /></div>

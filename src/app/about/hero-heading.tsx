@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { useId, useRef, type PointerEvent } from "react";
+import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { motion, useAnimate, useReducedMotion, useSpring } from "motion/react";
+import { useTranslations } from "@/i18n/use-translations";
 import { HERO_ICON_ANGLES, type HeroKind } from "./hero-flight";
 
-function HeroWord({ kind }: { kind: HeroKind }) {
+function HeroWord({ kind, children }: { kind: HeroKind; children: ReactNode }) {
+  const t = useTranslations("AboutHero");
   const tooltipId = useId();
   const reduceMotion = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLSpanElement>();
@@ -42,7 +44,7 @@ function HeroWord({ kind }: { kind: HeroKind }) {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger className="ka-hero-word" type="button" aria-describedby={tooltipId} onPointerMove={tilt} onPointerLeave={settle} onPointerCancel={settle} onBlur={settle} onClick={play}>
-        {kind}
+        {children}
         <span className="ka-hero-toy-anchor" data-hero-icon={kind}>
           {/* eslint-disable-next-line shadcn/no-inline-styles -- Motion values tilt the hero icon with the pointer. */}
           <motion.span className="ka-hero-toy" style={{ rotateX: reduceMotion ? 0 : rotateX, rotateY: reduceMotion ? 0 : rotateY, rotateZ: HERO_ICON_ANGLES[kind] }}>
@@ -55,7 +57,7 @@ function HeroWord({ kind }: { kind: HeroKind }) {
       <Tooltip.Portal>
         <Tooltip.Positioner side="top" sideOffset={12} className="ka-hero-tooltip-positioner">
           <Tooltip.Popup id={tooltipId} role="tooltip" className="ka-hero-tooltip">
-            Give it a <span>{kind === "links" || kind === "videos" ? "spin" : "wiggle"}</span>
+            {t.rich("toyHint", { motion: kind === "links" || kind === "videos" ? "spin" : "wiggle", word: (chunks) => <span>{chunks}</span> })}
           </Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
@@ -64,15 +66,19 @@ function HeroWord({ kind }: { kind: HeroKind }) {
 }
 
 export function HeroHeading() {
+  const t = useTranslations("AboutHero");
   return (
     <Tooltip.Provider delay={100}>
       <h1 id="ka-title" className="ka-hero-heading">
-        <span className="ka-hero-term ka-hero-phrase">Save <HeroWord kind="links" />,</span>{" "}
-        <span className="ka-hero-term ka-hero-phrase"><HeroWord kind="notes" />,</span>{" "}
-        <span className="ka-hero-term ka-hero-phrase"><HeroWord kind="images" />,</span>
-        <br className="ka-hero-heading-break" />{" "}
-        <span className="ka-hero-term ka-hero-phrase">and <HeroWord kind="videos" /></span>{" "}
-        <span className="ka-hero-term ka-hero-phrase">in <span className="ka-brand-highlight">one place.</span></span>
+        {t.rich("heading", {
+          phrase: (chunks) => <span className="ka-hero-term ka-hero-phrase">{chunks}</span>,
+          links: (chunks) => <HeroWord kind="links">{chunks}</HeroWord>,
+          notes: (chunks) => <HeroWord kind="notes">{chunks}</HeroWord>,
+          images: (chunks) => <HeroWord kind="images">{chunks}</HeroWord>,
+          videos: (chunks) => <HeroWord kind="videos">{chunks}</HeroWord>,
+          highlight: (chunks) => <span className="ka-brand-highlight">{chunks}</span>,
+          br: () => <br className="ka-hero-heading-break" />,
+        })}
       </h1>
     </Tooltip.Provider>
   );

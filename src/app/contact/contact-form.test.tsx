@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { toast } from "@/components/ui/toaster";
+import { LanguageOverrideContext } from "@/i18n/use-translations";
 import { ContactForm } from "./contact-form";
 
 vi.mock("@/components/ui/toaster", () => ({
@@ -137,4 +138,17 @@ test("temporary database failure preserves a retryable draft", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Send message" }));
   await waitFor(() => expect(toast.success).toHaveBeenCalledExactlyOnceWith("Message sent."));
   expect(screen.getByRole("button", { name: "Message submitted" })).toBeDisabled();
+});
+
+test("a French form says the report stays in English for support", async () => {
+  transport.mockResolvedValue(Response.json({ available: false }));
+  render(<LanguageOverrideContext value="fr"><ContactForm /></LanguageOverrideContext>);
+  expect(await screen.findByText("Le rapport est rédigé en anglais pour l’assistance Keepall.")).toBeInTheDocument();
+});
+
+test("an English form leaves the report language note out", async () => {
+  transport.mockResolvedValue(Response.json({ available: false }));
+  render(<ContactForm />);
+  await screen.findByText(/Email sending isn't available yet/);
+  expect(screen.queryByText(/written in English/)).not.toBeInTheDocument();
 });

@@ -20,7 +20,7 @@ import { ITEMS_CHANGED_EVENT } from "./items-events";
 const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: routerPush }),
+  useRouter: () => ({ push: routerPush }), usePathname: () => "/items/one",
 }));
 
 vi.mock("@/persistence/items", () => ({

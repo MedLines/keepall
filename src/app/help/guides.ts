@@ -923,14 +923,11 @@ export const guides: Guide[] = [
   agentsGuide,
 ];
 
+/** The guides on /help, in order. Each group's title is SiteHelp.groups[id] in the catalogue. */
 export const guideGroups = [
-  { id: "start-saving", title: "Start saving", slugs: ["getting-started", "install-keepall", "chrome-capture", "import"] },
-  { id: "read-and-explore", title: "Read and explore", slugs: ["saved-articles", "documents", "preview", "notes", "images-and-videos"] },
-  { id: "organize-and-find", title: "Organize and find", slugs: ["collections-and-tags", "search"] },
-  { id: "keep-library-safe", title: "Keep your library safe", slugs: ["storage-and-backups", "offline"] },
-  { id: "use-with-ai", title: "Use with AI agents", slugs: ["ai-agents"] },
-];
-
-export function getGuide(slug: string) {
-  return guides.find((guide) => guide.slug === slug);
-}
+  { id: "start-saving", slugs: ["getting-started", "install-keepall", "chrome-capture", "import"] },
+  { id: "read-and-explore", slugs: ["saved-articles", "documents", "preview", "notes", "images-and-videos"] },
+  { id: "organize-and-find", slugs: ["collections-and-tags", "search"] },
+  { id: "keep-library-safe", slugs: ["storage-and-backups", "offline"] },
+  { id: "use-with-ai", slugs: ["ai-agents"] },
+] as const;

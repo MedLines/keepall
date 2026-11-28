@@ -1,0 +1,10 @@
+import type { ComponentType } from "react";
+import type { SiteLanguage, SitePath } from "../website-routes";
+import { PrivacyPolicy } from "./policy";
+import { PrivacyPolicyFr } from "./policy.fr";
+
+/** The privacy policy in each language, given the page's link builder. */
+export const privacyPolicies: Record<SiteLanguage, ComponentType<{ path: SitePath }>> = {
+  en: PrivacyPolicy,
+  fr: PrivacyPolicyFr,
+};

@@ -3,7 +3,7 @@
 import { useCallback, useRef } from "react";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
-export function DemoNoteEditor({ content, onChange }: { content: string; onChange: (content: string) => void }) {
+export function DemoNoteEditor({ content, label, onChange }: { content: string; label: string; onChange: (content: string) => void }) {
   const initialContent = useRef(content);
   const attachEditor = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
@@ -12,7 +12,7 @@ export function DemoNoteEditor({ content, onChange }: { content: string; onChang
   }, []);
 
   return <ScrollPanel className="kd-note-editor" viewportProps={{ tabIndex: -1 }}>
-    <div ref={attachEditor} className="kd-note-editable" contentEditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Edit sample note" spellCheck={false}
+    <div ref={attachEditor} className="kd-note-editable" contentEditable="plaintext-only" role="textbox" aria-multiline="true" aria-label={label} spellCheck={false}
       onInput={event => onChange(event.currentTarget.innerText)} />
   </ScrollPanel>;
 }

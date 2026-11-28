@@ -1,0 +1,97 @@
+/**
+ * English text for the website's help pages (/help and each guide): headings, buttons, labels,
+ * illustrations, and metadata. The guides' own prose goes in per-language content modules instead
+ * (help/guides.ts and its .fr twin; see docs/interface-conventions.md, "Website pages").
+ */
+export const siteHelpMessages = {
+  SiteHelp: {
+    metaTitle: "Help · Keepall",
+    metaDescription: "Guides to saving, reading documents and articles, writing notes, searching, backing up, and using your Keepall library with AI agents.",
+    /** A guide's page title. {title} is the guide's title. */
+    guideMetaTitle: "{title} · Keepall Help",
+    pill: "Keepall help",
+    title: "Save, read,<br></br><accent>and find your items.</accent>",
+    intro: "Choose a guide for files, search, notes, or backups.",
+    quickStart: "Quick start",
+    installEyebrow: "On your computer or phone",
+    installTitle: "Install Keepall",
+    installBody: "Open your library from its own app icon.",
+    installAction: "Read the install guide",
+    chromeImageAlt: "A real Keepall Capture demo showing selected text on a website",
+    chromeEyebrow: "For Chrome on your computer",
+    chromeTitle: "Save from Chrome",
+    chromeBody: "Save pages, images, and selected text with Keepall Capture.",
+    chromeAction: "Set up Keepall Capture",
+    guidesTitle: "Help guides",
+    guidesCount: "{count, plural, one {# guide} other {# guides}} · Step-by-step instructions",
+    topics: "Guide topics",
+    /** Guide groups on /help, keyed by the group's id in help/guides.ts. */
+    groups: {
+      "start-saving": "Start saving",
+      "read-and-explore": "Read and explore",
+      "organize-and-find": "Organize and find",
+      "keep-library-safe": "Keep your library safe",
+      "use-with-ai": "Use with AI agents",
+    },
+    mediaTopics: "Image and video topics",
+    mediaEyebrow: "Working with media",
+    mediaPalette: "Palette",
+    mediaReadText: "Read text",
+    mediaVideos: "Videos",
+    contactPill: "Still need help?",
+    contactTitle: "Report a problem.",
+    contactBody: "Include your browser, the steps you took, and what happened.",
+    contact: "Contact",
+    allGuides: "All guides",
+    onThisPage: "On this page",
+    inThisGuide: "In this guide",
+    browseAllGuides: "Browse all guides",
+    nextGuide: "Next guide",
+  },
+  /** The illustrations inside the help guides (help/guide-visual.tsx). */
+  SiteHelpVisual: {
+    /** The illustrated install prompt, which mimics each browser's own wording. */
+    install: {
+      computer: {
+        prompt: "Install Keepall",
+        button: "Install",
+        firstStep: "Find the install icon",
+        secondStep: "Confirm installation",
+        caption: "Installation illustration. Chrome's install icon is on the right of the address bar. Install page as app is also available in the menu. Appearance depends on the browser version.",
+      },
+      android: {
+        prompt: "Install and create shortcut",
+        button: "Install",
+        firstStep: "Open Chrome's menu",
+        secondStep: "Confirm installation",
+        caption: "Installation illustration. Chrome's menu has Install and create shortcut. Some versions use Add to Home screen or Install app. Appearance depends on the browser version.",
+      },
+      iphone: {
+        prompt: "Add to Home Screen",
+        button: "Add",
+        firstStep: "Open Safari's Share menu",
+        secondStep: "Add to Home Screen",
+        caption: "Installation illustration. Safari's Share menu has Add to Home Screen. Some versions also offer Open as Web App. Appearance depends on the browser version.",
+      },
+    },
+    /** After a guide video's caption. */
+    recorded: "Recorded in Keepall. No audio.",
+    transferFrom: "Your current library",
+    transferExport: "Settings → Export backup",
+    transferKeep: "Keep a separate copy",
+    transferTo: "Your other device",
+    transferImport: "Settings → Import backup",
+    transferCaption: "A backup import transfers a library copy once. Libraries do not sync automatically.",
+    offlineTitle: "Available offline",
+    offlineNotes: "Saved notes",
+    offlineArticles: "Saved articles",
+    offlineDocuments: "Saved documents",
+    offlineImages: "Saved image files",
+    offlineVideos: "Saved video files",
+    internetTitle: "Needs the internet",
+    internetWebsites: "Opening original websites",
+    internetPreviews: "Requesting new link previews",
+    internetImages: "Downloading images from the web",
+    offlineCaption: "Offline access needs the cached app and local data in the same browser.",
+  },
+} as const;

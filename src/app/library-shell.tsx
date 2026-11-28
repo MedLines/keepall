@@ -22,6 +22,7 @@ import type { LibraryTypeSelection } from "@/domain/library-view";
 import type { Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import { useTranslations } from "@/i18n/use-translations";
+import { useSitePath } from "./use-site-path";
 import { JumpPalette, type JumpFilter } from "./jump-palette";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
 import {
@@ -480,10 +481,11 @@ function ShellNavLink({ expanded, label, href, icon, count }: {
   icon: ReactNode;
   count?: number;
 }) {
+  const sitePath = useSitePath();
   return (
 <Tooltip content={label} disabled={expanded} side="right" describe={false}>
     <Link
-      href={href}
+      href={sitePath(href)}
       className={cn(`${SHELL_NAV_ITEM} ${SHELL_NAV_ITEM_IDLE} ${
         expanded
           ? "min-h-10 w-full gap-2.5 px-3 py-2 text-left text-sm"

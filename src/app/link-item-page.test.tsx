@@ -13,7 +13,7 @@ vi.mock("@/persistence/collections", () => ({ createCollection: vi.fn(), listCol
 vi.mock("./library-item-media", () => ({ LibraryItemMedia: () => <div data-testid="link-preview" /> }));
 
 const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush }), usePathname: () => "/items/one" }));
 
 describe("LinkItemPage", () => {
   beforeEach(() => {

@@ -1,29 +1,38 @@
 import Link from "next/link";
+import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon, LogoIcon } from "./shell-icons";
 import { CHROME_EXTENSION_URL } from "./help/guides";
+import { sitePath, type SiteLanguage } from "./website-routes";
+import { SiteLanguageLinks } from "./site-language-links";
 import "./marketing-footer.css";
 import "./marketing-controls.css";
 
-export function MarketingHeader({ help = false, floating = false }: { help?: boolean; floating?: boolean }) {
+export function MarketingHeader({ lang, help = false, floating = false }: { lang: SiteLanguage; help?: boolean; floating?: boolean }) {
+  const t = getTranslations(lang, "SiteShell");
+  const path = (href: string) => sitePath(lang, href);
   return <header className={`ka-header${floating ? " ka-header-floating" : ""}`}><div className="ka-wrap ka-header-inner">
-    <Link href="/about" className="ka-brand keepall-logo-link" aria-label="Keepall home"><LogoIcon className="size-8" /><span className="ka-header-brand-name">keepall</span></Link>
-    <nav aria-label="Main navigation"><Link href="/about#collection">Features</Link><Link href="/about#extension">Extension</Link><Link href="/about#install">Install</Link><Link href="/help" aria-current={help ? "page" : undefined}>Help</Link><Link href="/blog">Blog</Link><Link href="/contact">Contact</Link></nav>
-    <div className="ka-header-actions"><Link href="/" className="ka-header-open" aria-label="Open Keepall">Open <span className="ka-header-app-name">Keepall</span> <ArrowRightIcon /></Link></div>
+    <Link href={path("/about")} className="ka-brand keepall-logo-link" aria-label={t("homeLabel")}><LogoIcon className="size-8" /><span className="ka-header-brand-name">keepall</span></Link>
+    <nav aria-label={t("mainNavigation")}><Link href={path("/about#collection")}>{t("features")}</Link><Link href={path("/about#extension")}>{t("extension")}</Link><Link href={path("/about#install")}>{t("install")}</Link><Link href={path("/help")} aria-current={help ? "page" : undefined}>{t("help")}</Link><Link href={path("/blog")}>{t("blog")}</Link><Link href={path("/contact")}>{t("contact")}</Link></nav>
+    <div className="ka-header-actions"><Link href="/" className="ka-header-open" aria-label={t("openAppLabel")}>{t.rich("openApp", { app: (chunks) => <span className="ka-header-app-name">{chunks}</span> })} <ArrowRightIcon /></Link></div>
   </div></header>;
 }
 
-export function MarketingFooterLinks() {
-  return <nav aria-label="Footer navigation">
-    <Link href="/about">About</Link><Link href="/help">Help</Link><Link href="/blog">Blog</Link><Link href="/changelog">Changelog</Link><Link href="/privacy">Privacy</Link><Link href="/contact">Contact</Link><Link href="/help/storage-and-backups">Storage &amp; backups</Link><Link href="/extension-privacy">Extension privacy</Link><a href={CHROME_EXTENSION_URL}>Chrome extension ↗</a>
+/** `path` is the current page's English path, for the link to its other language versions. */
+export function MarketingFooterLinks({ lang, path: pagePath }: { lang: SiteLanguage; path: string }) {
+  const t = getTranslations(lang, "SiteShell");
+  const path = (href: string) => sitePath(lang, href);
+  return <nav aria-label={t("footerNavigation")}>
+    <Link href={path("/about")}>{t("about")}</Link><Link href={path("/help")}>{t("help")}</Link><Link href={path("/blog")}>{t("blog")}</Link><Link href={path("/changelog")}>{t("changelog")}</Link><Link href={path("/privacy")}>{t("privacy")}</Link><Link href={path("/contact")}>{t("contact")}</Link><Link href={path("/help/storage-and-backups")}>{t("storageAndBackups")}</Link><Link href={path("/extension-privacy")}>{t("extensionPrivacy")}</Link><a href={CHROME_EXTENSION_URL}>{t("chromeExtension")}</a><SiteLanguageLinks lang={lang} path={pagePath} />
   </nav>;
 }
 
-export function MarketingFooter() {
+export function MarketingFooter({ lang, path }: { lang: SiteLanguage; path: string }) {
+  const t = getTranslations(lang, "SiteShell");
   return <footer className="ka-wrap km-footer">
     <div className="km-footer-brand">
-      <Link href="/about" className="ka-brand keepall-logo-link"><LogoIcon className="size-8" /><span>keepall</span></Link>
-      <p>Your library stays on your device.</p>
+      <Link href={sitePath(lang, "/about")} className="ka-brand keepall-logo-link"><LogoIcon className="size-8" /><span>keepall</span></Link>
+      <p>{t("footerTagline")}</p>
     </div>
-    <MarketingFooterLinks />
+    <MarketingFooterLinks lang={lang} path={path} />
   </footer>;
 }

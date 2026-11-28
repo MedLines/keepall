@@ -9,7 +9,9 @@ import { PwaProvider } from "./pwa-provider";
 import { ItemNavigationHistory } from "./item-route-viewer";
 import { THEME_INIT_SCRIPT } from "./theme-preference";
 import { LANGUAGE_INIT_SCRIPT } from "@/i18n/locale-preference";
+import { DocumentLanguageSync } from "@/i18n/site-language";
 import { SHELL_INIT_SCRIPT } from "./shell-styles";
+import { WEBSITE_ORIGIN } from "./website-routes";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import { motionCssVariables } from "@/components/ui/motion-tokens";
 import { Toaster } from "@/components/ui/toaster";
@@ -17,7 +19,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.keepall.app"),
+  metadataBase: new URL(WEBSITE_ORIGIN),
   applicationName: "Keepall",
   title: "Keepall",
   description: "A personal library for links, notes, images, videos, and documents. Free, with no account. Your library stays in this browser on this device.",
@@ -50,6 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
   return (
+    // LANGUAGE_INIT_SCRIPT sets lang per route: a website page keeps its URL's language (/fr/… is "fr").
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -61,6 +64,7 @@ export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
         <MotionProvider>
           <PwaProvider>
             <ItemNavigationHistory />
+            <DocumentLanguageSync />
             <div id="route-content" className="contents">{children}</div>
             {viewer}
             <CaptureHost />

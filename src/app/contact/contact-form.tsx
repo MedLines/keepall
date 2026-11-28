@@ -3,32 +3,36 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "@/components/ui/toaster";
+import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
 import { ArrowRightIcon } from "../shell-icons";
 import { ShellTopMenu } from "../shell-top-menu";
+import { useSitePath } from "../use-site-path";
 import { contactLimits, contactReport, contactTopics, type ContactFields, type ContactTopic } from "./contact-fields";
 
 const emptyFields: ContactFields = {
   name: "", email: "", topic: "help", message: "", browser: "", steps: "", expected: "", actual: "", website: "",
 };
-const sendError = "We couldn't confirm your message was sent. Your draft is still here. Try again later or copy it for GitHub.";
-const submittedMessage = "Message sent.";
-const topicOptions = (Object.keys(contactTopics) as ContactTopic[]).map(value => ({ value, label: contactTopics[value] }));
+const topics = Object.keys(contactTopics) as ContactTopic[];
 
-function submissionError(response: Response, result: unknown): string {
+function submissionError(t: Translations<"ContactForm">, response: Response, result: unknown): string {
   if (response.status === 429) {
     const seconds = Number(response.headers.get("Retry-After"));
     const minutes = Number.isInteger(seconds) && seconds >= 1 && seconds <= 3600 ? Math.ceil(seconds / 60) : null;
-    const retry = minutes ? `Please try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.` : "Please try again later.";
-    return `You can send up to 3 messages per hour. ${retry} Your draft is still here.`;
+    return minutes ? t("rateLimitedRetry", { minutes }) : t("rateLimited");
   }
   if (!!result && typeof result === "object" && "recorded" in result && result.recorded === true) {
-    return "Your message was recorded, but we couldn't confirm the email notification. Please wait before sending it again. Your draft is still here.";
+    return t("notificationUnconfirmed");
   }
-  if (response.status === 503) return "Sending is temporarily unavailable. Your draft is still here. Please try again later.";
-  return response.status === 400 || response.status === 413 ? "Check your fields and keep your message within the character limits." : sendError;
+  if (response.status === 503) return t("unavailableNow");
+  return response.status === 400 || response.status === 413 ? t("invalidFields") : t("sendError");
 }
 
 export function ContactForm() {
+  const t = useTranslations("ContactForm");
+  const sitePath = useSitePath();
+  // The report stays in English for support, so translated pages say so.
+  const showReportLanguage = useLanguage() !== "en";
+  const topicOptions = topics.map(value => ({ value, label: t(`topics.${value}`) }));
   const [fields, setFields] = useState(emptyFields);
   const [availability, setAvailability] = useState<"checking" | "ready" | "unavailable">("checking");
   const [status, setStatus] = useState<"idle" | "pending" | "success" | "error">("idle");
@@ -74,13 +78,13 @@ export function ContactForm() {
       const result: unknown = await response.json();
       if (response.ok && !!result && typeof result === "object" && "accepted" in result && result.accepted === true) {
         setStatus("success");
-        toast.success(submittedMessage);
+        toast.success(t("sent"));
       } else {
-        setError(submissionError(response, result));
+        setError(submissionError(t, response, result));
         setStatus("error");
       }
     } catch {
-      setError(sendError);
+      setError(t("sendError"));
       setStatus("error");
     } finally { sending.current = false; }
   }
@@ -94,46 +98,46 @@ export function ContactForm() {
   async function copyReport() {
     try {
       await navigator.clipboard.writeText(report);
-      setCopyStatus("Report copied. Review it before posting publicly.");
+      setCopyStatus(t("reportCopied"));
     } catch {
       setShowReport(true);
-      setCopyStatus("Select the report below and copy it.");
+      setCopyStatus(t("selectReport"));
       requestAnimationFrame(() => { reportRef.current?.focus(); reportRef.current?.select(); });
     }
   }
 
   return <div className="kc-contact">
     <div className="kc-availability" role="status">
-      {availability === "checking" && "Checking email availability…"}
-      {availability === "unavailable" && "Email sending isn't available yet. You can still write your message and copy it or open a GitHub draft below."}
-      {availability === "ready" && "Send a message and we'll reply to your email."}
+      {availability === "checking" && t("checking")}
+      {availability === "unavailable" && t("unavailable")}
+      {availability === "ready" && t("ready")}
     </div>
-    <form onSubmit={submit} className="kc-form" aria-label="Contact Keepall" aria-describedby="contact-privacy">
+    <form onSubmit={submit} className="kc-form" aria-label={t("formLabel")} aria-describedby="contact-privacy">
       <fieldset disabled={status === "pending"}>
-        <legend className="kc-sr-only">Your message</legend>
+        <legend className="kc-sr-only">{t("legend")}</legend>
         <div className="kc-pair">
-          <div className="kc-field"><label htmlFor="contact-name">Name</label><input id="contact-name" name="name" autoComplete="name" value={fields.name} required maxLength={contactLimits.name} onChange={event => updateField("name", event.target.value)} /></div>
-          <div className="kc-field"><label htmlFor="contact-email">Email</label><input id="contact-email" name="email" type="email" autoComplete="email" value={fields.email} required maxLength={contactLimits.email} onChange={event => updateField("email", event.target.value)} /></div>
+          <div className="kc-field"><label htmlFor="contact-name">{t("name")}</label><input id="contact-name" name="name" autoComplete="name" value={fields.name} required maxLength={contactLimits.name} onChange={event => updateField("name", event.target.value)} /></div>
+          <div className="kc-field"><label htmlFor="contact-email">{t("email")}</label><input id="contact-email" name="email" type="email" autoComplete="email" value={fields.email} required maxLength={contactLimits.email} onChange={event => updateField("email", event.target.value)} /></div>
         </div>
-        <div className="kc-field"><label htmlFor="contact-topic">Topic</label><div className="kc-select" ref={setTopicMenuRoot}><ShellTopMenu<ContactTopic> id="contact-topic" variant="field" ariaLabel="Topic" value={fields.topic} options={topicOptions} onChange={value => updateField("topic", value)} portalContainer={topicMenuRoot} /></div></div>
-        <div className="kc-field"><label htmlFor="contact-message">Message</label><textarea id="contact-message" name="message" value={fields.message} rows={6} required maxLength={contactLimits.message} aria-describedby="contact-message-hint" onChange={event => updateField("message", event.target.value)} /><span id="contact-message-hint" className="kc-hint">What can we help with? Up to 5,000 characters.</span></div>
-        {fields.topic === "bug" && <fieldset className="kc-bug-fields"><legend>Help us reproduce the bug</legend><p className="kc-hint">These details are optional. Include what you know.</p>
-          <div className="kc-field"><label htmlFor="contact-browser">Browser and device</label><input id="contact-browser" name="browser" placeholder="For example, Chrome 140 on Windows 11" value={fields.browser} maxLength={contactLimits.browser} onChange={event => updateField("browser", event.target.value)} /></div>
-          <div className="kc-field"><label htmlFor="contact-steps">Steps to reproduce</label><textarea id="contact-steps" name="steps" value={fields.steps} rows={3} maxLength={contactLimits.steps} onChange={event => updateField("steps", event.target.value)} /></div>
-          <div className="kc-pair"><div className="kc-field"><label htmlFor="contact-expected">Expected result</label><textarea id="contact-expected" name="expected" value={fields.expected} rows={3} maxLength={contactLimits.expected} onChange={event => updateField("expected", event.target.value)} /></div><div className="kc-field"><label htmlFor="contact-actual">Actual result</label><textarea id="contact-actual" name="actual" value={fields.actual} rows={3} maxLength={contactLimits.actual} onChange={event => updateField("actual", event.target.value)} /></div></div>
+        <div className="kc-field"><label htmlFor="contact-topic">{t("topic")}</label><div className="kc-select" ref={setTopicMenuRoot}><ShellTopMenu<ContactTopic> id="contact-topic" variant="field" ariaLabel={t("topic")} value={fields.topic} options={topicOptions} onChange={value => updateField("topic", value)} portalContainer={topicMenuRoot} /></div></div>
+        <div className="kc-field"><label htmlFor="contact-message">{t("message")}</label><textarea id="contact-message" name="message" value={fields.message} rows={6} required maxLength={contactLimits.message} aria-describedby="contact-message-hint" onChange={event => updateField("message", event.target.value)} /><span id="contact-message-hint" className="kc-hint">{t("messageHint")}</span></div>
+        {fields.topic === "bug" && <fieldset className="kc-bug-fields"><legend>{t("bugLegend")}</legend><p className="kc-hint">{t("bugHint")}</p>
+          <div className="kc-field"><label htmlFor="contact-browser">{t("browser")}</label><input id="contact-browser" name="browser" placeholder={t("browserPlaceholder")} value={fields.browser} maxLength={contactLimits.browser} onChange={event => updateField("browser", event.target.value)} /></div>
+          <div className="kc-field"><label htmlFor="contact-steps">{t("steps")}</label><textarea id="contact-steps" name="steps" value={fields.steps} rows={3} maxLength={contactLimits.steps} onChange={event => updateField("steps", event.target.value)} /></div>
+          <div className="kc-pair"><div className="kc-field"><label htmlFor="contact-expected">{t("expected")}</label><textarea id="contact-expected" name="expected" value={fields.expected} rows={3} maxLength={contactLimits.expected} onChange={event => updateField("expected", event.target.value)} /></div><div className="kc-field"><label htmlFor="contact-actual">{t("actual")}</label><textarea id="contact-actual" name="actual" value={fields.actual} rows={3} maxLength={contactLimits.actual} onChange={event => updateField("actual", event.target.value)} /></div></div>
         </fieldset>}
-        <div className="kc-trap" aria-hidden="true"><label htmlFor="contact-website">Leave this field empty</label><input id="contact-website" name="website" value={fields.website} maxLength={contactLimits.website} autoComplete="off" tabIndex={-1} onChange={event => updateField("website", event.target.value)} /></div>
-        <p id="contact-privacy" className="kc-hint">Up to 3 messages per hour. Sending stores these fields with Keepall support until manually deleted and sends an email notification through Resend. Your library is never attached. Please leave out private links, notes, and backups. <Link href="/privacy">Privacy details</Link>.</p>
-        <button className="ka-button kc-send" type="submit" disabled={availability !== "ready" || status === "pending" || status === "success"}>{status === "pending" ? "Sending…" : status === "success" ? "Message submitted" : "Send message"}<ArrowRightIcon /></button>
+        <div className="kc-trap" aria-hidden="true"><label htmlFor="contact-website">{t("trap")}</label><input id="contact-website" name="website" value={fields.website} maxLength={contactLimits.website} autoComplete="off" tabIndex={-1} onChange={event => updateField("website", event.target.value)} /></div>
+        <p id="contact-privacy" className="kc-hint">{t.rich("privacy", { privacy: chunks => <Link href={sitePath("/privacy")}>{chunks}</Link> })}</p>
+        <button className="ka-button kc-send" type="submit" disabled={availability !== "ready" || status === "pending" || status === "success"}>{status === "pending" ? t("sending") : status === "success" ? t("submitted") : t("send")}<ArrowRightIcon /></button>
       </fieldset>
       {status === "error" && <p className="kc-result" role="alert">{error}</p>}
     </form>
     <aside className="kc-fallback" aria-labelledby="contact-github-title">
-      <h3 id="contact-github-title">Prefer GitHub?</h3><p>GitHub issues are public and need a GitHub account. <a href="https://github.com/MedLines/keepall/issues" target="_blank" rel="noreferrer">Browse existing issues</a> or share a report. The report below includes your message and bug details, with your name and email left out. Review it for private information before posting.</p>
-      <div className="kc-actions"><button className="ka-button" type="button" onClick={copyReport}>Copy report</button><a className="ka-button" href={longReport ? "https://github.com/MedLines/keepall/issues/new" : githubUrl.href} target="_blank" rel="noreferrer">{longReport ? "Open GitHub issue" : "Open GitHub draft"} <ArrowRightIcon /></a></div>
-      {longReport && <p className="kc-hint">This report is too long for a GitHub link. Copy the report and paste it into your issue.</p>}
+      <h3 id="contact-github-title">{t("githubTitle")}</h3><p>{t.rich("githubBody", { issues: chunks => <a href="https://github.com/MedLines/keepall/issues" target="_blank" rel="noreferrer">{chunks}</a> })}</p>
+      <div className="kc-actions"><button className="ka-button" type="button" onClick={copyReport}>{t("copyReport")}</button><a className="ka-button" href={longReport ? "https://github.com/MedLines/keepall/issues/new" : githubUrl.href} target="_blank" rel="noreferrer">{longReport ? t("openIssue") : t("openDraft")} <ArrowRightIcon /></a></div>
+      {longReport && <p className="kc-hint">{t("reportTooLong")}</p>}
       <p role="status" className="kc-hint">{copyStatus}</p>
-      <details open={showReport} onToggle={event => setShowReport(event.currentTarget.open)}><summary>Review report</summary><textarea ref={reportRef} aria-label="Report to copy" value={report} readOnly rows={8} /></details>
+      <details open={showReport} onToggle={event => setShowReport(event.currentTarget.open)}><summary>{t("reviewReport")}</summary>{showReportLanguage && <p className="kc-hint">{t("reportLanguage")}</p>}<textarea ref={reportRef} aria-label={t("reportLabel")} value={report} readOnly rows={8} /></details>
     </aside>
   </div>;
 }

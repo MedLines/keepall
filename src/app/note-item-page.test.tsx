@@ -8,7 +8,7 @@ import { NoteItemPage } from "./note-item-page";
 
 const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush }), usePathname: () => "/items/one" }));
 vi.mock("@/persistence/items", () => ({
   clearCollectionOnItem: vi.fn(), getItem: vi.fn(), saveNoteWithImages: vi.fn(), deleteItem: vi.fn(),
   assignTagToItem: vi.fn(), unassignTagFromItem: vi.fn(), assignCollectionToItem: vi.fn(),

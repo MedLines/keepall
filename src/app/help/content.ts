@@ -1,0 +1,21 @@
+import type { SiteLanguage } from "../website-routes";
+import { guides as englishGuides, type Guide } from "./guides";
+import { guides as frenchGuides } from "./guides.fr";
+
+/**
+ * The help guides in each language, typed alike so a translation keeps every guide, section and
+ * step (content.test.ts checks the structure matches). Links inside guides keep English paths; the
+ * pages pass them through sitePath.
+ */
+const guidesByLanguage: Record<SiteLanguage, Guide[]> = {
+  en: englishGuides,
+  fr: frenchGuides,
+};
+
+export function guidesFor(lang: SiteLanguage): Guide[] {
+  return guidesByLanguage[lang];
+}
+
+export function getGuide(lang: SiteLanguage, slug: string): Guide | undefined {
+  return guidesFor(lang).find((guide) => guide.slug === slug);
+}

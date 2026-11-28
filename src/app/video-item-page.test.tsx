@@ -7,7 +7,7 @@ import { listTags } from "@/persistence/tags";
 import { getVideoBlob } from "@/persistence/videos";
 import { VideoItemPage } from "./video-item-page";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/items/one" }));
 vi.mock("@/persistence/items", () => ({ clearCollectionOnItem: vi.fn(), getItem: vi.fn(), deleteItem: vi.fn(), assignTagToItem: vi.fn(), unassignTagFromItem: vi.fn(), assignCollectionToItem: vi.fn() }));
 vi.mock("@/persistence/tags", () => ({ createTag: vi.fn(), listTags: vi.fn() }));
 vi.mock("@/persistence/collections", () => ({ createCollection: vi.fn(), listCollections: vi.fn() }));
