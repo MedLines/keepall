@@ -7,7 +7,8 @@ if (!globalThis.__keepallCreateFileCapture) {
     const args = [n.toLocaleString(uiLocale), ...subs].map(String);
     return chrome.i18n.getMessage(`${base}_${new Intl.PluralRules(uiLocale).select(n)}`, args) || msg(`${base}_other`, ...args);
   };
-  // One decimal and no grouping, as toFixed(1) printed before ("1536.0 KiB").
+  // No grouping, as String() and toFixed(1) printed before ("1023 B", "1536.0 KiB").
+  const byteCount = new Intl.NumberFormat(uiLocale, { useGrouping: false });
   const kibibytes = new Intl.NumberFormat(uiLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
   globalThis.__keepallCreateFileCapture = function ({ document, request, createNoteEditor, getOrganization, sourceUrl, onChange, onBusy, onComplete, draft, pollDelay = 500 }) {
     const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,image/avif,video/mp4,video/webm,.txt,.md,.pdf";
@@ -147,7 +148,7 @@ if (!globalThis.__keepallCreateFileCapture) {
         }
         if (entry.kind !== "image" && globalThis.__keepallDrawerUi) visual.innerHTML = globalThis.__keepallDrawerUi.icon(entry.kind === "video" ? "video" : entry.kind === "pdf" ? "pdf" : "note", "size-[18px] text-text-secondary");
         row.append(visual);
-        const size = entry.file.size < 1024 ? msg("fileCaptureSizeBytes", entry.file.size.toLocaleString(uiLocale)) : msg("fileCaptureSizeKibibytes", kibibytes.format(entry.file.size / 1024));
+        const size = entry.file.size < 1024 ? msg("fileCaptureSizeBytes", byteCount.format(entry.file.size)) : msg("fileCaptureSizeKibibytes", kibibytes.format(entry.file.size / 1024));
         const status = entry.saved ? msg("fileCaptureFileSaved", size) : entry.error ? msg("fileCaptureFileFailed", size, entry.error) : size;
         const name = node("div", "file-name"); name.append(node("span", "file-title", entry.file.name), node("small", "file-status block", status));
         const remove = button("×", () => {

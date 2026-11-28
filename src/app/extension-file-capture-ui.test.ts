@@ -44,8 +44,8 @@ test("stages names and sizes, requires a layout, removes files and recreates thu
 });
 
 test("shows file sizes in bytes or KiB and names each remove button",async()=>{
-  const {ui,panel}=setup(); await ui.addFiles([file("small.txt","content"),file("large.txt","a".repeat(1536))]);
-  expect(panel.getByText("7 B")).toBeVisible(); expect(panel.getByText("1.5 KiB")).toBeVisible();
+  const {ui,panel}=setup(); await ui.addFiles([file("small.txt","content"),file("medium.txt","a".repeat(1000)),file("large.txt","a".repeat(1536))]);
+  expect(panel.getByText("7 B")).toBeVisible(); expect(panel.getByText("1000 B")).toBeVisible(); expect(panel.getByText("1.5 KiB")).toBeVisible();
   expect(panel.getByRole("button",{name:"Remove small.txt"})).toBeVisible();
 });
 
