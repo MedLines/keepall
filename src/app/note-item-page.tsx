@@ -39,6 +39,7 @@ import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL, ITEM_DETAILS_C
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
@@ -53,6 +54,7 @@ export function NoteItemPage({
   returnHref: string;
   initialSnapshot?: ItemNavigationSnapshot;
 }) {
+  const t = useTranslations("NoteItemPage");
   const router = useRouter();
   const [state, setState] = useState<LoadState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "note"
     ? { status: "ready", note: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -98,8 +100,8 @@ export function NoteItemPage({
   if (state.status !== "ready") {
     const message =
       state.status === "missing"
-          ? "Note not found."
-          : "Couldn't load this note.";
+          ? t("notFound")
+          : t("loadFailed");
     return (
       <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
         <div className="text-center">
@@ -108,7 +110,7 @@ export function NoteItemPage({
             href={returnHref}
             className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}
           >
-            Return to library
+            {t("returnToLibrary")}
           </Link>
         </div>
       </main>
@@ -116,7 +118,7 @@ export function NoteItemPage({
   }
 
   const note = state.note;
-  const title = note.title.trim() || "Note";
+  const title = note.title.trim() || t("untitled");
   const itemTags = resolveItemTags(
     note,
     new Map(state.tags.map((tag) => [tag.id, tag])),
@@ -150,7 +152,7 @@ export function NoteItemPage({
       setEditError(
         error instanceof NoteValidationError || error instanceof ImageValidationError
           ? error.message
-          : "Couldn't save note.",
+          : t("saveFailed"),
       );
     } finally {
       setSaving(false);
@@ -170,7 +172,7 @@ export function NoteItemPage({
       } catch {
         const stored = await getItem(itemId).catch(() => undefined);
         setState((current) => current.status === "ready" && stored?.type === "note" ? { ...current, note: stored } : current);
-        setTaskError("Couldn't update checklist.");
+        setTaskError(t("checklistFailed"));
       }
     });
   }
@@ -199,7 +201,7 @@ export function NoteItemPage({
       setTagError(
         error instanceof TagValidationError
           ? error.message
-          : "Couldn't add tag.",
+          : t("addTagFailed"),
       );
     } finally {
       setOrganizeMutation(null);
@@ -215,7 +217,7 @@ export function NoteItemPage({
       if (updated.type !== "note") throw new Error("Note not found");
       applyNoteUpdate(updated);
     } catch {
-      setTagError("Couldn't remove tag.");
+      setTagError(t("removeTagFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -230,7 +232,7 @@ export function NoteItemPage({
       if (updated.type !== "note") throw new Error("Item not found");
       applyNoteUpdate(updated);
     } catch {
-      setCollectionError("Couldn't move to Unsorted.");
+      setCollectionError(t("moveToUnsortedFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -262,7 +264,7 @@ export function NoteItemPage({
       setCollectionError(
         error instanceof CollectionValidationError
           ? error.message
-          : "Couldn't move note.",
+          : t("moveFailed"),
       );
     } finally {
       setOrganizeMutation(null);
@@ -278,7 +280,7 @@ export function NoteItemPage({
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       router.push(returnHref);
     } catch {
-      setDeleteError("Couldn't move note to Trash.");
+      setDeleteError(t("trashFailed"));
     } finally {
       setDeleting(false);
     }
@@ -300,8 +302,8 @@ export function NoteItemPage({
           </div>
 
           <ItemLibraryDetails
-            label="Note details"
-            summary={{ label: "Format", value: note.format === "markdown" ? "Markdown" : "Plain text" }}
+            label={t("details")}
+            summary={{ label: t("format"), value: note.format === "markdown" ? t("markdown") : t("plainText") }}
             collections={itemCollections}
             tags={itemTags}
             createdAt={note.createdAt}
@@ -309,8 +311,8 @@ export function NoteItemPage({
             className={ITEM_DETAILS_POSITION}
             disabled={saving || deleting || organizeBusy}
             editDisabled={editing}
-            editLabel="Edit note"
-            deleteLabel="Move note to Trash"
+            editLabel={t("edit")}
+            deleteLabel={t("moveToTrash")}
             onEdit={beginEdit}
             onOrganize={() => {
               setTagError(null);
@@ -321,7 +323,7 @@ export function NoteItemPage({
             onDelete={() => setDeleteOpen(true)}
             mediaAction={
               <button className={ITEM_DETAILS_CONTROL} type="button" disabled={editing || saving || deleting || organizeBusy} onClick={beginEdit}>
-                <PlusIcon className="size-4" />Add image
+                <PlusIcon className="size-4" />{t("addImage")}
               </button>
             }
           />
@@ -358,10 +360,10 @@ export function NoteItemPage({
 
       <ConfirmDialog
         open={deleteOpen}
-        title="Move this note to Trash?"
-        description={`Move “${itemActionLabel(note)}” to Trash? You can restore it later.`}
-        confirmLabel="Move to Trash"
-        pendingLabel="Moving…"
+        title={t("trashTitle")}
+        description={t("trashDescription", { label: itemActionLabel(note) })}
+        confirmLabel={t("trashConfirm")}
+        pendingLabel={t("trashPending")}
         busy={deleting}
         error={deleteError}
         onConfirm={() => void confirmDelete()}

@@ -3,18 +3,20 @@
 import type { LinkItem } from "@/domain/link";
 import { linkScreenshots } from "@/domain/link-screenshot";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
+import { useTranslations } from "@/i18n/use-translations";
 
-type StripOption = { assetId: string; label: string };
+/** `screenshot` is the screenshot's 1-based number, or null for the page preview. */
+type StripOption = { assetId: string; screenshot: number | null };
 
 /** Thumbnails for a link's page preview (optional) and screenshots, in that order. */
 export function linkStripOptions(link: LinkItem, includePreview: boolean): StripOption[] {
   return [
-    ...(includePreview && link.previewAssetId ? [{ assetId: link.previewAssetId, label: "Page preview" }] : []),
-    ...linkScreenshots(link).map((shot, index) => ({ assetId: shot.assetId, label: `Screenshot ${index + 1}` })),
+    ...(includePreview && link.previewAssetId ? [{ assetId: link.previewAssetId, screenshot: null }] : []),
+    ...linkScreenshots(link).map((shot, index) => ({ assetId: shot.assetId, screenshot: index + 1 })),
   ];
 }
 
-export function LinkScreenshotStrip({ link, selected, onSelect, includePreview = false, label = "Screenshots", className = "" }: {
+export function LinkScreenshotStrip({ link, selected, onSelect, includePreview = false, label, className = "" }: {
   link: LinkItem;
   selected: string | null;
   onSelect: (assetId: string) => void;
@@ -22,16 +24,19 @@ export function LinkScreenshotStrip({ link, selected, onSelect, includePreview =
   label?: string;
   className?: string;
 }) {
+  const t = useTranslations("LinkScreenshotStrip");
   if (!linkScreenshots(link).length) return null;
   const options = linkStripOptions(link, includePreview);
-  return <div role="group" aria-label={label} className={`flex gap-2 overflow-x-auto p-0.5 ${className}`}>
+  return <div role="group" aria-label={label ?? t("screenshots")} className={`flex gap-2 overflow-x-auto p-0.5 ${className}`}>
     {options.map((option) => <StripThumb key={option.assetId} option={option} selected={option.assetId === selected} onSelect={onSelect} />)}
   </div>;
 }
 
 function StripThumb({ option, selected, onSelect }: { option: StripOption; selected: boolean; onSelect: (assetId: string) => void }) {
+  const t = useTranslations("LinkScreenshotStrip");
   const url = useThumbnailObjectUrl(option.assetId);
-  return <button type="button" aria-pressed={selected} aria-label={option.label} onClick={() => onSelect(option.assetId)}
+  const label = option.screenshot === null ? t("pagePreview") : t("screenshot", { number: option.screenshot });
+  return <button type="button" aria-pressed={selected} aria-label={label} onClick={() => onSelect(option.assetId)}
     className={`relative h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-input border bg-bg-surface transition-[border-color,opacity] ${selected ? "border-border-selected ring-1 ring-border-selected" : "border-border-control opacity-70 hover:opacity-100"}`}>
     {/* eslint-disable-next-line @next/next/no-img-element -- local IndexedDB object URL */}
     {url ? <img alt="" src={url} className="size-full object-cover object-top" /> : null}
