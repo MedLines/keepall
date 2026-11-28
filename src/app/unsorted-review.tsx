@@ -20,6 +20,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 import { isItemError, useItemErrorMessage } from "./item-error-message";
 import { srOnly } from "@/i18n/rich-tags";
+import { isolate } from "@/i18n/bidi";
 
 type Props = {
   items: Item[];
@@ -116,25 +117,25 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
   const footer = <div aria-busy={busy}>
     <div className="library-review-controls">
       <div className="library-review-navigation" role="group" aria-label={t("navigation")}>
-        <button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label={t("previousItem")} disabled={busy || neighbor(-1) === null} onClick={() => move(-1)}><ArrowLeftIcon className="size-4 rtl:rotate-180" />{t("back")}</button>
-        <Tooltip content={t("nextItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label={t("nextItem")} disabled={busy || neighbor(1) === null} onClick={() => move(1)}>{t("next")}<ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
+        <button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label={t("previousItem")} disabled={busy || neighbor(-1) === null} onClick={() => move(-1)}><ArrowLeftIcon className="size-4" />{t("back")}</button>
+        <Tooltip content={t("nextItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label={t("nextItem")} disabled={busy || neighbor(1) === null} onClick={() => move(1)}>{t("next")}<ArrowRightIcon className="size-4" /></button></Tooltip>
       </div>
       <div className="library-review-confirm">
         {item ? <button type="button" disabled={busy || !collectionName} className={buttonClassName({ variant: "primary", size: "none", className: "library-review-file min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })}
           onClick={() => {
             if (collectionName) void apply(async () => ({ kind: "file", collectionId: (await createCollection({ name: collectionName })).id }), t("filed"), true);
           }}><CheckIcon className="size-4" strokeWidth={3} />{t("applyChanges")}</button> : null}
-        {done ? <button type="button" disabled={busy} className={buttonClassName({ variant: "primary", size: "none", className: "library-review-file min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={onClose}><ArrowLeftIcon className="size-4 rtl:rotate-180" />{t("backToUnsorted")}</button> : null}
+        {done ? <button type="button" disabled={busy} className={buttonClassName({ variant: "primary", size: "none", className: "library-review-file min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={onClose}><ArrowLeftIcon className="size-4" />{t("backToUnsorted")}</button> : null}
       </div>
       <div className="library-review-actions" role="group" aria-label={t("itemActions")}>
-        <Tooltip content={history.at(-1)?.notice} disabled={!history.length}><button type="button" disabled={busy || history.length === 0} className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} onClick={() => void undo()}><UndoIcon className="size-4 rtl:rotate-180" />{t("undo")}</button></Tooltip>
+        <Tooltip content={history.at(-1)?.notice} disabled={!history.length}><button type="button" disabled={busy || history.length === 0} className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} onClick={() => void undo()}><UndoIcon className="size-4" />{t("undo")}</button></Tooltip>
         {item ? <Tooltip content={t("moveItemToTrash")}><button ref={deleteTrigger} type="button" disabled={busy} className={buttonClassName({ size: "none", className: `library-review-delete min-h-11 gap-2 ps-2 pe-3 text-sm font-medium ${SHELL_DESTRUCTIVE_BTN}` })} onClick={() => { setError(null); setDeleteTarget(item); }}><DeleteIcon className="size-4" />{t("delete")}</button></Tooltip> : null}
       </div>
     </div>
     <p role="status" aria-live="polite" className="sr-only">{notice}</p>
     {error && !deleteTarget ? <p role="alert" className="mt-2 text-sm text-text-danger">{error}</p> : null}
     <ConfirmDialog open={deleteTarget !== null} title={t("trashTitle")}
-      description={t("trashDescription", { title: deleteTarget?.title || t("thisItem") })}
+      description={t("trashDescription", { title: deleteTarget?.title ? isolate(deleteTarget.title) : t("thisItem") })}
       confirmLabel={t("moveToTrash")} pendingLabel={t("moving")} busy={busy} error={error}
       cancelRef={deleteCancel} returnFocusRef={deleteTrigger}
       onOpenChange={open => { if (!open && !inFlight.current) setDeleteTarget(null); }}

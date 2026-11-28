@@ -217,7 +217,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
                     if (checked) onSelect(tag.name); else onRemove?.(tag.id);
                   }}
                 >
-                  <span className="min-w-0 flex-1 truncate">{tag.name}</span>
+                  <span className="min-w-0 flex-1 truncate" dir="auto">{tag.name}</span>
                   <SelectionMark checked={selectedIds.includes(tag.id)} />
                 </Menu.CheckboxItem>
               )) : (
@@ -262,7 +262,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
     <Menu.Trigger render={trigger} />{popup}
   </Menu.Root> : <Menu.SubmenuRoot onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
     <Menu.SubmenuTrigger className={MENU_ITEM}>
-      {isTags ? <HashIcon /> : <CollectionIcon />}{label}<ArrowRightIcon className="ms-auto size-4 rtl:rotate-180" />
+      {isTags ? <HashIcon /> : <CollectionIcon />}{label}<ArrowRightIcon className="ms-auto size-4" />
     </Menu.SubmenuTrigger>{popup}
   </Menu.SubmenuRoot>;
 }

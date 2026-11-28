@@ -32,7 +32,7 @@ export function LibraryListContent({ item, pinned, onOpen, openHref, query = "",
     : item.type === "image" && item.caption.trim() ? noteCardText({ content: item.caption.slice(0, 600), format: item.captionFormat })
     : "";
   const titleText = <span className="library-list-title">
-    <span className="truncate"><SearchHighlight text={title} query={query} /></span>
+    <span className="truncate" dir="auto"><SearchHighlight text={title} query={query} /></span>
   </span>;
   const text = item.type === "document" && item.format !== "pdf"
     ? <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source>{titleText}</ItemViewTransition> : titleText;
@@ -55,7 +55,7 @@ export function LibraryListContent({ item, pinned, onOpen, openHref, query = "",
       </div>
       {galleryCount ? <span className="library-list-image-count">{t("imageCount", { count: galleryCount })}</span> : null}
       {sourceUrl ? <CardSource url={sourceUrl} query={query} showFavicon={false} />
-        : secondary ? <span className="library-list-summary"><SearchHighlight text={secondary} query={query} /></span> : null}
+        : secondary ? <span className="library-list-summary" dir="auto"><SearchHighlight text={secondary} query={query} /></span> : null}
     </div>
   </SearchResult>;
 }

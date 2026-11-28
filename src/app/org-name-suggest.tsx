@@ -206,7 +206,7 @@ export function OrgNameSuggest({
                 {filtered.map((entry) => (
                   <li key={entry.id} role="presentation">
                     <button
-                      className="ui-menu-item block w-full text-left text-sm text-text-primary"
+                      className="ui-menu-item block w-full text-start text-sm text-text-primary"
                       type="button"
                       role="option"
                       aria-selected={entry.name === value}

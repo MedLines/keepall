@@ -30,7 +30,7 @@ export function CaptureTypeMenu({ value, disabled, onChange }: Props) {
                   className="ui-menu-item flex items-center gap-2 text-sm outline-none data-[highlighted]:bg-bg-active data-[disabled]:opacity-50">
                   {type === "link" ? <LinkIcon className="size-4" /> : <NoteIcon className="size-4" />}
                   <span>{t(`saveAsType.${type}`)}</span>
-                  <Menu.RadioItemIndicator className="ml-auto"><SelectionCheckedIcon className="size-4" /></Menu.RadioItemIndicator>
+                  <Menu.RadioItemIndicator className="ms-auto"><SelectionCheckedIcon className="size-4" /></Menu.RadioItemIndicator>
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>

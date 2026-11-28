@@ -316,7 +316,7 @@ export function LibraryShell({
               {(trigger) => contentExpanded ? (
                 <div className={cn(`group ${SHELL_NAV_SURFACE} min-h-10 w-full text-sm ${browseTrash ? SHELL_NAV_ITEM_ACTIVE : `${SHELL_NAV_ITEM_IDLE} focus-within:bg-bg-raised`}`)}>
                   <button type="button" aria-label={t("trash")} aria-current={browseTrash ? "page" : undefined} data-sidebar-anchor="Trash"
-                    className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 px-3 py-2 text-left transition-transform active:scale-98 motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 px-3 py-2 text-start transition-transform active:scale-98 motion-reduce:transition-none motion-reduce:active:scale-100"
                     onClick={() => { onGoTrash?.(); closeOnMobile(); }}>
                     <span data-sidebar-icon className="flex size-4.5 shrink-0 items-center justify-center"><DeleteIcon className="size-4.5" /></span>
                     <span className="min-w-0 flex-1 truncate">{t("trash")}</span>
@@ -372,7 +372,7 @@ export function LibraryShell({
               <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-50 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
               <Dialog.Viewport className="fixed inset-0 z-50 flex overflow-hidden">
                 <Dialog.Popup
-                  className={`${SHELL_ASIDE} ${SHELL_SIDEBAR_EXPANDED} border-r border-border-control shadow-menu outline-none transition-transform duration-300 ease-standard data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full motion-reduce:transition-none`}
+                  className={`${SHELL_ASIDE} ${SHELL_SIDEBAR_EXPANDED} border-e border-border-control shadow-menu outline-none transition-transform duration-300 ease-standard data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full rtl:data-[ending-style]:translate-x-full rtl:data-[starting-style]:translate-x-full motion-reduce:transition-none`}
                   initialFocus={() => document.querySelector<HTMLElement>('#library-sidebar [data-sidebar-anchor="All items"]')}
                   finalFocus={() => {
                     if (mobileOpener.current?.isConnected) return mobileOpener.current;
@@ -402,7 +402,7 @@ export function LibraryShell({
           className="library-sidebar-desktop relative z-50 h-full max-h-full min-h-0 shrink-0 overflow-visible"
         >
           <div
-            className="library-sidebar-panel absolute inset-y-0 left-0 z-10"
+            className="library-sidebar-panel absolute inset-y-0 start-0 z-10"
             data-sidebar-panel
             data-state={expanded ? "open" : "closed"}
           >
@@ -466,7 +466,7 @@ function SidebarBrand({ expanded, mobileSidebarOpen, onClose, onGoHome }: {
         </Link>
       </LogoContextMenu>
       {mobileSidebarOpen ? (
-        <Tooltip content={t("closeSidebar")} describe={false}><button type="button" aria-label={t("closeNavigation")} className="ml-auto flex size-8 shrink-0 items-center justify-center hover:bg-bg-raised" onClick={onClose}>
+        <Tooltip content={t("closeSidebar")} describe={false}><button type="button" aria-label={t("closeNavigation")} className="ms-auto flex size-8 shrink-0 items-center justify-center hover:bg-bg-raised" onClick={onClose}>
           <ShellPanelIcon open />
         </button></Tooltip>
       ) : null}
@@ -483,12 +483,12 @@ function ShellNavLink({ expanded, label, href, icon, count }: {
 }) {
   const sitePath = useSitePath();
   return (
-<Tooltip content={label} disabled={expanded} side="right" describe={false}>
+<Tooltip content={label} disabled={expanded} side="inline-end" describe={false}>
     <Link
       href={sitePath(href)}
       className={cn(`${SHELL_NAV_ITEM} ${SHELL_NAV_ITEM_IDLE} ${
         expanded
-          ? "min-h-10 w-full gap-2.5 px-3 py-2 text-left text-sm"
+          ? "min-h-10 w-full gap-2.5 px-3 py-2 text-start text-sm"
           : "mx-auto size-10 justify-center px-0"
       }`)}
       aria-label={label}
@@ -729,7 +729,7 @@ function SidebarSectionScroll({ activeId, filter, itemCount, children }: {
         if ((event.target as Element).closest('[aria-current="page"]')) revealSelected();
       }}
     >
-      <div className="pr-1">{children}</div>
+      <div className="pe-1">{children}</div>
     </ScrollPanel>
   );
 }
@@ -834,7 +834,7 @@ function CollectionNavRow({
     >
       {(trigger) => (
         <div
-          className={cn(`group ${SHELL_NAV_SURFACE} flex min-w-0 w-full items-center pr-2 text-sm ${
+          className={cn(`group ${SHELL_NAV_SURFACE} flex min-w-0 w-full items-center pe-2 text-sm ${
             active
               ? `${SHELL_NAV_ITEM_ACTIVE} font-medium text-text-primary`
               : `${SHELL_NAV_ITEM_IDLE} text-text-secondary focus-within:bg-bg-raised`
@@ -855,7 +855,7 @@ function CollectionNavRow({
         >
           <button
             type="button"
-            className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 py-2 ps-3 text-left transition-transform active:scale-96 motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 py-2 ps-3 text-start transition-transform active:scale-96 motion-reduce:transition-none motion-reduce:active:scale-100"
             aria-label={collection.name}
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
@@ -869,7 +869,7 @@ function CollectionNavRow({
             >
               {pinned ? <PinIcon className="size-3" fill="currentColor" /> : <span className="size-2 rounded-full bg-collection-marker" />}
             </span>
-            <span className="min-w-0 flex-1 truncate" title={collection.name}>{collection.name}</span>
+            <span className="min-w-0 flex-1 truncate" title={collection.name} dir="auto">{collection.name}</span>
             {count !== undefined ? <NavCount value={count} /> : null}
           </button>
           {trigger}
@@ -915,7 +915,7 @@ function SidebarRowMenu({
   const trigger = (
     <button
       type="button"
-      className="absolute right-0 flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-raised/70 focus-visible:bg-bg-raised/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[popup-open]:bg-bg-raised data-[popup-open]:opacity-100 disabled:cursor-default"
+      className="absolute end-0 flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-raised/70 focus-visible:bg-bg-raised/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[popup-open]:bg-bg-raised data-[popup-open]:opacity-100 disabled:cursor-default"
       aria-label={actionsLabel}
       disabled={mutationBusy}
     >
@@ -930,26 +930,26 @@ function SidebarRowMenu({
       menu={() =>
         <>
           {onTogglePin ? (
-            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={onTogglePin}>
+            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onTogglePin}>
               {pinned ? t("unpin") : t("pinToTop")}
             </Menu.Item>
           ) : null}
           {pinned && onMoveUp ? (
-            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={onMoveUp}>
+            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onMoveUp}>
               {t("moveUp")}
             </Menu.Item>
           ) : null}
           {pinned && onMoveDown ? (
-            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={onMoveDown}>
+            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onMoveDown}>
               {t("moveDown")}
             </Menu.Item>
           ) : null}
           {onRename ? (
-            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={() => openDialog(onRename)}>
+            <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={() => openDialog(onRename)}>
               {t("rename")}
             </Menu.Item>
           ) : null}
-          <Menu.Item disabled={deleteDisabled} className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 text-left hover:bg-bg-danger data-[disabled]:opacity-50" })} onClick={() => openDialog(onDelete)}>
+          <Menu.Item disabled={deleteDisabled} className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 text-start hover:bg-bg-danger data-[disabled]:opacity-50" })} onClick={() => openDialog(onDelete)}>
             <DeleteIcon className="size-4" /><span className="leading-none">{deleteLabel ?? t("delete")}</span>
           </Menu.Item>
         </>
@@ -992,12 +992,12 @@ function ShellNavItem({
   onDrop?: (event: DragEvent<HTMLButtonElement>) => void;
 }) {
   return (
-<Tooltip content={label} disabled={expanded} side="right" describe={false}>
+<Tooltip content={label} disabled={expanded} side="inline-end" describe={false}>
     <button
       type="button"
       className={cn(`${SHELL_NAV_ITEM} ${
         expanded
-          ? icon ? "min-h-10 w-full gap-2.5 px-3 py-2 text-left text-sm" : "min-h-8 w-full gap-2.5 ps-9.5 pe-3 py-1 text-left text-xs"
+          ? icon ? "min-h-10 w-full gap-2.5 px-3 py-2 text-start text-sm" : "min-h-8 w-full gap-2.5 ps-9.5 pe-3 py-1 text-start text-xs"
           : "mx-auto size-10 justify-center px-0"
       } ${active ? SHELL_NAV_ITEM_ACTIVE : SHELL_NAV_ITEM_IDLE} ${
         dropHighlight ? "ring-2 ring-border-focus" : ""
@@ -1016,7 +1016,7 @@ function ShellNavItem({
         <>
           <span className="min-w-0 flex-1 truncate">{label}</span>
           {count !== undefined ? <NavCount value={count} /> : null}
-          {shortcut ? <kbd aria-hidden="true" className="ml-auto shrink-0 pl-2 text-2xs text-text-secondary">{shortcut}</kbd> : null}
+          {shortcut ? <kbd aria-hidden="true" className="ms-auto shrink-0 ps-2 text-2xs text-text-secondary">{shortcut}</kbd> : null}
         </>
       ) : null}
     </button></Tooltip>
@@ -1027,7 +1027,7 @@ function NavCount({ value }: { value: number }) {
   return (
     <span
       aria-hidden
-      className="library-sidebar-count ml-auto shrink-0 pl-2 text-meta tabular-nums text-text-secondary group-hover:opacity-0 group-focus-within:opacity-0"
+      className="library-sidebar-count ms-auto shrink-0 ps-2 text-meta tabular-nums text-text-secondary group-hover:opacity-0 group-focus-within:opacity-0"
     >
       {value}
     </span>

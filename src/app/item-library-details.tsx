@@ -47,10 +47,10 @@ export function ItemLibraryDetails({
   const t = useTranslations("ItemLibraryDetails");
   const metadata = (
     <dl className="grid gap-2 text-xs text-text-primary">
-      <div className="flex items-baseline justify-between gap-4"><dt className="text-text-secondary">{summary.label}</dt><dd className="min-w-0 text-right">{summary.value}</dd></div>
+      <div className="flex items-baseline justify-between gap-4"><dt className="text-text-secondary">{summary.label}</dt><dd className="min-w-0 text-end">{summary.value}</dd></div>
       <DateRow label={t("saved")} value={createdAt} />
       {updatedAt !== undefined && updatedAt !== createdAt ? <DateRow label={t("lastEdit")} value={updatedAt} /> : null}
-      {sourceFileName ? <div className="grid gap-1"><dt className="text-text-secondary">{t("originalFile")}</dt><dd className="break-all">{sourceFileName}</dd></div> : null}
+      {sourceFileName ? <div className="grid gap-1"><dt className="text-text-secondary">{t("originalFile")}</dt><dd className="break-all" dir="auto">{sourceFileName}</dd></div> : null}
     </dl>
   );
 
@@ -63,7 +63,7 @@ export function ItemLibraryDetails({
           <div className="flex flex-col items-start">
             {collections.length ? collections.map((collection) => (
               <Link key={collection.id} href={`/?collection=${encodeURIComponent(collection.id)}`} className={`${ORGANIZATION_LINK} group w-full justify-between font-medium`}>
-                <span className="min-w-0 break-words">{collection.name}</span><ArrowRightIcon className="size-4 shrink-0 text-text-secondary" />
+                <span className="min-w-0 break-words" dir="auto">{collection.name}</span><ArrowRightIcon className="size-4 shrink-0 text-text-secondary" />
               </Link>
             )) : <Link href="/?unsorted=1" className={`${ORGANIZATION_LINK} w-full justify-between font-medium`}>{t("unsorted")}<ArrowRightIcon className="size-4 text-text-secondary" /></Link>}
           </div>

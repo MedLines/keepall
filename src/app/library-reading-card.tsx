@@ -38,7 +38,7 @@ export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen
         {item.type === "document" ? <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source>{preview}</ItemViewTransition> : preview}
       </div>
     </div>
-    {showTitle ? <h2 className="library-card-title library-reading-title">{pinned ? <CardPin /> : null}<span className="truncate"><SearchHighlight text={title} query={query} /></span></h2> : null}
+    {showTitle ? <h2 className="library-card-title library-reading-title">{pinned ? <CardPin /> : null}<span className="truncate" dir="auto"><SearchHighlight text={title} query={query} /></span></h2> : null}
   </>;
   const className = "library-reading-open block min-w-0 w-full text-start";
   return <div className="min-w-0">

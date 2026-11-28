@@ -65,7 +65,7 @@ test("library menus and item pages use the same short labels", async ({ page }, 
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.goto("/?trash=1");
   await page.locator('[data-item-id="trashed"]').getByRole("button", { name: "Delete permanently" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Delete “Component Playground”");
+  await expect(page.getByRole("dialog")).toContainText("Delete “\u2068Component Playground\u2069”"); // isolate() marks around the title
   await expect(page.getByRole("dialog")).not.toContainText("Long article body");
   expect(errors).toEqual([]);
 });

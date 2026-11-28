@@ -258,7 +258,7 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
                   className="h-2 overflow-hidden rounded-full bg-bg-active"
                 >
                   <div
-                    className="h-full origin-left bg-action-primary transition-transform duration-(--motion-quick) ease-standard motion-reduce:transition-none"
+                    className="h-full origin-left rtl:origin-right bg-action-primary transition-transform duration-(--motion-quick) ease-standard motion-reduce:transition-none"
                     style={{ transform: `scaleX(${imageImportProgress.done / imageImportProgress.total})` }}
                   />
                 </div>

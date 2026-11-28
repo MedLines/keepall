@@ -127,10 +127,12 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
         onVolumeChange={event => { setVolume(event.currentTarget.volume); setMuted(event.currentTarget.muted); }} />
       <button type="button" className={styles.playSurface} aria-label={playing ? t("pauseVideo") : t("playVideo")} onClick={() => void togglePlay()}>
         <span className={styles.playOverlay} data-playing={playing}>
+          {/* eslint-disable-next-line rtl/no-physical-direction -- optical centring of the play triangle, which points right in every language. */}
           {playing ? <PauseIcon className="size-6" fill="currentColor" /> : <PlayIcon className="size-6 translate-x-0.5" fill="currentColor" />}
         </span>
       </button>
-    <div ref={controlsRef} className={styles.controls} role="group" aria-label={t("controls")}>
+    {/* Media controls keep their left-to-right timeline in every language (dir="ltr"), as video players do. */}
+    <div ref={controlsRef} className={styles.controls} role="group" aria-label={t("controls")} dir="ltr">
       <div className="flex items-center gap-3">
         <span className="min-w-10 text-xs tabular-nums">{formatTime(currentTime)}</span>
         <input type="range" aria-label={t("seek")} aria-valuetext={t("seekValue", { current: formatTime(currentTime), total: formatTime(duration) })}
@@ -138,7 +140,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
           // eslint-disable-next-line shadcn/no-inline-styles -- Range fill computed from playback position.
           className={`${styles.range} min-w-0 flex-1`} style={rangeStyle(currentTime, duration)}
           onChange={event => seek(Number(event.target.value))} />
-        <span className="min-w-10 text-right text-xs tabular-nums">{formatTime(duration)}</span>
+        <span className="min-w-10 text-end text-xs tabular-nums">{formatTime(duration)}</span>
       </div>
       <div className="mt-2 flex items-center gap-1 sm:gap-2">
         <PlayerControl label={t("rewind")} className={styles.skip} disabled={!hasDuration} onClick={() => seek((videoRef.current?.currentTime ?? 0) - 10)}><RewindIcon /></PlayerControl>

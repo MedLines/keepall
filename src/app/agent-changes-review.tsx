@@ -164,18 +164,18 @@ export function ReviewFooter({ busy, canBack, canNext, onBack, onNext, primary, 
     <div aria-busy={busy}>
       <div className="library-review-controls">
         <div className="library-review-navigation" role="group" aria-label={t("navigation")}>
-          <button type="button" className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-2 pe-3` })} aria-label={t("previousItem")} disabled={busy || !canBack} onClick={onBack}><ArrowLeftIcon className="size-4 rtl:rotate-180" />{t("back")}</button>
-          <Tooltip content={t("nextLeaving")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-3 pe-2` })} aria-label={t("nextItem")} disabled={busy || !canNext} onClick={onNext}>{t("next")}<ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
+          <button type="button" className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-2 pe-3` })} aria-label={t("previousItem")} disabled={busy || !canBack} onClick={onBack}><ArrowLeftIcon className="size-4" />{t("back")}</button>
+          <Tooltip content={t("nextLeaving")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-3 pe-2` })} aria-label={t("nextItem")} disabled={busy || !canNext} onClick={onNext}>{t("next")}<ArrowRightIcon className="size-4" /></button></Tooltip>
         </div>
         <div className="library-review-confirm">
           {primary ? (
             <button type="button" disabled={busy} className={buttonClassName({ variant: "primary", size: "none", className: PRIMARY_BUTTON })} onClick={primary.onClick}>
-              {primary.icon === "check" ? <CheckIcon className="size-4" strokeWidth={3} /> : <ArrowLeftIcon className="size-4 rtl:rotate-180" />}{primary.label}
+              {primary.icon === "check" ? <CheckIcon className="size-4" strokeWidth={3} /> : <ArrowLeftIcon className="size-4" />}{primary.label}
             </button>
           ) : null}
         </div>
         <div className="library-review-actions" role="group" aria-label={t("itemActions")}>
-          <Tooltip content={t("undoLast")} disabled={!canUndo}><button type="button" disabled={busy || !canUndo} className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-2 pe-3` })} onClick={onUndo}><UndoIcon className="size-4 rtl:rotate-180" />{t("undo")}</button></Tooltip>
+          <Tooltip content={t("undoLast")} disabled={!canUndo}><button type="button" disabled={busy || !canUndo} className={buttonClassName({ size: "none", className: `${NAV_BUTTON} ps-2 pe-3` })} onClick={onUndo}><UndoIcon className="size-4" />{t("undo")}</button></Tooltip>
         </div>
       </div>
       <p role="status" aria-live="polite" className="sr-only">{notice}</p>

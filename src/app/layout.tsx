@@ -52,8 +52,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
   return (
-    // LANGUAGE_INIT_SCRIPT sets lang per route: a website page keeps its URL's language (/fr/… is "fr").
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    // LANGUAGE_INIT_SCRIPT sets lang and dir per route: a website page keeps its URL's language (/fr/… is "fr").
+    <html lang="en" dir="ltr" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_INIT_SCRIPT }} />

@@ -70,7 +70,7 @@ export function PendingFileThumbnail({ item }: { item: Item }) {
   if (item.type === "video") return <video src={file.url} muted preload="metadata" className="media-squircle-inset size-full object-cover" aria-hidden="true" />;
   if (item.type === "document" && isText) {
     return (
-      <span className="library-reading-inset media-squircle-inset flex size-full flex-col text-left">
+      <span className="library-reading-inset media-squircle-inset flex size-full flex-col text-start">
         <span aria-hidden="true" className="block h-8 shrink-0" />
         <LibraryTextPreview text={file.text ?? ""} markdown={item.format === "markdown"} />
         <ItemTypeBadge item={item} />

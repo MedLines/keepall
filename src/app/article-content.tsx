@@ -29,7 +29,7 @@ export function ArticleContent({ article }: { article: SavedArticle }) {
     if (!article.content) return;
     try { return parseArticleContent(article.content); } catch { return; }
   }, [article.content]);
-  return <article aria-label={t("articleText")} className="article-content">
+  return <article aria-label={t("articleText")} className="article-content" dir="auto">
     {content ? content.map(renderNode) : article.text.split(/\n\s*\n/).filter(part => part.trim()).map((part, index) => <p key={index} className="whitespace-pre-wrap">{part}</p>)}
   </article>;
 }

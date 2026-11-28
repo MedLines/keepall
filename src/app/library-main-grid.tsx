@@ -11,6 +11,7 @@ import { ItemPreviewSourceContext, transitionItemPreview } from "./item-view-tra
 import { shortcutLabel } from "@/domain/keyboard-shortcuts";
 import { useAppShortcuts } from "./use-app-shortcuts";
 import { useTranslations } from "@/i18n/use-translations";
+import { inlineArrowStep } from "@/lib/reading-direction";
 
 export type LibraryPreviewHandle = { openPreview: (itemId?: string, animate?: boolean) => void };
 
@@ -34,7 +35,6 @@ type Props = {
   onPreviewOpenChange?: (open: boolean) => void;
 };
 
-const arrowStep: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
 
 /** Both views window large libraries; keyboard order follows the filtered results. */
 export function LibraryMainGrid({
@@ -45,7 +45,7 @@ export function LibraryMainGrid({
   const browseRef = useRef<HTMLDivElement>(null);
   const [listColumnTotal, setListColumnTotal] = useState(1);
   const columns = layout === "list" ? listColumns === "auto" ? listColumnTotal : Number(listColumns) : 1;
-  const arrowSteps: Record<string, number> = { ...arrowStep, ArrowUp: -columns, ArrowDown: columns };
+  const verticalSteps: Record<string, number> = { ArrowUp: -columns, ArrowDown: columns };
   useLayoutEffect(() => {
     const node = browseRef.current;
     if (!node || layout !== "list") return;
@@ -169,7 +169,8 @@ export function LibraryMainGrid({
       if (!id || keyboardDisabled || event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
       const index = visibleItems.findIndex(item => item.id === id);
       if (index < 0) return;
-      const step = arrowSteps[event.key];
+      // Left and Right follow the layout: the next card sits to the left in a right-to-left library.
+      const step = verticalSteps[event.key] ?? inlineArrowStep(event.key, node);
       if (step) {
         event.preventDefault();
         const nextIndex = Math.max(0, Math.min(visibleItems.length - 1, index + step));

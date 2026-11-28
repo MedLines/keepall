@@ -78,10 +78,21 @@ export function pseudoMessage(message: string): string {
   return `⟦${pseudoText(message)}⟧`;
 }
 
+const RLM = "\u200F";
+
+/**
+ * One message in the right-to-left pseudo-locale (ar-XB): readable English between right-to-left marks
+ * and ⟦brackets⟧, so the brackets sit at the message's right-to-left start and end. Text without them
+ * never reached the catalogue; the layout around it is what ar-XB tests.
+ */
+export function pseudoRtlMessage(message: string): string {
+  return `${RLM}⟦${message}⟧${RLM}`;
+}
+
 type Catalogue = { readonly [key: string]: string | Catalogue };
 
-/** The pseudo-locale catalogue: the English one with every message run through pseudoMessage. */
-export function pseudoCatalogue<T extends Catalogue>(messages: T): T {
+/** A pseudo-locale catalogue: the English one with every message run through `transform` (pseudoMessage by default). */
+export function pseudoCatalogue<T extends Catalogue>(messages: T, transform: (message: string) => string = pseudoMessage): T {
   return Object.fromEntries(Object.entries(messages).map(([key, value]) =>
-    [key, typeof value === "string" ? pseudoMessage(value) : pseudoCatalogue(value)])) as T;
+    [key, typeof value === "string" ? transform(value) : pseudoCatalogue(value, transform)])) as T;
 }

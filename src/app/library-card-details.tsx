@@ -53,7 +53,7 @@ export function CardNote({ content, format, title, openHref, onOpen, readOnly = 
   const text = noteCardText({ content: content.slice(0, 600), format });
   const body = <><span role="img" aria-label={format === "markdown" ? t("markdownNote") : t("note")} className="library-card-icon-slot">
     {format === "markdown" ? <DocumentIcon format="markdown" className="item-type-icon--markdown size-4" /> : <NoteIcon className="item-type-icon--note size-4" />}
-  </span>{iconOnly ? null : <span className="truncate"><SearchHighlight text={text} query={query} /></span>}</>;
+  </span>{iconOnly ? null : <span className="truncate" dir="auto"><SearchHighlight text={text} query={query} /></span>}</>;
   const className = `${iconOnly ? "library-attached-note-icon" : "library-attached-note"} library-card-hit-area`;
   const trigger = readOnly ? <div className={className} tabIndex={iconOnly ? 0 : undefined} aria-label={t("notesFor", { title })}>{body}</div> : openHref ? <Link href={openHref} prefetch={false} aria-label={t("openNotesFor", { title })} className={className}>{body}</Link>
     : <button type="button" onClick={onOpen} aria-label={t("openNotesFor", { title })} className={className}>{body}</button>;
@@ -67,6 +67,6 @@ function NoteExcerptTooltip({ trigger, text, format }: { trigger: ReactElement; 
   const excerpt = normalized.length > 240 ? `${normalized.slice(0, cutoff > 180 ? cutoff : 240).trimEnd()}…` : normalized;
   return <Tooltip content={<>
     <p className="mb-2 text-xs font-medium text-text-secondary">{format === "markdown" ? t("markdownNote") : t("note")}</p>
-    <p className="library-note-excerpt" data-truncated={normalized.length > 200 || undefined}>{excerpt}</p>
+    <p className="library-note-excerpt" data-truncated={normalized.length > 200 || undefined} dir="auto">{excerpt}</p>
   </>} delay={100} closeDelay={100} side="top" align="end" collisionPadding={12} layerClassName="z-[90]" unstyled className="library-note-tooltip ui-popover w-72 max-w-[calc(100vw-2rem)] p-3">{trigger}</Tooltip>;
 }

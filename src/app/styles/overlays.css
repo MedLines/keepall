@@ -47,6 +47,8 @@
     border-radius: 8px;
   }
   ::-webkit-scrollbar-thumb:vertical { border-left-width: 1px; border-right-width: 5px; }
+  /* A right-to-left scroller puts its scrollbar on the left, so the thumb keeps its gap on the content side. */
+  :dir(rtl)::-webkit-scrollbar-thumb:vertical { border-left-width: 5px; border-right-width: 1px; }
   ::-webkit-scrollbar-thumb:horizontal { border-top-width: 1px; border-bottom-width: 5px; }
   ::-webkit-scrollbar-thumb:hover { background-color: var(--color-bg-scrollbar-thumb-hover); }
   ::-webkit-scrollbar-thumb:active { background-color: var(--color-bg-scrollbar-thumb-active); }

@@ -130,13 +130,13 @@ export function LibraryTopBar({
           </Tooltip>
           <div className="relative min-w-35 flex-1 sm:max-w-62.5">
             <label className="sr-only" htmlFor="library-search">{t("search")}</label>
-            <span role="status" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-text-secondary">
+            <span role="status" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-text-secondary">
               <SearchIcon className={`size-4 transition-[visibility] duration-0 ${searchPending ? "invisible delay-200" : "visible"}`} />
               <span aria-hidden="true" className={`absolute inset-0 size-4 rounded-full border-2 border-current border-t-transparent transition-[visibility] duration-0 ${searchPending ? "visible delay-200 animate-spin motion-reduce:animate-none" : "invisible"}`} />
               <span className="sr-only">{searchPending ? t("searching") : ""}</span>
             </span>
             <input
-              className="ui-field h-10 w-full pl-10 pr-11 text-sm"
+              className="ui-field h-10 w-full ps-10 pe-11 text-sm"
               aria-keyshortcuts={shortcuts.search.replace(/Key|Digit/g, "").replace("Slash", "/")}
               id="library-search"
               type="search"
@@ -145,9 +145,9 @@ export function LibraryTopBar({
               value={searchQuery}
               onChange={(event) => onSearchChange(event.target.value)}
             />
-            {!searchQuery ? <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 max-w-[40%] -translate-y-1/2 truncate text-2xs text-text-secondary">{shortcutLabel(shortcuts.search)}</kbd> : null}
+            {!searchQuery ? <kbd aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 max-w-[40%] -translate-y-1/2 truncate text-2xs text-text-secondary">{shortcutLabel(shortcuts.search)}</kbd> : null}
             {searchQuery ? <button type="button" aria-label={t("clearSearch")}
-              className="control-shape-none group absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-none text-text-secondary focus-visible:outline-1 focus-visible:-outline-offset-4 focus-visible:outline-border-focus"
+              className="control-shape-none group absolute end-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-none text-text-secondary focus-visible:outline-1 focus-visible:-outline-offset-4 focus-visible:outline-border-focus"
               onClick={() => clearWithSearchFocus(() => onSearchChange(""))}>
               <span className="flex size-7 items-center justify-center rounded-full group-hover:bg-bg-raised group-hover:text-text-primary"><CloseIcon className="size-4" /></span>
             </button> : null}

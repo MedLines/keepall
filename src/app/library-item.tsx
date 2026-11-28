@@ -484,7 +484,7 @@ export function LibraryItem({
         className={
           isList
             ? "library-list-row group relative flex items-start gap-3"
-            : `library-card group relative flex flex-col rounded-card pt-2 pr-2 pl-2 ${hasGridFooter ? "pb-0.5" : "pb-2"}`
+            : `library-card group relative flex flex-col rounded-card pt-2 pe-2 ps-2 ${hasGridFooter ? "pb-0.5" : "pb-2"}`
         }
       >
       {trigger}
@@ -564,7 +564,7 @@ export function LibraryItem({
             pinned={pinVisible && pinned}
           />
         ) : (
-          <div className={isList ? "min-w-0 flex-1 text-left" : undefined}>
+          <div className={isList ? "min-w-0 flex-1 text-start" : undefined}>
             {isList && !pendingDelete ? (
               <LibraryListContent query={searchQuery} searchExcerpt={searchExcerpt} tagNames={tagNames.map(tag => tag.name)} item={item} pinned={pinVisible && pinned} onOpen={onOpenInspect} openHref={trashActions ? undefined : openHref} />
             ) : <p className="text-sm font-medium">{title}</p>}

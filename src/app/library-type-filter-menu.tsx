@@ -111,7 +111,7 @@ export function LibraryTypeFilterMenu({
                     {options.map(option => <Select.Item key={option.value} value={option.value} label={option.label} className={menuItemClassName({ className: "shell-select-option" })}>
                       {option.icon}
                       <Select.ItemText className="flex-1 whitespace-nowrap">{option.label}</Select.ItemText>
-                      {option.count !== undefined ? <span className="pl-2 text-xs tabular-nums text-text-secondary">{option.count}</span> : null}
+                      {option.count !== undefined ? <span className="ps-2 text-xs tabular-nums text-text-secondary">{option.count}</span> : null}
                       <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center"><Select.ItemIndicator><CheckIcon className="size-4" /></Select.ItemIndicator></span>
                     </Select.Item>)}
                   </MenuHoverList>

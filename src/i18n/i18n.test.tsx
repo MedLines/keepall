@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageSetting } from "@/app/language-setting";
 import { useSitePath } from "@/app/use-site-path";
 import { ThemeControl } from "@/app/theme-control";
-import { formatLocaleFor, matchBrowserLanguage } from "./locales";
+import { formatLocaleFor, languageDirection, matchBrowserLanguage } from "./locales";
 import { LANGUAGE_INIT_SCRIPT, LANGUAGE_STORAGE_KEY, setLanguagePreference, syncDocumentLanguage } from "./locale-preference";
 import { en } from "./messages/en";
 import { fr } from "./messages/fr";
 import { getTranslations } from "./server";
-import { pseudoCatalogue, pseudoMessage } from "./pseudo";
+import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
 
 const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
@@ -25,6 +25,7 @@ function stubBrowserLanguages(languages: string[]) {
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.lang = "en";
+  document.documentElement.dir = "ltr";
 });
 
 afterEach(() => {
@@ -61,7 +62,29 @@ describe("pseudo-locale", () => {
   });
 });
 
+describe("right-to-left pseudo-locale", () => {
+  it("keeps English readable between right-to-left marks and brackets", () => {
+    expect(pseudoRtlMessage("Save {name}")).toBe("\u200F⟦Save {name}⟧\u200F");
+  });
+
+  it("still formats as ICU, plurals included", () => {
+    const messages = pseudoCatalogue({ Library: { count: "{count, plural, one {# item} other {# items}}" } }, pseudoRtlMessage);
+    const t = createTranslator({ locale: "ar-XB", messages, namespace: "Library" });
+    expect(t("count", { count: 1 })).toContain("⟦");
+    expect(t("count", { count: 3 })).toMatch(/^\u200F⟦.+ items⟧\u200F$/);
+  });
+});
+
 describe("locales", () => {
+  it("lays Arabic, Hebrew, Persian, Urdu and ar-XB out right to left", () => {
+    for (const language of ["ar", "ar-EG", "he", "fa", "ur", "ar-XB"]) expect(languageDirection(language)).toBe("rtl");
+    for (const language of ["en", "fr", "en-XA", "de-DE", "ja"]) expect(languageDirection(language)).toBe("ltr");
+  });
+
+  it("never matches the browser's languages to the right-to-left pseudo-locale", () => {
+    expect(matchBrowserLanguage(["ar-XB", "ar"])).toBe("en");
+  });
+
   it("matches the browser's languages by base language, never to the pseudo-locale", () => {
     expect(matchBrowserLanguage(["fr-FR", "en-GB"])).toBe("fr");
     expect(matchBrowserLanguage(["de-DE", "en-GB"])).toBe("en");
@@ -81,6 +104,14 @@ describe("language init script", () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, "en-XA");
     window.eval(LANGUAGE_INIT_SCRIPT);
     expect(document.documentElement.lang).toBe("en-XA");
+    expect(document.documentElement.dir).toBe("ltr");
+  });
+
+  it("sets dir for a right-to-left saved language", () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar-XB");
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe("ar-XB");
+    expect(document.documentElement.dir).toBe("rtl");
   });
 
   it("ignores an unknown saved value and agrees with matchBrowserLanguage", () => {
@@ -101,17 +132,20 @@ describe("language init script", () => {
   });
 
   it.each([
-    ["/fr/help/notes", "en", "fr"],
-    ["/fr/about", "en-XA", "fr"],
-    ["/about", "fr", "en"],
-    ["/blog/project-research", "fr", "en"],
-    ["/fr/settings", "en-XA", "en-XA"],
-    ["/settings", "fr", "fr"],
-  ])("on %s with %s saved, sets %s", (pathname, saved, expected) => {
+    ["/fr/help/notes", "en", "fr", "ltr"],
+    ["/fr/about", "en-XA", "fr", "ltr"],
+    ["/about", "fr", "en", "ltr"],
+    ["/about", "ar-XB", "en", "ltr"],
+    ["/blog/project-research", "fr", "en", "ltr"],
+    ["/fr/settings", "en-XA", "en-XA", "ltr"],
+    ["/settings", "fr", "fr", "ltr"],
+    ["/settings", "ar-XB", "ar-XB", "rtl"],
+  ])("on %s with %s saved, sets %s (%s)", (pathname, saved, expected, dir) => {
     visit(pathname);
     localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);
     window.eval(LANGUAGE_INIT_SCRIPT);
     expect(document.documentElement.lang).toBe(expected);
+    expect(document.documentElement.dir).toBe(dir);
   });
 
   it("survives blocked storage", () => {
@@ -156,6 +190,11 @@ describe("useTranslations", () => {
     act(() => setLanguagePreference("en-XA"));
     expect(document.documentElement.lang).toBe("en-XA");
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("en-XA");
+    act(() => setLanguagePreference("ar-XB"));
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(screen.getByText(pseudoRtlMessage("Switch to dark theme"))).toBeInTheDocument();
+    act(() => setLanguagePreference("en-XA"));
+    expect(document.documentElement.dir).toBe("ltr");
     expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toHaveAttribute("data-locale", "en-GB");
   });
 });
@@ -173,21 +212,23 @@ describe("website pages", () => {
     expect(screen.getByText(fr.ThemeControl.switchToDark)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "help" })).toHaveAttribute("href", "/fr/help/notes#write");
     expect(document.documentElement.lang).toBe("fr");
-    act(() => setLanguagePreference("en-XA"));
+    act(() => setLanguagePreference("ar-XB"));
     expect(document.documentElement.lang).toBe("fr");
+    expect(document.documentElement.dir).toBe("ltr");
     expect(screen.getByText(fr.ThemeControl.switchToDark)).toBeInTheDocument();
   });
 
   it("hand <html lang> back to the saved language when the app opens", () => {
     visit("/fr/about");
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en-XA");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar-XB");
     document.documentElement.lang = "fr";
     const { rerender } = render(<Probe />);
     visit("/");
     rerender(<Probe />);
     act(() => syncDocumentLanguage("/"));
-    expect(document.documentElement.lang).toBe("en-XA");
-    expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("ar-XB");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(screen.getByText(pseudoRtlMessage("Switch to dark theme"))).toBeInTheDocument();
   });
 
   it("are linked in the app's language from the app", () => {

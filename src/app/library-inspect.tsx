@@ -32,6 +32,7 @@ import {
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemTitles } from "./use-item-titles";
+import { inlineArrowStep } from "@/lib/reading-direction";
 
 type Props = {
   item: Item | null;
@@ -188,11 +189,12 @@ export function LibraryInspect({
         !editing &&
         !pendingDelete
       ) {
-        if (event.key === "ArrowLeft" && imageSlide > 0) {
+        const step = inlineArrowStep(event.key);
+        if (step === -1 && imageSlide > 0) {
           event.preventDefault();
           onSlideChangeRef.current(imageSlide - 1);
         }
-        if (event.key === "ArrowRight" && imageSlide < imageSlideCount - 1) {
+        if (step === 1 && imageSlide < imageSlideCount - 1) {
           event.preventDefault();
           onSlideChangeRef.current(imageSlide + 1);
         }
@@ -296,7 +298,7 @@ export function LibraryInspect({
               ) : null}
               <button
                 type="button"
-                className={`${BTN} absolute right-3 top-3 bg-bg-surface/95 backdrop-blur-sm`}
+                className={`${BTN} absolute end-3 top-3 bg-bg-surface/95 backdrop-blur-sm`}
                 onClick={onClose}
               >
                 {t("close")}

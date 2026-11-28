@@ -4,6 +4,7 @@ import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import { uiMotion } from "@/components/ui/motion-tokens";
 import { useLayoutEffect, useRef } from "react";
 import { useTranslations } from "@/i18n/use-translations";
+import { isRightToLeft } from "@/lib/reading-direction";
 import {
   SIDEBAR_WIDTH_KEY as WIDTH_KEY,
   SIDEBAR_DEFAULT_WIDTH as DEFAULT_WIDTH,
@@ -50,7 +51,7 @@ export function SidebarResizeHandle({ expanded, onExpandedChange }: {
     let frame = 0;
     let animation: ReturnType<typeof animate> | null = null;
     let targetWidth = DEFAULT_WIDTH;
-    let drag: { pointerId: number; startX: number; startWidth: number; savedWidth: number; wasExpanded: boolean; moved: boolean; nextWidth: number } | null = null;
+    let drag: { pointerId: number; startX: number; grow: 1 | -1; startWidth: number; savedWidth: number; wasExpanded: boolean; moved: boolean; nextWidth: number } | null = null;
 
     try {
       const stored = Number(localStorage.getItem(WIDTH_KEY));
@@ -164,7 +165,9 @@ export function SidebarResizeHandle({ expanded, onExpandedChange }: {
       const startWidth = displayedWidth.get();
       // Hold card widths through dragging and the final collapse transition.
       freezeLibrary();
-      drag = { pointerId: event.pointerId, startX: event.clientX, startWidth, savedWidth: widthRef.current, wasExpanded: expandedRef.current, moved: false, nextWidth: startWidth };
+      // clientX counts from the left; the sidebar grows toward the left when it sits on the right.
+      const grow: 1 | -1 = isRightToLeft(handle) ? -1 : 1;
+      drag = { pointerId: event.pointerId, startX: event.clientX, grow, startWidth, savedWidth: widthRef.current, wasExpanded: expandedRef.current, moved: false, nextWidth: startWidth };
       handle.focus({ preventScroll: true });
       handle.setPointerCapture(event.pointerId);
       sidebar.dataset.resizing = "";
@@ -173,7 +176,7 @@ export function SidebarResizeHandle({ expanded, onExpandedChange }: {
 
     function pointerMove(event: PointerEvent) {
       if (!drag || event.pointerId !== drag.pointerId) return;
-      const delta = event.clientX - drag.startX;
+      const delta = (event.clientX - drag.startX) * drag.grow;
       if (!drag.moved && Math.abs(delta) < DRAG_SLOP) return;
       drag.moved = true;
       drag.nextWidth = drag.startWidth + delta;
@@ -185,7 +188,7 @@ export function SidebarResizeHandle({ expanded, onExpandedChange }: {
 
     function pointerUp(event: PointerEvent) {
       if (!drag || event.pointerId !== drag.pointerId) return;
-      const delta = event.clientX - drag.startX;
+      const delta = (event.clientX - drag.startX) * drag.grow;
       drag.moved ||= Math.abs(delta) >= DRAG_SLOP;
       drag.nextWidth = drag.startWidth + delta;
       finish();
@@ -197,7 +200,9 @@ export function SidebarResizeHandle({ expanded, onExpandedChange }: {
       if (drag) return;
       const width = Math.min(widthRef.current, maximumWidth());
       let next: number;
-      switch (event.key) {
+      // Left narrows and Right widens a sidebar on the left; on the right (right to left) they swap.
+      const key = isRightToLeft(handle) ? { ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" }[event.key] ?? event.key : event.key;
+      switch (key) {
         case "ArrowLeft": next = expandedRef.current && width > MIN_WIDTH ? Math.max(MIN_WIDTH, width - 16) : RAIL_WIDTH; break;
         case "ArrowRight": next = expandedRef.current ? width + 16 : width; break;
         case "Home": next = RAIL_WIDTH; break;

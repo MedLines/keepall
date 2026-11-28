@@ -240,7 +240,7 @@ function PrototypeNotes() {
       ].map(({ heading, entries }) => (
         <div key={heading} className="grid gap-2">
           <h3 className="text-sm font-medium text-text-primary">{heading}</h3>
-          <ul className="grid list-disc gap-1 pl-5 text-sm text-text-secondary">
+          <ul className="grid list-disc gap-1 ps-5 text-sm text-text-secondary">
             {entries.map((entry) => (
               <li key={entry}>{entry}</li>
             ))}

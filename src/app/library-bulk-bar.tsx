@@ -172,36 +172,36 @@ export function LibraryBulkToolbar({
             >
               <div className="ui-scrollbar flex min-h-0 flex-col overflow-y-auto overscroll-contain">
               {!allVisibleSelected ? (
-                <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={onSelectAllVisible}>
+                <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onSelectAllVisible}>
                   {t("selectAll")}
                 </Menu.Item>
               ) : null}
-              <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={() => runWithoutTriggerRestore(() => {
+              <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={() => runWithoutTriggerRestore(() => {
                 focusSearchAfterClose.current = true;
                 onClearSelection();
               })}>
                 {t("deselectAll")}
               </Menu.Item>
-              {hiddenCount > 0 ? <Menu.Item className={menuItemClassName({ layout: "none", className: "text-left" })} onClick={() => runWithoutTriggerRestore(() => {
+              {hiddenCount > 0 ? <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={() => runWithoutTriggerRestore(() => {
                 focusSearchAfterClose.current = true;
                 onClearHidden?.();
               })}>
                 {t("clearHiddenSelection")}
               </Menu.Item> : null}
               {onOpenPanel && !onDeletePermanently && !onDelete ? (
-                <Menu.Item className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-left" })} onClick={() => runWithoutTriggerRestore(() => onOpenPanel("organize"))}>
+                <Menu.Item className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-start" })} onClick={() => runWithoutTriggerRestore(() => onOpenPanel("organize"))}>
                   <LayersIcon className="size-4" />{t("organize")}
                 </Menu.Item>
               ) : null}
               {onExport ? (
-                <Menu.Item className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-left" })} onClick={() => runWithoutTriggerRestore(onExport)}>
+                <Menu.Item className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-start" })} onClick={() => runWithoutTriggerRestore(onExport)}>
                   <DownloadIcon className="size-4" />{t("exportSelected")}
                 </Menu.Item>
               ) : null}
-              {onRestoreSelected && count > 0 ? <Menu.Item disabled={busy} className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-left" })} onClick={() => runWithoutTriggerRestore(onRestoreSelected)}>
+              {onRestoreSelected && count > 0 ? <Menu.Item disabled={busy} className={menuItemClassName({ layout: "none", className: "items-center gap-2 text-start" })} onClick={() => runWithoutTriggerRestore(onRestoreSelected)}>
                 <ArrowRightIcon className="size-4" />{t("restoreSelected")}
               </Menu.Item> : null}
-              <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 text-left" })} onClick={() => runWithoutTriggerRestore(destructiveAction)}>
+              <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 text-start" })} onClick={() => runWithoutTriggerRestore(destructiveAction)}>
                 <DeleteIcon className="size-4" />{destructiveLabel}
               </Menu.Item>
               </div>
@@ -210,8 +210,8 @@ export function LibraryBulkToolbar({
         </Menu.Portal>
       </Menu.Root> : null}
       {compact && hiddenCount > 0 ? <span className="shrink-0 text-xs tabular-nums text-text-secondary">{t("hidden", { count: hiddenCount })}</span> : null}
-      <div ref={actionsRef} inert={compact} aria-hidden={compact} className={`inline-flex w-max items-center gap-1.5 ${compact ? "pointer-events-none invisible absolute right-0 top-0" : ""}`}>
-        <span className="mr-1 shrink-0 text-xs tabular-nums text-text-secondary">{hiddenCount > 0 ? t("selectedHidden", { count, hidden: hiddenCount }) : t("selected", { count })}</span>
+      <div ref={actionsRef} inert={compact} aria-hidden={compact} className={`inline-flex w-max items-center gap-1.5 ${compact ? "pointer-events-none invisible absolute end-0 top-0" : ""}`}>
+        <span className="me-1 shrink-0 text-xs tabular-nums text-text-secondary">{hiddenCount > 0 ? t("selectedHidden", { count, hidden: hiddenCount }) : t("selected", { count })}</span>
         {!allVisibleSelected ? (
           <button className={BULK_BTN} disabled={busy} type="button" onClick={onSelectAllVisible}>
             {t("selectAll")}

@@ -1,0 +1,25 @@
+/*
+ * Arabic script. Inter has no Arabic glyphs, so --font-sans names "Keepall Arabic" right after it: a
+ * system Arabic face (SF Arabic or Geeza Pro on Apple systems, Segoe UI on Windows, Noto on Android
+ * and Linux), limited by unicode-range to Arabic code points so every other character renders exactly
+ * as before. A device with none of them falls through to the rest of the stack.
+ */
+@font-face {
+  font-family: "Keepall Arabic";
+  font-style: normal;
+  font-weight: 100 500;
+  src: local("SF Arabic"), local("SFArabic-Regular"), local("Geeza Pro Regular"), local("GeezaPro"),
+    local("Segoe UI"), local("SegoeUI"), local("Noto Sans Arabic"), local("NotoSansArabic-Regular"),
+    local("Noto Sans Arabic UI"), local("Noto Naskh Arabic"), local("Tahoma");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Keepall Arabic";
+  font-style: normal;
+  font-weight: 600 900;
+  src: local("SF Arabic Bold"), local("SFArabic-Bold"), local("Geeza Pro Bold"), local("GeezaPro-Bold"),
+    local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Noto Sans Arabic Bold"), local("NotoSansArabic-Bold"),
+    local("Noto Sans Arabic UI Bold"), local("Noto Naskh Arabic Bold"), local("Tahoma Bold");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D;
+}

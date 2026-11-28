@@ -16,7 +16,7 @@ export function LibraryDocumentCard({ item, query, pinned, openHref, onOpen }: {
   const preview = useDocumentPreview(item);
   const title = titles.listTitle(item);
   if (item.format === "pdf") {
-    const titleContent = <><span className="truncate"><SearchHighlight text={title} query={query} /></span></>;
+    const titleContent = <><span className="truncate" dir="auto"><SearchHighlight text={title} query={query} /></span></>;
     const titleClassName = "library-card-title-action library-card-hit-area";
     const fileTitle = item.sourceFileName.replace(/\.pdf$/i, "").trim();
     const showFileName = ![item.sourceFileName.trim(), fileTitle].some(value => value.toLocaleLowerCase() === title.trim().toLocaleLowerCase());
@@ -26,7 +26,7 @@ export function LibraryDocumentCard({ item, query, pinned, openHref, onOpen }: {
         {item.deletedAt !== undefined ? <span className={titleClassName}>{titleContent}</span> : openHref ? <ItemOpenLink href={openHref} className={titleClassName}>{titleContent}</ItemOpenLink>
           : <button type="button" onClick={onOpen} className={titleClassName}>{titleContent}</button>}
       </h2>
-      {showFileName ? <p className="library-card-file" title={item.sourceFileName}><SearchHighlight text={item.sourceFileName} query={query} /></p> : null}
+      {showFileName ? <p className="library-card-file" title={item.sourceFileName} dir="auto"><SearchHighlight text={item.sourceFileName} query={query} /></p> : null}
       <CardNote content={item.noteContent} format={item.noteFormat} title={title} query={query} openHref={openHref} onOpen={onOpen} readOnly={item.deletedAt !== undefined} />
     </div>;
   }

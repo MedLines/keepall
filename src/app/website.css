@@ -1,6 +1,6 @@
 .kw-article { max-width: 760px; margin-inline: auto; padding-block: 64px 80px; }
 .kw-body section > h2 { font-size: 26px; line-height: 1.35; }
-.kw-body section > :is(ul, ol) { display: grid; gap: 12px; margin-top: 20px; padding-left: 24px; color: var(--ka-text); font-size: 15px; line-height: 1.8; }
+.kw-body section > :is(ul, ol) { display: grid; gap: 12px; margin-top: 20px; padding-inline-start: 24px; color: var(--ka-text); font-size: 15px; line-height: 1.8; }
 .kw-body section > ul { list-style: disc; }
 .kw-body section > ol { list-style: decimal; }
 .kw-body a:not(.ka-button) { text-decoration: underline; text-decoration-color: var(--ka-edge); text-underline-offset: 4px; }

@@ -1,5 +1,5 @@
 import { SITE_LANGUAGE_PREFIXES, WEBSITE_ROUTES, siteLanguageOf } from "@/app/website-routes";
-import { AVAILABLE_LANGUAGES, DEFAULT_LANGUAGE, isLanguage, matchBrowserLanguage, type Language } from "./locales";
+import { AVAILABLE_LANGUAGES, DEFAULT_LANGUAGE, RTL_LANGUAGES, isLanguage, languageDirection, matchBrowserLanguage, type Language } from "./locales";
 
 export const LANGUAGE_STORAGE_KEY = "keepall-language-v1";
 const LANGUAGE_CHANGED_EVENT = "keepall-language-changed";
@@ -20,8 +20,14 @@ function readSavedLanguage(): Language {
   return matchBrowserLanguage(readBrowserLanguages());
 }
 
+/** Sets <html lang> and the <html dir> that goes with it. */
+function applyDocumentLanguage(language: Language): void {
+  document.documentElement.lang = language;
+  document.documentElement.dir = languageDirection(language);
+}
+
 /**
- * <html lang> holds the language of the current route: a website page's own language (from its URL),
+ * <html lang> (and dir) holds the language of the current route: a website page's own language (from its URL),
  * otherwise the saved interface language. The init script sets it before the first paint, and
  * DocumentLanguageSync (./site-language.tsx) after each client-side navigation.
  */
@@ -29,11 +35,11 @@ export function documentLanguageFor(pathname: string): Language {
   return siteLanguageOf(pathname) ?? readSavedLanguage();
 }
 
-/** Applies documentLanguageFor to <html lang> and, when it changes, tells useLanguage subscribers. */
+/** Applies documentLanguageFor to <html lang> and dir and, when it changes, tells useLanguage subscribers. */
 export function syncDocumentLanguage(pathname: string = location.pathname): void {
   const language = documentLanguageFor(pathname);
   if (document.documentElement.lang === language) return;
-  document.documentElement.lang = language;
+  applyDocumentLanguage(language);
   window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
 }
 
@@ -48,11 +54,11 @@ export function getServerLanguageSnapshot(): Language {
 }
 
 export function subscribeToLanguage(onChange: () => void): () => void {
-  // Also restores the attribute after a development Strict Mode remount.
-  document.documentElement.lang = documentLanguageFor(location.pathname);
+  // Also restores the attributes after a development Strict Mode remount.
+  applyDocumentLanguage(documentLanguageFor(location.pathname));
   function onStorage(event: StorageEvent) {
     if (event.key !== null && event.key !== LANGUAGE_STORAGE_KEY) return;
-    document.documentElement.lang = documentLanguageFor(location.pathname);
+    applyDocumentLanguage(documentLanguageFor(location.pathname));
     onChange();
   }
   window.addEventListener("storage", onStorage);
@@ -65,7 +71,7 @@ export function subscribeToLanguage(onChange: () => void): () => void {
 
 export function setLanguagePreference(language: Language): void {
   // A website page keeps its own language; the preference applies to app routes.
-  document.documentElement.lang = siteLanguageOf(location.pathname) ?? language;
+  applyDocumentLanguage(siteLanguageOf(location.pathname) ?? language);
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   } catch {
@@ -74,7 +80,7 @@ export function setLanguagePreference(language: Language): void {
   window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
 }
 
-// Static, trusted source only. Runs before the first paint. It sets <html lang> only: on a website page
-// to the page's language (English, or the language of its /fr-style prefix), elsewhere to the saved
-// language. Text that the server rendered in English switches to the saved language when the page hydrates.
-export const LANGUAGE_INIT_SCRIPT = `(()=>{const a=${JSON.stringify(AVAILABLE_LANGUAGES)},w=${JSON.stringify(WEBSITE_ROUTES)},x=${JSON.stringify(SITE_LANGUAGE_PREFIXES)},s=p=>w.some(r=>p===r||p.startsWith(r+"/"));let p=location.pathname,l;for(const f of x)if(p===f||p.startsWith(f+"/")){p=p.slice(f.length);l=s(p)?f.slice(1):"-"}if(l==="-")l=void 0;else if(!l&&s(p))l="${DEFAULT_LANGUAGE}";if(!l){try{l=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch{}if(!a.includes(l)){l="${DEFAULT_LANGUAGE}";for(const t of navigator.languages?.length?navigator.languages:[navigator.language]){const b=String(t??"").split("-")[0].toLowerCase();if(a.includes(b)){l=b;break}}}}document.documentElement.lang=l})()`;
+// Static, trusted source only. Runs before the first paint. It sets <html lang> and dir only: on a website
+// page to the page's language (English, or the language of its /fr-style prefix), elsewhere to the saved
+// language; dir follows languageDirection. Text that the server rendered in English switches to the saved language when the page hydrates.
+export const LANGUAGE_INIT_SCRIPT = `(()=>{const a=${JSON.stringify(AVAILABLE_LANGUAGES)},w=${JSON.stringify(WEBSITE_ROUTES)},x=${JSON.stringify(SITE_LANGUAGE_PREFIXES)},s=p=>w.some(r=>p===r||p.startsWith(r+"/"));let p=location.pathname,l;for(const f of x)if(p===f||p.startsWith(f+"/")){p=p.slice(f.length);l=s(p)?f.slice(1):"-"}if(l==="-")l=void 0;else if(!l&&s(p))l="${DEFAULT_LANGUAGE}";if(!l){try{l=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch{}if(!a.includes(l)){l="${DEFAULT_LANGUAGE}";for(const t of navigator.languages?.length?navigator.languages:[navigator.language]){const b=String(t??"").split("-")[0].toLowerCase();if(a.includes(b)){l=b;break}}}}const e=document.documentElement;e.lang=l;e.dir=${JSON.stringify(RTL_LANGUAGES)}.includes(l.split("-")[0].toLowerCase())?"rtl":"ltr"})()`;

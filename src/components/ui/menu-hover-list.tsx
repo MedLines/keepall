@@ -47,6 +47,7 @@ export function MenuHoverList({ children }: { children: ReactNode }) {
   return <div ref={listRef} className="fluid-menu-list relative isolate flex flex-col gap-1" data-gliding-highlight={highlight ? "" : undefined}>
     {highlight ? <motion.span
       aria-hidden="true"
+      // eslint-disable-next-line rtl/no-physical-direction -- x comes from offsetLeft, which counts from the left in both directions.
       className="fluid-menu-highlight pointer-events-none absolute left-0 top-0"
       initial={false}
       animate={{ x: highlight.x, y: highlight.y }}

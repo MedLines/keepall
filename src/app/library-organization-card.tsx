@@ -63,7 +63,7 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
         >
           {folder ? <LibraryFolderArtwork previews={previews} itemTypes={itemTypes} /> : <LibraryTagArtwork previews={previews} compact={layout === "list"} />}
           <span className="organization-copy">
-            <span className="collection-folder-name">{organization.name}</span>
+            <span className="collection-folder-name" dir="auto">{organization.name}</span>
             <span className="collection-folder-count">{t("count", { count })}</span>
           </span>
         </a>

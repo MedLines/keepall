@@ -61,7 +61,9 @@ export function SideDrawer({
             data-side={side}
             className={`ui-drawer-popup flex h-dvh ${widthClassName} flex-col overflow-hidden border-border-control bg-bg-canvas text-text-primary shadow-menu outline-none ${
               fromRight
+                // eslint-disable-next-line rtl/no-physical-direction -- `side` is physical: callers pass "left" in right-to-left layouts.
                 ? "border-l"
+                // eslint-disable-next-line rtl/no-physical-direction -- `side` is physical, as above.
                 : "border-r"
             }`}
           >

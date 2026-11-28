@@ -182,6 +182,11 @@
 
 @layer base {
   body { position: relative; font-family: var(--font-sans); }
+  /* User text (dir="auto") reads in its own direction but lines up with the interface around it. */
+  /* Chromium only understands the prefixed keyword; Firefox only the standard one. */
+  [dir="auto"] { text-align: match-parent; text-align: -webkit-match-parent; }
+  /* Long-form user text (saved articles, notes) lines up with its own direction instead. */
+  :is(.article-content, .note-markdown, .note-plain)[dir="auto"] { text-align: start; }
   button:not(:disabled), select { cursor: pointer; }
   :where(button, a, input, textarea, select, summary):focus-visible {
     outline: var(--focus-ring-width) solid var(--color-border-focus);

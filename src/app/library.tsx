@@ -146,6 +146,7 @@ import { isPreviewEnrichPaused } from "./preview-enrich-pause";
 import { itemPageHref } from "./item-page-navigation";
 import type { ImageDetailsDraft, LinkDetailsDraft, NoteDetailsDraft, VideoDetailsDraft, DocumentDetailsDraft } from "./item-edit-dialog";
 import { useItemTitles } from "./use-item-titles";
+import { isolate } from "@/i18n/bidi";
 
 type RestoreFocus = { id: string; action: "edit" | "delete" };
 
@@ -1878,7 +1879,7 @@ export function Library() {
         libraryLoading={loadState === "loading"}
         notice={trashUndoLatest ? <UndoNotice
           key={`${trashUndoLatest.id}:${trashUndoCount}`}
-          message={t("movedToTrash", { count: trashUndoCount, label: trashUndoLabel })}
+          message={t("movedToTrash", { count: trashUndoCount, label: isolate(trashUndoLabel) })}
           undoLabel={t("undoMoveToTrash", { count: trashUndoCount, label: trashUndoLabel })}
           busy={mutationBusy}
           paused={trashUndoPaused}
@@ -1968,7 +1969,7 @@ export function Library() {
       generation={navigationGeneration}
       generationRef={navigationGenerationRef}
     >
-      <div className="relative flex h-full min-h-0 overflow-hidden bg-bg-shell py-2.5 pr-2.5">
+      <div className="relative flex h-full min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5">
         <LibraryShell
           panelOpen={panelOpen}
           previewOpen={reviewOpen || previewOpen || pathname.startsWith("/items/")}
@@ -2303,7 +2304,7 @@ export function Library() {
         <ConfirmDialog
           open={deleteCollectionTarget !== null}
           title={tView("deleteCollectionTitle")}
-          description={deleteCollectionTarget ? tView("deleteCollectionDescription", { name: deleteCollectionTarget.name }) : ""}
+          description={deleteCollectionTarget ? tView("deleteCollectionDescription", { name: isolate(deleteCollectionTarget.name) }) : ""}
           confirmLabel={tView("deleteCollection")}
           pendingLabel={tView("deleting")}
           busy={pendingMutation?.op === "delete-collection"}
@@ -2323,7 +2324,7 @@ export function Library() {
         <ConfirmDialog
           open={deleteTagTarget !== null}
           title={tView("deleteTagTitle")}
-          description={deleteTagTarget ? tView("deleteTagDescription", { name: deleteTagTarget.name }) : ""}
+          description={deleteTagTarget ? tView("deleteTagDescription", { name: isolate(deleteTagTarget.name) }) : ""}
           confirmLabel={tView("deleteTag")}
           pendingLabel={tView("deleting")}
           busy={pendingMutation?.op === "delete-tag"}

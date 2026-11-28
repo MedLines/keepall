@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { Toaster as Sonner, toast } from "sonner";
-import { useTranslations } from "@/i18n/use-translations";
+import { languageDirection } from "@/i18n/locales";
+import { useLanguage, useTranslations } from "@/i18n/use-translations";
 
 export { toast };
 
@@ -17,11 +18,14 @@ export function Toaster() {
   // False on the server and during hydration, true after; keeps Sonner out of SSR markup.
   const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const t = useTranslations("Toaster");
+  // Toasts sit in the bottom corner at the end of the line: bottom left in a right-to-left language.
+  const direction = languageDirection(useLanguage());
   if (!mounted) return null;
   return (
     <Sonner
       theme="dark"
-      position="bottom-right"
+      position={direction === "rtl" ? "bottom-left" : "bottom-right"}
+      dir={direction}
       offset={24}
       className="kc-toaster"
       containerAriaLabel={t("notifications")}

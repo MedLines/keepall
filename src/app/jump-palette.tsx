@@ -11,6 +11,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { collectionMarkerStyle } from "./collection-marker";
 import { CloseIcon, DeleteIcon, EditIcon, HashIcon, PinIcon, SearchIcon } from "./shell-icons";
 import { useItemTitles } from "./use-item-titles";
+import { isolate } from "@/i18n/bidi";
 
 export type JumpFilter = "all" | "collections" | "tags";
 
@@ -190,7 +191,7 @@ function JumpPaletteBody({
           <Button key={entry.value} variant={filter === entry.value ? "primary" : "secondary"} aria-pressed={filter === entry.value}
             onClick={() => { onFilterChange(entry.value); setActiveId(null); inputRef.current?.focus(); }}>
             <span>{entry.label}</span>
-            {entry.count !== undefined ? <span className="ml-1.5 tabular-nums opacity-70">{t("count", { count: entry.count })}</span> : null}
+            {entry.count !== undefined ? <span className="ms-1.5 tabular-nums opacity-70">{t("count", { count: entry.count })}</span> : null}
           </Button>
         ))}
       </div>
@@ -200,7 +201,7 @@ function JumpPaletteBody({
           <div id={listId} role="listbox" aria-label={t("results")} className="flex flex-col gap-0.5 px-2 pt-1 pb-3">
             {results.length === 0 ? (
               <p className="px-3 py-6 text-sm text-text-secondary">
-                {query.trim() ? t("noMatches", { query: query.trim() }) : filter === "tags" ? t("noTags") : t("noCollections")}
+                {query.trim() ? t("noMatches", { query: isolate(query.trim()) }) : filter === "tags" ? t("noTags") : t("noCollections")}
               </p>
             ) : results.map((result, index) => (
               <ResultRow
@@ -217,7 +218,7 @@ function JumpPaletteBody({
           </div>
         </ScrollPanel>
 
-        <aside aria-label={t("selected")} className="hidden min-h-0 flex-col gap-4 border-l border-border-control p-5 sm:flex">
+        <aside aria-label={t("selected")} className="hidden min-h-0 flex-col gap-4 border-s border-border-control p-5 sm:flex">
           {active ? (
             <Preview
               result={active}

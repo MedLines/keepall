@@ -18,8 +18,8 @@
 .kc-changes h3::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kh-accent); }
 .kc-changes[data-kind="improved"] h3::before { background: var(--ka-muted); }
 .kc-changes[data-kind="fixed"] h3::before { background: var(--ka-paper); }
-.kc-changes ul { display: grid; gap: 12px; margin: 14px 0 0; padding-left: 18px; list-style: disc; color: var(--ka-text); font-size: 14px; line-height: 1.8; }
-.kc-changes li { padding-left: 3px; text-wrap: pretty; }
+.kc-changes ul { display: grid; gap: 12px; margin: 14px 0 0; padding-inline-start: 18px; list-style: disc; color: var(--ka-text); font-size: 14px; line-height: 1.8; }
+.kc-changes li { padding-inline-start: 3px; text-wrap: pretty; }
 .kc-changes li::marker { color: var(--kh-muted); font-size: 10px; }
 .kc-guides { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; font-size: 12px; line-height: 1.8; color: var(--kh-accent); }
 .kc-guides a { display: inline; }
