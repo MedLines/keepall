@@ -8,6 +8,10 @@ const organizationWaiting = new Map();
 const fileWaiting = new Map();
 let fileTransferSupported = false;
 let capabilities = [];
+// Offscreen documents have no chrome.i18n, so the worker sends the text this file shows with each
+// message (extension/README.md, "Interface text").
+let interfaceText = {};
+const msg = (key) => (typeof interfaceText[key] === "string" && interfaceText[key]) || key;
 
 function ensureFrame(origin) {
   if (frame && frameOrigin === origin) return frameReady;
@@ -24,7 +28,7 @@ function ensureFrame(origin) {
       frame?.remove();
       frame = undefined;
       frameOrigin = undefined;
-      reject(new Error("Could not reach Keepall. Open your library, then try again."));
+      reject(new Error(msg("offscreenUnreachable")));
     }, 15000);
   });
   frame = document.createElement("iframe");
@@ -65,7 +69,7 @@ async function capture(origin, payload, type = "capture") {
   const promise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       waiting.delete(payload.captureId);
-      reject(new Error("Keepall did not confirm the save"));
+      reject(new Error(msg("offscreenSaveNotConfirmed")));
     }, type === "capture-image" || type === "capture-screenshot" ? 45000 : 15000);
     finish = (result) => {
       clearTimeout(timer);
@@ -111,7 +115,7 @@ function imageCapture(origin, payload) {
 
 async function screenshotCapture(origin, payload) {
   await ensureFrame(origin);
-  if (!capabilities.includes("link-screenshot-v1")) throw new Error("This Keepall app does not support screenshots yet. Deploy the matching app version, then reload the extension.");
+  if (!capabilities.includes("link-screenshot-v1")) throw new Error(msg("offscreenScreenshotsUnsupported"));
   const binary = atob(payload.data);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
   return capture(origin, {
@@ -127,8 +131,8 @@ async function screenshotCapture(origin, payload) {
 
 async function fileAction(message) {
   await ensureFrame(message.origin);
-  if (!fileTransferSupported) throw new Error("This Keepall app does not support local file capture yet. Deploy the matching app version, then reload the extension.");
-  if (fileWaiting.size >= 8) throw new Error("Wait for the previous file action before continuing.");
+  if (!fileTransferSupported) throw new Error(msg("offscreenFileCaptureUnsupported"));
+  if (fileWaiting.size >= 8) throw new Error(msg("offscreenFileActionBusy"));
   let payload = message.payload;
   const transfer = [];
   if (message.operation === "chunk") {
@@ -144,7 +148,7 @@ async function fileAction(message) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       fileWaiting.delete(requestId);
-      reject(new Error("Keepall did not confirm this file action. Check status, then retransmit the same IDs if the session expired."));
+      reject(new Error(msg("offscreenFileActionNotConfirmed")));
     }, 15000);
     fileWaiting.set(requestId, result => { clearTimeout(timer); fileWaiting.delete(requestId); resolve(result); });
     try {
@@ -155,6 +159,7 @@ async function fileAction(message) {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.target !== "offscreen") return;
+  if (!_sender.tab && _sender.id === chrome.runtime.id && message.interfaceText && typeof message.interfaceText === "object") interfaceText = message.interfaceText;
   if (message.type === "file-action") {
     if (_sender.tab || _sender.id !== chrome.runtime.id) { sendResponse({ success: false, error: "Untrusted file action sender." }); return; }
     void fileAction(message).then(sendResponse).catch(error => sendResponse({ success: false, error: error.message }));

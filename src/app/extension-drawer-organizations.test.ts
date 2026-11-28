@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 const ORIGIN = "https://www.keepall.app";
@@ -12,6 +13,7 @@ function worker(offscreenResult: object) {
   const session: Record<string, unknown> = { "file-editor:1": { tabId: 1, editorId: "editor", origin: ORIGIN, sourceUrl: PAGE } };
   let listener: Listener | undefined;
   const chrome = {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
       get: vi.fn(async (key: string) => ({ [key]: session[key] })),
       set: vi.fn(async () => {}),

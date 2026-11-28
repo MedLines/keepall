@@ -3,6 +3,36 @@ const PENDING_LIFETIME_MS = 10 * 60 * 1000;
 let creatingOffscreen;
 const badgeTimers = new Map();
 
+// Interface text helpers (extension/README.md, "Interface text").
+const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+const uiLanguage = chrome.i18n.getUILanguage();
+const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+const msgCount = (base, n, ...subs) => {
+  const args = [n.toLocaleString(uiLocale), ...subs].map(String);
+  return chrome.i18n.getMessage(`${base}_${new Intl.PluralRules(uiLocale).select(n)}`, args) || msg(`${base}_other`, ...args);
+};
+
+/** Whether `text` contains this message, whatever fills its placeholders. */
+function containsMessage(text, key) {
+  return msg(key, "\u0000", "\u0000").split("\u0000").every((part) => text.includes(part));
+}
+
+/** The offscreen document has no chrome.i18n, so the text it may show travels with each message. */
+function sendToOffscreen(message) {
+  return chrome.runtime.sendMessage({
+    target: "offscreen",
+    ...message,
+    interfaceText: {
+      offscreenUnreachable: msg("offscreenUnreachable"),
+      offscreenSaveNotConfirmed: msg("offscreenSaveNotConfirmed"),
+      offscreenScreenshotsUnsupported: msg("offscreenScreenshotsUnsupported"),
+      offscreenFileCaptureUnsupported: msg("offscreenFileCaptureUnsupported"),
+      offscreenFileActionBusy: msg("offscreenFileActionBusy"),
+      offscreenFileActionNotConfirmed: msg("offscreenFileActionNotConfirmed"),
+    },
+  });
+}
+
 void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
 void chrome.alarms.create("pending-cleanup", { periodInMinutes: 1 });
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -16,7 +46,7 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "save-to-keepall",
-      title: "Save to Keepall",
+      title: msg("workerMenuSave"),
       contexts: ["image", "link", "selection"],
       documentUrlPatterns: ["http://*/*", "https://*/*"],
       targetUrlPatterns: ["http://*/*", "https://*/*"],
@@ -24,18 +54,18 @@ chrome.runtime.onInstalled.addListener(() => {
     // Separate from the item above so blob: (streamed) videos still show it and get a clear explanation.
     chrome.contextMenus.create({
       id: "save-video-to-keepall",
-      title: "Save video to Keepall",
+      title: msg("workerMenuSaveVideo"),
       contexts: ["video"],
       documentUrlPatterns: ["http://*/*", "https://*/*"],
     });
     chrome.contextMenus.create({
       id: "save-page-with-screenshot",
-      title: "Save page with screenshot",
+      title: msg("workerMenuSavePageWithScreenshot"),
       contexts: ["page"],
       documentUrlPatterns: ["http://*/*", "https://*/*"],
     });
-    chrome.contextMenus.create({ id: "open-keepall-library", title: "Open Keepall library", contexts: ["action"] });
-    chrome.contextMenus.create({ id: "review-agent-changes", title: "Review agent changes", contexts: ["action"], visible: false });
+    chrome.contextMenus.create({ id: "open-keepall-library", title: msg("workerMenuOpenLibrary"), contexts: ["action"] });
+    chrome.contextMenus.create({ id: "review-agent-changes", title: msg("workerMenuReviewAgentChanges"), contexts: ["action"], visible: false });
   });
 });
 
@@ -46,7 +76,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
   if (info.menuItemId === "open-keepall-library") {
     void openKeepallLibrary().catch(() => {
-      if (tab?.id !== undefined) void showFeedback(tab.id, "Could not open your Keepall library. Try again.", false, "badge");
+      if (tab?.id !== undefined) void showFeedback(tab.id, msg("workerOpenLibraryFailed"), false, "badge");
     });
     return;
   }
@@ -101,14 +131,17 @@ async function showAgentReview(items, agentName) {
   const waiting = Number.isInteger(items) && items > 0;
   await chrome.action.setBadgeBackgroundColor({ color: [64, 64, 72, 255] }).catch(() => {});
   await chrome.action.setBadgeText({ text: waiting ? String(Math.min(items, 99)) : "" }).catch(() => {});
-  await chrome.action.setTitle({ title: waiting ? `Save page to Keepall. ${agentName || "An agent"} suggested changes to ${items === 1 ? "1 item" : `${items} items`}.` : "Save page to Keepall" }).catch(() => {});
-  await chrome.contextMenus.update("review-agent-changes", { visible: waiting, title: waiting ? `Review agent changes (${items})` : "Review agent changes" }).catch(() => {});
+  const title = !waiting ? msg("manifestActionTitle")
+    : agentName ? msgCount("workerAgentReviewTitle", items, agentName) : msgCount("workerAgentReviewTitleUnnamed", items);
+  await chrome.action.setTitle({ title }).catch(() => {});
+  const menuTitle = waiting ? msg("workerMenuReviewAgentChangesCount", items.toLocaleString(uiLocale)) : msg("workerMenuReviewAgentChanges");
+  await chrome.contextMenus.update("review-agent-changes", { visible: waiting, title: menuTitle }).catch(() => {});
 }
 
 async function requireLibraryAccess(origin) {
   const url = new URL(origin);
   if (!await chrome.permissions.contains({ origins: [`${url.protocol}//${url.hostname}/*`] })) {
-    throw new Error("Keepall Capture lost access to your library. Open settings and choose Restore library access.");
+    throw new Error(msg("workerLostLibraryAccess"));
   }
 }
 
@@ -135,7 +168,7 @@ async function ensureOffscreen(origin) {
 async function startAgentHost() {
   const origin = await keepallOrigin();
   await ensureOffscreen(origin);
-  await chrome.runtime.sendMessage({ target: "offscreen", type: "agent-host", origin });
+  await sendToOffscreen({ type: "agent-host", origin });
 }
 
 chrome.runtime.onStartup.addListener(() => {
@@ -165,7 +198,7 @@ async function checkLibraryConnection() {
   }
   try {
     await ensureOffscreen(origin);
-    const result = await chrome.runtime.sendMessage({ target: "offscreen", type: "organizations", origin, url: origin });
+    const result = await sendToOffscreen({ type: "organizations", origin, url: origin });
     if (result?.error || !Array.isArray(result?.collections) || !Array.isArray(result?.tags)) throw new Error("Unavailable library");
     await requireLibraryAccess(origin);
     return { success: true, origin };
@@ -197,8 +230,8 @@ async function showSaving(tabId, title) {
 /** Which Options tab helps with this failure, or null when settings cannot. */
 function settingsSectionFor(message) {
   if (typeof message !== "string") return null;
-  if (message.includes("to save this image") || message.includes("to save this video")) return "images";
-  if (message.includes("Could not reach Keepall") || message.includes("lost access to your library")) return "general";
+  if (containsMessage(message, "workerImageHostPermission") || containsMessage(message, "workerVideoHostPermission")) return "images";
+  if (containsMessage(message, "offscreenUnreachable") || containsMessage(message, "workerLostLibraryAccess")) return "general";
   return null;
 }
 
@@ -220,7 +253,7 @@ async function showFeedback(tabId, message, success, source = "toolbar", editorI
     badgeTimers.delete(tabId);
     // null, not "": the tab falls back to the global badge, which may show agent changes waiting.
     void chrome.action.setBadgeText({ tabId, text: null }).catch(() => {});
-    void chrome.action.setTitle({ tabId, title: "Save page to Keepall" }).catch(() => {});
+    void chrome.action.setTitle({ tabId, title: msg("manifestActionTitle") }).catch(() => {});
   }, success ? 5000 : 15000));
   if (source === "badge") return;
   let focusShortcut = "";
@@ -301,26 +334,26 @@ async function captureVisiblePage(tab) {
 }
 
 async function saveScreenshot(tabId, record) {
-  if (!record?.pageUrl) throw new Error("Screenshots can be added to saved pages only.");
+  if (!record?.pageUrl) throw new Error(msg("workerScreenshotSavedPagesOnly"));
   const tab = await chrome.tabs.get(tabId);
-  if (!samePage(tab.url ?? "", record.pageUrl)) throw new Error("This page changed. Save it again to add screenshots.");
-  if (!tab.active) throw new Error("Switch back to this tab to capture it.");
+  if (!samePage(tab.url ?? "", record.pageUrl)) throw new Error(msg("workerScreenshotPageChanged"));
+  if (!tab.active) throw new Error(msg("workerScreenshotSwitchBack"));
   let dataUrl;
   try {
     dataUrl = await captureVisiblePage(tab);
   } catch {
-    throw new Error("Can't capture this page.");
+    throw new Error(msg("workerScreenshotCantCapture"));
   }
   const image = await encodeScreenshot(dataUrl);
   await ensureOffscreen(record.origin);
   const captureId = crypto.randomUUID();
-  const result = await chrome.runtime.sendMessage({
-    target: "offscreen", type: "capture-screenshot", origin: record.origin,
+  const result = await sendToOffscreen({
+    type: "capture-screenshot", origin: record.origin,
     payload: { captureId, itemId: record.itemId, url: record.pageUrl, mimeType: image.mimeType, width: image.width, height: image.height, data: base64Image(image.bytes) },
   });
   if (result?.error) throw new Error(result.error);
   if (result?.captureId !== captureId || result.itemId !== record.itemId || !Number.isInteger(result.count)) {
-    throw new Error("Keepall did not confirm the screenshot. Try again.");
+    throw new Error(msg("workerScreenshotNotConfirmed"));
   }
   await requireLibraryAccess(record.origin);
   await notifyOpenKeepallTabs(record.origin).catch(() => {});
@@ -330,7 +363,7 @@ async function saveScreenshot(tabId, record) {
 async function handleFeedbackAction(message, tabId) {
   const key = `save-feedback:${tabId}`;
   const record = (await chrome.storage.session.get(key))[key];
-  if (!record || record.id !== message.actionId) throw new Error("This notification has expired. Open Keepall to find your item.");
+  if (!record || record.id !== message.actionId) throw new Error(msg("workerNotificationExpired"));
   if (message.action === "open") {
     const url = `${record.origin}/items/${encodeURIComponent(record.itemId)}?from=%2F`;
     const tabs = await chrome.tabs.query({ url: `${record.origin}/*` });
@@ -348,16 +381,16 @@ async function handleFeedbackAction(message, tabId) {
     return organizeCapture(message, record);
   }
   if (message.action === "screenshot") return saveScreenshot(tabId, record);
-  if (message.action !== "undo" || !record.undoToken) throw new Error("This save cannot be undone from this notification.");
+  if (message.action !== "undo" || !record.undoToken) throw new Error(msg("workerCannotUndo"));
   await ensureOffscreen(record.origin);
   const captureId = crypto.randomUUID();
-  const result = await chrome.runtime.sendMessage({
-    target: "offscreen", type: "undo-capture", origin: record.origin,
+  const result = await sendToOffscreen({
+    type: "undo-capture", origin: record.origin,
     payload: { captureId, undoToken: record.undoToken },
   });
   if (result?.error) throw new Error(result.error);
   if (result?.captureId !== captureId || result.itemId !== record.itemId || result.undone !== true) {
-    throw new Error("Keepall did not confirm Undo. Try again.");
+    throw new Error(msg("workerUndoNotConfirmed"));
   }
   await requireLibraryAccess(record.origin);
   await notifyOpenKeepallTabs(record.origin).catch(() => {});
@@ -371,7 +404,7 @@ async function organizeCapture(message, record) {
       (message.collectionName !== undefined && (message.collectionId !== null || typeof message.collectionName !== "string" || !message.collectionName.trim() || message.collectionName.length > 120)) ||
       !Array.isArray(message.expectedCollectionIds) || message.expectedCollectionIds.length > 1 ||
       !message.expectedCollectionIds.every((id) => typeof id === "string" && id.length <= 100))) {
-    throw new Error("Choose a collection and try again.");
+    throw new Error(msg("workerChooseCollection"));
   }
   if (tagging) {
     const hasId = typeof message.tagId === "string" && message.tagId.length > 0 && message.tagId.length <= 100;
@@ -379,13 +412,13 @@ async function organizeCapture(message, record) {
     if (hasId === hasName || (hasName && message.assigned !== true) || typeof message.assigned !== "boolean" ||
         !Array.isArray(message.expectedTagIds) || message.expectedTagIds.length > 1000 ||
         !message.expectedTagIds.every((id) => typeof id === "string" && id.length > 0 && id.length <= 100)) {
-      throw new Error("Choose a tag and try again.");
+      throw new Error(msg("workerChooseTag"));
     }
   }
   await ensureOffscreen(record.origin);
   const captureId = crypto.randomUUID();
-  const result = await chrome.runtime.sendMessage({
-    target: "offscreen", type: tagging ? "tag-capture" : moving ? "move-capture" : "capture-collections", origin: record.origin,
+  const result = await sendToOffscreen({
+    type: tagging ? "tag-capture" : moving ? "move-capture" : "capture-collections", origin: record.origin,
     payload: { captureId, itemId: record.itemId, ...(moving ? {
       collectionId: message.collectionId, collectionName: message.collectionName, expectedCollectionIds: message.expectedCollectionIds,
     } : tagging ? {
@@ -397,7 +430,7 @@ async function organizeCapture(message, record) {
       (moving ? typeof result.collectionName !== "string" || typeof result.changed !== "boolean" : tagging ?
         typeof result.tag?.id !== "string" || typeof result.tag?.name !== "string" || !Array.isArray(result.tagIds) || typeof result.changed !== "boolean" || typeof result.assigned !== "boolean" :
         !Array.isArray(result.collections) || !Array.isArray(result.collectionIds) || !Array.isArray(result.tags) || !Array.isArray(result.tagIds))) {
-    throw new Error("Keepall did not confirm this action. Try again.");
+    throw new Error(msg("workerActionNotConfirmed"));
   }
   await requireLibraryAccess(record.origin);
   if ((moving || tagging) && result.changed) await notifyOpenKeepallTabs(record.origin).catch(() => {});
@@ -444,12 +477,12 @@ async function saveTab(tab, options = {}) {
   const feedback = (message, success, actions) => showFeedback(tab.id, message, success, options.source, options.editorId, actions);
   if (!tab?.id) return;
   if (!/^https?:\/\//i.test(tab.url ?? "")) {
-    await feedback("This page cannot be saved to Keepall.", false);
+    await feedback(msg("workerPageCannotBeSaved"), false);
     return;
   }
 
   try {
-    if (options.source !== "editor") await showSaving(tab.id, "Saving to Keepall…");
+    if (options.source !== "editor") await showSaving(tab.id, msg("workerSavingPage"));
     const title = options.title ?? tab.title ?? "";
     const payload = await pendingCapture(tab.url, title, options.noteContent ?? "", options.noteFormat, options.existingLink, options.collectionId, options.tagIds, options.collectionName, options.tagNames) ?? {
       captureId: crypto.randomUUID(),
@@ -467,8 +500,7 @@ async function saveTab(tab, options = {}) {
     await chrome.storage.local.set({ [key]: { payload, createdAt: Date.now() } });
     const origin = await keepallOrigin();
     await ensureOffscreen(origin);
-    const result = await chrome.runtime.sendMessage({
-      target: "offscreen",
+    const result = await sendToOffscreen({
       type: "capture",
       origin,
       payload,
@@ -478,19 +510,19 @@ async function saveTab(tab, options = {}) {
       throw new Error(result.error);
     }
     if (result?.captureId !== payload.captureId || typeof result.itemId !== "string") {
-      throw new Error("Keepall did not confirm the save");
+      throw new Error(msg("offscreenSaveNotConfirmed"));
     }
     await requireLibraryAccess(origin);
     await chrome.storage.local.remove(key);
     if (result.outcome === "created" || result.outcome === "updated" || result.created) {
       await notifyOpenKeepallTabs(origin).catch(() => {});
     }
-    let message = "Keepall is up to date";
+    let message = msg("workerUpToDate");
     if (result.outcome === "created" || result.created) {
-      message = options.source === "editor" ? "Saved to Keepall" : "Link saved to Keepall";
+      message = options.source === "editor" ? msg("workerSaved") : msg("workerLinkSaved");
     }
-    if (result.outcome === "updated") message = result.movedTo ? `Moved to ${result.movedTo}` : "Your changes were saved";
-    if (result.outcome === "unchanged") message = "This link was already saved";
+    if (result.outcome === "updated") message = result.movedTo ? msg("workerMovedTo", result.movedTo) : msg("workerChangesSaved");
+    if (result.outcome === "unchanged") message = msg("workerLinkAlreadySaved");
     // Only a page saved from this tab can be captured; right-clicked links and drawer saves cannot.
     const pageUrl = !options.source && !options.linkTarget ? payload.url : undefined;
     const actions = await captureFeedbackActions(tab.id, origin, result, pageUrl).catch(() => undefined);
@@ -498,18 +530,18 @@ async function saveTab(tab, options = {}) {
     if (options.screenshot) ({ message, success } = await screenshotAfterSave(tab.id, message, actions));
     await feedback(message, success, actions);
   } catch (error) {
-    await feedback(error instanceof Error ? error.message : "Could not save to Keepall", false);
+    await feedback(error instanceof Error ? error.message : msg("workerSaveFailed"), false);
   }
 }
 
 async function screenshotAfterSave(tabId, savedMessage, actions) {
   try {
-    if (!actions?.canScreenshot) throw new Error("Update Keepall to save screenshots.");
+    if (!actions?.canScreenshot) throw new Error(msg("workerUpdateForScreenshots"));
     const key = `save-feedback:${tabId}`;
     const { count } = await saveScreenshot(tabId, (await chrome.storage.session.get(key))[key]);
-    return { message: count === 1 ? "Page and screenshot saved" : `Screenshot added (${count})`, success: true };
+    return { message: count === 1 ? msg("workerPageAndScreenshotSaved") : msg("workerScreenshotAdded", count.toLocaleString(uiLocale)), success: true };
   } catch (error) {
-    return { message: `${savedMessage}. Screenshot failed: ${error instanceof Error ? error.message : "Try again."}`, success: false };
+    return { message: msg("workerScreenshotFailed", savedMessage, error instanceof Error ? error.message : msg("workerTryAgain")), success: false };
   }
 }
 
@@ -517,26 +549,26 @@ async function saveSelection(tab, info) {
   if (!tab?.id) return;
   try {
     const url = info.frameUrl || info.pageUrl || tab.url;
-    if (!/^https?:\/\//i.test(url ?? "")) throw new Error("This page cannot be saved to Keepall.");
+    if (!/^https?:\/\//i.test(url ?? "")) throw new Error(msg("workerPageCannotBeSaved"));
     const text = (await selectionWithLineBreaks(tab.id, info)).trim();
-    if (text.length > 10000) throw new Error("This selection is too long. Select less text and try again.");
-    await showSaving(tab.id, "Saving text to Keepall…");
+    if (text.length > 10000) throw new Error(msg("workerSelectionTooLong"));
+    await showSaving(tab.id, msg("workerSavingText"));
     const origin = await keepallOrigin();
     await ensureOffscreen(origin);
     const captureId = crypto.randomUUID();
-    const result = await chrome.runtime.sendMessage({
-      target: "offscreen", type: "capture-selection", origin,
+    const result = await sendToOffscreen({
+      type: "capture-selection", origin,
       payload: { captureId, url, title: info.frameUrl && info.frameUrl !== tab.url ? "" : (tab.title ?? "").slice(0, 500), text },
     });
     if (result?.error) throw new Error(result.error);
-    if (result?.captureId !== captureId || typeof result.itemId !== "string") throw new Error("Keepall did not confirm the text save. Try again.");
+    if (result?.captureId !== captureId || typeof result.itemId !== "string") throw new Error(msg("workerTextNotConfirmed"));
     await requireLibraryAccess(origin);
     if (result.outcome !== "unchanged") await notifyOpenKeepallTabs(origin).catch(() => {});
     const actions = await captureFeedbackActions(tab.id, origin, result).catch(() => undefined);
-    const message = result.outcome === "unchanged" ? "This text was already saved" : result.outcome === "updated" ? "Text added to your saved link" : "Text saved to Keepall";
+    const message = result.outcome === "unchanged" ? msg("workerTextAlreadySaved") : result.outcome === "updated" ? msg("workerTextAddedToLink") : msg("workerTextSaved");
     await showFeedback(tab.id, message, true, "toolbar", undefined, actions);
   } catch (error) {
-    await showFeedback(tab.id, error.message || "Could not save this text to Keepall.", false);
+    await showFeedback(tab.id, error.message || msg("workerTextSaveFailed"), false);
   }
 }
 
@@ -569,7 +601,7 @@ async function saveLink(tab, linkUrl) {
     url = new URL(linkUrl);
     if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported link");
   } catch {
-    await showFeedback(tab.id, "This link cannot be saved to Keepall.", false);
+    await showFeedback(tab.id, msg("workerLinkCannotBeSaved"), false);
     return;
   }
   await saveTab({ ...tab, url: url.href }, { title: "", linkTarget: true });
@@ -584,10 +616,10 @@ async function imageBytes(url) {
     referrerPolicy: "no-referrer",
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok || !response.body) throw new Error("Could not download this image.");
+  if (!response.ok || !response.body) throw new Error(msg("workerImageDownloadFailed"));
   const mimeType = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (!IMAGE_MIMES.has(mimeType)) throw new Error("Use a PNG, JPEG, GIF, WebP, or AVIF image.");
-  const bytes = await readLimited(response, MAX_IMAGE_BYTES, "Image must be 20 MiB or smaller.", "Image file is empty.");
+  if (!IMAGE_MIMES.has(mimeType)) throw new Error(msg("workerImageFormat"));
+  const bytes = await readLimited(response, MAX_IMAGE_BYTES, msg("workerImageTooLarge"), msg("workerImageEmpty"));
   return { bytes, mimeType };
 }
 
@@ -652,10 +684,10 @@ async function saveImage(tab, srcUrl, context = {}) {
     imageUrl = new URL(srcUrl);
     if (!["http:", "https:"].includes(sourcePage.protocol) ||
         !["http:", "https:"].includes(imageUrl.protocol)) {
-      throw new Error("This image cannot be saved to Keepall.");
+      throw new Error(msg("workerImageCannotBeSaved"));
     }
   } catch {
-    await feedback("This image cannot be saved to Keepall.", false);
+    await feedback(msg("workerImageCannotBeSaved"), false);
     return;
   }
 
@@ -665,14 +697,13 @@ async function saveImage(tab, srcUrl, context = {}) {
     ? Promise.resolve(true)
     : chrome.permissions.request({ origins: [`${imageUrl.origin}/*`] });
   try {
-    if (!await access) throw new Error(`Keepall needs permission for ${imageUrl.hostname} to save this image. Right-click it again and choose Allow, or allow all websites in settings.`);
-    await showSaving(tab.id, "Saving image to Keepall…");
+    if (!await access) throw new Error(msg("workerImageHostPermission", imageUrl.hostname));
+    await showSaving(tab.id, msg("workerSavingImage"));
     const origin = await keepallOrigin();
     await ensureOffscreen(origin);
     const { bytes, mimeType } = await imageBytes(imageUrl.href);
     const captureId = crypto.randomUUID();
-    const result = await chrome.runtime.sendMessage({
-      target: "offscreen",
+    const result = await sendToOffscreen({
       type: "capture-image",
       origin,
       payload: {
@@ -684,16 +715,16 @@ async function saveImage(tab, srcUrl, context = {}) {
     });
     if (result?.error) throw new Error(result.error);
     if (result?.captureId !== captureId || typeof result.itemId !== "string") {
-      throw new Error("Keepall did not confirm the image save.");
+      throw new Error(msg("workerImageNotConfirmed"));
     }
     await requireLibraryAccess(origin);
     if (result.outcome === "created") await notifyOpenKeepallTabs(origin).catch(() => {});
     const actions = await captureFeedbackActions(tab.id, origin, result).catch(() => undefined);
-    await feedback(result.outcome === "created" ? "Image saved to Keepall" : "This image was already saved", true, actions);
+    await feedback(result.outcome === "created" ? msg("workerImageSaved") : msg("workerImageAlreadySaved"), true, actions);
   } catch (error) {
     const message = error instanceof Error && ["AbortError", "TimeoutError", "TypeError"].includes(error.name)
-      ? "Could not download this image."
-      : error instanceof Error ? error.message : "Could not save this image to Keepall.";
+      ? msg("workerImageDownloadFailed")
+      : error instanceof Error ? error.message : msg("workerImageSaveFailed");
     await feedback(message, false);
   }
 }
@@ -719,8 +750,8 @@ function videoFileName(url, extension) {
 async function transferVideo(origin, tabId, manifest, bytes) {
   const editorId = crypto.randomUUID();
   const send = async (operation, payload) => {
-    const result = await chrome.runtime.sendMessage({ target: "offscreen", type: "file-action", origin, editorId, tabId, operation, payload });
-    if (!result?.success) throw new Error(result?.error || "Keepall did not confirm the video save.");
+    const result = await sendToOffscreen({ type: "file-action", origin, editorId, tabId, operation, payload });
+    if (!result?.success) throw new Error(result?.error || msg("workerVideoNotConfirmed"));
     return result;
   };
   const { sessionId } = await send("begin", manifest);
@@ -730,18 +761,18 @@ async function transferVideo(origin, tabId, manifest, bytes) {
   let status = await send("commit", { sessionId });
   const deadline = Date.now() + 120_000;
   while (status.stage === "saving") {
-    if (Date.now() > deadline) throw new Error("Keepall is still saving this video. Check your library in a moment.");
+    if (Date.now() > deadline) throw new Error(msg("workerVideoStillSaving"));
     await new Promise((resolve) => setTimeout(resolve, 400));
     status = await send("status", { sessionId });
   }
   const saved = status.results?.[0];
   if (saved?.status !== "saved" || saved.itemId !== manifest.itemIds[0]) {
-    throw new Error(saved?.status === "failed" && saved.error ? saved.error : "Could not save this video to Keepall.");
+    throw new Error(saved?.status === "failed" && saved.error ? saved.error : msg("workerVideoSaveFailed"));
   }
   return saved.itemId;
 }
 
-const STREAMED_VIDEO = "This video streams in pieces, so Keepall can't save it as a file.";
+const STREAMED_VIDEO = msg("workerVideoStreamed");
 
 /**
  * Runs in the page (MAIN world) to find file addresses behind a blob: video. Players that stream
@@ -824,19 +855,19 @@ async function videoHostAccess(videoUrl, pageOrigin, request) {
 async function fetchVideoResponse(url, access) {
   try {
     const response = await fetch(url.href, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(120_000) });
-    if (!response.ok || !response.body) throw new Error("Could not download this video.");
+    if (!response.ok || !response.body) throw new Error(msg("workerVideoDownloadFailed"));
     return response;
   } catch (error) {
     // Without a grant, only hosts that allow cross-origin reads work.
     if (!access && error instanceof TypeError) {
-      throw new Error(`Allow Keepall to access ${url.hostname}: in Keepall Capture options, choose Allow access to all websites, then try again.`);
+      throw new Error(msg("workerVideoHostAccess", url.hostname));
     }
     throw error;
   }
 }
 
 async function fetchPlaylist(url, access) {
-  const bytes = await readLimited(await fetchVideoResponse(url, access), 1024 * 1024, "This video playlist is too large.", "This video playlist is empty.");
+  const bytes = await readLimited(await fetchVideoResponse(url, access), 1024 * 1024, msg("workerPlaylistTooLarge"), msg("workerPlaylistEmpty"));
   return new TextDecoder().decode(bytes);
 }
 
@@ -878,9 +909,9 @@ async function hlsVideoFile(playlistUrl, access) {
 
 async function downloadVideo(candidate, access) {
   const { url, silent } = isPlaylist(candidate) ? await hlsVideoFile(candidate, access) : { url: candidate, silent: false };
-  const bytes = await readLimited(await fetchVideoResponse(url, access), MAX_VIDEO_BYTES, "Video must be 100 MiB or smaller.", "Video file is empty.");
+  const bytes = await readLimited(await fetchVideoResponse(url, access), MAX_VIDEO_BYTES, msg("workerVideoTooLarge"), msg("workerVideoEmpty"));
   const type = sniffVideo(bytes);
-  if (!type) throw new Error("Keepall can save MP4 or WebM videos. This one uses another format.");
+  if (!type) throw new Error(msg("workerVideoFormat"));
   return { bytes, type, url, silent };
 }
 
@@ -891,11 +922,11 @@ async function saveVideo(tab, srcUrl, context = {}) {
   let videoUrl;
   try {
     sourcePage = new URL(context.pageUrl ?? tab.url ?? "");
-    if (!["http:", "https:"].includes(sourcePage.protocol)) throw new Error("This video cannot be saved to Keepall.");
+    if (!["http:", "https:"].includes(sourcePage.protocol)) throw new Error(msg("workerVideoCannotBeSaved"));
     videoUrl = new URL(srcUrl ?? "");
     if (!["http:", "https:", "blob:"].includes(videoUrl.protocol)) throw new Error("Unsupported video address.");
   } catch {
-    await feedback("This video cannot be saved to Keepall.", false);
+    await feedback(msg("workerVideoCannotBeSaved"), false);
     return;
   }
 
@@ -905,7 +936,7 @@ async function saveVideo(tab, srcUrl, context = {}) {
     ? undefined
     : chrome.permissions.request({ origins: [`${videoUrl.origin}/*`] });
   try {
-    await showSaving(tab.id, "Saving video to Keepall…");
+    await showSaving(tab.id, msg("workerSavingVideo"));
     const candidates = streamed ? await streamedVideoCandidates(tab, videoUrl.href, context.frameId) : [videoUrl];
     if (!candidates.length) throw new Error(STREAMED_VIDEO);
     let video;
@@ -914,13 +945,13 @@ async function saveVideo(tab, srcUrl, context = {}) {
     for (const candidate of candidates) {
       if (!grants.has(candidate.origin)) grants.set(candidate.origin, await videoHostAccess(candidate, sourcePage.origin, request));
       const access = grants.get(candidate.origin);
-      if (!access && !streamed) { failure ??= new Error(`Keepall needs permission for ${new URL(candidate.origin).hostname} to save this video. Right-click it again and choose Allow, or allow all websites in settings.`); continue; }
+      if (!access && !streamed) { failure ??= new Error(msg("workerVideoHostPermission", new URL(candidate.origin).hostname)); continue; }
       try {
         video = await downloadVideo(candidate, access);
         break;
       } catch (error) {
         // Keep the most useful reason: a missing grant or a size limit beats a missing alternative.
-        if (!failure || failure.message === STREAMED_VIDEO || failure.message === "Could not download this video.") failure = error;
+        if (!failure || failure.message === STREAMED_VIDEO || failure.message === msg("workerVideoDownloadFailed")) failure = error;
       }
     }
     if (!video) throw failure ?? new Error(STREAMED_VIDEO);
@@ -940,11 +971,11 @@ async function saveVideo(tab, srcUrl, context = {}) {
     await requireLibraryAccess(origin);
     await notifyOpenKeepallTabs(origin).catch(() => {});
     const actions = await captureFeedbackActions(tab.id, origin, { itemId, outcome: "created" }).catch(() => undefined);
-    await feedback(silent ? "Video saved to Keepall without sound" : "Video saved to Keepall", true, actions);
+    await feedback(silent ? msg("workerVideoSavedWithoutSound") : msg("workerVideoSaved"), true, actions);
   } catch (error) {
     const message = error instanceof Error && ["AbortError", "TimeoutError", "TypeError"].includes(error.name)
-      ? "Could not download this video."
-      : error instanceof Error ? error.message : "Could not save this video to Keepall.";
+      ? msg("workerVideoDownloadFailed")
+      : error instanceof Error ? error.message : msg("workerVideoSaveFailed");
     await feedback(message, false);
   }
 }
@@ -953,7 +984,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") {
     // null, not "": the tab falls back to the global badge, which may show agent changes waiting.
     void chrome.action.setBadgeText({ tabId, text: null }).catch(() => {});
-    void chrome.action.setTitle({ tabId, title: "Save page to Keepall" }).catch(() => {});
+    void chrome.action.setTitle({ tabId, title: msg("manifestActionTitle") }).catch(() => {});
   }
 });
 
@@ -977,10 +1008,10 @@ async function pruneEditorSessions() {
   if (expired.length) await chrome.storage.session.remove(expired);
 }
 async function handleEditorFileAction(message, sender) {
-  if (!sender.tab?.id || (sender.frameId !== undefined && sender.frameId !== 0) || !fileUuid(message.editorId)) throw new Error("This file editor is not registered. Reopen it and try again.");
+  if (!sender.tab?.id || (sender.frameId !== undefined && sender.frameId !== 0) || !fileUuid(message.editorId)) throw new Error(msg("workerEditorNotRegistered"));
   const key = `file-editor:${sender.tab.id}`;
   const record = (await chrome.storage.session.get(key))[key];
-  if (!record || record.editorId !== message.editorId || record.tabId !== sender.tab.id || Date.now() - record.createdAt > EDITOR_LIFETIME_MS) throw new Error("This file editor has expired. Reopen it and try again.");
+  if (!record || record.editorId !== message.editorId || record.tabId !== sender.tab.id || Date.now() - record.createdAt > EDITOR_LIFETIME_MS) throw new Error(msg("workerEditorExpired"));
   const operation = message.operation;
   if (!["begin", "chunk", "commit", "status", "cancel", "open-bulk-import", "open-results"].includes(operation)) throw new Error("Unsupported file action.");
   await requireLibraryAccess(record.origin);
@@ -988,7 +1019,7 @@ async function handleEditorFileAction(message, sender) {
     const ids = message.payload?.actionIds;
     if (!Array.isArray(ids) || !ids.length || ids.length > 50 || !ids.every(fileUuid)) throw new Error("Invalid saved-file action.");
     const actions = record.actions ?? {};
-    if (ids.some(id => !actions[id] || Date.now() - actions[id].createdAt > EDITOR_LIFETIME_MS)) throw new Error("This saved-file action has expired.");
+    if (ids.some(id => !actions[id] || Date.now() - actions[id].createdAt > EDITOR_LIFETIME_MS)) throw new Error(msg("workerSavedFileActionExpired"));
     const itemIds = [...new Set(ids.flatMap(id => actions[id].itemIds))];
     const url = itemIds.length === 1 ? `${record.origin}/items/${itemIds[0]}?from=%2F` : `${record.origin}/`;
     const tabs = await chrome.tabs.query({ url: `${record.origin}/*` });
@@ -1021,8 +1052,8 @@ async function handleEditorFileAction(message, sender) {
   if (operation === "chunk" && (typeof payload.data !== "string" || payload.data.length > Math.ceil(FILE_CHUNK_BYTES / 3) * 4 || !Number.isSafeInteger(payload.offset) || payload.offset < 0 || !Number.isSafeInteger(payload.fileIndex) || payload.fileIndex < 0 || payload.fileIndex >= 50)) throw new Error("Invalid file chunk.");
   await chrome.storage.session.set({ [key]: { ...record, createdAt: Date.now() } });
   await ensureOffscreen(record.origin);
-  const result = await chrome.runtime.sendMessage({ target: "offscreen", type: "file-action", origin: record.origin, editorId: record.editorId, tabId: record.tabId, operation, payload });
-  if (!result || typeof result.success !== "boolean") throw new Error("Keepall did not confirm this file action. Check status before retrying.");
+  const result = await sendToOffscreen({ type: "file-action", origin: record.origin, editorId: record.editorId, tabId: record.tabId, operation, payload });
+  if (!result || typeof result.success !== "boolean") throw new Error(msg("workerFileActionNotConfirmed"));
   if (result.success && result.results?.some(item => item.status === "saved")) {
     const itemIds = [...new Set(result.results.filter(item => item.status === "saved" && fileUuid(item.itemId)).map(item => item.itemId))];
     if (itemIds.length) {
@@ -1044,7 +1075,7 @@ async function handleEditorFileAction(message, sender) {
 async function openEditor(tab) {
   if (!tab?.id) return;
   if (!/^https?:\/\//i.test(tab.url ?? "")) {
-    await showFeedback(tab.id, "This page cannot be saved to Keepall.", false, "badge");
+    await showFeedback(tab.id, msg("workerPageCannotBeSaved"), false, "badge");
     return;
   }
   const origin = await keepallOrigin();
@@ -1072,8 +1103,8 @@ async function openEditor(tab) {
 async function sendEditorOrganizations(tabId, editorId, origin, url) {
   try {
     await ensureOffscreen(origin);
-    const result = await chrome.runtime.sendMessage({
-      target: "offscreen", type: "organizations", origin, url,
+    const result = await sendToOffscreen({
+      type: "organizations", origin, url,
     });
     if (result?.error || !Array.isArray(result?.collections) || !Array.isArray(result?.tags)) {
       throw new Error(result?.error ?? "Could not load collections and tags.");
@@ -1081,10 +1112,8 @@ async function sendEditorOrganizations(tabId, editorId, origin, url) {
     await chrome.tabs.sendMessage(tabId, { type: "organizations", editorId, ...result });
   } catch (error) {
     const text = String(error?.message);
-    const unreachable = text.startsWith("Could not reach") || text.includes("Library access") || text.includes("lost access");
-    const message = unreachable
-      ? "Could not reach Keepall, so collections and tags didn't load. Open Keepall in a tab, then choose Retry."
-      : "Could not load collections and tags. You can save now and organize it later in Keepall.";
+    const unreachable = containsMessage(text, "offscreenUnreachable") || containsMessage(text, "workerLostLibraryAccess");
+    const message = unreachable ? msg("workerOrganizationsUnreachable") : msg("workerOrganizationsFailed");
     await chrome.tabs.sendMessage(tabId, { type: "organization-error", editorId, message }).catch(() => {});
   }
 }
@@ -1103,7 +1132,7 @@ chrome.commands.onCommand.addListener((command, tab) => {
     activeTab ??= (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
     await openEditor(activeTab);
   })().catch(() => {
-    if (activeTab?.id !== undefined) void showFeedback(activeTab.id, "Keepall can't open on this page. Chrome blocks extensions here.", false, "badge");
+    if (activeTab?.id !== undefined) void showFeedback(activeTab.id, msg("workerCannotOpenHere"), false, "badge");
   });
 });
 
@@ -1116,7 +1145,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return;
   }
   if (message?.type === "editor-file-action") {
-    void handleEditorFileAction(message, sender).then(sendResponse).catch(error => sendResponse({ success: false, error: error.message || "Could not complete this file action." }));
+    void handleEditorFileAction(message, sender).then(sendResponse).catch(error => sendResponse({ success: false, error: error.message || msg("workerFileActionFailed") }));
     return true;
   }
   if (message?.type === "retry-editor-organizations" && sender.tab?.id && typeof message.editorId === "string") {
@@ -1142,7 +1171,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       typeof message.actionId === "string" && ["open", "undo", "collections", "move", "tag", "screenshot"].includes(message.action)) {
     void handleFeedbackAction(message, sender.tab.id)
       .then(sendResponse)
-      .catch((error) => sendResponse({ success: false, error: error.message || "Could not complete this action. Try again." }));
+      .catch((error) => sendResponse({ success: false, error: error.message || msg("workerFeedbackActionFailed") }));
     return true;
   }
   if (message?.type !== "save-from-editor" || !sender.tab) return;
