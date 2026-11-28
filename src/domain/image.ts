@@ -44,8 +44,13 @@ export type CreateImageInput = {
 /** Raw row may still have legacy `assetId` before coerce. */
 export type ImageFieldsRaw = Partial<ImageItem> & { assetId?: string };
 
+export type ImageValidationCode =
+  | "unsupported-type" | "empty" | "too-large" | "asset-required" | "slide-out-of-range"
+  | "last-image" | "invalid-source" | "gallery-images-only";
+
+/** `code` is what the interface translates; the English `message` is for logs and agents. */
 export class ImageValidationError extends Error {
-  constructor(message: string) {
+  constructor(readonly code: ImageValidationCode, message: string) {
     super(message);
     this.name = "ImageValidationError";
   }
@@ -62,11 +67,11 @@ export function isAllowedLocalImageMime(mimeType: string): boolean {
 export function assertLocalImageFile(file: Pick<Blob, "size" | "type">): string {
   const mime = normalizeImageMime(file.type);
   if (!isAllowedLocalImageMime(mime)) {
-    throw new ImageValidationError("Use a PNG, JPEG, GIF, WebP, or AVIF image");
+    throw new ImageValidationError("unsupported-type", "Use a PNG, JPEG, GIF, WebP, or AVIF image");
   }
-  if (file.size === 0) throw new ImageValidationError("Image file is empty");
+  if (file.size === 0) throw new ImageValidationError("empty", "Image file is empty");
   if (file.size > MAX_LOCAL_IMAGE_BYTES) {
-    throw new ImageValidationError("Image must be 20 MiB or smaller");
+    throw new ImageValidationError("too-large", "Image must be 20 MiB or smaller");
   }
   return mime;
 }
@@ -105,7 +110,7 @@ export function appendImageAsset(
 ): ImageItem {
   const id = assetId.trim();
   if (!id) {
-    throw new ImageValidationError("Image asset is required");
+    throw new ImageValidationError("asset-required", "Image asset is required");
   }
   return {
     ...image,
@@ -122,10 +127,10 @@ export function replaceImageAssetAt(
 ): ImageItem {
   const id = assetId.trim();
   if (!id) {
-    throw new ImageValidationError("Image asset is required");
+    throw new ImageValidationError("asset-required", "Image asset is required");
   }
   if (index < 0 || index >= image.assetIds.length) {
-    throw new ImageValidationError("Image slide is out of range");
+    throw new ImageValidationError("slide-out-of-range", "Image slide is out of range");
   }
   const assetIds = [...image.assetIds];
   assetIds[index] = id;
@@ -143,12 +148,10 @@ export function removeImageAssetAt(
   options?: { now?: number },
 ): ImageItem {
   if (image.assetIds.length <= 1) {
-    throw new ImageValidationError(
-      "Delete the item instead of removing its last image",
-    );
+    throw new ImageValidationError("last-image", "Delete the item instead of removing its last image");
   }
   if (index < 0 || index >= image.assetIds.length) {
-    throw new ImageValidationError("Image slide is out of range");
+    throw new ImageValidationError("slide-out-of-range", "Image slide is out of range");
   }
   return {
     ...image,
@@ -203,12 +206,12 @@ export function buildImageFromAssetIds(
     .map((id) => id.trim())
     .filter(Boolean);
   if (assetIds.length === 0) {
-    throw new ImageValidationError("Image asset is required");
+    throw new ImageValidationError("asset-required", "Image asset is required");
   }
 
   const sourceUrl = (input.sourceUrl ?? "").trim();
   if (sourceUrl && !isHttpUrl(sourceUrl)) {
-    throw new ImageValidationError("Source must be an http or https URL");
+    throw new ImageValidationError("invalid-source", "Source must be an http or https URL");
   }
 
   const now = options?.now ?? Date.now();
@@ -237,7 +240,7 @@ export function applyImageEdit(
   const sourceUrl =
     input.sourceUrl !== undefined ? input.sourceUrl.trim() : image.sourceUrl;
   if (sourceUrl && !isHttpUrl(sourceUrl)) {
-    throw new ImageValidationError("Source must be an http or https URL");
+    throw new ImageValidationError("invalid-source", "Source must be an http or https URL");
   }
 
   return {
@@ -253,13 +256,14 @@ export function applyImageEdit(
   };
 }
 
-export function imageListTitle(image: ImageItem): string {
+/** The image's display title, or null when it has none and the interface names it "Image". */
+export function imageListTitle(image: ImageItem): string | null {
   if (image.title) {
     return image.title;
   }
   if (image.caption) {
     return image.captionFormat === "markdown"
-      ? image.caption.replace(/^\s{0,3}#{1,6}\s+/, "").split(/\r?\n/)[0] ?? "Image"
+      ? image.caption.replace(/^\s{0,3}#{1,6}\s+/, "").split(/\r?\n/)[0] ?? null
       : image.caption;
   }
   if (image.sourceUrl) {
@@ -269,7 +273,7 @@ export function imageListTitle(image: ImageItem): string {
       return image.sourceUrl;
     }
   }
-  return "Image";
+  return null;
 }
 
 function coerceAssetIds(raw: ImageFieldsRaw | null | undefined): string[] {

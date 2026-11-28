@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { fileImportFailureMessage, useItemErrorMessage, type ItemError } from "./item-error-message";
 import { captureStyles } from "./capture-styles";
 
 import { DEFAULT_SHORTCUTS, shortcutMatches } from "@/domain/keyboard-shortcuts";
@@ -109,12 +110,12 @@ function revokeImageDraftPreviews(drafts: ImageDraft[]): void {
   }
 }
 
-function imageSelectionError(t: Translations<"Capture">, error: unknown, file: File | null): string {
+function imageSelectionError(t: Translations<"Capture">, itemError: (error: ItemError) => string, error: unknown, file: File | null): string {
   if (file && !isAllowedLocalImageMime(file.type)) {
     return file.type.startsWith("video/") ? t("videoNotAllowed") : t("typeNotAllowed");
   }
   return error instanceof ImageValidationError
-    ? error.message
+    ? itemError(error)
     : t("imageReadFailed");
 }
 
@@ -156,6 +157,8 @@ async function applyCaptureOrg(
 
 export function CaptureHost() {
   const t = useTranslations("Capture");
+  const itemError = useItemErrorMessage();
+  const tItemErrors = useTranslations("ItemErrors");
   const common = useTranslations("Common");
   const [state, dispatch] = useReducer(captureReducer, initialCaptureState);
   const [imageDrafts, setImageDrafts] = useState<ImageDraft[]>([]);
@@ -531,7 +534,7 @@ export function CaptureHost() {
       return true;
     } catch (caught) {
       if (generation !== imageReadGenerationRef.current) return;
-      const message = imageSelectionError(t, caught, currentFile);
+      const message = imageSelectionError(t, itemError, caught, currentFile);
       imageUploadErrorRef.current = message;
       setImageUploadError(message);
       if (status === "reading") {
@@ -629,7 +632,7 @@ export function CaptureHost() {
       dispatch({ type: "input", text: combined });
     } catch (error) {
       if (generation === documentReadGenerationRef.current) {
-        dispatch({ type: "failed", message: error instanceof DocumentValidationError ? error.message : t("fileReadFailed") });
+        dispatch({ type: "failed", message: error instanceof DocumentValidationError ? itemError(error) : t("fileReadFailed") });
       }
     } finally {
       if (generation === documentReadGenerationRef.current) {
@@ -651,7 +654,7 @@ export function CaptureHost() {
       dispatch({ type: "input", text: "" });
     } catch (error) {
       if (generation !== videoPreparationGenerationRef.current) return;
-      dispatch({ type: "failed", message: error instanceof VideoValidationError ? error.message : t("videoAddFailed") });
+      dispatch({ type: "failed", message: error instanceof VideoValidationError ? itemError(error) : t("videoAddFailed") });
     } finally {
       if (generation === videoPreparationGenerationRef.current) {
         setVideoPreparing(false);
@@ -869,7 +872,7 @@ export function CaptureHost() {
       dispatch({
         type: "failed",
         message: caught instanceof ImageValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("checkExistingFailed"),
       });
       return;
@@ -971,7 +974,7 @@ export function CaptureHost() {
       }
 
       if (caught instanceof ImageValidationError || caught instanceof VideoValidationError || caught instanceof DocumentValidationError) {
-        dispatch({ type: "failed", message: caught.message });
+        dispatch({ type: "failed", message: itemError(caught) });
       } else if (
         caught instanceof NoteValidationError ||
         caught instanceof LinkValidationError
@@ -1134,7 +1137,7 @@ export function CaptureHost() {
         {hasFileBatch && !fileProgress ? <CaptureFileList files={fileDrafts!} results={fileResults} disabled={composeLocked}
           onRemove={(index) => { setFileDrafts((files) => files && files.length > 1 ? files.filter((_, position) => position !== index) : null); }} /> : null}
         {!hasFileBatch && fileResults.some((result) => result.status !== "saved") ? <ul aria-label={t("filesNotImported")} className="space-y-2 text-xs text-text-secondary">
-          {fileResults.map((result, index) => result.status !== "saved" ? <li key={index}>{common("labelValue", { label: result.fileName, value: result.status === "failed" ? result.error : t("notImported") })}</li> : null)}
+          {fileResults.map((result, index) => result.status !== "saved" ? <li key={index}>{common("labelValue", { label: result.fileName, value: result.status === "failed" ? fileImportFailureMessage(tItemErrors, result.failure) : t("notImported") })}</li> : null)}
         </ul> : null}
         {fileQuotaWarning ? <p role="status" className="text-sm text-text-warning">{fileQuotaWarning}</p> : null}
         {savingImage && imageLayoutRequired && !hasFileBatch ? <CaptureImageLayout mode={imageLayout} disabled={composeLocked}

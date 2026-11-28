@@ -8,7 +8,6 @@ import { ItemPageLoading } from "./library-loading-content";
 import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useEffect, useRef, useState } from "react";
-import { itemActionLabel } from "@/domain/item-label";
 import { linkCardHost } from "@/domain/card-display";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
 import { resolveItemCollections, resolveItemTags } from "@/domain/item";
@@ -40,13 +39,17 @@ import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
+import { useItemTitles } from "./use-item-titles";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
   | { status: "ready"; link: LinkItem; tags: Tag[]; collections: Collection[] };
 
 export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+  const titles = useItemTitles();
   const t = useTranslations("LinkItemPage");
+  const itemError = useItemErrorMessage();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -123,7 +126,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Link not found");
       applyLinkUpdate(updated, { tag });
     } catch (error) {
-      setTagError(error instanceof TagValidationError ? error.message : t("addTagFailed"));
+      setTagError(error instanceof TagValidationError ? itemError(error) : t("addTagFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -169,7 +172,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Link not found");
       applyLinkUpdate(updated, { collection });
     } catch (error) {
-      setCollectionError(error instanceof CollectionValidationError ? error.message : t("moveFailed"));
+      setCollectionError(error instanceof CollectionValidationError ? itemError(error) : t("moveFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -270,7 +273,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       </ScrollPanel>
 
       {editing ? <LinkItemEditDialog item={link} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
-      <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: itemActionLabel(link) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
+      <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: titles.actionLabel(link) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
         setDeleteOpen(open);
         if (!open) setDeleteError(null);
       }} />
@@ -278,7 +281,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
         open={organizerOpen}
         onOpenChange={setOrganizerOpen}
         side={organizerSide}
-        itemTitle={itemActionLabel(link)}
+        itemTitle={titles.actionLabel(link)}
         tags={itemTags}
         collections={itemCollections}
         tagSuggestions={state.tags.filter((tag) => !link.tagIds.includes(tag.id))}

@@ -1,4 +1,4 @@
-import { itemListTitle, type Item } from "./item";
+import type { Item, ItemTitle } from "./item";
 import type { ImageItem } from "./image";
 import type { LinkItem } from "./link";
 import type { NoteItem } from "./note";
@@ -9,10 +9,10 @@ export const NOTE_SNIPPET_MAX_LENGTH = 80;
 
 /**
  * First letter for the card placeholder block.
- * Uses the same title string the card shows (including link hostname / Untitled).
+ * Takes the same title string the card shows (including link hostname / Untitled).
  */
-export function cardInitial(item: Item): string {
-  const title = itemListTitle(item).trim();
+export function cardInitial(listTitle: string): string {
+  const title = listTitle.trim();
   if (!title) {
     return "?";
   }
@@ -129,15 +129,15 @@ export function imageCardSecondary(image: ImageItem): string {
   return "";
 }
 
-/** Secondary line under the type chip. */
-export function cardSecondaryLine(item: Item): string {
+/** Secondary line under the type chip. A video names its type, which the interface translates. */
+export function cardSecondaryLine(item: Item): ItemTitle {
   if (item.type === "note") {
-    return noteListSecondary(item);
+    return { text: noteListSecondary(item) };
   }
   if (item.type === "image") {
-    return imageCardSecondary(item);
+    return { text: imageCardSecondary(item) };
   }
-  if (item.type === "video") return "Video";
-  if (item.type === "document") return item.sourceFileName;
-  return linkCardHost(item);
+  if (item.type === "video") return { untitled: "video" };
+  if (item.type === "document") return { text: item.sourceFileName };
+  return { text: linkCardHost(item) };
 }

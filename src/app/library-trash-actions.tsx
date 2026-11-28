@@ -2,15 +2,16 @@
 
 import { useTranslations } from "@/i18n/use-translations";
 import { useRef, useState, type RefObject } from "react";
-import { itemActionLabel } from "@/domain/item-label";
 import type { Item } from "@/domain/item";
 import { emptyTrash, permanentlyDeleteItem, restoreItem, restoreItems } from "@/persistence/items";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
+import { useItemTitles } from "./use-item-titles";
 
 type Confirmation = { kind: "item"; item: Item } | { kind: "all" | "selected"; ids: string[]; hiddenCount: number };
 
 export function useLibraryTrashActions(heading: RefObject<HTMLHeadingElement | null>, onItemsRemoved?: (ids: string[]) => void) {
+  const titles = useItemTitles();
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const t = useTranslations("TrashActions");
   const [busy, setBusy] = useState(false);
@@ -49,7 +50,7 @@ export function useLibraryTrashActions(heading: RefObject<HTMLHeadingElement | n
     confirming: confirmation !== null,
     error: confirmation ? null : error,
     notice,
-    restore: (item: Item) => void run(() => restoreItem(item.id), t("restored", { label: itemActionLabel(item) }), [item.id]),
+    restore: (item: Item) => void run(() => restoreItem(item.id), t("restored", { label: titles.actionLabel(item) }), [item.id]),
     restoreSelected: (ids: string[]) => {
       const requestedIds = [...new Set(ids)];
       if (!requestedIds.length) return;
@@ -68,7 +69,7 @@ export function useLibraryTrashActions(heading: RefObject<HTMLHeadingElement | n
         : confirmation?.kind === "selected" ? confirmation.hiddenCount > 0
           ? t("deleteSelectedHiddenDescription", { count: confirmation.ids.length, hidden: confirmation.hiddenCount })
           : t("deleteSelectedDescription", { count: confirmation.ids.length })
-        : confirmation?.kind === "item" ? t("deleteItemDescription", { label: itemActionLabel(confirmation.item) }) : ""}
+        : confirmation?.kind === "item" ? t("deleteItemDescription", { label: titles.actionLabel(confirmation.item) }) : ""}
       confirmLabel={all ? t("emptyTrash") : t("deletePermanently")}
       pendingLabel={t("deleting")} busy={busy} error={error}
       onConfirm={() => {

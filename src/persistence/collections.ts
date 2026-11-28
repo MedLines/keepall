@@ -46,7 +46,7 @@ export async function renameCollection(
 ): Promise<Collection> {
   const normalized = normalizeCollectionName(name);
   if (!normalized) {
-    throw new CollectionValidationError("Collection name is required");
+    throw new CollectionValidationError("name-required", "Collection name is required");
   }
 
   const existing = await getDb().collections.get(collectionId);
@@ -59,7 +59,7 @@ export async function renameCollection(
     .equals(normalized)
     .first();
   if (conflict && conflict.id !== collectionId) {
-    throw new CollectionValidationError("Collection name already exists");
+    throw new CollectionValidationError("name-exists", "Collection name already exists");
   }
 
   const next: Collection = normalizeCollection({

@@ -2,17 +2,19 @@
 
 import { ItemOpenLink } from "./item-open-link";
 import type { DocumentItem } from "@/domain/document";
-import { itemListTitle } from "@/domain/item";
+
 import { SearchHighlight } from "./search-highlight";
 import { CardNote, CardPin } from "./library-card-details";
 import { LibraryReadingCard } from "./library-reading-card";
 import { useDocumentPreview } from "./use-document-preview";
+import { useItemTitles } from "./use-item-titles";
 
 export function LibraryDocumentCard({ item, query, pinned, openHref, onOpen }: {
   item: DocumentItem; query: string; pinned: boolean; openHref?: string; onOpen: () => void;
 }) {
+  const titles = useItemTitles();
   const preview = useDocumentPreview(item);
-  const title = itemListTitle(item);
+  const title = titles.listTitle(item);
   if (item.format === "pdf") {
     const titleContent = <><span className="truncate"><SearchHighlight text={title} query={query} /></span></>;
     const titleClassName = "library-card-title-action library-card-hit-area";

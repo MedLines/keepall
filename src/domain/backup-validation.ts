@@ -57,7 +57,7 @@ type CallerValues = {
   "image-caption-format": Index;
   "image-assets": Index;
   "image-source-url": Index;
-  /** Wraps an ImageAnalysisValidationError, kept as `cause`. */
+  /** Wraps an ImageAnalysisError, kept as `cause`. */
   "image-analysis": object;
   "document-metadata": object;
   /** Wraps the document's own validation error, kept as `cause`. */

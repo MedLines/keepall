@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BackupValidationError, type BackupValidationCode, type BackupValidationValues } from "@/domain/backup";
 import { BACKUP_VALIDATION_CODES } from "@/domain/backup-validation";
 import { DocumentValidationError } from "@/domain/document";
-import { ImageAnalysisValidationError, validateImageAnalysis } from "@/domain/image-analysis";
+import { ImageAnalysisError, validateImageAnalysis } from "@/domain/image-analysis";
 import { DEFAULT_SHORTCUTS, ShortcutValidationError, validateShortcuts } from "@/domain/keyboard-shortcuts";
 import { en } from "@/i18n/messages/en";
 import { BackupFolderError, type BackupFolderFailureReason } from "@/persistence/backup-folder";
@@ -11,11 +11,12 @@ import { backupFailureMessage, backupFailureReason } from "@/persistence/backup-
 import { backupValidationReason } from "./backup-validation-reason";
 import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 
-const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "BackupFolderFailure" | "BackupFolderNotice" | "StorageQuotaWarning">(namespace: N) =>
+const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "ItemErrors" | "BackupFolderFailure" | "BackupFolderNotice" | "StorageQuotaWarning">(namespace: N) =>
   createTranslator({ locale: "en", messages: en, namespace });
 const t = translator("BackupValidation");
 const shortcuts = translator("KeyboardShortcuts");
-const reason = (error: BackupValidationError) => backupValidationReason(t, shortcuts, error);
+const items = translator("ItemErrors");
+const reason = (error: BackupValidationError) => backupValidationReason(t, shortcuts, items, error);
 
 /** Large numbers check that indexes print without grouping, as the English message does. */
 const samples: Partial<{ [C in BackupValidationCode]: BackupValidationValues[C][] }> = {
@@ -62,20 +63,20 @@ describe("backup validation reasons", () => {
     const inputs = [{}, [{ assetId: "other" }], [{ assetId: "a", palette: ["red"] }], [{ assetId: "a", ocr: {} }]];
     const codes = inputs.map((raw) => {
       try { validateImageAnalysis(raw, ["a"]); } catch (caught) {
-        expect(caught).toBeInstanceOf(ImageAnalysisValidationError);
+        expect(caught).toBeInstanceOf(ImageAnalysisError);
         const error = new BackupValidationError("image-analysis", {}, { cause: caught });
         expect(reason(error)).toBe(error.message);
-        return (caught as ImageAnalysisValidationError).code;
+        return (caught as ImageAnalysisError).code;
       }
       throw new Error("expected a rejection");
     });
-    expect(codes).toEqual(["invalid-analysis", "unknown-asset", "invalid-palette", "invalid-text"]);
-    expect(Object.keys(en.BackupValidation.imageAnalysis).sort()).toEqual([...codes].sort());
+    expect(codes).toEqual(["invalid-analysis", "invalid-asset", "invalid-palette", "invalid-text"]);
+    for (const code of codes) expect(Object.keys(en.ItemErrors.imageAnalysis)).toContain(code);
   });
 
-  it("passes a document's own rejection through and falls back when there is none", () => {
+  it("reads a document's own rejection through its code and falls back when there is none", () => {
     for (const code of ["document-file", "document-original-invalid"] as const) {
-      const wrapped = new BackupValidationError(code, {}, { cause: new DocumentValidationError("Use a valid document filename.") });
+      const wrapped = new BackupValidationError(code, {}, { cause: new DocumentValidationError("invalid-filename", "Use a valid document filename.") });
       expect(reason(wrapped)).toBe("Use a valid document filename.");
       const bare = new BackupValidationError(code, {}, { cause: "not an error" });
       expect(reason(bare)).toBe(bare.message);

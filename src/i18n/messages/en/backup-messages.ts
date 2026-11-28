@@ -96,13 +96,6 @@ export const backupMessages = {
       "backup-asset-invalid": "Backup asset is invalid: {id}",
       "backup-asset-damaged": "Backup asset is damaged: {id}",
     },
-    /** A backup image's saved colours or text, by ImageAnalysisValidationError code. */
-    imageAnalysis: {
-      "invalid-analysis": "Invalid image analysis",
-      "unknown-asset": "Image analysis needs a unique gallery asset",
-      "invalid-palette": "Invalid image palette",
-      "invalid-text": "Invalid image text",
-    },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */
   BackupFolderFailure: {

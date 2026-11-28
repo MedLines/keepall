@@ -18,6 +18,7 @@ import { SHELL_DESTRUCTIVE_BTN } from "./shell-styles";
 import { buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
+import { isItemError, useItemErrorMessage } from "./item-error-message";
 import { srOnly } from "@/i18n/rich-tags";
 
 type Props = {
@@ -32,6 +33,7 @@ type HistoryEntry = { index: number; undo: UnsortedReviewUndo | null; notice: st
 
 export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, returnFocus }: Props) {
   const t = useTranslations("Review");
+  const itemError = useItemErrorMessage();
   const [queue] = useState(() => items.filter(item => item.deletedAt === undefined && item.collectionIds.length === 0).map(item => item.id));
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -78,7 +80,7 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
       if (advance) { setIndex(neighbor(1) ?? queue.length); setCollectionName(null); setCollectionInput(""); setTagInput(""); }
       notifyChanged();
       return true;
-    } catch (caught) { setError(caught instanceof Error ? caught.message : t("updateFailed")); return false; }
+    } catch (caught) { setError(isItemError(caught) ? itemError(caught) : t("updateFailed")); return false; }
     finally { inFlight.current = false; setBusy(false); }
   }
   async function undo() {
@@ -91,7 +93,7 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
       setIndex(previous.index); setCollectionName(null); setCollectionInput(""); setTagInput("");
       setNotice(t("undoneSamePosition"));
       notifyChanged();
-    } catch (caught) { setError(caught instanceof Error ? caught.message : t("undoFailed")); }
+    } catch (caught) { setError(isItemError(caught) ? itemError(caught) : t("undoFailed")); }
     finally { inFlight.current = false; setBusy(false); }
   }
   const chooseCollection = (name: string) => { setCollectionName(name); setCollectionInput(""); };

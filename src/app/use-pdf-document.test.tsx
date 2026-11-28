@@ -7,7 +7,7 @@ import { openPdf } from "@/persistence/pdf-document";
 import { usePdfDocument } from "./use-pdf-document";
 
 vi.mock("@/persistence/documents", () => ({ getDocumentOriginal: vi.fn() }));
-vi.mock("@/persistence/pdf-document", () => ({ openPdf: vi.fn(), pdfErrorMessage: () => "Couldn't read this PDF." }));
+vi.mock("@/persistence/pdf-document", () => ({ openPdf: vi.fn(), pdfError: (error: unknown) => error }));
 afterEach(() => vi.resetAllMocks());
 const item: DocumentItem = { id: "pdf", type: "document", format: "pdf", title: "Reference", sourceFileName: "reference.pdf", assetId: "original", noteContent: "", tagIds: [], collectionIds: [], createdAt: 1, updatedAt: 1 };
 const original: DocumentAsset = { id: "original", bytes: new Uint8Array([1]), byteLength: 1, contentHash: "hash", createdAt: 1, pdfText: "" };
@@ -45,7 +45,7 @@ test("missing files show recovery copy and retry reads the restored original", a
   const destroy = vi.fn(async () => {});
   vi.mocked(openPdf).mockResolvedValue({ promise: Promise.resolve({ numPages: 1 }), destroy } as unknown as PDFDocumentLoadingTask);
   const { result } = renderHook(() => usePdfDocument(item));
-  await waitFor(() => expect(result.current.state).toMatchObject({ status: "error", message: expect.stringContaining("missing") }));
+  await waitFor(() => expect(result.current.state).toMatchObject({ status: "error", message: "The saved file is missing. Restore it from a backup." }));
   act(() => result.current.retry());
   await waitFor(() => expect(result.current.state.status).toBe("ready"));
 });

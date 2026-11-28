@@ -2,6 +2,7 @@
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,7 @@ type State = { itemId: string } & (
 
 export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
   const t = useTranslations("DocumentItemPage");
+  const itemError = useItemErrorMessage();
   const router = useRouter();
   const [state, setState] = useState<State>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "document"
     ? { itemId, status: "ready", item: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -68,7 +70,7 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
     setOperation(kind);
     setError(null);
     try { await task(); }
-    catch (caught) { setError({ kind, message: caught instanceof DocumentValidationError ? caught.message : kind === "download" ? t("downloadFailed") : t("saveFailed") }); }
+    catch (caught) { setError({ kind, message: caught instanceof DocumentValidationError ? itemError(caught) : kind === "download" ? t("downloadFailed") : t("saveFailed") }); }
     finally { operationRef.current = false; setOperation(null); }
   }
 

@@ -17,8 +17,13 @@ export type VideoItem = {
   deletedAt?: number;
 };
 
+export type VideoValidationCode =
+  | "unsupported-type" | "empty" | "too-large" | "poster-failed" | "unsupported-format"
+  | "read-failed" | "unplayable" | "unreadable";
+
+/** `code` is what the interface translates; the English `message` is for logs and agents. */
 export class VideoValidationError extends Error {
-  constructor(message: string) {
+  constructor(readonly code: VideoValidationCode, message: string) {
     super(message);
     this.name = "VideoValidationError";
   }
@@ -26,11 +31,11 @@ export class VideoValidationError extends Error {
 
 export function assertLocalVideo(file: Pick<Blob, "size" | "type">): void {
   if (!VIDEO_MIMES.has(file.type.toLowerCase())) {
-    throw new VideoValidationError("Use an MP4 or WebM video");
+    throw new VideoValidationError("unsupported-type", "Use an MP4 or WebM video");
   }
-  if (file.size === 0) throw new VideoValidationError("Video file is empty");
+  if (file.size === 0) throw new VideoValidationError("empty", "Video file is empty");
   if (file.size > MAX_LOCAL_VIDEO_BYTES) {
-    throw new VideoValidationError("Video must be 100 MiB or smaller");
+    throw new VideoValidationError("too-large", "Video must be 100 MiB or smaller");
   }
 }
 

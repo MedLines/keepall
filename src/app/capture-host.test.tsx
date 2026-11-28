@@ -1554,10 +1554,10 @@ describe("CaptureHost", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Collection" }), { target: { value: "Reading" } });
     vi.mocked(importFiles).mockResolvedValueOnce({ results: [
       { fileName: "first.md", status: "saved", itemId: "first" },
-      { fileName: "second.txt", status: "failed", error: "Storage full" },
+      { fileName: "second.txt", status: "failed", failure: { reason: "storage-full" } },
     ] });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Storage full")).toBeVisible();
+    expect(await screen.findByText("Browser storage is full. Free some space, then retry this file.")).toBeVisible();
     await waitFor(() => expect(screen.getByRole("button", { name: "Retry failed files" })).toBeEnabled());
     expect(importFiles).toHaveBeenCalledWith(files, expect.objectContaining({ collectionName: "Reading", tagNames: ["Reference"] }));
     expect(screen.getByRole("textbox", { name: "Collection" })).toBeDisabled();

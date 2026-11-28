@@ -8,16 +8,21 @@ import { createImage } from "./items";
 import { createVideo } from "./videos";
 import { abortable } from "@/lib/abortable";
 
+/** Why one file was not saved: a validation error the interface translates, a full disk, or anything else. */
+export type FileImportFailure =
+  | { reason: "invalid"; error: DocumentValidationError | ImageValidationError | VideoValidationError | CollectionValidationError }
+  | { reason: "storage-full" | "failed" };
+
 export type FileImportResult =
   | { fileName: string; status: "saved"; itemId: string }
-  | { fileName: string; status: "failed"; error: string }
+  | { fileName: string; status: "failed"; failure: FileImportFailure }
   | { fileName: string; status: "cancelled" };
 
-function importError(error: unknown): string {
+function importFailure(error: unknown): FileImportFailure {
   if (error instanceof DocumentValidationError || error instanceof ImageValidationError ||
-    error instanceof VideoValidationError || error instanceof CollectionValidationError) return error.message;
-  if (error instanceof Error && error.name === "QuotaExceededError") return "Browser storage is full. Free some space, then retry this file.";
-  return "Couldn't save this file. Try again.";
+    error instanceof VideoValidationError || error instanceof CollectionValidationError) return { reason: "invalid", error };
+  if (error instanceof Error && error.name === "QuotaExceededError") return { reason: "storage-full" };
+  return { reason: "failed" };
 }
 
 /** Save separate items, or one atomic gallery when explicitly requested. */
@@ -38,7 +43,7 @@ export async function importFiles(files: readonly File[], options: {
     let result: FileImportResult;
     try {
       const { kind, mimeType } = classifyCaptureFile(file);
-      if (kind === "unsupported") throw new DocumentValidationError("Use an image, MP4 or WebM video, .txt, .md, or .pdf file. HTML support is coming later.");
+      if (kind === "unsupported") throw new DocumentValidationError("unsupported-import", "Use an image, MP4 or WebM video, .txt, .md, or .pdf file. HTML support is coming later.");
       const media = kind === "document" || file.type === mimeType ? file : new File([file], file.name, { type: mimeType });
       if (kind === "document") documentFormat(file.name, file.size);
       if (kind === "image") assertLocalImageFile(media);
@@ -58,7 +63,7 @@ export async function importFiles(files: readonly File[], options: {
       result = { fileName: file.name, status: "saved", itemId: item.id };
     } catch (error) {
       if (options.signal?.aborted) break;
-      result = { fileName: file.name, status: "failed", error: importError(error) };
+      result = { fileName: file.name, status: "failed", failure: importFailure(error) };
     }
     results.push(result);
     options.onProgress?.(results.length, result);
@@ -72,7 +77,7 @@ async function importGallery(files: readonly File[], options: { collectionName?:
   try {
     const media = files.map((file) => {
       const { kind, mimeType } = classifyCaptureFile(file);
-      if (kind !== "image") throw new ImageValidationError("Only images can be saved together. Import other files as separate items.");
+      if (kind !== "image") throw new ImageValidationError("gallery-images-only", "Only images can be saved together. Import other files as separate items.");
       const image = file.type === mimeType ? file : new File([file], file.name, { type: mimeType });
       assertLocalImageFile(image);
       return image;
@@ -84,7 +89,7 @@ async function importGallery(files: readonly File[], options: { collectionName?:
     results = files.map((file) => ({ fileName: file.name, status: "saved", itemId: item.id }));
   } catch (error) {
     if (options.signal?.aborted) return { results: files.map((file): FileImportResult => ({ fileName: file.name, status: "cancelled" })), cancelled: true };
-    results = files.map((file) => ({ fileName: file.name, status: "failed", error: importError(error) }));
+    results = files.map((file) => ({ fileName: file.name, status: "failed", failure: importFailure(error) }));
   }
   results.forEach((result, index) => options.onProgress?.(index + 1, result));
   return { results, ...(collectionId ? { collectionId } : {}) };

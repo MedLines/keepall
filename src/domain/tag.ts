@@ -8,8 +8,11 @@ export type CreateTagInput = {
   name: string;
 };
 
+export type TagValidationCode = "name-required";
+
+/** `code` is what the interface translates; the English `message` is for logs and agents. */
 export class TagValidationError extends Error {
-  constructor(message: string) {
+  constructor(readonly code: TagValidationCode, message: string) {
     super(message);
     this.name = "TagValidationError";
   }
@@ -26,7 +29,7 @@ export function buildTag(
   const name = normalizeTagName(input.name);
 
   if (!name) {
-    throw new TagValidationError("Tag name is required");
+    throw new TagValidationError("name-required", "Tag name is required");
   }
 
   const now = options?.now ?? Date.now();
