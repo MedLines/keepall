@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { useTranslations } from "@/i18n/use-translations";
 
 import Link from "next/link";
 import { ItemPageLoading } from "./library-loading-content";
@@ -40,20 +41,22 @@ type MediaState =
   | { key: string; status: "ready" | "unsupported"; url: string };
 
 function VideoPlayback({ title, poster, media, onRetry, onError }: { title: string; poster: string | null; media: MediaState; onRetry: () => void; onError: () => void }) {
+  const t = useTranslations("VideoItemPage");
   return <ItemMediaFrame className="video-viewer-canvas">
     {media.status === "ready" ? <VideoPlayer key={media.url} title={title} src={media.url} poster={poster ?? undefined} onError={onError} />
       : <div className="grid size-full place-content-center justify-items-center gap-3 p-5 text-center text-text-secondary">
         <VideoIcon />
-        {media.status === "loading" ? <span>Loading video…</span> : <>
-          <p role="alert" className="text-sm">{media.status === "missing" ? "The saved video file is missing." : media.status === "unsupported" ? "This browser couldn't play the saved video. Try a browser that supports this video format." : "Couldn't load video. Try reading the saved file again."}</p>
-          {media.status === "missing" ? <Link href="/settings#backup-heading" className="text-sm underline underline-offset-2">Check backups in Settings</Link> : null}
-          <button type="button" className={buttonClassName({ size: "none", className: "inline-block mx-auto min-h-10 px-3 text-sm text-text-primary" })} onClick={onRetry}>Retry video</button>
+        {media.status === "loading" ? <span>{t("loadingVideo")}</span> : <>
+          <p role="alert" className="text-sm">{media.status === "missing" ? t("fileMissing") : media.status === "unsupported" ? t("unsupported") : t("videoLoadFailed")}</p>
+          {media.status === "missing" ? <Link href="/settings#backup-heading" className="text-sm underline underline-offset-2">{t("checkBackups")}</Link> : null}
+          <button type="button" className={buttonClassName({ size: "none", className: "inline-block mx-auto min-h-10 px-3 text-sm text-text-primary" })} onClick={onRetry}>{t("retryVideo")}</button>
         </>}
       </div>}
   </ItemMediaFrame>;
 }
 
 export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+  const t = useTranslations("VideoItemPage");
   const router = useRouter();
   const [state, setState] = useState<VideoState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "video"
     ? { itemId, status: "ready", item: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -101,8 +104,8 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   if (currentState.status === "loading") return <ItemPageLoading returnHref={returnHref} />;
   if (currentState.status !== "ready") {
     return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5 text-text-secondary">
-      {currentState.status === "missing" ? "Video not found." : "Couldn't load video."}
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "inline mt-4 min-h-10 px-4" })}>Return to library</Link>
+      {currentState.status === "missing" ? t("notFound") : t("loadFailed")}
+      <Link href={returnHref} className={buttonClassName({ size: "none", className: "inline mt-4 min-h-10 px-4" })}>{t("returnToLibrary")}</Link>
     </main>;
   }
 
@@ -123,14 +126,14 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
       applyUpdate(await updateVideoDetails(itemId, draft));
       setEditing(false);
     } catch {
-      setEditError("Couldn't save video details. Check the title and try again.");
+      setEditError(t("saveFailed"));
     } finally {
       setBusy(false);
     }
   };
   const runOrg = async (action: () => Promise<void>) => {
     setBusy(true); setActionError(null);
-    try { await action(); } catch { setActionError("Couldn't update video organization."); }
+    try { await action(); } catch { setActionError(t("organizeFailed")); }
     finally { setBusy(false); }
   };
 
@@ -141,13 +144,13 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
         <div className="row-start-2 min-w-0 lg:col-start-1 lg:row-start-1">
           <ItemPreviewContentTransition itemId={item.id}><VideoPlayback title={item.title} poster={poster} media={currentMedia} onRetry={() => setRetry((value) => value + 1)} onError={() => setMedia((current) => current.key === mediaKey && current.status === "ready" ? { ...current, status: "unsupported" } : current)} /></ItemPreviewContentTransition>
           {item.noteContent?.trim() ? <article aria-labelledby="video-notes-heading" className="mt-10 border-t border-border-control pt-7">
-            <h2 id="video-notes-heading" className="text-xl font-semibold">Notes</h2>
+            <h2 id="video-notes-heading" className="text-xl font-semibold">{t("notes")}</h2>
             <NoteContent content={item.noteContent} format={item.noteFormat === "markdown" ? "markdown" : "plain"} className="mt-5 text-text-primary" />
           </article> : null}
         </div>
         <ItemLibraryDetails
-          label="Video details"
-          summary={{ label: "Type", value: "Local video" }}
+          label={t("details")}
+          summary={{ label: t("type"), value: t("localVideo") }}
           collections={collections}
           tags={tags}
           createdAt={item.createdAt}
@@ -156,13 +159,13 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
           className={`${ITEM_DETAILS_POSITION} lg:min-h-(--item-viewer-height)`}
           disabled={busy}
           editDisabled={editing}
-          deleteLabel="Move to Trash"
+          deleteLabel={t("moveToTrash")}
           onEdit={() => { setEditError(null); setEditing(true); }}
           onOrganize={() => { setActionError(null); setOrganizerOpen(true); }}
           onDelete={() => { setActionError(null); setDeleteOpen(true); }}
           controls={currentMedia.status === "ready" || currentMedia.status === "unsupported"
-            ? <a className={ITEM_DETAILS_CONTROL} href={currentMedia.url} download={item.sourceFileName}><DownloadIcon className="size-4" />Download video</a>
-            : <button type="button" className={ITEM_DETAILS_CONTROL} disabled><DownloadIcon className="size-4" />Download video</button>}
+            ? <a className={ITEM_DETAILS_CONTROL} href={currentMedia.url} download={item.sourceFileName}><DownloadIcon className="size-4" />{t("download")}</a>
+            : <button type="button" className={ITEM_DETAILS_CONTROL} disabled><DownloadIcon className="size-4" />{t("download")}</button>}
         />
       </div>
     </ScrollPanel>
@@ -190,11 +193,11 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
         if (next.type === "video") applyUpdate(next, { collection });
       })}
     />
-    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title="Move video to Trash?" description={`Move “${itemActionLabel(item)}” to Trash? You can restore it later.`}
-      confirmLabel="Move to Trash" pendingLabel="Moving…" busy={busy} error={actionError} onConfirm={() => {
+    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: itemActionLabel(item) })}
+      confirmLabel={t("deleteConfirm")} pendingLabel={t("deletePending")} busy={busy} error={actionError} onConfirm={() => {
         setBusy(true); setActionError(null);
         void deleteItem(itemId).then(() => { window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); router.push(returnHref); })
-          .catch(() => setActionError("Couldn't move video to Trash."))
+          .catch(() => setActionError(t("deleteFailed")))
           .finally(() => setBusy(false));
       }} />
   </div>;

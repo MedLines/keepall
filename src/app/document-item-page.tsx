@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { useTranslations } from "@/i18n/use-translations";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,6 +35,7 @@ type State = { itemId: string } & (
 );
 
 export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+  const t = useTranslations("DocumentItemPage");
   const router = useRouter();
   const [state, setState] = useState<State>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "document"
     ? { itemId, status: "ready", item: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -66,7 +68,7 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
     setOperation(kind);
     setError(null);
     try { await task(); }
-    catch (caught) { setError({ kind, message: caught instanceof DocumentValidationError ? caught.message : kind === "download" ? "Couldn't download the file. Try again or restore a backup." : "Couldn't save this change. Try again." }); }
+    catch (caught) { setError({ kind, message: caught instanceof DocumentValidationError ? caught.message : kind === "download" ? t("downloadFailed") : t("saveFailed") }); }
     finally { operationRef.current = false; setOperation(null); }
   }
 
@@ -95,8 +97,8 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
 
   if (state.itemId !== itemId || state.status === "loading") return <ItemPageLoading returnHref={returnHref} />;
   if (state.status !== "ready") return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
-    <div className="text-center"><p className="text-text-secondary">{state.status === "missing" ? "Document not found. It may be in Trash." : "Couldn't load this document."}</p>
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-11 px-4 justify-start" })}>Return to library</Link>
+    <div className="text-center"><p className="text-text-secondary">{state.status === "missing" ? t("notFound") : t("loadFailed")}</p>
+      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-11 px-4 justify-start" })}>{t("returnToLibrary")}</Link>
     </div>
   </main>;
 
@@ -110,19 +112,19 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
       <div className={ITEM_PAGE_GRID}>
         <div className={`row-start-2 min-w-0 lg:col-start-1 lg:row-start-1 lg:mx-auto lg:w-full lg:max-w-4xl ${item.format === "pdf" ? "" : "lg:pt-6"}`}>
           <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source={false}>
-            <article aria-label="Document content"><DocumentContent key={`${item.id}:${item.assetId}`} item={item} initialPreview={initialSnapshot?.item.type === "document" && initialSnapshot.item.assetId === item.assetId ? initialSnapshot.documentPreview : undefined} /></article>
+            <article aria-label={t("documentContent")}><DocumentContent key={`${item.id}:${item.assetId}`} item={item} initialPreview={initialSnapshot?.item.type === "document" && initialSnapshot.item.assetId === item.assetId ? initialSnapshot.documentPreview : undefined} /></article>
           </ItemViewTransition>
-          <section aria-label="Personal note" className="mt-9 border-t border-border-control pt-8">
-            <h2 className="mb-4 text-lg font-semibold">My note</h2>
-            {item.noteContent ? <NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /> : <Button size="lg" disabled={busy} onClick={() => { setError(null); setEditing(true); }}>Add a personal note</Button>}
+          <section aria-label={t("personalNote")} className="mt-9 border-t border-border-control pt-8">
+            <h2 className="mb-4 text-lg font-semibold">{t("myNote")}</h2>
+            {item.noteContent ? <NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /> : <Button size="lg" disabled={busy} onClick={() => { setError(null); setEditing(true); }}>{t("addNote")}</Button>}
           </section>
         </div>
-        <ItemLibraryDetails label="Document details" summary={{ label: "Format", value: item.format === "pdf" ? "PDF" : item.format === "markdown" ? "Markdown" : "Plain text" }}
+        <ItemLibraryDetails label={t("details")} summary={{ label: t("format"), value: t(`formatName.${item.format}`) }}
           collections={itemCollections} tags={itemTags} createdAt={item.createdAt} updatedAt={item.updatedAt} sourceFileName={item.sourceFileName}
-          className={ITEM_DETAILS_POSITION} disabled={busy} editDisabled={editing} editLabel="Edit document" deleteLabel="Move document to Trash"
+          className={ITEM_DETAILS_POSITION} disabled={busy} editDisabled={editing} editLabel={t("edit")} deleteLabel={t("moveToTrash")}
           onEdit={() => { setError(null); setEditing(true); }} onOrganize={() => { setError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }} onDelete={() => { setError(null); setDeleteOpen(true); }}
           controls={<>
-            <button type="button" className={ITEM_DETAILS_CONTROL} disabled={busy} onClick={() => downloadOriginal(item)}><DownloadIcon />{operation === "download" ? "Downloading…" : "Download file"}</button>
+            <button type="button" className={ITEM_DETAILS_CONTROL} disabled={busy} onClick={() => downloadOriginal(item)}><DownloadIcon />{operation === "download" ? t("downloading") : t("download")}</button>
             {error && !editing && !organizerOpen && !deleteOpen ? <p role="alert" className="text-sm text-text-danger">{error.message}</p> : null}
           </>}
         />
@@ -139,8 +141,8 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
       onMoveToCollection={(name) => organize("collection", async () => assignCollectionToItem(item.id, (await createCollection({ name })).id))}
       onMoveToUnsorted={() => organize("collection", () => clearCollectionOnItem(item.id))}
     />
-    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title="Move this document to Trash?" description={`Move “${item.title}” to Trash? You can restore it later.`}
-      confirmLabel="Move to Trash" pendingLabel="Moving…" busy={busy} error={error?.message ?? null}
+    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: item.title })}
+      confirmLabel={t("deleteConfirm")} pendingLabel={t("deletePending")} busy={busy} error={error?.message ?? null}
       onConfirm={() => void mutate("delete", async () => { await deleteItem(item.id); window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); router.push(returnHref); })}
     />
   </div>;

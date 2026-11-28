@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { DocumentItem } from "@/domain/document";
+import { useTranslations } from "@/i18n/use-translations";
 import { getPdfThumbnail, peekPdfThumbnail } from "@/persistence/pdf-thumbnail";
 import { DocumentIcon } from "./document-icon";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
@@ -13,6 +14,7 @@ export function PdfCardThumbnail({ item, compact = false }: {
   item: DocumentItem;
   compact?: boolean;
 }) {
+  const t = useTranslations("PdfCardThumbnail");
   const frame = useRef<HTMLDivElement>(null);
   const [thumbnail, setThumbnail] = useState<{ assetId: string; image: string | null } | null>(() => {
     const image = peekPdfThumbnail(item.assetId);
@@ -42,10 +44,10 @@ export function PdfCardThumbnail({ item, compact = false }: {
   const dimensions = peekPreviewLayout(item.assetId);
   return <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source><div ref={frame} data-pdf-preview style={!compact && dimensions ? { aspectRatio: `${dimensions.width} / ${dimensions.height}` } : undefined} className={compact ? "size-full overflow-hidden rounded-[inherit] bg-white" : "media-outline media-squircle-inset w-full overflow-hidden bg-white"}>
     {ready && thumbnail.image ?
-      <LibraryThumbnailImage src={thumbnail.image} width={dimensions?.width} height={dimensions?.height} alt={`First page of ${item.title || item.sourceFileName}`} className={`block bg-white ${compact ? "size-full object-cover object-top" : "h-auto w-full"}`} />
+      <LibraryThumbnailImage src={thumbnail.image} width={dimensions?.width} height={dimensions?.height} alt={t("firstPage", { title: item.title || item.sourceFileName })} className={`block bg-white ${compact ? "size-full object-cover object-top" : "h-auto w-full"}`} />
       : <div style={!compact && dimensions ? { aspectRatio: `${dimensions.width} / ${dimensions.height}` } : undefined} className={`flex flex-col items-center justify-center gap-3 text-text-on-paper ${compact ? "size-full" : "aspect-16/10"}`}>
-        {ready ? <><DocumentIcon format="pdf" className={compact ? "size-6" : "size-8"} /><span className={compact ? "sr-only" : "text-sm"}>Preview unavailable</span></>
-          : <span className="sr-only">Loading preview…</span>}
+        {ready ? <><DocumentIcon format="pdf" className={compact ? "size-6" : "size-8"} /><span className={compact ? "sr-only" : "text-sm"}>{t("unavailable")}</span></>
+          : <span className="sr-only">{t("loading")}</span>}
       </div>}
   </div></ItemViewTransition>;
 }
