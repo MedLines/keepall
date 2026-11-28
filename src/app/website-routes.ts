@@ -1,3 +1,6 @@
+/** The production origin: metadataBase for page metadata, and the host of the sitemap's URLs. */
+export const WEBSITE_ORIGIN = "https://www.keepall.app";
+
 /** The website's pages at their English URLs. Each also exists in French under /fr (see sitePath). */
 export const WEBSITE_ROUTES = ["/about", "/help", "/contact", "/changelog", "/privacy", "/extension-privacy", "/blog"] as const;
 

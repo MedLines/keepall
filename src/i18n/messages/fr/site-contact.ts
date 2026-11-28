@@ -60,6 +60,7 @@ export const siteContactMessages: CatalogueOf<typeof english> = {
     openDraft: "Ouvrir un brouillon GitHub",
     reportTooLong: "Ce rapport est trop long pour un lien GitHub. Copiez-le et collez-le dans votre ticket.",
     reviewReport: "Relire le rapport",
+    reportLanguage: "Le rapport est rédigé en anglais pour l’assistance Keepall.",
     reportLabel: "Rapport à copier",
   },
 };

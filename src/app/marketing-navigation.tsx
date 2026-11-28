@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon, LogoIcon } from "./shell-icons";
 import { CHROME_EXTENSION_URL } from "./help/guides";
-import { SITE_LANGUAGE_NAMES, SITE_LANGUAGES, sitePath, type SiteLanguage } from "./website-routes";
+import { sitePath, type SiteLanguage } from "./website-routes";
+import { SiteLanguageLinks } from "./site-language-links";
 import "./marketing-footer.css";
 import "./marketing-controls.css";
 
@@ -21,7 +22,7 @@ export function MarketingFooterLinks({ lang, path: pagePath }: { lang: SiteLangu
   const t = getTranslations(lang, "SiteShell");
   const path = (href: string) => sitePath(lang, href);
   return <nav aria-label={t("footerNavigation")}>
-    <Link href={path("/about")}>{t("about")}</Link><Link href={path("/help")}>{t("help")}</Link><Link href={path("/blog")}>{t("blog")}</Link><Link href={path("/changelog")}>{t("changelog")}</Link><Link href={path("/privacy")}>{t("privacy")}</Link><Link href={path("/contact")}>{t("contact")}</Link><Link href={path("/help/storage-and-backups")}>{t("storageAndBackups")}</Link><Link href={path("/extension-privacy")}>{t("extensionPrivacy")}</Link><a href={CHROME_EXTENSION_URL}>{t("chromeExtension")}</a>{SITE_LANGUAGES.filter((other) => other !== lang).map((other) => <Link key={other} href={sitePath(other, pagePath)} hrefLang={other} lang={other}>{SITE_LANGUAGE_NAMES[other]}</Link>)}
+    <Link href={path("/about")}>{t("about")}</Link><Link href={path("/help")}>{t("help")}</Link><Link href={path("/blog")}>{t("blog")}</Link><Link href={path("/changelog")}>{t("changelog")}</Link><Link href={path("/privacy")}>{t("privacy")}</Link><Link href={path("/contact")}>{t("contact")}</Link><Link href={path("/help/storage-and-backups")}>{t("storageAndBackups")}</Link><Link href={path("/extension-privacy")}>{t("extensionPrivacy")}</Link><a href={CHROME_EXTENSION_URL}>{t("chromeExtension")}</a><SiteLanguageLinks lang={lang} path={pagePath} />
   </nav>;
 }
 

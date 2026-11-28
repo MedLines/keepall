@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
 import { MarketingFooter, MarketingHeader } from "../marketing-navigation";
-import { siteAlternates, websiteOpenGraphImage, websiteTwitterImage } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, sitePathFor, type SiteLanguage, type SitePath } from "../website-routes";
 import { blogArticles, type BlogSlug } from "./articles";
 import "../about/landing.css";
@@ -106,8 +106,6 @@ export function blogArticleMetadata(lang: SiteLanguage, slug: BlogSlug): Metadat
   return {
     title: { absolute: `${title} · Keepall` },
     description,
-    alternates: siteAlternates(lang, path),
-    openGraph: { title, description, url: sitePath(lang, path), type: "article", images: [websiteOpenGraphImage] },
-    twitter: { card: "summary_large_image", title, description, images: [websiteTwitterImage] },
+    ...websitePageMetadata(lang, path, { title, description, type: "article" }),
   };
 }

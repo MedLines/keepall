@@ -8,8 +8,6 @@ export const siteAboutMessages = {
     metaTitle: "Keepall · Save links, notes, media, and documents",
     metaDescription: "A personal library for your links, notes, images, videos, and documents. Save with the Chrome extension, let your AI agent search it, and keep it on your device. Free, with no account.",
     socialDescription: "Keep links, notes, media, and documents in a personal library on your device. Free, with no account or automatic sync.",
-    openGraphImageAlt: "Keepall, a personal library for links, notes, images, videos, and documents, with a view of the app",
-    twitterImageAlt: "Keepall personal library",
     heroPill: "Your personal library",
     galleryTitle: "See Keepall in use.",
     benefitsTitle: "Good finds deserve<br></br>more than an open tab.",

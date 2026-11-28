@@ -8,7 +8,7 @@ import screenshotThumbnail from "../../../public/marketing/app-image-tools-detai
 import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon } from "../shell-icons";
 import { WebsitePage } from "../website-page";
-import { siteAlternates, websiteOpenGraphImage, websiteTwitterImage } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { blogArticles, type BlogSlug } from "./articles";
 
@@ -20,20 +20,7 @@ export function blogIndexMetadata(lang: SiteLanguage): Metadata {
   return {
     title: { absolute: title },
     description: t("metaDescription"),
-    alternates: siteAlternates(lang, "/blog"),
-    openGraph: {
-      title,
-      description: shareDescription,
-      url: sitePath(lang, "/blog"),
-      type: "website",
-      images: [websiteOpenGraphImage],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: shareDescription,
-      images: [websiteTwitterImage],
-    },
+    ...websitePageMetadata(lang, "/blog", { title, description: shareDescription }),
   };
 }
 

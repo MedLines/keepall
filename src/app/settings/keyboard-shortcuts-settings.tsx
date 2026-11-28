@@ -10,6 +10,7 @@ import { SHORTCUTS_CHANGED_EVENT } from "../use-app-shortcuts";
 import { shortcutValidationMessage } from "./shortcut-validation-message";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { useSitePath } from "../use-site-path";
 
 const CONTROL = buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:opacity-50" });
 const MODIFIER_KEYS = ["Alt", "Control", "Meta", "Shift"];
@@ -33,6 +34,7 @@ function isButtonActivation(event: KeyboardEvent<HTMLElement>) {
 }
 
 export function KeyboardShortcutsSettings() {
+  const sitePath = useSitePath();
   const [shortcuts, setShortcuts] = useState<KeyboardShortcuts>(DEFAULT_SHORTCUTS);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -118,7 +120,7 @@ export function KeyboardShortcutsSettings() {
     {editing ? <ShortcutRecorder action={editing} shortcuts={shortcuts} busy={busy} saveError={error} onSave={candidate => void saveShortcut(editing, candidate)} onCancel={() => { setError(null); setNotice(t("cancelled")); finishEditing(editing); }} /> : null}
     {error && !editing ? <p role="alert" className="mt-3 text-sm text-text-danger">{error}</p> : null}
     {notice ? <p role="status" className="mt-3 text-sm text-text-secondary">{notice}</p> : null}
-    <p className="mt-4 text-xs leading-5 text-text-secondary">{t.rich("footer", { link: (chunks) => <Link href="/help/chrome-capture" className="underline underline-offset-4">{chunks}</Link> })}</p>
+    <p className="mt-4 text-xs leading-5 text-text-secondary">{t.rich("footer", { link: (chunks) => <Link href={sitePath("/help/chrome-capture")} className="underline underline-offset-4">{chunks}</Link> })}</p>
   </section>;
 }
 

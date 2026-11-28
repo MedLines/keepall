@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "@/components/ui/toaster";
-import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
 import { ArrowRightIcon } from "../shell-icons";
 import { ShellTopMenu } from "../shell-top-menu";
 import { useSitePath } from "../use-site-path";
@@ -30,6 +30,8 @@ function submissionError(t: Translations<"ContactForm">, response: Response, res
 export function ContactForm() {
   const t = useTranslations("ContactForm");
   const sitePath = useSitePath();
+  // The report stays in English for support, so translated pages say so.
+  const showReportLanguage = useLanguage() !== "en";
   const topicOptions = topics.map(value => ({ value, label: t(`topics.${value}`) }));
   const [fields, setFields] = useState(emptyFields);
   const [availability, setAvailability] = useState<"checking" | "ready" | "unavailable">("checking");
@@ -135,7 +137,7 @@ export function ContactForm() {
       <div className="kc-actions"><button className="ka-button" type="button" onClick={copyReport}>{t("copyReport")}</button><a className="ka-button" href={longReport ? "https://github.com/MedLines/keepall/issues/new" : githubUrl.href} target="_blank" rel="noreferrer">{longReport ? t("openIssue") : t("openDraft")} <ArrowRightIcon /></a></div>
       {longReport && <p className="kc-hint">{t("reportTooLong")}</p>}
       <p role="status" className="kc-hint">{copyStatus}</p>
-      <details open={showReport} onToggle={event => setShowReport(event.currentTarget.open)}><summary>{t("reviewReport")}</summary><textarea ref={reportRef} aria-label={t("reportLabel")} value={report} readOnly rows={8} /></details>
+      <details open={showReport} onToggle={event => setShowReport(event.currentTarget.open)}><summary>{t("reviewReport")}</summary>{showReportLanguage && <p className="kc-hint">{t("reportLanguage")}</p>}<textarea ref={reportRef} aria-label={t("reportLabel")} value={report} readOnly rows={8} /></details>
     </aside>
   </div>;
 }

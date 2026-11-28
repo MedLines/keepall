@@ -58,6 +58,8 @@ export const siteContactMessages = {
     openDraft: "Open GitHub draft",
     reportTooLong: "This report is too long for a GitHub link. Copy the report and paste it into your issue.",
     reviewReport: "Review report",
+    /** Shown under "Review report" on translated pages only: the report stays in English for support. */
+    reportLanguage: "The report is written in English for Keepall support.",
     reportLabel: "Report to copy",
   },
 } as const;

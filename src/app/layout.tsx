@@ -11,6 +11,7 @@ import { THEME_INIT_SCRIPT } from "./theme-preference";
 import { LANGUAGE_INIT_SCRIPT } from "@/i18n/locale-preference";
 import { DocumentLanguageSync } from "@/i18n/site-language";
 import { SHELL_INIT_SCRIPT } from "./shell-styles";
+import { WEBSITE_ORIGIN } from "./website-routes";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import { motionCssVariables } from "@/components/ui/motion-tokens";
 import { Toaster } from "@/components/ui/toaster";
@@ -18,7 +19,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.keepall.app"),
+  metadataBase: new URL(WEBSITE_ORIGIN),
   applicationName: "Keepall",
   title: "Keepall",
   description: "A personal library for links, notes, images, videos, and documents. Free, with no account. Your library stays in this browser on this device.",

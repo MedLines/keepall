@@ -4,18 +4,17 @@ import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
 import { ArrowLeftIcon, LogoIcon } from "../shell-icons";
 import { buttonClassName } from "@/components/ui/button";
-import { siteAlternates } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, sitePathFor, type SiteLanguage } from "../website-routes";
+import { SiteLanguageLinks } from "../site-language-links";
 import { extensionPrivacyPolicies } from "./content";
 
 /** /extension-privacy and /fr/extension-privacy. The route files only pick the language. */
 export function extensionPrivacyMetadata(lang: SiteLanguage): Metadata {
   const t = getTranslations(lang, "SiteExtensionPrivacy");
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: siteAlternates(lang, "/extension-privacy"),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...websitePageMetadata(lang, "/extension-privacy", { title, description }) };
 }
 
 export function ExtensionPrivacyPage({ lang }: { lang: SiteLanguage }) {
@@ -29,6 +28,7 @@ export function ExtensionPrivacyPage({ lang }: { lang: SiteLanguage }) {
             <LogoIcon className="size-8" />
             <span className="text-lg font-medium">keepall</span>
           </Link>
+          <SiteLanguageLinks lang={lang} path="/extension-privacy" className="ml-auto flex min-h-11 items-center px-2 text-sm font-medium text-text-secondary hover:text-text-primary" />
         </header>
 
         <article className="mx-auto mt-12 w-full max-w-3xl pb-16 sm:mt-16">

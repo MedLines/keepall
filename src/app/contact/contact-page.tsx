@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
 import { WebsitePage } from "../website-page";
-import { siteAlternates, websiteOpenGraphImage, websiteTwitterImage } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
@@ -15,9 +15,7 @@ export function contactMetadata(lang: SiteLanguage): Metadata {
   return {
     title,
     description,
-    alternates: siteAlternates(lang, "/contact"),
-    openGraph: { title, description, url: sitePath(lang, "/contact"), type: "website", images: [websiteOpenGraphImage] },
-    twitter: { card: "summary_large_image", images: [websiteTwitterImage], title, description },
+    ...websitePageMetadata(lang, "/contact", { title, description }),
   };
 }
 

@@ -7,8 +7,6 @@ export const siteAboutMessages: CatalogueOf<typeof english> = {
     metaTitle: "Keepall · Enregistrez liens, notes, médias et documents",
     metaDescription: "Une bibliothèque personnelle pour vos liens, notes, images, vidéos et documents. Enregistrez avec l’extension Chrome, laissez votre agent IA y faire des recherches et gardez-la sur votre appareil. Gratuit, sans compte.",
     socialDescription: "Gardez liens, notes, médias et documents dans une bibliothèque personnelle sur votre appareil. Gratuit, sans compte ni synchronisation automatique.",
-    openGraphImageAlt: "Keepall, une bibliothèque personnelle pour les liens, notes, images, vidéos et documents, avec un aperçu de l’app",
-    twitterImageAlt: "Bibliothèque personnelle Keepall",
     heroPill: "Votre bibliothèque personnelle",
     galleryTitle: "Keepall en action.",
     benefitsTitle: "Les belles trouvailles méritent<br></br>mieux qu’un onglet ouvert.",

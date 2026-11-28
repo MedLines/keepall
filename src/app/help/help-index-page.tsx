@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "../shell-icons";
-import { siteAlternates } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { getGuide, guidesFor } from "./content";
 import { guideGroups } from "./guides";
@@ -25,11 +25,9 @@ import agentsScreenshot from "../../../public/help/agents-settings.webp";
 /** /help and /fr/help. The route files only pick the language. */
 export function helpIndexMetadata(lang: SiteLanguage): Metadata {
   const t = getTranslations(lang, "SiteHelp");
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: siteAlternates(lang, "/help"),
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, ...websitePageMetadata(lang, "/help", { title, description }) };
 }
 
 const thumbnails: Record<string, StaticImageData> = {

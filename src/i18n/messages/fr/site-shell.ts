@@ -23,5 +23,6 @@ export const siteShellMessages: CatalogueOf<typeof english> = {
     extensionPrivacy: "Confidentialité de l’extension",
     chromeExtension: "Extension Chrome ↗",
     footerTagline: "Votre bibliothèque reste sur votre appareil.",
+    shareImageAlt: "Keepall, une bibliothèque personnelle pour les liens, notes, images, vidéos et documents, avec un aperçu de l’app",
   },
 };

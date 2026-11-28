@@ -15,7 +15,7 @@ import { CHROME_EXTENSION_URL } from "../help/guides";
 import { FeatureBento } from "./feature-bento";
 import { MarketingFooterLinks, MarketingHeader } from "../marketing-navigation";
 import { getTranslations } from "@/i18n/server";
-import { siteAlternates } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { FooterWordmark } from "./footer-wordmark";
 import { HeroHeading } from "./hero-heading";
@@ -37,21 +37,7 @@ export function aboutMetadata(lang: SiteLanguage): Metadata {
   return {
     title,
     description: t("metaDescription"),
-    alternates: siteAlternates(lang, "/about"),
-    openGraph: {
-      type: "website",
-      url: sitePath(lang, "/about"),
-      siteName: "Keepall",
-      title,
-      description: socialDescription,
-      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: t("openGraphImageAlt") }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: socialDescription,
-      images: [{ url: "/twitter-image.png", alt: t("twitterImageAlt") }],
-    },
+    ...websitePageMetadata(lang, "/about", { title, description: socialDescription }),
   };
 }
 

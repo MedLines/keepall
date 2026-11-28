@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/server";
 import { ArrowLeftIcon, ArrowRightIcon } from "../shell-icons";
-import { siteAlternates } from "../website-metadata";
+import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { getGuide, guidesFor } from "./content";
 import { guideGroups } from "./guides";
@@ -21,7 +21,10 @@ export function guideStaticParams(lang: SiteLanguage) {
 export function guideMetadata(lang: SiteLanguage, slug: string): Metadata {
   const guide = getGuide(lang, slug);
   const t = getTranslations(lang, "SiteHelp");
-  return guide ? { title: t("guideMetaTitle", { title: guide.title }), description: guide.summary, alternates: siteAlternates(lang, `/help/${guide.slug}`) } : {};
+  if (!guide) return {};
+  const title = t("guideMetaTitle", { title: guide.title });
+  const description = guide.summary;
+  return { title, description, ...websitePageMetadata(lang, `/help/${guide.slug}`, { title, description }) };
 }
 
 export function GuidePage({ lang, slug }: { lang: SiteLanguage; slug: string }) {

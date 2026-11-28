@@ -25,5 +25,7 @@ export const siteShellMessages = {
     extensionPrivacy: "Extension privacy",
     chromeExtension: "Chrome extension ↗",
     footerTagline: "Your library stays on your device.",
+    /** Alt text of the shared Open Graph and Twitter image (public/opengraph-image.png). */
+    shareImageAlt: "Keepall, a personal library for links, notes, images, videos, and documents, with a view of the app",
   },
 } as const;
