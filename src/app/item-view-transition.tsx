@@ -40,7 +40,7 @@ export function transitionItemPreview(item: Item, update: (shared: boolean) => v
     const target = media
       ? Array.from(document.querySelectorAll<HTMLElement>(".library-quick-preview [data-item-transition]")).find(node => node.dataset.itemTransition === name)
       : item.type === "link"
-        ? document.querySelector<HTMLElement>('.library-quick-preview a[aria-label^="Open source:"]')?.parentElement
+        ? document.querySelector<HTMLElement>(".library-quick-preview a[data-preview-source]")?.parentElement
         : document.querySelector<HTMLElement>(".library-quick-preview .library-preview-document");
     if (target) capture(target);
   });

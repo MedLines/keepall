@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "@/i18n/use-translations";
 import {
   type DragEvent,
   useCallback,
@@ -168,6 +169,7 @@ export function LibraryItem({
   onTogglePin,
   layoutMode,
 }: LibraryItemProps) {
+  const t = useTranslations("LibraryItem");
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
   const [imageRatio, setImageRatio] = useState(1.6);
@@ -271,7 +273,7 @@ export function LibraryItem({
           role={trashActions || isList || item.type === "link" || openHref ? undefined : "button"}
           tabIndex={trashActions || isList || item.type === "link" || openHref ? undefined : 0}
           aria-label={
-            trashActions || isList || item.type === "link" || openHref ? undefined : `Open ${title}`
+            trashActions || isList || item.type === "link" || openHref ? undefined : t("open", { title })
           }
         >
           <LibraryItemMedia
@@ -310,7 +312,7 @@ export function LibraryItem({
   const cardActions = !inspected && !editing && !pendingDelete ? (
     <button type="button"
       ref={actionsRef}
-      aria-label={`Actions for ${actionLabel}`}
+      aria-label={t("actionsFor", { title: actionLabel })}
       data-item-actions={item.id}
       disabled={mutationBusy}
       className={`library-card-actions absolute z-30 flex cursor-pointer items-center justify-center text-text-secondary hover:text-text-primary disabled:cursor-default ${isList ? "library-list-actions library-card-media-chrome" : "library-card-media-chrome library-card-corner-control library-card-corner-end"}`}
@@ -372,7 +374,7 @@ export function LibraryItem({
       data-selection-active={selectionActive || undefined}
       tabIndex={0}
       aria-label={title}
-      aria-description="Arrow keys browse in result order. Shift and an arrow selects a range. Space previews. Enter opens the full item."
+      aria-description={t("keyboardHint")}
       aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
       draggable={dragEnabled}
       className={`library-item-root min-w-0 focus-within:z-10 ${isList ? "@container library-list-item" : ""} ${isDragging ? "opacity-50" : ""}`}
@@ -486,7 +488,7 @@ export function LibraryItem({
       >
       {trigger}
       <LibrarySelectionControl
-        label={`Select ${title}`}
+        label={t("select", { title })}
         visible={checkboxVisible}
         selected={selected}
         disabled={mutationBusy}
@@ -509,7 +511,7 @@ export function LibraryItem({
             href={item.url}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Open ${title}`}
+            aria-label={t("open", { title })}
             className="library-list-media-open shrink-0"
           >
             {mediaSlot}
@@ -518,20 +520,20 @@ export function LibraryItem({
           <Link
             href={openHref}
             prefetch={prefetchOnIntent}
-            aria-label={`Open ${title}`}
+            aria-label={t("open", { title })}
             className="library-list-media-open shrink-0"
           >
             {mediaSlot}
           </Link>
         ) : (
-          <button type="button" onClick={onOpenInspect} aria-label={`Preview ${title}`} className="library-list-media-open shrink-0">{mediaSlot}</button>
+          <button type="button" onClick={onOpenInspect} aria-label={t("preview", { title })} className="library-list-media-open shrink-0">{mediaSlot}</button>
         )
       ) : null : hasMedia ? (
         !trashActions && openHref && item.type !== "link" ? (
           <Link
             href={openHref}
             prefetch={prefetchOnIntent}
-            aria-label={`Open ${title}`}
+            aria-label={t("open", { title })}
             className="library-card-open block"
           >
             {mediaSlot}
@@ -581,14 +583,14 @@ export function LibraryItem({
         {trashActions ? <>
           {(collections.length > 0 || tagNames.length > 0) ? <p className="mt-2 truncate text-xs text-text-secondary">{[...collections, ...tagNames].map((entry) => entry.name).join(" · ")}</p> : null}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={mutationBusy} onClick={trashActions.onRestore} className={buttonClassName({ size: "none", className: "min-h-10 px-3 text-sm disabled:opacity-50" })}>Restore</button>
-            <button type="button" disabled={mutationBusy} onClick={trashActions.onDelete} className={buttonClassName({ variant: "danger-ghost", size: "none", className: "min-h-10 gap-2 px-3 text-sm disabled:opacity-50" })}><DeleteIcon className="size-4" /><span className="leading-none">Delete permanently</span></button>
+            <button type="button" disabled={mutationBusy} onClick={trashActions.onRestore} className={buttonClassName({ size: "none", className: "min-h-10 px-3 text-sm disabled:opacity-50" })}>{t("restore")}</button>
+            <button type="button" disabled={mutationBusy} onClick={trashActions.onDelete} className={buttonClassName({ variant: "danger-ghost", size: "none", className: "min-h-10 gap-2 px-3 text-sm disabled:opacity-50" })}><DeleteIcon className="size-4" /><span className="leading-none">{t("deletePermanently")}</span></button>
           </div>
         </> : null}
       </motion.div>
       </div>
       {articleCapture.saving || articleCapture.saved ? <p role="status" className="mt-2 text-xs text-text-secondary">
-        {articleCapture.saving ? "Saving article…" : "Article saved for offline reading."}
+        {articleCapture.saving ? t("savingArticle") : t("articleSaved")}
       </p> : null}
       {articleCapture.error ? <p role="alert" className="mt-2 text-xs text-text-danger">{articleCapture.error}</p> : null}
     </li>}

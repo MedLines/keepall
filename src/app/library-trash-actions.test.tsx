@@ -136,3 +136,9 @@ test("selected restore retains selection on failure, allows retry and reloads a 
   expect(restoreItems).toHaveBeenCalledTimes(2);
   window.removeEventListener("keepall:items-changed", event);
 });
+
+test("names a single item in the singular when emptying Trash", () => {
+  render(<Harness />);
+  fireEvent.click(screen.getByRole("button", { name: "Empty" }));
+  expect(within(screen.getByRole("dialog")).getByText("Permanently delete all 1 item in Trash, including items hidden by search or filters? This cannot be undone.")).toBeInTheDocument();
+});
