@@ -95,6 +95,7 @@ export function OrgNameSuggest({
     const height = Math.max(0, Math.min(preferredHeight, openBelow ? spaceBelow : spaceAbove));
 
     setSuggestionPosition({
+      // Physical: measured viewport geometry; the list spans the input's full width in either direction.
       left: rect.left,
       top: openBelow ? rect.bottom + margin : rect.top - margin - height,
       width: rect.width,

@@ -569,7 +569,7 @@ describe("Library", () => {
 
     const undo = await screen.findByRole("button", { name: /^Undo moving/ });
     expect(undo.closest("[data-library-toolbar-row]")).not.toBeNull();
-    expect(within(screen.getByRole("main")).queryByText(/Moved “A persisted note” to Trash\./)).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByText(`Moved “${isolate("A persisted note")}” to Trash.`, { exact: false })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss Trash notice" }));
     expect(screen.queryByRole("button", { name: /^Undo moving/ })).not.toBeInTheDocument();

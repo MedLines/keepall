@@ -1,3 +1,4 @@
+import { useDirection } from "@base-ui/react/direction-provider";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "use-intl/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import { en } from "./messages/en";
 import { fr } from "./messages/fr";
 import { getTranslations } from "./server";
 import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
+import { LanguageDirectionProvider } from "./site-language";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
 
 const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
@@ -196,6 +198,26 @@ describe("useTranslations", () => {
     act(() => setLanguagePreference("en-XA"));
     expect(document.documentElement.dir).toBe("ltr");
     expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toHaveAttribute("data-locale", "en-GB");
+  });
+});
+
+function BaseUiDirection() {
+  return <output>{useDirection()}</output>;
+}
+
+describe("LanguageDirectionProvider", () => {
+  it("gives Base UI the interface direction", () => {
+    render(<LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider>);
+    expect(screen.getByRole("status")).toHaveTextContent("ltr");
+    act(() => setLanguagePreference("ar-XB"));
+    expect(screen.getByRole("status")).toHaveTextContent("rtl");
+  });
+
+  it("keeps a website page left to right whatever the app language", () => {
+    visit("/about");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar-XB");
+    render(<LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider>);
+    expect(screen.getByRole("status")).toHaveTextContent("ltr");
   });
 });
 

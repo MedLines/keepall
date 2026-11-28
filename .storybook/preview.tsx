@@ -1,5 +1,6 @@
 import type { Decorator, Preview } from "@storybook/nextjs-vite";
 import { useLayoutEffect, type ReactNode } from "react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { MotionProvider } from "../src/components/ui/motion-provider";
 import { motionCssVariables } from "../src/components/ui/motion-tokens";
 import { THEMES, type ThemePreference } from "../src/app/theme-preference";
@@ -22,7 +23,11 @@ function AppShell({ theme, language, children }: { theme: Theme; language: Langu
       document.body.style.setProperty(name, String(value));
     }
   }, [theme, language]);
-  return <LanguageOverrideContext value={language}><MotionProvider>{children}</MotionProvider></LanguageOverrideContext>;
+  return (
+    <LanguageOverrideContext value={language}>
+      <DirectionProvider direction={languageDirection(language)}><MotionProvider>{children}</MotionProvider></DirectionProvider>
+    </LanguageOverrideContext>
+  );
 }
 
 const withAppShell: Decorator = (Story, context) => (

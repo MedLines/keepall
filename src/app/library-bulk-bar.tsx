@@ -12,7 +12,8 @@ import { SHELL_DESTRUCTIVE_BTN, SHELL_TOP_BTN, SHELL_TOP_BTN_IDLE } from "./shel
 import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "./shell-icons";
 import { buttonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
-import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { languageDirection } from "@/i18n/locales";
+import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
 
 export type BulkPanel = null | "delete" | "organize";
 
@@ -320,6 +321,8 @@ export function LibraryBulkPanels({
   onBulkClearCollection,
 }: PanelsProps) {
   const t = useTranslations("LibraryBulkBar");
+  // Drawer sides are physical: the organizer opens from the inline end, the left in a right-to-left layout.
+  const drawerSide = languageDirection(useLanguage()) === "rtl" ? "left" : "right";
   if (panel === "delete") {
     return <ConfirmDialog
       open
@@ -341,6 +344,7 @@ export function LibraryBulkPanels({
   return (
     <OrganizerDrawer
       open={panel !== null || Boolean(error)}
+      side={drawerSide}
       title={bulkPanelTitle(t, panel, count)}
       description={hiddenCount > 0 ? t("organizeDescriptionHidden", { count, hidden: hiddenCount }) : t("organizeDescription")}
       disabled={busy}
