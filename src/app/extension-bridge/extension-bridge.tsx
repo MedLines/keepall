@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createFileTransfer } from "./file-transfer";
 import { captureExtensionFiles } from "@/persistence/extension-file-capture";
 import { prepareLocalVideo } from "../prepare-local-video";
@@ -13,6 +13,9 @@ import { undoExtensionCapture } from "@/persistence/extension-capture-undo";
 import { hostAgents } from "./agent-host";
 import { AGENT_CHANGES_CHANNEL } from "@/persistence/agent-changes";
 import { readAgentReviewOffer } from "../use-agent-review-offer";
+import { useTranslations, type Translations } from "@/i18n/use-translations";
+
+type T = Translations<"ExtensionBridge">;
 
 const EXTENSION_ORIGINS = [
   "chrome-extension://flmcadkppebdjebeiiellmeldfbckppo",
@@ -67,7 +70,7 @@ function isScreenshotCapture(value: unknown): value is ExtensionScreenshotCaptur
     Number.isInteger(input.width) && Number.isInteger(input.height);
 }
 
-async function screenshotReply(value: unknown) {
+async function screenshotReply(t: T, value: unknown) {
   if (!isScreenshotCapture(value)) return null;
   try {
     const result = await saveExtensionScreenshot(value);
@@ -77,13 +80,13 @@ async function screenshotReply(value: unknown) {
     const text = error instanceof Error ? error.message : "";
     const message = /up to \d+ screenshots/.test(text) ? text
       : error instanceof Error && (error.name === "LinkPreviewStaleError" || text === "Link not found")
-        ? "This link changed in Keepall. Save the page again to add screenshots."
-        : "Could not save this screenshot to Keepall.";
+        ? t("linkChanged")
+        : t("screenshotFailed");
     return { type: "result", captureId: value.captureId, error: message };
   }
 }
 
-async function undoCaptureReply(value: unknown) {
+async function undoCaptureReply(t: T, value: unknown) {
   if (!value || typeof value !== "object") return null;
   const input = value as Record<string, unknown>;
   if (typeof input.captureId !== "string" || input.captureId.length > 100 ||
@@ -94,12 +97,12 @@ async function undoCaptureReply(value: unknown) {
     return { type: "result", captureId: input.captureId, itemId, undone: true };
   } catch (error) {
     const message = error instanceof Error && (error.message.includes("Undo has expired") || error.message.includes("changed after saving"))
-      ? error.message : "Could not undo this save. Try again.";
+      ? error.message : t("undoFailed");
     return { type: "result", captureId: input.captureId, error: message };
   }
 }
 
-async function captureCollectionsReply(type: string, value: unknown) {
+async function captureCollectionsReply(t: T, type: string, value: unknown) {
   if (!value || typeof value !== "object") return null;
   const input = value as Record<string, unknown>;
   if (typeof input.captureId !== "string" || input.captureId.length > 100 ||
@@ -113,7 +116,7 @@ async function captureCollectionsReply(type: string, value: unknown) {
       if (hasId === hasName || (hasName && input.assigned !== true) || typeof input.assigned !== "boolean" ||
           !Array.isArray(input.expectedTagIds) || input.expectedTagIds.length > 1000 ||
           !input.expectedTagIds.every((id) => typeof id === "string" && id.length > 0 && id.length <= 100)) {
-        return { ...base, error: "Choose a tag and try again." };
+        return { ...base, error: t("chooseTag") };
       }
       const result = await updateCaptureTag(input.itemId, {
         tagId: hasId ? input.tagId as string : undefined,
@@ -128,19 +131,19 @@ async function captureCollectionsReply(type: string, value: unknown) {
         (input.collectionName !== undefined && (input.collectionId !== null || typeof input.collectionName !== "string" || !input.collectionName.trim() || input.collectionName.length > 120)) ||
         !Array.isArray(input.expectedCollectionIds) || input.expectedCollectionIds.length > 1 ||
         !input.expectedCollectionIds.every((id) => typeof id === "string" && id.length <= 100)) {
-      return { ...base, error: "Choose a collection and try again." };
+      return { ...base, error: t("chooseCollection") };
     }
     const result = await moveCaptureToCollection(input.itemId, input.collectionId as string | null, input.expectedCollectionIds, input.collectionName as string | undefined);
     if (result.changed) window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     return { ...base, ...result };
   } catch (error) {
     const message = error instanceof Error && (error.message.includes("no longer available") || error.message.includes("changed in Keepall"))
-      ? error.message : "Could not organize this item. Try again.";
+      ? error.message : t("organizeFailed");
     return { ...base, error: message };
   }
 }
 
-async function selectionReply(value: unknown) {
+async function selectionReply(t: T, value: unknown) {
   if (!value || typeof value !== "object") return null;
   const input = value as Record<string, unknown>;
   if (typeof input.captureId !== "string" || typeof input.url !== "string" ||
@@ -152,12 +155,17 @@ async function selectionReply(value: unknown) {
     return { type: "result", captureId: capture.captureId, ...result };
   } catch (error) {
     const message = error instanceof Error && /too long|note is full|Select some text|cannot be saved/.test(error.message)
-      ? error.message : "Could not save this text to Keepall. Try again.";
+      ? error.message : t("selectionFailed");
     return { type: "result", captureId: capture.captureId, error: message };
   }
 }
 
 export function ExtensionBridge() {
+  const t = useTranslations("ExtensionBridge");
+  // The bridge listens for the whole session; a language change must not restart transfers.
+  const tRef = useRef(t);
+  useEffect(() => { tRef.current = t; }, [t]);
+
   useEffect(() => {
     if (window.parent === window) return;
     const fileTransfer = createFileTransfer((manifest, bytes, options) => captureExtensionFiles(manifest, bytes, {
@@ -173,6 +181,7 @@ export function ExtensionBridge() {
     }
 
     async function onMessage(event: MessageEvent) {
+      const t = tRef.current;
       if (event.source !== window.parent || !EXTENSION_ORIGINS.some((origin) => origin === event.origin)) return;
       if (event.data?.channel !== "keepall-extension") return;
 
@@ -183,31 +192,31 @@ export function ExtensionBridge() {
           const status = fileTransfer.handle(`${event.origin}:${tabId}:${editorId}`, operation, payload);
           reply({ type: "file-result", requestId, success: true, ...status }, event.origin);
         } catch (error) {
-          reply({ type: "file-result", requestId, success: false, error: error instanceof Error ? error.message : "Could not process this file action." }, event.origin);
+          reply({ type: "file-result", requestId, success: false, error: error instanceof Error ? error.message : t("fileActionFailed") }, event.origin);
         }
         return;
       }
 
       if (event.data.type === "capture-selection") {
-        const result = await selectionReply(event.data.payload);
+        const result = await selectionReply(t, event.data.payload);
         if (result) reply(result, event.origin);
         return;
       }
 
       if (event.data.type === "capture-collections" || event.data.type === "move-capture" || event.data.type === "tag-capture") {
-        const result = await captureCollectionsReply(event.data.type, event.data.payload);
+        const result = await captureCollectionsReply(t, event.data.type, event.data.payload);
         if (result) reply(result, event.origin);
         return;
       }
 
       if (event.data.type === "capture-screenshot") {
-        const result = await screenshotReply(event.data.payload);
+        const result = await screenshotReply(t, event.data.payload);
         if (result) reply(result, event.origin);
         return;
       }
 
       if (event.data.type === "undo-capture") {
-        const result = await undoCaptureReply(event.data.payload);
+        const result = await undoCaptureReply(t, event.data.payload);
         if (result) reply(result, event.origin);
         return;
       }
@@ -218,7 +227,7 @@ export function ExtensionBridge() {
           const options = await getExtensionOrganizationOptions(event.data.url);
           reply({ type: "organizations", requestId: event.data.requestId, ...options }, event.origin);
         } catch {
-          reply({ type: "organizations", requestId: event.data.requestId, error: "Could not load collections and tags." }, event.origin);
+          reply({ type: "organizations", requestId: event.data.requestId, error: t("organizationsFailed") }, event.origin);
         }
         return;
       }
@@ -235,7 +244,7 @@ export function ExtensionBridge() {
             error.message.includes("PNG, JPEG") ||
             error.message.includes("20 MiB") ||
             error.message.includes("empty")
-          ) ? error.message : "Could not save this image to Keepall.";
+          ) ? error.message : t("imageFailed");
           reply({ type: "result", captureId: capture.captureId, error: message }, event.origin);
         }
         return;
@@ -251,7 +260,7 @@ export function ExtensionBridge() {
       } catch (error) {
         const message = error instanceof Error && (error.message.includes("personal note") || error.message.includes("no longer available") || error.message.includes("changed in Keepall") || error.message.includes("local images"))
           ? error.message
-          : "Could not save this link to Keepall.";
+          : t("linkFailed");
         reply({ type: "result", captureId: capture.captureId, error: message }, event.origin);
       }
     }
@@ -259,15 +268,17 @@ export function ExtensionBridge() {
     window.addEventListener("message", onMessage);
     const stopAgentHost = hostAgents();
     // The toolbar icon shows how many items wait for review, so suggestions are noticed without Keepall open.
+    let active = true;
     const reportReview = () => void readAgentReviewOffer().then((offer) => {
+      if (!active) return;
       for (const origin of EXTENSION_ORIGINS) reply({ type: "agent-review", items: offer?.items ?? 0, agentName: offer?.agentName ?? null }, origin);
     }, () => {});
     const reviewChannel = new BroadcastChannel(AGENT_CHANGES_CHANNEL);
     reviewChannel.onmessage = reportReview;
     reportReview();
     for (const origin of EXTENSION_ORIGINS) reply({ type: "ready", capabilities: ["file-transfer-v1", "link-screenshot-v1", "agent-host-v1"] }, origin);
-    return () => { window.removeEventListener("message", onMessage); fileTransfer.dispose(); stopAgentHost(); reviewChannel.close(); };
+    return () => { active = false; window.removeEventListener("message", onMessage); fileTransfer.dispose(); stopAgentHost(); reviewChannel.close(); };
   }, []);
 
-  return <main className="sr-only">Keepall extension bridge</main>;
+  return <main className="sr-only">{t("title")}</main>;
 }

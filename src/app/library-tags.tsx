@@ -4,15 +4,17 @@ import { itemListTitle, type Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { LibraryOrganizationLinkPreview } from "./library-organization-link-preview";
 import { HashIcon, ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "./shell-icons";
+import { useTranslations } from "@/i18n/use-translations";
 
 const itemIcons = { note: NoteIcon, image: ImageIcon, link: LinkIcon, video: VideoIcon, document: NoteIcon };
 
 export function LibraryTagArtwork({ previews, compact = false }: { previews: Item[]; compact?: boolean }) {
+  const t = useTranslations("LibraryTags");
   return (
     <span className="library-card-media library-tag-stage" aria-hidden="true">
       {previews.length > 0 ? <span className="library-tag-previews" data-count={previews.length}>
         {previews.map(item => <TagItemPreview key={item.id} item={item} compact={compact} />)}
-      </span> : <span className="library-tag-empty">{compact ? <HashIcon className="size-6" /> : "No items yet"}</span>}
+      </span> : <span className="library-tag-empty">{compact ? <HashIcon className="size-6" /> : t("noItems")}</span>}
     </span>
   );
 }

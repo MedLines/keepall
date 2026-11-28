@@ -10,6 +10,7 @@ import { LibrarySelectionControl } from "./library-selection-control";
 import { RowActionMenu } from "./row-action-menu";
 import { DeleteIcon, LinkIcon, MoreIcon } from "./shell-icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   entry: OrganizationPreview;
@@ -25,17 +26,18 @@ type Props = {
 };
 
 export function LibraryOrganizationCard({ entry: { organization, count, previews, itemTypes }, kind, layout, href, selected, selectionActive, busy, onToggleSelect, onOpen, onDelete }: Props) {
+  const t = useTranslations("LibraryOrganizationCard");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const folder = kind === "collections";
   return (
     <RowActionMenu
-      label={`Actions for ${organization.name}`}
-      trigger={<button type="button" aria-label={`${organization.name} actions`} className="organization-actions library-card-actions library-card-media-chrome absolute end-4 top-4 z-30 flex size-11 items-center justify-center"><MoreIcon className="size-4" /></button>} triggerRef={triggerRef}
+      label={t("actionsFor", { name: organization.name })}
+      trigger={<button type="button" aria-label={t("actions", { name: organization.name })} className="organization-actions library-card-actions library-card-media-chrome absolute end-4 top-4 z-30 flex size-11 items-center justify-center"><MoreIcon className="size-4" /></button>} triggerRef={triggerRef}
       disabled={busy}
       menu={() => <>
-        <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} render={<a href={href} target="_blank" rel="noopener noreferrer" />}><LinkIcon />Open in new tab</Menu.Item>
+        <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} render={<a href={href} target="_blank" rel="noopener noreferrer" />}><LinkIcon />{t("openInNewTab")}</Menu.Item>
         <Menu.Separator className="my-1 border-t border-border-edge" />
-        <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} disabled={busy} onClick={onDelete}><DeleteIcon />Delete {folder ? "folder" : "tag"}</Menu.Item>
+        <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} disabled={busy} onClick={onDelete}><DeleteIcon />{folder ? t("deleteFolder") : t("deleteTag")}</Menu.Item>
       </>}
     >
       {trigger => <li className="organization-card library-card relative min-w-0" data-kind={kind} data-selected={selected} data-selection-active={selectionActive}
@@ -47,11 +49,11 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
           if (!busy) onToggleSelect();
         }}
       >
-        <LibrarySelectionControl label={`Select ${organization.name}`} className="organization-select library-card-media-chrome absolute start-4 top-4 z-20 flex size-11 items-center justify-center" visible={selected || selectionActive} selected={selected} disabled={busy} onToggle={onToggleSelect} />
+        <LibrarySelectionControl label={t("select", { name: organization.name })} className="organization-select library-card-media-chrome absolute start-4 top-4 z-20 flex size-11 items-center justify-center" visible={selected || selectionActive} selected={selected} disabled={busy} onToggle={onToggleSelect} />
         <a
           href={href}
           className={`collection-folder ${folder ? "" : "library-card library-tag-card"}`}
-          aria-label={`Open ${organization.name}, ${count} ${count === 1 ? "item" : "items"}`}
+          aria-label={t("open", { name: organization.name, count })}
           onClick={event => {
             if (busy) { event.preventDefault(); return; }
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -62,7 +64,7 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
           {folder ? <LibraryFolderArtwork previews={previews} itemTypes={itemTypes} /> : <LibraryTagArtwork previews={previews} compact={layout === "list"} />}
           <span className="organization-copy">
             <span className="collection-folder-name">{organization.name}</span>
-            <span className="collection-folder-count">{count} {count === 1 ? "item" : "items"}</span>
+            <span className="collection-folder-count">{t("count", { count })}</span>
           </span>
         </a>
         {trigger ? <span className="organization-actions-container">{trigger}</span> : null}

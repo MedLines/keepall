@@ -8,6 +8,7 @@ import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "./shell-icons";
+import { useTranslations } from "@/i18n/use-translations";
 
 const CONTROL =
   buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:cursor-default disabled:opacity-40" });
@@ -57,6 +58,7 @@ export function FocusedImageViewer({
   onOpenChange: (open: boolean) => void;
   onSlideChange: (slide: number) => void;
 }) {
+  const t = useTranslations("FocusedImageViewer");
   const [zoom, setZoom] = useState<{ width: number; x: number; y: number; clientX: number; clientY: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const imageButtonRef = useRef<HTMLButtonElement>(null);
@@ -142,13 +144,13 @@ export function FocusedImageViewer({
               ));
             }}
           >
-            <Dialog.Title className="sr-only">Focused image viewer</Dialog.Title>
+            <Dialog.Title className="sr-only">{t("title")}</Dialog.Title>
             <button
               ref={imageButtonRef}
               type="button"
               className={`control-shape-none mx-auto block p-0 focus-visible:outline-1 focus-visible:outline-border-focus ${zoom ? "cursor-grab active:cursor-grabbing" : "w-fit max-w-full cursor-zoom-in"}`}
               style={zoom ? { width: zoom.width } : undefined}
-              aria-label={zoom ? "Zoom out image" : "Zoom in image"}
+              aria-label={zoom ? t("zoomOutImage") : t("zoomInImage")}
               aria-pressed={zoom !== null}
               onClick={toggleZoom}
               onDragStart={event => event.preventDefault()}
@@ -179,25 +181,25 @@ export function FocusedImageViewer({
             >
               <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
-            <Dialog.Close className={`${CONTROL} fixed right-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} aria-label="Close full-screen image">
+            <Dialog.Close className={`${CONTROL} fixed right-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} aria-label={t("close")}>
               <CloseIcon />
             </Dialog.Close>
             {zoom ? (
               <button className={`${CONTROL} fixed left-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} type="button" onClick={() => setZoom(null)}>
-                Zoom out
+                {t("zoomOut")}
               </button>
             ) : null}
             {slideCount > 1 ? (
               <>
-                <button className={iconButtonClassName({ size: "md", className: "fixed left-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label="Previous full-screen image" disabled={currentSlide === 0} onClick={() => changeSlide(currentSlide - 1)}>
+                <button className={iconButtonClassName({ size: "md", className: "fixed left-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("previous")} disabled={currentSlide === 0} onClick={() => changeSlide(currentSlide - 1)}>
                   <ArrowLeftIcon className="size-6" />
                 </button>
-                <button className={iconButtonClassName({ size: "md", className: "fixed right-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label="Next full-screen image" disabled={currentSlide === slideCount - 1} onClick={() => changeSlide(currentSlide + 1)}>
+                <button className={iconButtonClassName({ size: "md", className: "fixed right-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("next")} disabled={currentSlide === slideCount - 1} onClick={() => changeSlide(currentSlide + 1)}>
                   <ArrowRightIcon className="size-6" />
                 </button>
               </>
             ) : null}
-            <p className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 rounded-control-xs bg-bg-overlay/70 px-3 py-2 text-sm tabular-nums text-text-on-media" aria-label={`Image ${currentSlide + 1} of ${slideCount}`}>
+            <p className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 rounded-control-xs bg-bg-overlay/70 px-3 py-2 text-sm tabular-nums text-text-on-media" aria-label={t("position", { current: currentSlide + 1, total: slideCount })}>
               {currentSlide + 1} / {slideCount}
             </p>
           </Dialog.Popup>

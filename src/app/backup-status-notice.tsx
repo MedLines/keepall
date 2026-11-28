@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { observeBackupFolderSettings, supportsFolderBackups, type BackupFolderSettings } from "@/persistence/backup-settings";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Issue = { key: string; needsAccess: boolean };
 
 export function BackupStatusNotice() {
+  const t = useTranslations("BackupStatusNotice");
   const [issue, setIssue] = useState<Issue | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
@@ -48,13 +50,13 @@ export function BackupStatusNotice() {
   }, []);
 
   if (!issue || issue.key === dismissed) return null;
-  return <aside aria-label="Folder backup needs attention" className="mb-3 flex flex-wrap items-center gap-3 rounded-control-lg border border-border-control bg-bg-raised p-3 text-sm">
+  return <aside aria-label={t("label")} className="mb-3 flex flex-wrap items-center gap-3 rounded-control-lg border border-border-control bg-bg-raised p-3 text-sm">
     <p role="status" className="min-w-0 flex-1 basis-48 text-text-secondary">
-      {issue.needsAccess ? "Folder backups paused. Reconnect your folder to resume." : "Folder backup failed. Check folder access and disk space, then try again or export a backup."}
+      {issue.needsAccess ? t("paused") : t("failed")}
     </p>
     <Link href="/settings#backup-heading" className={buttonClassName({ size: "none", className: "min-h-10 px-3 font-medium justify-start" })}>
-      {issue.needsAccess ? "Reconnect folder" : "Review backups"}
+      {issue.needsAccess ? t("reconnect") : t("review")}
     </Link>
-    <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-10 px-3" })} onClick={() => setDismissed(issue.key)}>Dismiss</button>
+    <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-10 px-3" })} onClick={() => setDismissed(issue.key)}>{t("dismiss")}</button>
   </aside>;
 }

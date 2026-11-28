@@ -3,6 +3,7 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useTranslations } from "@/i18n/use-translations";
 import { PdfPage } from "./pdf-page";
 import type { PdfPageSize } from "./use-pdf-page-sizes";
 
@@ -13,6 +14,7 @@ export function PdfScroll({ document, sizes, zoom, view, startPage, onPageChange
   document: PDFDocumentProxy; zoom: string; view: "scroll" | "pages"; startPage: number;
   onPageChange: (number: number) => void; ref: Ref<PdfScrollHandle>;
 }) {
+  const t = useTranslations("PdfScroll");
   const frame = useRef<HTMLDivElement>(null);
   const measuredWidth = useRef(0);
   const pendingPage = useRef<number | null>(startPage);
@@ -126,7 +128,7 @@ export function PdfScroll({ document, sizes, zoom, view, startPage, onPageChange
   const selected = { key: pageKeys[startPage - 1], index: startPage - 1 };
   const pages = view === "pages" ? [selected] : rows.some(row => row.index === selected.index) ? rows : [...rows, selected].sort((a, b) => a.index - b.index);
   // Pages overrides transforms without erasing the virtualizer's cached inline positions.
-  return <div ref={frame} aria-label={view === "scroll" ? "Continuous PDF pages" : undefined} className="min-w-0">
+  return <div ref={frame} aria-label={view === "scroll" ? t("continuous") : undefined} className="min-w-0">
     <div ref={view === "scroll" ? virtualizer.containerRef : undefined} className="relative w-full" style={{ height: view === "pages" ? "auto" : undefined }}>
       {pages.map(row => <div key={row.key} data-index={row.index} ref={view === "scroll" ? virtualizer.measureElement : undefined} className={view === "scroll" ? "absolute left-0 top-0 w-full" : "relative w-full transform-none!"}>
         <PdfPage document={document} number={row.index + 1} zoom={zoom} viewportSize={viewportSize(row.index)} />

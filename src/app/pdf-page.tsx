@@ -5,10 +5,12 @@ import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask, TextLayer } from "pdfjs-dist";
 import "./pdf-viewer.css";
+import { useTranslations } from "@/i18n/use-translations";
 import { PdfLoadingPaper } from "./document-loading-content";
 import { buttonClassName } from "@/components/ui/button";
 
 export function PdfPage({ document, number, zoom, viewportSize }: { document: PDFDocumentProxy; number: number; zoom: string; viewportSize?: { width: number; height: number } }) {
+  const t = useTranslations("PdfPage");
   const frame = useRef<HTMLDivElement>(null);
   const display = useRef<HTMLDivElement>(null);
   const staging = useRef<HTMLDivElement>(null);
@@ -17,6 +19,7 @@ export function PdfPage({ document, number, zoom, viewportSize }: { document: PD
   const key = `${number}:${zoom}:${width}:${attempt}`;
   const virtualPage = viewportSize !== undefined;
   const [rendered, setRendered] = useState<{ key: string; error: boolean } | null>(null);
+  const pageLabel = t("pageLabel", { number });
 
   useEffect(() => {
     const node = frame.current;
@@ -32,7 +35,7 @@ export function PdfPage({ document, number, zoom, viewportSize }: { document: PD
     if (!width || !visible || !pending) return;
     const surface = visible.ownerDocument.createElement("canvas");
     surface.setAttribute("role", "img");
-    surface.setAttribute("aria-label", `PDF page ${number}`);
+    surface.setAttribute("aria-label", pageLabel);
     const layerNode = visible.ownerDocument.createElement("div");
     layerNode.className = "keepall-pdf-text";
     let active = true;
@@ -76,11 +79,11 @@ export function PdfPage({ document, number, zoom, viewportSize }: { document: PD
       if (layerNode.parentElement === pending) layerNode.remove();
       void work.then(() => pageProxy?.cleanup()).catch(() => {});
     };
-  }, [document, number, zoom, width, attempt, key, virtualPage]);
+  }, [document, number, zoom, width, attempt, key, virtualPage, pageLabel]);
 
   const error = rendered?.key === key && rendered.error;
   return <div ref={frame} data-pdf-ready={rendered && !rendered.error ? number : undefined} className="relative min-w-0">
-    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">Couldn&apos;t display this page. Try another page or download the file. <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3" })} onClick={() => setAttempt(value => value + 1)}>Retry page</button></div> : null}
+    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">{t("renderFailed")} <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3" })} onClick={() => setAttempt(value => value + 1)}>{t("retry")}</button></div> : null}
     <ScrollPanel orientation="both" className="max-w-full rounded-input border border-border-control bg-bg-raised" aria-busy={rendered?.key !== key}>
       {!rendered && !viewportSize ? <PdfLoadingPaper /> : null}
       {/* eslint-disable-next-line shadcn/no-inline-styles -- Size of the rendered PDF page. */}

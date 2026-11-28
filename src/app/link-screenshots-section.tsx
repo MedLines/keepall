@@ -10,6 +10,7 @@ import { ItemMediaFrame } from "./item-media-frame";
 import { ITEM_MEDIA_HEIGHT } from "./item-page-styles";
 import { FocusedImageViewer, MediaViewerTrigger } from "./focused-image-viewer";
 import { LinkScreenshotStrip } from "./link-screenshot-strip";
+import { useTranslations } from "@/i18n/use-translations";
 
 /** Screenshots captured from the page, with cover choice and removal. Hidden when there are none. */
 export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, className = "" }: {
@@ -20,6 +21,7 @@ export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, c
   onEmptied?: () => void;
   className?: string;
 }) {
+  const t = useTranslations("LinkScreenshotsSection");
   const headingId = useId();
   const [selected, setSelected] = useState<string | null>(null);
   const [mutation, setMutation] = useState<"cover" | "remove" | null>(null);
@@ -42,7 +44,7 @@ export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, c
     try {
       onUpdated(await setLinkCoverImage(link.id, chosen ? null : current.assetId));
     } catch {
-      setError("Couldn't change the cover. Try again.");
+      setError(t("coverFailed"));
     } finally {
       setMutation(null);
     }
@@ -59,7 +61,7 @@ export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, c
       onUpdated(updated);
       if (!linkScreenshots(updated).length) onEmptied?.();
     } catch {
-      setError("Couldn't remove the screenshot. Try again.");
+      setError(t("removeFailed"));
     } finally {
       setMutation(null);
     }
@@ -67,15 +69,15 @@ export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, c
 
   return <section aria-labelledby={headingId} className={className}>
     <h2 id={headingId} className="flex items-baseline gap-2 text-xl font-semibold">
-      Screenshots <span className="text-sm font-normal tabular-nums text-text-secondary">{shots.length}</span>
+      {t.rich("heading", { count: shots.length, total: (chunks) => <span className="text-sm font-normal tabular-nums text-text-secondary">{chunks}</span> })}
     </h2>
-    <p className="mt-2 text-sm text-text-secondary">Captured from the page with the Keepall extension.</p>
+    <p className="mt-2 text-sm text-text-secondary">{t("description")}</p>
     {/* Same stage and full-screen viewer as image items. */}
     <figure className={`mt-6 ${ITEM_MEDIA_HEIGHT}`}>
       <ItemMediaFrame className="image-viewer-canvas">
-        <MediaViewerTrigger item={link} assetId={current.assetId} label="View screenshot full screen" onOpen={() => setViewerOpen(true)} />
+        <MediaViewerTrigger item={link} assetId={current.assetId} label={t("viewFullScreen")} onOpen={() => setViewerOpen(true)} />
       </ItemMediaFrame>
-      <figcaption className="sr-only">Screenshot {index + 1} of {shots.length}</figcaption>
+      <figcaption className="sr-only">{t("position", { index: index + 1, total: shots.length })}</figcaption>
     </figure>
     <FocusedImageViewer
       item={link}
@@ -90,18 +92,18 @@ export function LinkScreenshotsSection({ link, disabled, onUpdated, onEmptied, c
       <LinkScreenshotStrip link={link} selected={current.assetId} onSelect={setSelected} />
       <div className="flex shrink-0 items-center gap-2">
         {isCover && !chosen
-          ? <span className="px-2 text-sm text-text-secondary">Shown as the card cover</span>
-          : <Button disabled={busy} onClick={() => void toggleCover()}>{chosen ? "Use automatic cover" : "Use as cover"}</Button>}
-        <Button disabled={busy} onClick={() => { setError(null); setRemoveOpen(true); }}>Remove</Button>
+          ? <span className="px-2 text-sm text-text-secondary">{t("isCover")}</span>
+          : <Button disabled={busy} onClick={() => void toggleCover()}>{chosen ? t("useAutomaticCover") : t("useAsCover")}</Button>}
+        <Button disabled={busy} onClick={() => { setError(null); setRemoveOpen(true); }}>{t("remove")}</Button>
       </div>
     </div>
     {error && !removeOpen ? <p role="alert" className="mt-3 text-sm text-text-danger">{error}</p> : null}
     <ConfirmDialog
       open={removeOpen}
-      title="Remove screenshot?"
-      description="This screenshot is deleted from the link. You can capture the page again with the Keepall extension."
-      confirmLabel="Remove screenshot"
-      pendingLabel="Removing…"
+      title={t("removeTitle")}
+      description={t("removeDescription")}
+      confirmLabel={t("removeConfirm")}
+      pendingLabel={t("removePending")}
       busy={mutation === "remove"}
       error={removeOpen ? error : null}
       onConfirm={() => void remove()}

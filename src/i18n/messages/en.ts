@@ -1,9 +1,21 @@
+import { libraryMessages } from "./en/library";
+import { imageMessages } from "./en/images";
+import { notesLinksMessages } from "./en/notes-links";
+import { documentsVideoMessages } from "./en/documents-video";
+import { editingMiscMessages } from "./en/editing-misc";
+
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
  * write ICU messages (https://formatjs.io/docs/core-concepts/icu-syntax): a whole sentence per key,
  * with {placeholders} and plurals inside it, never sentences glued together from pieces.
  */
+
 export const en = {
+  ...libraryMessages,
+  ...imageMessages,
+  ...notesLinksMessages,
+  ...documentsVideoMessages,
+  ...editingMiscMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

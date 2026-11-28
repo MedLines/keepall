@@ -13,8 +13,10 @@ import { readItemNavigation } from "./item-navigation-snapshot";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { ItemPageLoading } from "./library-loading-content";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 export function ItemPageContent({ itemId, returnHref }: { itemId: string; returnHref: string }) {
+  const t = useTranslations("ItemPageContent");
   const [initialSnapshot] = useState(() => readItemNavigation(itemId));
   const [loadedType, setType] = useState<"loading" | "image" | "link" | "note" | "video" | "document" | "missing" | "error">(initialSnapshot?.item.type ?? "loading");
 
@@ -59,20 +61,20 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
   if (type === "loading") return <ItemPageLoading returnHref={returnHref} />;
   const message =
     type === "error"
-        ? "Couldn't load this item. Try loading again."
-        : "Item not found. It may be in Trash.";
+        ? t("loadFailed")
+        : t("notFound");
   return (
     <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
       <div className="text-center">
         <p role={type === "error" ? "alert" : "status"} className="text-text-secondary">{message}</p>
-        {type === "error" ? <button type="button" className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })} onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>Retry</button> : null}
+        {type === "error" ? <button type="button" className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })} onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>{t("retry")}</button> : null}
         <Link
           href={returnHref}
           className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}
         >
-          Return to library
+          {t("returnToLibrary")}
         </Link>
-        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "none", className: "ml-2 min-h-10 px-4 justify-start" })}>Open Trash</Link> : null}
+        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "none", className: "ml-2 min-h-10 px-4 justify-start" })}>{t("openTrash")}</Link> : null}
       </div>
     </main>
   );

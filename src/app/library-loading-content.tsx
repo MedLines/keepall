@@ -6,6 +6,7 @@ import { uiMotion } from "@/components/ui/motion-tokens";
 import { LibraryFolderArtwork } from "./library-collections";
 import { ItemPageHeader } from "./item-page-header";
 import { ITEM_PAGE_GRID } from "./item-page-styles";
+import { useTranslations } from "@/i18n/use-translations";
 
 type LoadingProps = {
   layout: LibraryLayout;
@@ -32,11 +33,11 @@ function LoadingPlaceholder({ kind, layout }: { kind: NonNullable<LoadingProps["
 }
 
 export function LibraryLoadingContent({ layout, columns = "auto", kind = "items", exiting = false }: LoadingProps) {
+  const t = useTranslations("LibraryLoadingContent");
   const organization = kind !== "items";
-  const label = kind === "items" ? "library" : kind;
-  return <div role={exiting ? undefined : "status"} aria-label={exiting ? undefined : `Loading ${label}`}
+  return <div role={exiting ? undefined : "status"} aria-label={exiting ? undefined : kind === "items" ? t("loadingLibrary") : kind === "collections" ? t("loadingCollections") : t("loadingTags")}
     aria-hidden={exiting || undefined} className="library-loading-content" data-loading-kind={kind}>
-    {!exiting ? <span className="sr-only">Loading {label}…</span> : null}
+    {!exiting ? <span className="sr-only">{kind === "items" ? t("loadingLibraryProgress") : kind === "collections" ? t("loadingCollectionsProgress") : t("loadingTagsProgress")}</span> : null}
     <div aria-hidden="true" className={`library-loading-placeholders ${organization
       ? `collection-folder-grid ${kind === "tags" ? "library-tag-grid" : ""} ${layout === "list" ? "organization-list" : ""}`
       : layout === "list" ? "library-loading-list" : "library-loading-grid"}`}
@@ -70,10 +71,11 @@ export function LibraryStartupContent({ children, loading, placeholder, ...skele
 }
 
 export function ItemPageLoading({ returnHref = "/" }: { returnHref?: string }) {
+  const t = useTranslations("LibraryLoadingContent");
   return <div className="flex h-dvh min-h-0 flex-col bg-bg-canvas">
-    <ItemPageHeader returnHref={returnHref} title="Loading item…" />
-    <main role="status" aria-label="Loading item" className="library-loading-content min-h-0 flex-1 overflow-hidden">
-      <span className="sr-only">Loading item…</span>
+    <ItemPageHeader returnHref={returnHref} title={t("loadingItemProgress")} />
+    <main role="status" aria-label={t("loadingItem")} className="library-loading-content min-h-0 flex-1 overflow-hidden">
+      <span className="sr-only">{t("loadingItemProgress")}</span>
       <div aria-hidden="true" className={`library-loading-placeholders ${ITEM_PAGE_GRID}`}>
         <div className="item-loading-media" />
         <div className="item-loading-details"><span /><span /><span /></div>

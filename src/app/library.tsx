@@ -194,6 +194,7 @@ const panelServerSnapshot = () => null;
 
 export function Library() {
   const t = useTranslations("Library");
+  const tView = useTranslations("LibraryView");
   const typeLabel = useLibraryTypeLabel();
   const typeAlternatives = useLibraryTypeAlternatives();
   const router = useRouter();
@@ -273,7 +274,6 @@ export function Library() {
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
     "loading",
   );
-  const [error, setError] = useState<string | null>(null);
   const [trashUndoItems, setTrashUndoItems] = useState<Item[]>([]);
   // A failed undo holds the notice open so the retry stays reachable.
   const [trashUndoPaused, setTrashUndoPaused] = useState(false);
@@ -370,7 +370,6 @@ export function Library() {
       if (!soft) {
         setLoadState("loading");
       }
-      setError(null);
 
       try {
         const [nextItems, nextTags, nextCollections, preferences, nextTrash, nextDocumentRevision] = await Promise.all([
@@ -405,11 +404,9 @@ export function Library() {
           });
           setPinnedCollectionIds(preferences.pinnedCollectionIds);
           setLoadState("ready");
-          setError(null);
         }
       } catch {
         if (!cancelled && generation === requestGeneration) {
-          setError("Couldn't load items.");
           if (!soft) {
             setLoadState("error");
           }
@@ -734,14 +731,15 @@ export function Library() {
       clearSelection();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       libraryHeadingRef.current?.focus();
-    } catch (error) {
-      setOrganizationDeleteError(error instanceof Error ? error.message : "Could not delete. Try again.");
+    } catch {
+      // Persistence errors carry English or Dexie text, so the dialog shows its own sentence.
+      setOrganizationDeleteError(tView("deleteFailed"));
     } finally {
       setPendingMutation(null);
     }
   }
 
-  const organizationDeleteNoun = organizationDelete?.kind === "collections" ? "folders" : "tags";
+  const organizationDeleteFolders = organizationDelete?.kind === "collections";
   const organizationDeleteCount = organizationDelete?.ids.length ?? 0;
 
   const selectionActive = selectedIds.size > 0;
@@ -1012,7 +1010,7 @@ export function Library() {
       if (startedNavigation === navigationGenerationRef.current && (document.activeElement === focusedBefore || document.activeElement === itemActions || actionMenu?.contains(document.activeElement) || document.activeElement === document.body)) libraryHeadingRef.current?.focus();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setDeleteError("Couldn't move item to Trash. Try again using the item menu.");
+      setDeleteError(tView("moveToTrashFailed"));
     } finally {
       singleTrashPending.current = false;
       setPendingMutation(null);
@@ -1034,12 +1032,12 @@ export function Library() {
       setTrashUndoPaused(false);
       setTrashUndoItems(previous => previous.filter(item => !restoredIds.has(item.id)));
       const missing = ids.filter(id => !restoredIds.has(id));
-      if (missing.length === ids.length) setDeleteError("This item is no longer in Trash. Check your library or restore a backup.");
-      else if (missing.length > 0) setDeleteError(`${missing.length} item${missing.length === 1 ? " is" : "s are"} no longer in Trash. Check your library or restore a backup.`);
+      if (missing.length === ids.length) setDeleteError(tView("noLongerInTrash"));
+      else if (missing.length > 0) setDeleteError(tView("someNoLongerInTrash", { count: missing.length }));
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
       setTrashUndoPaused(true);
-      setDeleteError("Couldn't restore this item. Try Undo again or open Trash.");
+      setDeleteError(tView("restoreFailed"));
     } finally {
       singleTrashPending.current = false;
       setPendingMutation(null);
@@ -1066,7 +1064,7 @@ export function Library() {
       if (caught instanceof NoteValidationError) {
         setEditError(caught.message);
       } else {
-        setEditError("Couldn't save note.");
+        setEditError(tView("saveNoteFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1100,7 +1098,7 @@ export function Library() {
       if (caught instanceof LinkValidationError) {
         setEditError(caught.message);
       } else {
-        setEditError("Couldn't save link.");
+        setEditError(tView("saveLinkFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1130,7 +1128,7 @@ export function Library() {
       if (caught instanceof ImageValidationError) {
         setEditError(caught.message);
       } else {
-        setEditError("Couldn't save image.");
+        setEditError(tView("saveImageFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1146,7 +1144,7 @@ export function Library() {
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setEditError("Couldn't save video details. Check the title and try again.");
+      setEditError(tView("saveVideoFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1160,7 +1158,7 @@ export function Library() {
       await updateDocument(id, draft);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch (caught) { setEditError(caught instanceof DocumentValidationError ? caught.message : "Couldn't save document. Try again."); }
+    } catch (caught) { setEditError(caught instanceof DocumentValidationError ? caught.message : tView("saveDocumentFailed")); }
     finally { setPendingMutation(null); }
   }
 
@@ -1190,9 +1188,9 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof ImageValidationError) {
-        setGalleryError(`${caught.message} No images were added.`);
+        setGalleryError(tView("addImagesInvalid", { reason: caught.message }));
       } else {
-        setGalleryError("Couldn't add images. No images were added.");
+        setGalleryError(tView("addImagesFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1220,7 +1218,7 @@ export function Library() {
       if (caught instanceof ImageValidationError) {
         setGalleryError(caught.message);
       } else {
-        setGalleryError("Couldn't replace image.");
+        setGalleryError(tView("replaceImageFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1245,7 +1243,7 @@ export function Library() {
       if (caught instanceof TagValidationError) {
         setTagError(caught.message);
       } else {
-        setTagError("Couldn't add tag.");
+        setTagError(tView("addTagFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1266,7 +1264,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
       setTagErrorItemId(itemId);
-      setTagError("Couldn't remove tag.");
+      setTagError(tView("removeTagFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1290,7 +1288,7 @@ export function Library() {
       if (caught instanceof CollectionValidationError) {
         setCollectionError(caught.message);
       } else {
-        setCollectionError("Couldn't add to collection.");
+        setCollectionError(tView("addToCollectionFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1307,7 +1305,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
       setCollectionErrorItemId(itemId);
-      setCollectionError("Couldn't move to Unsorted.");
+      setCollectionError(tView("moveToUnsortedFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1332,7 +1330,7 @@ export function Library() {
       clearSelection();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setBulkError("Couldn't move all items to Trash.");
+      setBulkError(tView("bulkTrashFailed"));
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
       setPendingMutation(null);
@@ -1359,7 +1357,7 @@ export function Library() {
       if (caught instanceof TagValidationError) {
         setBulkError(caught.message);
       } else {
-        setBulkError("Couldn't add tag to all items.");
+        setBulkError(tView("bulkAddTagFailed"));
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
@@ -1376,7 +1374,7 @@ export function Library() {
     const normalized = normalizeTagName(name);
     const tag = tags.find((entry) => entry.name === normalized);
     if (!tag) {
-      setBulkError("Tag not found on selection.");
+      setBulkError(tView("bulkTagNotFound"));
       return;
     }
 
@@ -1389,7 +1387,7 @@ export function Library() {
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setBulkError("Couldn't remove tag from all items.");
+      setBulkError(tView("bulkRemoveTagFailed"));
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
       setPendingMutation(null);
@@ -1415,7 +1413,7 @@ export function Library() {
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setBulkError("Couldn't remove all tags from the selection.");
+      setBulkError(tView("bulkRemoveAllTagsFailed"));
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
       setPendingMutation(null);
@@ -1431,7 +1429,7 @@ export function Library() {
       await clearCollectionsOnItems(ids);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setBulkError("Couldn't move the selection to Unsorted.");
+      setBulkError(tView("bulkUnsortedFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1457,7 +1455,7 @@ export function Library() {
       if (caught instanceof CollectionValidationError) {
         setBulkError(caught.message);
       } else {
-        setBulkError("Couldn't move all items to collection.");
+        setBulkError(tView("bulkCollectionFailed"));
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
@@ -1496,7 +1494,7 @@ export function Library() {
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setDragError("Couldn't move items to collection.");
+      setDragError(tView("dragFailed"));
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } finally {
       setPendingMutation(null);
@@ -1579,7 +1577,7 @@ export function Library() {
       }
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setPinError("Couldn't update pin.");
+      setPinError(tView("pinFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1620,7 +1618,7 @@ export function Library() {
       if (caught instanceof CollectionValidationError) {
         setCollectionManageError(caught.message);
       } else {
-        setCollectionManageError("Couldn't rename collection.");
+        setCollectionManageError(tView("renameCollectionFailed"));
       }
     } finally {
       setPendingMutation(null);
@@ -1647,7 +1645,7 @@ export function Library() {
       setPendingCollectionDeleteId(null);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setCollectionManageError("Couldn't delete collection.");
+      setCollectionManageError(tView("deleteCollectionFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1667,7 +1665,7 @@ export function Library() {
         : await pinCollection(id);
       setPinnedCollectionIds(preferences.pinnedCollectionIds);
     } catch {
-      setCollectionManageError("Couldn't update collection pin.");
+      setCollectionManageError(tView("collectionPinFailed"));
     } finally {
       setPendingCollectionPreferenceId(null);
     }
@@ -1684,7 +1682,7 @@ export function Library() {
       const preferences = await movePinnedCollectionBefore(sourceId, targetId);
       setPinnedCollectionIds(preferences.pinnedCollectionIds);
     } catch {
-      setCollectionManageError("Couldn't reorder pinned collections.");
+      setCollectionManageError(tView("reorderPinnedFailed"));
     } finally {
       setPendingCollectionPreferenceId(null);
     }
@@ -1707,7 +1705,7 @@ export function Library() {
       setPendingTagDeleteId(null);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setTagManageError("Couldn't delete tag.");
+      setTagManageError(tView("deleteTagFailed"));
     } finally {
       setPendingMutation(null);
     }
@@ -1896,7 +1894,7 @@ export function Library() {
           onClearHidden: clearHiddenSelection,
           onSelectAllVisible: selectAllVisible,
           onDelete: () => requestOrganizationDelete([...selectedIds]),
-          deleteLabel: view.collections ? "Delete folders" : "Delete tags",
+          deleteLabel: view.collections ? tView("deleteFolders") : tView("deleteTags"),
         } : undefined}
         bulk={{
           onExport: view.trash ? undefined : () => {
@@ -2034,12 +2032,12 @@ export function Library() {
         <div data-library-panel className="library-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-bg-canvas shadow-panel">
         {topBar}
         {agentReview.offer && !view.trash && !view.collections && !view.tags ? <div className="px-3 pb-4 sm:px-6">
-          <Link href="/review" className={buttonClassName({ size: "none", className: "inline-flex min-h-11 items-center px-4 text-sm" })}>Review {agentReview.offer.agentName}&apos;s changes</Link>
-          <p className="mt-2 text-xs text-text-secondary">{agentReview.offer.agentName} suggested changes to {agentReview.offer.items === 1 ? "1 item" : `${agentReview.offer.items} items`}. Nothing changes until you review them.</p>
+          <Link href="/review" className={buttonClassName({ size: "none", className: "inline-flex min-h-11 items-center px-4 text-sm" })}>{tView("reviewAgentChanges", { agent: agentReview.offer.agentName })}</Link>
+          <p className="mt-2 text-xs text-text-secondary">{tView("agentSuggested", { agent: agentReview.offer.agentName, count: agentReview.offer.items })}</p>
         </div> : null}
         {browseUnsorted && !view.trash && !view.collections && !view.tags ? <div className="px-3 pb-4 sm:px-6">
-          <button ref={reviewButtonRef} type="button" aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} className={buttonClassName({ size: "none", className: "inline-block min-h-11 px-4 text-sm disabled:opacity-50" })} onClick={() => setReviewOpen(true)}>Review Unsorted</button>
-          <p className="mt-2 text-xs text-text-secondary">Review all items without a collection, one at a time.</p>
+          <button ref={reviewButtonRef} type="button" aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} className={buttonClassName({ size: "none", className: "inline-block min-h-11 px-4 text-sm disabled:opacity-50" })} onClick={() => setReviewOpen(true)}>{tView("reviewUnsorted")}</button>
+          <p className="mt-2 text-xs text-text-secondary">{tView("reviewUnsortedHint")}</p>
         </div> : null}
         {reviewOpen ? <UnsortedReview items={items} collections={collections} tags={tags} onClose={() => setReviewOpen(false)} onOpenItem={openInspect} returnFocus={() => reviewButtonRef.current ?? libraryHeadingRef.current} /> : null}
         <main className="flex min-h-0 min-w-0 flex-1 flex-col" aria-labelledby="library-heading" aria-busy={loadState === "loading" || documentSearch.pending}>
@@ -2049,15 +2047,15 @@ export function Library() {
           <BackupStatusNotice />
           {loadState === "error" ? (
             <p className="text-sm text-text-danger" role="alert">
-              {error ?? "Couldn't load items."} Try loading again.
-              {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-10 px-4 justify-start" })} onClick={() => setLoadAttempt(attempt => attempt + 1)}>Retry</button>
+              {tView("loadError")}
+              {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-10 px-4 justify-start" })} onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</button>
             </p>
           ) : (
             <LibraryLayoutTransition><LibraryStartupContent loading={loadState === "loading"} layout={browseLayout} columns={view.listColumns ?? "auto"}
               kind={view.collections ? "collections" : view.tags ? "tags" : "items"}>
               {documentSearch.error || documentSearch.unavailable > 0 ? <p role="status" className="mb-3 text-sm text-text-secondary">
-                {documentSearch.error ? "Couldn't search file contents. Titles, tags, and personal notes are still searchable." : `${documentSearch.unavailable} file${documentSearch.unavailable === 1 ? " couldn't" : "s couldn't"} be searched. Try again or restore missing files from a backup.`}
-                {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-8 px-2 text-sm justify-start" })} onClick={documentSearch.retry}>Retry search</button>
+                {documentSearch.error ? tView("searchFailed") : tView("searchUnavailable", { count: documentSearch.unavailable })}
+                {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-8 px-2 text-sm justify-start" })} onClick={documentSearch.retry}>{tView("retrySearch")}</button>
               </p> : null}
               {trashActions.notice ? <p role="status" className="mb-3 text-sm text-text-secondary">{trashActions.notice}</p> : null}
               {trashActions.error ? <p role="alert" className="mb-3 text-sm text-text-danger">{trashActions.error}</p> : null}
@@ -2073,8 +2071,7 @@ export function Library() {
                   role="status"
                   aria-live="polite"
                 >
-                  Fetching link previews… {previewEnrichProgress.done} /{" "}
-                  {previewEnrichProgress.total}
+                  {tView("fetchingPreviews", { done: previewEnrichProgress.done, total: previewEnrichProgress.total })}
                 </p>
               ) : null}
               {view.collections || view.tags ? (
@@ -2284,12 +2281,12 @@ export function Library() {
         {contextPackRequest ? <ContextPackDialog request={contextPackRequest} onClose={() => setContextPackRequest(null)} /> : null}
         <ConfirmDialog
           open={organizationDeleteOpen}
-          title={`Delete ${organizationDeleteCount} ${organizationDeleteNoun}?`}
-          description={organizationDelete?.kind === "collections"
-            ? `${organizationDelete.hiddenCount > 0 ? `${organizationDelete.hiddenCount} selected folder${organizationDelete.hiddenCount === 1 ? " is" : "s are"} hidden by search or filters. ` : ""}Choose where to move the contents before deleting these folders.`
-            : `${organizationDelete?.hiddenCount ? `${organizationDelete.hiddenCount} selected tag${organizationDelete.hiddenCount === 1 ? " is" : "s are"} hidden by search or filters. ` : ""}These tags will be removed from every item. Items stay in your library.`}
-          confirmLabel={`Delete ${organizationDeleteNoun}`}
-          pendingLabel="Deleting…"
+          title={organizationDeleteFolders ? tView("deleteFoldersTitle", { count: organizationDeleteCount }) : tView("deleteTagsTitle", { count: organizationDeleteCount })}
+          description={organizationDeleteFolders
+            ? organizationDelete.hiddenCount > 0 ? tView("deleteFoldersHiddenDescription", { hidden: organizationDelete.hiddenCount }) : tView("deleteFoldersDescription")
+            : organizationDelete?.hiddenCount ? tView("deleteTagsHiddenDescription", { hidden: organizationDelete.hiddenCount }) : tView("deleteTagsDescription")}
+          confirmLabel={organizationDeleteFolders ? tView("deleteFolders") : tView("deleteTags")}
+          pendingLabel={tView("deleting")}
           busy={pendingMutation?.op === "bulk-delete"}
           error={organizationDeleteError}
           onConfirm={() => void confirmOrganizationDelete()}
@@ -2302,10 +2299,10 @@ export function Library() {
         </ConfirmDialog>
         <ConfirmDialog
           open={deleteCollectionTarget !== null}
-          title="Delete collection?"
-          description={deleteCollectionTarget ? `Delete “${deleteCollectionTarget.name}”? Choose where to move its contents.` : ""}
-          confirmLabel="Delete collection"
-          pendingLabel="Deleting…"
+          title={tView("deleteCollectionTitle")}
+          description={deleteCollectionTarget ? tView("deleteCollectionDescription", { name: deleteCollectionTarget.name }) : ""}
+          confirmLabel={tView("deleteCollection")}
+          pendingLabel={tView("deleting")}
           busy={pendingMutation?.op === "delete-collection"}
           error={collectionManageError}
           onConfirm={() => {
@@ -2322,10 +2319,10 @@ export function Library() {
         </ConfirmDialog>
         <ConfirmDialog
           open={deleteTagTarget !== null}
-          title="Delete tag?"
-          description={deleteTagTarget ? `Delete “${deleteTagTarget.name}”? It will be removed from every item.` : ""}
-          confirmLabel="Delete tag"
-          pendingLabel="Deleting…"
+          title={tView("deleteTagTitle")}
+          description={deleteTagTarget ? tView("deleteTagDescription", { name: deleteTagTarget.name }) : ""}
+          confirmLabel={tView("deleteTag")}
+          pendingLabel={tView("deleting")}
           busy={pendingMutation?.op === "delete-tag"}
           error={tagManageError}
           onConfirm={() => {

@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "@/i18n/use-translations";
 
 type TagChip = { id: string; name: string };
+
+// Symbols, not words: the buttons' aria-labels say what they do.
+const CONFIRM_MARK = "✓";
+const REMOVE_MARK = "×";
 
 type Props = {
   tags: TagChip[];
@@ -19,6 +24,7 @@ export function ItemTagChips({
   onRemoveTag,
   className = "flex flex-wrap gap-1.5",
 }: Props) {
+  const t = useTranslations("ItemTagChips");
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
 
   if (tags.length === 0) {
@@ -26,7 +32,7 @@ export function ItemTagChips({
   }
 
   return (
-    <ul className={className} aria-label="Tags">
+    <ul className={className} aria-label={t("tags")}>
       {tags.map((tag) => {
         const confirming = pendingRemoveId === tag.id;
         return (
@@ -49,24 +55,24 @@ export function ItemTagChips({
               <button
                 type="button"
                 className="min-h-8 shrink-0 border-s border-border-edge px-2 font-medium text-text-primary transition-colors hover:bg-bg-raised"
-                aria-label={`Confirm remove tag ${tag.name}`}
+                aria-label={t("confirmRemove", { name: tag.name })}
                 disabled={mutationBusy}
                 onClick={() => {
                   onRemoveTag(tag.id);
                   setPendingRemoveId(null);
                 }}
               >
-                ✓
+                {CONFIRM_MARK}
               </button>
             ) : (
               <button
                 type="button"
                 className="min-h-8 shrink-0 border-s border-border-edge px-2 transition-colors hover:bg-bg-raised"
-                aria-label={`Remove tag ${tag.name}`}
+                aria-label={t("remove", { name: tag.name })}
                 disabled={mutationBusy}
                 onClick={() => setPendingRemoveId(tag.id)}
               >
-                ×
+                {REMOVE_MARK}
               </button>
             )}
           </li>

@@ -20,6 +20,7 @@ import { NoteEditorControls } from "./note-editor-controls";
 import { DocumentEditDialog } from "./document-edit-dialog";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useTranslations } from "@/i18n/use-translations";
 
 export type ImageDetailsDraft = {
   title: string;
@@ -91,6 +92,7 @@ function MediaItemEditDialog({
   initialSourceUrl: string;
   onSave: (draft: MediaDetailsDraft) => void;
 }) {
+  const t = useTranslations("ItemEditDialog");
   const [title, setTitle] = useState(initialTitle);
   const [notes, setNotes] = useState(initialNotes);
   const [format, setFormat] = useState(initialFormat);
@@ -98,35 +100,30 @@ function MediaItemEditDialog({
   const [preview, setPreview] = useState(false);
   const [baseline] = useState({ title: initialTitle, notes: initialNotes, format: initialFormat, sourceUrl: initialSourceUrl });
   const dismissal = useDirtyDismissal(title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl, () => onOpenChange(false));
-  const submitLabel = media === "link" && !sourceUrl.trim() ? "Save as note" : "Save changes";
+  const submitLabel = media === "link" && !sourceUrl.trim() ? t("saveAsNote") : t("saveChanges");
 
   return (
     <ModalDialog
       open={open} busy={busy} onOpenChange={onOpenChange} size="editor"
       onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
-      title={media === "document" ? "Edit document" : `Edit ${media} details`}
-      description={media === "image"
-        ? "Change the title, notes, or source. Gallery images stay unchanged."
-        : media === "video"
-          ? "Change the title or notes. The video file stays unchanged."
-          : media === "document" ? "Change the title or your personal note. The PDF file stays unchanged."
-          : "Change the URL, title, or your note."}
+      title={t(`title.${media}`)}
+      description={t(`description.${media}`)}
       onSubmit={() => onSave({ title, notes, format, sourceUrl })}
       footer={<>
         <Button onClick={() => onOpenChange(false)} disabled={busy}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button
           variant="primary"
           type="submit"
           disabled={busy}
         >
-          {busy ? "Saving…" : submitLabel}
+          {busy ? t("saving") : submitLabel}
         </Button>
       </>}
     >
       <TextField
-        label={media === "image" ? "Title (optional)" : "Title"}
+        label={media === "image" ? t("titleOptional") : t("titleField")}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
       />
@@ -134,17 +131,17 @@ function MediaItemEditDialog({
         <div className="flex flex-wrap items-center justify-between gap-2">
           {preview ? (
             <span className="text-sm font-medium text-text-primary">
-              {media === "link" ? "My note (optional)" : "Notes"}
+              {media === "link" ? t("myNoteOptional") : t("notes")}
             </span>
           ) : (
             <label htmlFor="item-edit-notes" className="text-sm font-medium text-text-primary">
-              {media === "link" ? "My note (optional)" : "Notes"}
+              {media === "link" ? t("myNoteOptional") : t("notes")}
             </label>
           )}
           <NoteEditorControls format={format} preview={preview} disabled={busy} onFormatChange={setFormat} onPreviewChange={setPreview} />
         </div>
         {preview ? (
-          <ScrollArea role="region" aria-label="Notes preview" className="ui-field min-h-0 flex-1" viewportClassName="scroll-fade">
+          <ScrollArea role="region" aria-label={t("notesPreview")} className="ui-field min-h-0 flex-1" viewportClassName="scroll-fade">
           <div className="px-3 py-3 text-text-primary">
             <NoteContent content={notes} format={format} />
           </div></ScrollArea>
@@ -170,13 +167,14 @@ function MediaItemEditDialog({
 
 function SourceUrlField({ media, value, onChange }: { media: "image" | "link"; value: string; onChange: (value: string) => void }) {
   // A link without a URL is saved as a note (see updateLink).
+  const t = useTranslations("ItemEditDialog");
   const savesAsNote = media === "link" && !value.trim();
   return (
     <TextField
-      label={media === "link" ? "URL" : "Source URL (optional)"}
+      label={media === "link" ? t("url") : t("sourceUrlOptional")}
       inputMode="url"
       value={value}
-      hint={savesAsNote ? "Without a URL, this link is saved as a note." : undefined}
+      hint={savesAsNote ? t("savesAsNote") : undefined}
       onChange={(event) => onChange(event.target.value)}
     />
   );
@@ -246,6 +244,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
   item: NoteItem;
   onSave: (draft: NoteDetailsDraft) => void;
 }) {
+  const t = useTranslations("ItemEditDialog");
   const [content, setContent] = useState(item.content);
   const [format, setFormat] = useState<"plain" | "markdown">(item.format === "markdown" ? "markdown" : "plain");
   const [images, setImages] = useState<PendingNoteImage[]>([]);
@@ -292,7 +291,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
       setImageError(null);
     } catch (caught) {
       if (generation === generationRef.current) {
-        setImageError(caught instanceof ImageValidationError ? caught.message : "Couldn't add image.");
+        setImageError(caught instanceof ImageValidationError ? caught.message : t("imageAddFailed"));
       }
     } finally {
       if (generation === generationRef.current) setPreparing(false);
@@ -322,11 +321,11 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
     <ModalDialog
       open={open} busy={disabled} onOpenChange={onOpenChange}
       onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
-      title="Edit note" description="Change the note, its format, or images." size="editor"
+      title={t("editNote")} description={t("editNoteDescription")} size="editor"
       onSubmit={save}
       footer={<>
-        <Button disabled={disabled} onClick={() => onOpenChange(false)}>Cancel edit</Button>
-        <Button variant="primary" type="submit" disabled={disabled}>{busy ? "Saving…" : "Save note"}</Button>
+        <Button disabled={disabled} onClick={() => onOpenChange(false)}>{t("cancelEdit")}</Button>
+        <Button variant="primary" type="submit" disabled={disabled}>{busy ? t("saving") : t("saveNote")}</Button>
       </>}
     >
       <NoteEditor
