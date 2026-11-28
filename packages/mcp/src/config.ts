@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fromBase64Url, isChannelId, parseSetupCode, setupCodePairKey, toBase64Url, type Bytes } from "../../../src/domain/agent-protocol.ts";
@@ -52,12 +52,22 @@ export async function loadPairing(): Promise<Pairing | null> {
   return { relayUrl: value.relayUrl, appOrigin: value.appOrigin, channelId: value.channelId, pairKey: fromBase64Url(value.pairKey, 32) };
 }
 
-/** The pair key is the only secret on disk. Only the user can read the file. */
+/**
+ * The pair key is the only secret on disk. Only the user can read the file.
+ * Written beside the target and renamed over it, so another agent process starting up never reads a half-written file.
+ */
 export async function savePairing(pairing: Pairing) {
   const file = configPath();
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   const body = { version: 1, relayUrl: pairing.relayUrl, appOrigin: pairing.appOrigin, channelId: pairing.channelId, pairKey: toBase64Url(pairing.pairKey) };
-  await writeFile(file, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 });
+  const temporary = `${file}.${process.pid}.tmp`;
+  try {
+    await writeFile(temporary, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 });
+    await rename(temporary, file);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
 }
 
 export async function deletePairing() {
