@@ -1106,7 +1106,7 @@ export const en = {
   },
 } as const;
 
-type Catalogue<T> = { readonly [Key in keyof T]: T[Key] extends string ? string : Catalogue<T[Key]> };
+export type CatalogueOf<T> = { readonly [Key in keyof T]: T[Key] extends string ? string : CatalogueOf<T[Key]> };
 
 /** The shape every other language's catalogue must match, key for key. */
-export type Messages = Catalogue<typeof en>;
+export type Messages = CatalogueOf<typeof en>;
