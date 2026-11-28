@@ -9,6 +9,7 @@ import "./library-empty-state.css";
 import { buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
+import { useSitePath } from "./use-site-path";
 
 export type LibraryEmptyStateKind = "library" | "collection" | "unsorted" | "trash" | "filtered" | "first-save";
 
@@ -36,6 +37,7 @@ type Props = {
 
 export function LibraryEmptyState({ kind, message, query, scope, onClearFilters, onSearchEntireLibrary }: Props) {
   const t = useTranslations("LibraryEmptyState");
+  const sitePath = useSitePath();
   const firstSave = kind === "first-save";
   const canSave = firstSave || kind === "library" || kind === "collection" || kind === "unsorted";
   const description = t(firstSave ? "firstSave" : kind);
@@ -64,7 +66,7 @@ export function LibraryEmptyState({ kind, message, query, scope, onClearFilters,
       </div>
       {firstSave ? <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-text-secondary">
         <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href="/settings#backup-heading">{t("importBackup")}</Link>
-        <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href="/help/getting-started">{t("gettingStarted")}</Link>
+        <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href={sitePath("/help/getting-started")}>{t("gettingStarted")}</Link>
       </div> : null}
     </section>
   );

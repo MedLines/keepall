@@ -8,6 +8,7 @@ import { AgentIcon, ArrowRightIcon, BackupIcon, GridIcon, HelpIcon, SettingsIcon
 import { useShellMobile } from "../use-shell-mobile";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useSitePath } from "../use-site-path";
 
 const sections = [
   { value: "general", icon: SettingsIcon },
@@ -131,7 +132,8 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
 
 function HelpLink() {
   const t = useTranslations("SettingsPage");
-  return <Link href="/help" className={buttonClassName({ size: "none", className: "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-sm font-medium justify-start" })}>
+  const sitePath = useSitePath();
+  return <Link href={sitePath("/help")} className={buttonClassName({ size: "none", className: "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-sm font-medium justify-start" })}>
     <HelpIcon className="size-4" />
     <span>{t("helpAndGuides")}</span>
     <ArrowRightIcon className="ml-auto size-4" />

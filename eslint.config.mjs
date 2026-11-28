@@ -79,6 +79,9 @@ const TRANSLATED_FILES = [
   "src/app/capture-type-menu.tsx",
   "src/app/collection-delete-options.tsx",
   "src/app/connect/connect-agent.tsx",
+  "src/app/contact/contact-form.tsx",
+  "src/app/contact/contact-page.tsx",
+  "src/app/contact/page.tsx",
   "src/app/context-pack-dialog.tsx",
   "src/app/document-content.tsx",
   "src/app/document-edit-dialog.tsx",
@@ -87,6 +90,8 @@ const TRANSLATED_FILES = [
   "src/app/document-loading-content.tsx",
   "src/app/extension-bridge/extension-bridge.tsx",
   "src/app/focused-image-viewer.tsx",
+  "src/app/fr/**",
+  "src/app/help/help-shell.tsx",
   "src/app/image-actions-menu.tsx",
   "src/app/image-folder-import.tsx",
   "src/app/image-item-page.tsx",
@@ -133,6 +138,7 @@ const TRANSLATED_FILES = [
   "src/app/link-screenshots-section.tsx",
   "src/app/local-asset-image.tsx",
   "src/app/logo-context-menu.tsx",
+  "src/app/marketing-navigation.tsx",
   "src/app/missing-origin-configuration-warning.tsx",
   "src/app/non-canonical-origin-warning.tsx",
   "src/app/note-content.tsx",
@@ -172,6 +178,7 @@ const TRANSLATED_FILES = [
   "src/app/vertical-image-gallery.tsx",
   "src/app/video-item-page.tsx",
   "src/app/video-player.tsx",
+  "src/app/website-page.tsx",
   "src/components/ui/confirm-dialog.tsx",
   "src/components/ui/modal-dialog.tsx",
   "src/components/ui/segmented-control.tsx",
@@ -253,8 +260,8 @@ const eslintConfig = defineConfig([
   {
     files: TRANSLATED_FILES,
     rules: {
-      // Decorative separators carry no words to translate.
-      "react/jsx-no-literals": ["error", { noStrings: false, allowedStrings: ["·", "/", "+"] }],
+      // Decorative separators and the lowercase "keepall" wordmark carry no words to translate.
+      "react/jsx-no-literals": ["error", { noStrings: false, allowedStrings: ["·", "/", "+", "keepall"] }],
       "no-restricted-syntax": ["error", ...BUTTON_PADDING_SYNTAX, {
         selector: `JSXAttribute[name.name=/^(${TEXT_ATTRIBUTES})$/] > Literal[value=/[A-Za-z]/]`,
         message: "Interface text goes in src/i18n/messages/en.ts and comes from useTranslations() (src/i18n/use-translations.ts).",

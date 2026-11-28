@@ -7,6 +7,13 @@ import { editingMiscMessages } from "./fr/editing-misc";
 import { backupMessages } from "./fr/backup-messages";
 import { itemDomainMessages } from "./fr/item-messages";
 import { agentMessages } from "./fr/agent-messages";
+import { siteShellMessages } from "./fr/site-shell";
+import { siteContactMessages } from "./fr/site-contact";
+import { siteAboutMessages } from "./fr/site-about";
+import { siteHelpMessages } from "./fr/site-help";
+import { siteBlogMessages } from "./fr/site-blog";
+import { siteChangelogMessages } from "./fr/site-changelog";
+import { sitePrivacyMessages } from "./fr/site-privacy";
 
 /** French interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. */
 
@@ -19,6 +26,13 @@ export const fr: Messages = {
   ...backupMessages,
   ...itemDomainMessages,
   ...agentMessages,
+  ...siteShellMessages,
+  ...siteContactMessages,
+  ...siteAboutMessages,
+  ...siteHelpMessages,
+  ...siteBlogMessages,
+  ...siteChangelogMessages,
+  ...sitePrivacyMessages,
   Common: {
     labelValue: "{label} : {value}",
     quoted: "« {text} »",

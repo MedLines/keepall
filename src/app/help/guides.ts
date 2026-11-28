@@ -930,7 +930,3 @@ export const guideGroups = [
   { id: "keep-library-safe", title: "Keep your library safe", slugs: ["storage-and-backups", "offline"] },
   { id: "use-with-ai", title: "Use with AI agents", slugs: ["ai-agents"] },
 ];
-
-export function getGuide(slug: string) {
-  return guides.find((guide) => guide.slug === slug);
-}

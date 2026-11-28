@@ -2,12 +2,21 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "use-intl/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageSetting } from "@/app/language-setting";
+import { useSitePath } from "@/app/use-site-path";
 import { ThemeControl } from "@/app/theme-control";
 import { formatLocaleFor, matchBrowserLanguage } from "./locales";
-import { LANGUAGE_INIT_SCRIPT, LANGUAGE_STORAGE_KEY, setLanguagePreference } from "./locale-preference";
+import { LANGUAGE_INIT_SCRIPT, LANGUAGE_STORAGE_KEY, setLanguagePreference, syncDocumentLanguage } from "./locale-preference";
 import { en } from "./messages/en";
+import { fr } from "./messages/fr";
+import { getTranslations } from "./server";
 import { pseudoCatalogue, pseudoMessage } from "./pseudo";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
+
+const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  usePathname: () => navigation.pathname,
+}));
 
 function stubBrowserLanguages(languages: string[]) {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
@@ -20,7 +29,15 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+  navigation.pathname = null;
 });
+
+/** Puts the test on a route, for the init script (location) and for components (usePathname). */
+function visit(pathname: string) {
+  window.history.replaceState(null, "", pathname);
+  navigation.pathname = pathname;
+}
 
 describe("pseudo-locale", () => {
   it("stretches text but keeps arguments, plural keys, # and tags", () => {
@@ -83,6 +100,20 @@ describe("language init script", () => {
     expect(() => render(<Probe />)).not.toThrow();
   });
 
+  it.each([
+    ["/fr/help/notes", "en", "fr"],
+    ["/fr/about", "en-XA", "fr"],
+    ["/about", "fr", "en"],
+    ["/blog/project-research", "fr", "en"],
+    ["/fr/settings", "en-XA", "en-XA"],
+    ["/settings", "fr", "fr"],
+  ])("on %s with %s saved, sets %s", (pathname, saved, expected) => {
+    visit(pathname);
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe(expected);
+  });
+
   it("survives blocked storage", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     expect(() => window.eval(LANGUAGE_INIT_SCRIPT)).not.toThrow();
@@ -116,6 +147,52 @@ describe("useTranslations", () => {
     expect(document.documentElement.lang).toBe("en-XA");
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("en-XA");
     expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toHaveAttribute("data-locale", "en-GB");
+  });
+});
+
+function HelpLink() {
+  return <a href={useSitePath()("/help/notes#write")}>help</a>;
+}
+
+describe("website pages", () => {
+  it("render their URL's language and keep it when the saved one changes", () => {
+    visit("/fr/about");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+    document.documentElement.lang = "fr";
+    render(<><Probe /><HelpLink /></>);
+    expect(screen.getByText(fr.ThemeControl.switchToDark)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "help" })).toHaveAttribute("href", "/fr/help/notes#write");
+    expect(document.documentElement.lang).toBe("fr");
+    act(() => setLanguagePreference("en-XA"));
+    expect(document.documentElement.lang).toBe("fr");
+    expect(screen.getByText(fr.ThemeControl.switchToDark)).toBeInTheDocument();
+  });
+
+  it("hand <html lang> back to the saved language when the app opens", () => {
+    visit("/fr/about");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en-XA");
+    document.documentElement.lang = "fr";
+    const { rerender } = render(<Probe />);
+    visit("/");
+    rerender(<Probe />);
+    act(() => syncDocumentLanguage("/"));
+    expect(document.documentElement.lang).toBe("en-XA");
+    expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toBeInTheDocument();
+  });
+
+  it("are linked in the app's language from the app", () => {
+    visit("/settings");
+    render(<HelpLink />);
+    expect(screen.getByRole("link", { name: "help" })).toHaveAttribute("href", "/help/notes#write");
+    act(() => setLanguagePreference("fr"));
+    expect(screen.getByRole("link", { name: "help" })).toHaveAttribute("href", "/fr/help/notes#write");
+  });
+
+  it("translate on the server in the page's language", () => {
+    expect(getTranslations("fr", "ThemeControl")("switchToDark")).toBe(fr.ThemeControl.switchToDark);
+    expect(getTranslations("en", "ContactForm")("rateLimitedRetry", { minutes: 1 })).toContain("in 1 minute.");
+    // @ts-expect-error -- keys are checked against the English catalogue
+    void (() => getTranslations("en", "ThemeControl")("missing"));
   });
 });
 

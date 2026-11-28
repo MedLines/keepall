@@ -6,6 +6,13 @@ import { editingMiscMessages } from "./en/editing-misc";
 import { backupMessages } from "./en/backup-messages";
 import { itemDomainMessages } from "./en/item-messages";
 import { agentMessages } from "./en/agent-messages";
+import { siteShellMessages } from "./en/site-shell";
+import { siteContactMessages } from "./en/site-contact";
+import { siteAboutMessages } from "./en/site-about";
+import { siteHelpMessages } from "./en/site-help";
+import { siteBlogMessages } from "./en/site-blog";
+import { siteChangelogMessages } from "./en/site-changelog";
+import { sitePrivacyMessages } from "./en/site-privacy";
 
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
@@ -22,6 +29,13 @@ export const en = {
   ...backupMessages,
   ...itemDomainMessages,
   ...agentMessages,
+  ...siteShellMessages,
+  ...siteContactMessages,
+  ...siteAboutMessages,
+  ...siteHelpMessages,
+  ...siteBlogMessages,
+  ...siteChangelogMessages,
+  ...sitePrivacyMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",
