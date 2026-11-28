@@ -257,6 +257,74 @@ panel back into view. On narrow screens the sidebar becomes an icon rail with
 accessible labels. Image screenshots stay visible alongside their instructions.
 Old tab URLs still open the corresponding group.
 
+## Interface text
+
+The extension follows Chrome's interface language through `chrome.i18n`, not the
+web app's Language setting. Its text lives in `_locales/en/messages.json`;
+`manifest.json` reads its name, description, toolbar title and shortcut names
+from it as `__MSG_key__`.
+
+- **Keys** are camelCase with the file's prefix: `manifestName`, `optionsHeading`,
+  `workerSavedLink`, `pageUiOrganize`, `drawerTitle` (`src/extension/drawer-ui.tsx`).
+  Chrome ignores case in names, so two keys must differ by more than case. One key
+  holds one whole sentence; never join fragments. `languageTag` is the only key
+  without a prefix: the file's own BCP 47 tag, which scripts use for `<html lang>`,
+  plurals and numbers.
+- **Descriptions**: every entry has a `description` saying where it shows and
+  what must stay unchanged, for translators.
+- **Placeholders** use Chrome's named form. The message says `$ORIGIN$`, and
+  `"placeholders": { "origin": { "content": "$1", "example": "http://localhost:3001" } }`
+  maps it to the first substitution. A placeholder whose content is literal text,
+  such as `chrome://extensions`, keeps a URL or command out of translators' hands.
+  Write a literal `$` as `$$`.
+- **Markup**: a message may wrap words in `<strong>` or `<code>`, and only where the
+  page fills it with `richText()` (options.js); everywhere else tags print as text.
+- **Calling it**: each script copies the helpers below inside its own scope. Content
+  scripts share one isolated world, so they go inside the file's
+  `if (!globalThis.__keepall…)` block; a top-level `const` would collide. Copy only
+  the helpers the file uses. Keys are string literals, so the catalogue test can
+  find them.
+
+  ```js
+  // Interface text helpers (extension/README.md, "Interface text").
+  const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const uiLanguage = chrome.i18n.getUILanguage();
+  const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+  const msgCount = (base, n, ...subs) => {
+    const args = [n.toLocaleString(uiLocale), ...subs].map(String);
+    return chrome.i18n.getMessage(`${base}_${new Intl.PluralRules(uiLocale).select(n)}`, args) || msg(`${base}_other`, ...args);
+  };
+  ```
+
+- **Plurals**: `chrome.i18n` has none. A counted message is a set of keys
+  `<base>_one` and `<base>_other` (add `_zero`, `_two`, `_few` or `_many` where the
+  language uses them), and `msgCount(base, n)` picks one with `Intl.PluralRules`,
+  falling back to `_other`. The formatted count is always `$1`; other substitutions
+  follow it. Plural rules and numbers use the catalogue's language, keeping the
+  browser's region when it matches, because Chrome falls back to English for a
+  language with no catalogue and Russian rules would then pick English forms
+  (“21 item”).
+- **Where `chrome.i18n` is missing**: functions run with
+  `executeScript({ world: "MAIN", func })` and the offscreen document (which only
+  gets `chrome.runtime`) cannot call it. The worker looks the text up and passes it in
+  `args` or the message.
+- **HTML pages**: `options.html` keeps its English in the markup and marks each
+  element with `data-i18n` (text), `data-i18n-html` (text with `<strong>`/`<code>`)
+  or `data-i18n-title`, `data-i18n-aria-label`, `data-i18n-alt`. `options.js`
+  replaces them at load. Wrap a bare text node beside other content in a `<span>`.
+- **Tests**: scripts under test need `i18n: chromeI18n()` from
+  `src/app/extension-test-i18n.ts` in their fake `chrome`. It reads the English
+  catalogue and substitutes exactly as Chrome does; pass `{ uiLanguage, messages }`
+  to stand in another language. `src/app/extension-i18n.test.ts` checks that every
+  key used exists and every key is used, and runs the helpers above.
+  `src/app/extension-options.test.ts` checks that the English in `options.html`
+  matches the catalogue and that no string on the page skips it.
+- **Adding a language**: copy `_locales/en/messages.json` to `_locales/<code>/`
+  (Chrome's codes use `_`, such as `pt_BR`), translate each `message`, set
+  `languageTag`, and leave placeholders' `content` alone. Chrome falls back to
+  English key by key. Store listing text is entered separately in the Chrome Web
+  Store dashboard.
+
 ## Browser tests
 
 The extension browser tests use port 3100 by default. If another local project

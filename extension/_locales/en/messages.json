@@ -1,0 +1,462 @@
+{
+  "languageTag": {
+    "message": "en",
+    "description": "Not shown. The BCP 47 tag of this file's language (for example fr or pt-BR). Scripts use it for <html lang>, plural rules and number formatting."
+  },
+
+  "manifestName": {
+    "message": "Keepall Capture",
+    "description": "Extension name in Chrome's extension list and the Chrome Web Store. At most 75 characters. Keepall is a product name."
+  },
+  "manifestDescription": {
+    "message": "Save pages, links, images, and selected text to your local Keepall library.",
+    "description": "Extension summary in Chrome's extension list and the Chrome Web Store. At most 132 characters."
+  },
+  "manifestActionTitle": {
+    "message": "Save page to Keepall",
+    "description": "Tooltip on the extension's toolbar button."
+  },
+  "manifestCommandOpenEditor": {
+    "message": "Open Keepall capture on this page",
+    "description": "Keyboard shortcut name at chrome://extensions/shortcuts. The settings page's shortcut hint (optionsShortcutHint) quotes it."
+  },
+  "manifestCommandFocusNotification": {
+    "message": "Move to the Keepall save notice",
+    "description": "Keyboard shortcut name at chrome://extensions/shortcuts. The settings page's shortcut hint (optionsShortcutHint) quotes it."
+  },
+
+  "optionsPageTitle": {
+    "message": "Capture settings · Keepall",
+    "description": "Browser tab title of the extension's settings page."
+  },
+  "optionsOpenLibrary": {
+    "message": "Open library",
+    "description": "Settings page header link that opens the Keepall library."
+  },
+  "optionsOpensInNewTab": {
+    "message": " (opens in a new tab)",
+    "description": "Read by screen readers after optionsOpenLibrary. Keep the leading space."
+  },
+  "optionsHeading": {
+    "message": "Capture settings",
+    "description": "Settings page heading, also the accessible name of its tab list."
+  },
+  "optionsIntro": {
+    "message": "Make Keepall Capture work your way.",
+    "description": "Settings page subtitle under the heading."
+  },
+  "optionsSettingsNavigation": {
+    "message": "Settings navigation",
+    "description": "Accessible name of the settings page's side navigation."
+  },
+  "optionsTabGeneral": {
+    "message": "General",
+    "description": "Settings tab: library address and appearance."
+  },
+  "optionsTabSaving": {
+    "message": "Saving",
+    "description": "Settings tab: keyboard shortcut, link saving and selected text."
+  },
+  "optionsTabImages": {
+    "message": "Image access",
+    "description": "Settings tab: image saving and website permissions."
+  },
+
+  "optionsLibraryHeading": {
+    "message": "Library address",
+    "description": "Settings section heading (General tab)."
+  },
+  "optionsLibraryDescription": {
+    "message": "Keepall Capture saves to your library at keepall.app. Check the connection if saving fails.",
+    "description": "Text under optionsLibraryHeading."
+  },
+  "optionsSavesGoTo": {
+    "message": "Saves go to",
+    "description": "Small label above the library the extension saves to, such as keepall.app."
+  },
+  "optionsLibraryLoading": {
+    "message": "Loading library…",
+    "description": "Shown under optionsSavesGoTo until the saved library address loads."
+  },
+  "optionsLocalLibraryDestination": {
+    "message": "Local library · $ORIGIN$",
+    "description": "Shown under optionsSavesGoTo when saving to a development library.",
+    "placeholders": { "origin": { "content": "$1", "example": "http://localhost:3001" } }
+  },
+  "optionsConnectionNotChecked": {
+    "message": "Not checked yet",
+    "description": "Connection status before the connection to the library has been checked."
+  },
+  "optionsConnectionChecking": {
+    "message": "Checking your library…",
+    "description": "Connection status while the check runs."
+  },
+  "optionsConnectionConnected": {
+    "message": "Connected to your library.",
+    "description": "Connection status after a successful check."
+  },
+  "optionsConnectionNoAccess": {
+    "message": "Library access is missing. Choose Restore library access below.",
+    "description": "Connection status when Chrome no longer lets the extension reach the library. Name the button as in optionsRestoreLibraryAccess."
+  },
+  "optionsConnectionUnreachable": {
+    "message": "Could not reach Keepall. Open your library, then try again.",
+    "description": "Connection status when keepall.app did not answer."
+  },
+  "optionsConnectionLocalUnreachable": {
+    "message": "Could not reach your local library. Check that it is running, then try again.",
+    "description": "Connection status when a development library did not answer."
+  },
+  "optionsConnectionFailed": {
+    "message": "Could not check the connection. Try again.",
+    "description": "Connection status when the check itself failed."
+  },
+  "optionsConnectionCheck": {
+    "message": "Check connection",
+    "description": "Button that checks the connection to the library."
+  },
+  "optionsConnectionCheckAgain": {
+    "message": "Check again",
+    "description": "optionsConnectionCheck's text after a successful check."
+  },
+  "optionsConnectionTryAgain": {
+    "message": "Try again",
+    "description": "optionsConnectionCheck's text after a failed check."
+  },
+  "optionsRestoreLibraryAccess": {
+    "message": "Restore library access",
+    "description": "Button that asks Chrome to give the extension access to the library again."
+  },
+  "optionsLibraryAccessLost": {
+    "message": "The extension has lost access to your library. Restore it before saving.",
+    "description": "Shown beside optionsRestoreLibraryAccess when access is missing."
+  },
+  "optionsLibraryAccessDenied": {
+    "message": "Allow library access to connect Keepall.",
+    "description": "Shown when the person declined Chrome's library access prompt."
+  },
+  "optionsLibraryAccessRestoreFailed": {
+    "message": "Could not restore library access.",
+    "description": "Shown when restoring library access failed for another reason."
+  },
+  "optionsLibraryAccessCheckFailed": {
+    "message": "Could not check library access. Try restoring it.",
+    "description": "Shown when the page could not read the extension's library access."
+  },
+  "optionsLocalLibrarySummary": {
+    "message": "Use a local library (for development)",
+    "description": "Expandable section for developers who run Keepall on their own computer."
+  },
+  "optionsLibraryAddressLabel": {
+    "message": "Library address",
+    "description": "Label of the field for a development library's address."
+  },
+  "optionsOriginHint": {
+    "message": "For local testing, enter the address shown by <code>pnpm dev</code>, such as <code>http://localhost:3001</code>.",
+    "description": "Hint under optionsLibraryAddressLabel. Keep the <code> tags and the text inside them unchanged."
+  },
+  "optionsSaveAddress": {
+    "message": "Save address",
+    "description": "Button that saves the development library address."
+  },
+  "optionsAddressSaved": {
+    "message": "Address saved.",
+    "description": "Shown after optionsSaveAddress succeeds."
+  },
+  "optionsOriginInvalid": {
+    "message": "Enter $PRODUCTION$ or a local development address with a port.",
+    "description": "Error when the typed library address is not allowed.",
+    "placeholders": { "production": { "content": "https://www.keepall.app" } }
+  },
+
+  "optionsAppearanceHeading": {
+    "message": "Appearance",
+    "description": "Settings section heading (General tab)."
+  },
+  "optionsAppearanceDescription": {
+    "message": "Choose how the extension's drawer, notifications, and settings look. System follows your device's appearance.",
+    "description": "Text under optionsAppearanceHeading. System is optionsThemeSystem."
+  },
+  "optionsThemeChoices": {
+    "message": "Extension theme",
+    "description": "Accessible name of the group of theme choices."
+  },
+  "optionsThemeSystem": {
+    "message": "System",
+    "description": "Theme choice that follows the device's light or dark appearance."
+  },
+  "optionsThemeLight": {
+    "message": "Light",
+    "description": "Theme choice."
+  },
+  "optionsThemeDark": {
+    "message": "Dark",
+    "description": "Theme choice."
+  },
+  "optionsThemeSaved": {
+    "message": "Appearance saved.",
+    "description": "Shown after a theme choice is saved."
+  },
+  "optionsThemeSaveFailed": {
+    "message": "Could not save your appearance. Try again.",
+    "description": "Shown when a theme choice could not be saved."
+  },
+  "optionsThemeLoadFailed": {
+    "message": "Could not load your appearance preference. Choose it again below.",
+    "description": "Shown when the saved theme could not be read."
+  },
+
+  "optionsShortcutHeading": {
+    "message": "Keyboard shortcut",
+    "description": "Settings section heading (Saving tab)."
+  },
+  "optionsShortcutDescription": {
+    "message": "Open the capture drawer on the page you're viewing to add a note, collection, or tags before saving.",
+    "description": "Text under optionsShortcutHeading."
+  },
+  "optionsShortcutOpenCapture": {
+    "message": "Open capture on this page",
+    "description": "Small label above the current shortcut for opening the capture drawer."
+  },
+  "optionsShortcutFocusNotice": {
+    "message": "Move to the save notice",
+    "description": "Small label above the current shortcut for moving keyboard focus to the save notification."
+  },
+  "optionsShortcutChecking": {
+    "message": "Checking shortcut…",
+    "description": "Shown in place of a shortcut while Chrome is asked for it."
+  },
+  "optionsShortcutNone": {
+    "message": "No shortcut set",
+    "description": "Shown in place of a shortcut when none is assigned."
+  },
+  "optionsShortcutUnavailable": {
+    "message": "Could not check your shortcut",
+    "description": "Shown in place of a shortcut when Chrome could not be asked for it."
+  },
+  "optionsShortcutChange": {
+    "message": "Change shortcut",
+    "description": "Button that opens Chrome's keyboard shortcut settings."
+  },
+  "optionsShortcutHint": {
+    "message": "In Chrome, find <strong>Keepall Capture</strong> and edit <strong>Open Keepall capture on this page</strong> or <strong>Move to the Keepall save notice</strong>. Return here to see your updated shortcut.",
+    "description": "Hint under the shortcuts. Inside the <strong> tags, use your translations of manifestName, manifestCommandOpenEditor and manifestCommandFocusNotification, which is what Chrome shows."
+  },
+  "optionsShortcutOpenFailed": {
+    "message": "Open $URL$ in Chrome, then find Keepall Capture.",
+    "description": "Shown when Chrome's shortcut settings could not be opened automatically.",
+    "placeholders": { "url": { "content": "chrome://extensions/shortcuts" } }
+  },
+
+  "optionsLinkSavingHeading": {
+    "message": "Link saving",
+    "description": "Settings section heading (Saving tab)."
+  },
+  "optionsLinkSavingDescription": {
+    "message": "Right-click a link on a website and choose <strong>Save to Keepall</strong>. The link goes straight to <strong>Unsorted</strong>, without opening it first. Already-saved links keep their current collection.",
+    "description": "Text under optionsLinkSavingHeading. Save to Keepall is the extension's right-click menu item; Unsorted is the library's collection for new items. Keep the <strong> tags."
+  },
+  "optionsLinkSavingPermissions": {
+    "message": "Saving links does not need the extra website permissions used for image downloads.",
+    "description": "Text under optionsLinkSavingDescription."
+  },
+  "optionsLinkSavingImages": {
+    "message": "The same menu action works for images: right-click an image to save the image itself, or right-click a text link to save its destination.",
+    "description": "Hint at the end of the link saving section."
+  },
+  "optionsTextSavingHeading": {
+    "message": "Selected text",
+    "description": "Settings section heading (Saving tab)."
+  },
+  "optionsTextSavingDescription": {
+    "message": "Highlight text on a page, right-click, and choose <strong>Save to Keepall</strong>. The text is saved as a note alongside the page's link, so you can return to its source.",
+    "description": "Text under optionsTextSavingHeading. Save to Keepall is the extension's right-click menu item. Keep the <strong> tags."
+  },
+  "optionsTextSavingExisting": {
+    "message": "If the page is already in your library, the text is added below its existing note. Your collection, tags, and earlier writing stay in place. Saving the same passage again won't add another copy.",
+    "description": "Hint at the end of the selected text section."
+  },
+
+  "optionsImageSavingHeading": {
+    "message": "Image saving",
+    "description": "Settings section heading (Image access tab)."
+  },
+  "optionsImageStepMenuHeading": {
+    "message": "1. Right-click an image",
+    "description": "First step of the illustrated image saving guide."
+  },
+  "optionsImageStepMenuBody": {
+    "message": "Choose <strong>Save to Keepall</strong> from the menu. New images go straight to <strong>Unsorted</strong> in your Keepall library, ready for you to organize later.",
+    "description": "Text of the first image saving step. Save to Keepall is the extension's right-click menu item; Unsorted is the library's collection for new items. Keep the <strong> tags."
+  },
+  "optionsImageStepMenuScreenshotAlt": {
+    "message": "Chrome's image right-click menu includes Save to Keepall.",
+    "description": "Alt text of a screenshot of Chrome's right-click menu on an image."
+  },
+  "optionsImageStepMenuCaption": {
+    "message": "The menu now reads <strong>Save to Keepall</strong>. On X, Keepall uses the image's tweet link as its source when available, so you can return to the post later.",
+    "description": "Caption of the right-click menu screenshot. X is the social network. Keep the <strong> tags."
+  },
+  "optionsImageStepPermissionHeading": {
+    "message": "2. Allow access to that website",
+    "description": "Second step of the illustrated image saving guide."
+  },
+  "optionsImageStepPermissionBody": {
+    "message": "The first time you save an image from a new website, Chrome asks for permission. Choose <strong>Allow</strong> to save the image. Chrome remembers your choice, so future saves from that same website won't need another permission prompt.",
+    "description": "Text of the second image saving step. Allow is the button in Chrome's permission prompt: use Chrome's own translation. Keep the <strong> tags."
+  },
+  "optionsImageStepPermissionScreenshotAlt": {
+    "message": "Chrome asks to read and change data on pbs.twimg.com, with Allow and Deny buttons.",
+    "description": "Alt text of a screenshot of Chrome's permission prompt for one website."
+  },
+  "optionsImageStepPermissionCaption": {
+    "message": "For an image on X, you may see <code>pbs.twimg.com</code>, where X stores its images. Allow it once, then save more images from there without being asked again.",
+    "description": "Caption of the one-website permission screenshot. Keep the <code> tags and pbs.twimg.com unchanged."
+  },
+  "optionsPerSiteHeading": {
+    "message": "Allow each website as you need it",
+    "description": "Heading of the recommended image access choice."
+  },
+  "optionsRecommended": {
+    "message": "Recommended",
+    "description": "Badge beside optionsPerSiteHeading."
+  },
+  "optionsPerSiteBody": {
+    "message": "This keeps access limited to the websites you choose. You only approve each one once; after that, right-click saving from it is frictionless.",
+    "description": "Text under optionsPerSiteHeading."
+  },
+  "optionsImageAccessChecking": {
+    "message": "Checking your choice…",
+    "description": "Shown under optionsPerSiteBody while the page reads Chrome's permissions."
+  },
+  "optionsImageAccessDefault": {
+    "message": "Your current choice. No setup needed.",
+    "description": "Shown under optionsPerSiteBody when the extension does not have access to all websites."
+  },
+  "optionsImageAccessManageBelow": {
+    "message": "Manage website access in Chrome below.",
+    "description": "Shown under optionsPerSiteBody when the extension has access to all websites."
+  },
+  "optionsImageAccessCheckFailed": {
+    "message": "Could not check your current choice.",
+    "description": "Shown under optionsPerSiteBody when Chrome's permissions could not be read."
+  },
+
+  "optionsPermissionsHeading": {
+    "message": "Website permissions",
+    "description": "Settings section heading (Image access tab)."
+  },
+  "optionsPermissionsDescription": {
+    "message": "Allow individual websites as you save images, or choose broader access below.",
+    "description": "Text under optionsPermissionsHeading."
+  },
+  "optionsAllSitesHeading": {
+    "message": "Want frictionless saving on every website?",
+    "description": "Heading of the optional access-to-all-websites choice."
+  },
+  "optionsImageAccessOptional": {
+    "message": "Optional",
+    "description": "Badge beside optionsAllSitesHeading while access to all websites is off."
+  },
+  "optionsImageAccessEnabled": {
+    "message": "Enabled",
+    "description": "Badge beside optionsAllSitesHeading once access to all websites is on."
+  },
+  "optionsAllSitesBody": {
+    "message": "You can give Keepall access to all websites in one go. Accept this permission once, then right-click and save images from any website without another website permission prompt.",
+    "description": "Text under optionsAllSitesHeading."
+  },
+  "optionsAllSitesScreenshotAlt": {
+    "message": "Chrome asks to read and change all your data on all websites, with Allow and Deny buttons.",
+    "description": "Alt text of a screenshot of Chrome's permission prompt for all websites."
+  },
+  "optionsAllSitesCaption": {
+    "message": "Chrome will show this broader permission request. You can choose Allow or Deny.",
+    "description": "Caption of the all-websites permission screenshot. Allow and Deny are Chrome's buttons: use Chrome's own translations."
+  },
+  "optionsPrivacyHeading": {
+    "message": "What this means for your privacy",
+    "description": "Heading of the explanation of the all-websites permission."
+  },
+  "optionsPrivacyBody1": {
+    "message": "Chrome says \"read and change your data\" because this permission allows broad website access, including downloading images. Keepall uses it to save the image you choose. It does not read or change your account data, collect passwords or browsing history, or upload your saved images to our servers.",
+    "description": "First paragraph under optionsPrivacyHeading. Quote Chrome's own translation of its permission warning."
+  },
+  "optionsPrivacyBody2": {
+    "message": "Your selected image and its source link are saved locally in Keepall, on your device. New images go to <strong>Unsorted</strong>.",
+    "description": "Second paragraph under optionsPrivacyHeading. Unsorted is the library's collection for new items. Keep the <strong> tags."
+  },
+  "optionsPrivacyBody3": {
+    "message": "You can change website access in Chrome's extension settings. Your saved items stay in your library.",
+    "description": "Third paragraph under optionsPrivacyHeading."
+  },
+  "optionsAllSitesEnable": {
+    "message": "Allow access to all websites",
+    "description": "Button that asks Chrome for access to all websites."
+  },
+  "optionsAllSitesEnabled": {
+    "message": "Access to all websites enabled",
+    "description": "optionsAllSitesEnable's text, disabled, once access is granted."
+  },
+  "optionsAllSitesGranted": {
+    "message": "You can now save images without repeated website permission requests.",
+    "description": "Shown after the person allowed access to all websites."
+  },
+  "optionsAllSitesNotGranted": {
+    "message": "Access was not granted. You can still allow individual websites when saving images.",
+    "description": "Shown after the person declined access to all websites."
+  },
+  "optionsAllSitesFailed": {
+    "message": "Could not enable image access. Try again.",
+    "description": "Shown when asking for access to all websites failed."
+  },
+  "optionsPermissionsReadFailed": {
+    "message": "Could not read Chrome's permissions. Reload this page to try again.",
+    "description": "Shown when the page could not read Chrome's permissions on load."
+  },
+  "optionsPermissionsReload": {
+    "message": "Reload this page to check your current permissions.",
+    "description": "Shown when the page could not refresh Chrome's permissions."
+  },
+  "optionsManageAccess": {
+    "message": "Manage access in Chrome",
+    "description": "Button that opens the extension's page in Chrome's settings."
+  },
+  "optionsManageAccessFallback": {
+    "message": "Open $URL$, find Keepall Capture, and choose Details.",
+    "description": "Shown when Chrome's extension page could not be opened automatically. Details is the button on chrome://extensions: use Chrome's own translation.",
+    "placeholders": { "url": { "content": "chrome://extensions" } }
+  },
+  "optionsManageHeading": {
+    "message": "Change or remove website access",
+    "description": "Heading of the steps for changing website access in Chrome."
+  },
+  "optionsManageStep1": {
+    "message": "Open <strong>Manage access in Chrome</strong> above. Chrome opens Keepall Capture's extension details.",
+    "description": "Step 1 of optionsManageHeading. Inside <strong>, use your translation of optionsManageAccess."
+  },
+  "optionsManageStep2": {
+    "message": "Under <strong>Site access</strong>, choose <strong>On specific sites</strong> instead of <strong>On all sites</strong>.",
+    "description": "Step 2 of optionsManageHeading. The <strong> texts are Chrome's own labels on its extension details page: use Chrome's translations."
+  },
+  "optionsManageStep3": {
+    "message": "Keep <strong>https://www.keepall.app</strong> in the allowed sites so the extension can save to your library. For local testing, keep your localhost library address allowed too.",
+    "description": "Step 3 of optionsManageHeading. Keep the address unchanged."
+  },
+  "optionsManageStep4": {
+    "message": "Remove any other website from <strong>Allowed sites</strong> using its menu. You can add websites here when you want to allow them again.",
+    "description": "Step 4 of optionsManageHeading. Allowed sites is Chrome's own label: use Chrome's translation."
+  },
+  "optionsManageNote": {
+    "message": "These controls change Chrome's website permissions. They do not delete saved items or disable saving links. Choosing to save an image or allowing a website again can grant access for that save; removing access does not guarantee Chrome will repeat an earlier permission prompt.",
+    "description": "Paragraph after the steps of optionsManageHeading."
+  },
+  "optionsChromeGuideLink": {
+    "message": "Chrome's guide to managing website access",
+    "description": "Link to Google's Chrome help article."
+  },
+  "optionsPrivacyPolicyLink": {
+    "message": "Read Keepall Capture's privacy policy",
+    "description": "Link at the end of the Image access tab."
+  }
+}
