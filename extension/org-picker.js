@@ -1,4 +1,6 @@
 if (!globalThis.__keepallCreateOrgPicker) {
+  // Interface text helpers (extension/README.md, "Interface text").
+  const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
   globalThis.__keepallCreateOrgPicker = function createOrgPicker(shadow, observeScrollEdges = () => () => {}, options = {}) {
     const document = shadow.ownerDocument;
     const LIMIT = 6;
@@ -41,22 +43,22 @@ if (!globalThis.__keepallCreateOrgPicker) {
     }
 
     const panel = element("div", "org-panel");
-    const status = element("p", "org-status", "Loading collections and tags…");
+    const status = element("p", "org-status", msg("orgPickerLoading"));
     status.setAttribute("role", "status");
 
-    function section(label, browseLabel, inputLabel) {
+    function section(kind, label, browseLabel, inputLabel) {
       const root = element("section", "org-section");
       const head = element("div", "org-head");
       const heading = element("label", "org-title");
-      heading.append(icon(label === "Collection" ? "collection" : "tag"), element("span", "", label));
+      heading.append(icon(kind === "collection" ? "collection" : "tag"), element("span", "", label));
       const input = element("input", "org-search");
       input.type = "text";
       input.autocomplete = "off";
       input.maxLength = 120;
       input.setAttribute("aria-label", inputLabel);
-      heading.htmlFor = `${label.toLowerCase()}-capture-input`;
+      heading.htmlFor = `${kind}-capture-input`;
       input.id = heading.htmlFor;
-      const browse = button(browseLabel, "browse-trigger", () => openBrowser(label, browse));
+      const browse = button(browseLabel, "browse-trigger", () => openBrowser(kind, browse));
       browse.hidden = true;
       head.append(heading, browse);
       const searchWrap = element("div", "org-search-wrap");
@@ -64,36 +66,37 @@ if (!globalThis.__keepallCreateOrgPicker) {
       const selected = element("div", "selected-tags");
       const choices = element("div", "choices");
       choices.setAttribute("role", "group");
-      choices.setAttribute("aria-label", label === "Collection" ? "Collections" : "Existing tags");
+      choices.setAttribute("aria-label", kind === "collection" ? msg("orgPickerCollectionChoices") : msg("orgPickerTagChoices"));
       const noMatches = element("p", "org-status");
       noMatches.hidden = true;
-      const createButton = button("", "org-create", () => submitEntry(label === "Collection" ? "collection" : "tag"));
+      const createButton = button("", "org-create", () => submitEntry(kind === "collection" ? "collection" : "tag"));
       createButton.hidden = true;
       root.append(head, searchWrap, selected, choices, noMatches, createButton);
       root.hidden = true;
       return { root, browse, selected, choices, noMatches, createButton, input };
     }
 
-    const collection = section("Collection", "Browse all collections", "Filter or new collection");
-    const tags = section("Tags", "Browse all tags", "Filter or create tag");
+    const unsorted = msg("orgPickerUnsorted");
+    const collection = section("collection", msg("orgPickerCollection"), msg("orgPickerBrowseCollections"), msg("orgPickerCollectionInput"));
+    const tags = section("tags", msg("orgPickerTags"), msg("orgPickerBrowseTags"), msg("orgPickerTagInput"));
     collection.selected.hidden = true;
-    collection.input.placeholder = "Collection name";
-    tags.input.placeholder = "Tag name";
-    const retry = element("button", "secondary", "Retry");
+    collection.input.placeholder = msg("orgPickerCollectionName");
+    tags.input.placeholder = msg("orgPickerTagName");
+    const retry = element("button", "secondary", msg("orgPickerRetry"));
     retry.type = "button";
     retry.hidden = true;
     retry.style.alignSelf = "flex-start";
     retry.style.justifyContent = "center";
     retry.addEventListener("click", () => {
       retry.hidden = true;
-      status.textContent = "Loading collections and tags…";
+      status.textContent = msg("orgPickerLoading");
       options.onRetry?.();
     });
     panel.append(collection.root, tags.root, status, retry);
 
     function chip(name, selected, onClick) {
       const node = button("", `choice ${selected ? "choice-selected" : "choice-idle"}`, onClick);
-      if (selected && name !== "Unsorted") node.append(icon("check"));
+      if (selected && name !== unsorted) node.append(icon("check"));
       node.append(element("span", "choice-label", name));
       node.title = name;
       node.setAttribute("aria-pressed", String(selected));
@@ -144,9 +147,9 @@ if (!globalThis.__keepallCreateOrgPicker) {
       } else if (state.collectionName) {
         choices.push(chip(state.collectionName, true, () => focusChoice(collection.choices, state.collectionName)));
       }
-      choices.push(chip("Unsorted", !state.collectionId && !state.collectionName, () => {
+      choices.push(chip(unsorted, !state.collectionId && !state.collectionName, () => {
         chooseCollection(null);
-        focusChoice(collection.choices, "Unsorted");
+        focusChoice(collection.choices, unsorted);
       }));
       for (const entry of visible) {
         if (entry.id === selected?.id) continue;
@@ -159,9 +162,9 @@ if (!globalThis.__keepallCreateOrgPicker) {
       limitToTwoRows(collection.choices);
       const matching = collectionEntries().some((entry) => matches(entry.name, query));
       collection.noMatches.hidden = !query || matching;
-      collection.noMatches.textContent = "No matching collections.";
+      collection.noMatches.textContent = msg("orgPickerNoMatchingCollections");
       collection.createButton.hidden = !query || matching;
-      collection.createButton.replaceChildren(icon("add"), element("span", "", `Create collection “${query}”`));
+      collection.createButton.replaceChildren(icon("add"), element("span", "", msg("orgPickerCreateCollection", query)));
     }
 
     function selectedTagName(id) {
@@ -195,7 +198,7 @@ if (!globalThis.__keepallCreateOrgPicker) {
         wrapper.append(icon("check"), element("span", "choice-label", entry.name));
         const remove = button("", "remove-tag", (event) => removeTag(entry.name, entry.id, event.detail === 0));
         remove.append(icon("close"));
-        remove.setAttribute("aria-label", `Remove tag ${entry.name}`);
+        remove.setAttribute("aria-label", msg("orgPickerRemoveTag", entry.name));
         wrapper.append(remove);
         return wrapper;
       }));
@@ -206,13 +209,13 @@ if (!globalThis.__keepallCreateOrgPicker) {
       limitToTwoRows(tags.choices);
       const matching = tagEntries().some((entry) => matches(entry.name, query));
       tags.noMatches.hidden = !query || matching;
-      tags.noMatches.textContent = "No matching tags.";
+      tags.noMatches.textContent = msg("orgPickerNoMatchingTags");
       tags.createButton.hidden = !query || matching;
-      tags.createButton.replaceChildren(icon("add"), element("span", "", `Create tag “${query}”`));
+      tags.createButton.replaceChildren(icon("add"), element("span", "", msg("orgPickerCreateTag", query)));
     }
 
     function collectionEntries() {
-      return [{ id: null, name: "Unsorted" }, ...state.collections,
+      return [{ id: null, name: unsorted }, ...state.collections,
         ...(state.collectionName ? [{ name: state.collectionName }] : [])];
     }
 
@@ -262,26 +265,26 @@ if (!globalThis.__keepallCreateOrgPicker) {
       browserCloseTimer = setTimeout(() => browser?.close(), 140);
     }
 
-    function openBrowser(label, trigger) {
+    function openBrowser(kind, trigger) {
       if (state.disabled || browser) return;
-      const isCollection = label === "Collection";
+      const isCollection = kind === "collection";
       const entries = isCollection
         ? state.collections
         : state.tags.filter((entry) => !state.tagIds.has(entry.id));
       browser = element("dialog", "browse ui-native-dialog");
       const header = element("header", "browse-header");
       const heading = element("div", "browse-heading");
-      const title = element("h2", "browse-title", isCollection ? "Choose a collection" : "Choose a tag");
-      const description = element("p", "browse-description", "Search the complete list.");
+      const title = element("h2", "browse-title", isCollection ? msg("orgPickerChooseCollection") : msg("orgPickerChooseTag"));
+      const description = element("p", "browse-description", msg("orgPickerBrowseDescription"));
       heading.append(title, description);
       const close = button("", "browse-close", dismissBrowser);
       close.append(icon("close"));
-      close.setAttribute("aria-label", "Close");
+      close.setAttribute("aria-label", msg("orgPickerClose"));
       header.append(heading, close);
       const searchWrap = element("div", "browse-search-wrap");
       const search = element("input", "browse-search");
       search.type = "search";
-      search.setAttribute("aria-label", isCollection ? "Search collections" : "Search tags");
+      search.setAttribute("aria-label", isCollection ? msg("orgPickerSearchCollections") : msg("orgPickerSearchTags"));
       searchWrap.append(icon("search"), search);
       const results = element("div", "browse-results");
       function renderResults() {
@@ -289,7 +292,7 @@ if (!globalThis.__keepallCreateOrgPicker) {
         const filtered = entries.filter((entry) => entry.name.toLowerCase().includes(query));
         filtered.sort((left, right) => Number(right.name.toLowerCase().startsWith(query)) - Number(left.name.toLowerCase().startsWith(query)));
         if (filtered.length === 0) {
-          results.replaceChildren(element("p", "browse-empty", "No matches."));
+          results.replaceChildren(element("p", "browse-empty", msg("orgPickerNoMatches")));
           return;
         }
         results.replaceChildren(...filtered.map((entry) => {
@@ -300,7 +303,7 @@ if (!globalThis.__keepallCreateOrgPicker) {
             dismissBrowser();
           });
           row.setAttribute("aria-pressed", String(selected));
-          if (selected) row.append(element("span", "browse-selected", "Selected"));
+          if (selected) row.append(element("span", "browse-selected", msg("orgPickerSelected")));
           return row;
         }));
       }
@@ -356,7 +359,7 @@ if (!globalThis.__keepallCreateOrgPicker) {
       },
       load(message) {
         if (message.type === "organization-error") {
-          status.textContent = message.message || "Could not load collections and tags. You can save now and organize it later in Keepall.";
+          status.textContent = message.message || msg("orgPickerLoadFailed");
           retry.hidden = !options.onRetry;
           return;
         }
@@ -369,8 +372,8 @@ if (!globalThis.__keepallCreateOrgPicker) {
         tags.root.hidden = false;
         collection.browse.hidden = state.collections.length === 0;
         tags.browse.hidden = state.tags.length === 0;
-        collection.input.placeholder = state.collections.length ? "Find or create a collection…" : "Collection name";
-        tags.input.placeholder = state.tags.length ? "Find or create a tag…" : "Tag name";
+        collection.input.placeholder = state.collections.length ? msg("orgPickerFindCollection") : msg("orgPickerCollectionName");
+        tags.input.placeholder = state.tags.length ? msg("orgPickerFindTag") : msg("orgPickerTagName");
         status.textContent = "";
         status.hidden = true;
         retry.hidden = true;

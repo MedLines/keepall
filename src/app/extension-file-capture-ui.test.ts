@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { File as BrowserFile } from "node:buffer";
 import { fireEvent, within, waitFor } from "@testing-library/dom";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const source = readFileSync("extension/file-capture.js", "utf8");
 type Draft = Record<string, unknown>;
@@ -11,7 +12,7 @@ afterEach(() => { disposals.splice(0).forEach(dispose => dispose()); document.bo
 function setup(draft?: Draft, transport?: (operation: string, payload: Record<string, unknown>) => Promise<Record<string, unknown>>) {
   const request = vi.fn(transport ?? (async () => ({ success: true })));
   const urls = { createObjectURL: vi.fn(() => "blob:thumbnail"), revokeObjectURL: vi.fn() };
-  const context = { document, crypto, File: BrowserFile, TextDecoder, TextEncoder, Uint8Array, URL: urls, btoa, setTimeout, clearTimeout };
+  const context = { chrome: { i18n: chromeI18n() }, document, crypto, File: BrowserFile, TextDecoder, TextEncoder, Uint8Array, URL: urls, btoa, setTimeout, clearTimeout };
   runInNewContext(source, context);
   const createNoteEditor = ({ label, content, format, onChange }: {label:string;content:string;format:string;onChange:(value:object)=>void}) => {
     const element = document.createElement("textarea"); element.setAttribute("aria-label",label); element.value=content;
@@ -40,6 +41,12 @@ test("stages names and sizes, requires a layout, removes files and recreates thu
   fireEvent.click(reopened.panel.getByRole("button",{name:"Remove one.png"}));
   expect(reopened.panel.queryByRole("button",{name:"One image item"})).toBeNull();
   fireEvent.click(reopened.panel.getByRole("button",{name:"Remove all files"})); expect(reopened.ui.hasFiles).toBe(false);
+});
+
+test("shows file sizes in bytes or KiB and names each remove button",async()=>{
+  const {ui,panel}=setup(); await ui.addFiles([file("small.txt","content"),file("large.txt","a".repeat(1536))]);
+  expect(panel.getByText("7 B")).toBeVisible(); expect(panel.getByText("1.5 KiB")).toBeVisible();
+  expect(panel.getByRole("button",{name:"Remove small.txt"})).toBeVisible();
 });
 
 test("rejects unsupported and oversized files before upload, and only intercepts image paste",async()=>{
