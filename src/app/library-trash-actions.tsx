@@ -65,11 +65,9 @@ export function useLibraryTrashActions(heading: RefObject<HTMLHeadingElement | n
       title={all ? t("emptyTitle") : confirmation?.kind === "selected" ? t("deleteSelectedTitle") : t("deleteItemTitle")}
       description={confirmation?.kind === "all"
         ? t("emptyDescription", { count: confirmation.ids.length })
-        : confirmation?.kind === "selected" ? [
-          t("deleteSelectedQuestion", { count: confirmation.ids.length }),
-          confirmation.hiddenCount > 0 ? t("deleteSelectedHidden", { count: confirmation.hiddenCount }) : null,
-          t("deleteSelectedRemain"),
-        ].filter(Boolean).join(" ")
+        : confirmation?.kind === "selected" ? confirmation.hiddenCount > 0
+          ? t("deleteSelectedHiddenDescription", { count: confirmation.ids.length, hidden: confirmation.hiddenCount })
+          : t("deleteSelectedDescription", { count: confirmation.ids.length })
         : confirmation?.kind === "item" ? t("deleteItemDescription", { label: itemActionLabel(confirmation.item) }) : ""}
       confirmLabel={all ? t("emptyTrash") : t("deletePermanently")}
       pendingLabel={t("deleting")} busy={busy} error={error}

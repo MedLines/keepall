@@ -246,10 +246,10 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
               )}
               {canCreate ? (
                 <Menu.Item className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false} onClick={() => { if (!busy) onSelect(name); }}>
-                  <PlusIcon /><span className="min-w-0 truncate">{t("create", { name })}</span>
+                  <PlusIcon /><span className="min-w-0 truncate">{t("createNamed", { name })}</span>
                 </Menu.Item>
               ) : null}
-              {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">{t("firstTag")}</p> : null}
+              {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">{t("firstTagHint")}</p> : null}
             </ScrollPanel>
             {error ? <p role="alert" className="px-3 py-2 text-sm text-text-danger">{error}</p> : null}
           </Menu.Popup>

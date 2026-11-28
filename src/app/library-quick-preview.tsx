@@ -51,7 +51,7 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
   const instance = useId().replace(/[^a-zA-Z0-9]/g, "");
   const openingFullItem = useRef(false);
   const title = item ? previewTitle(t, item) : "";
-  const detail = !item ? "" : item.type === "document" ? item.sourceFileName : item.type === "link" ? linkCardHost(item) : item.type === "image" ? t("imageCount", { count: item.assetIds.length }) : item.type === "video" ? t("localVideo") : item.format === "markdown" ? t("markdown") : t("plainText");
+  const detail = item ? previewDetail(t, item) : "";
   const subtitle = review ? t("reviewDetail", { label: review.label ?? t("unsortedReview"), detail }) : detail;
   const reviewing = review !== undefined;
   const progress = review ? review.progress : <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{t.rich("position", { title, index: index + 1, total: count, sr: srOnly })}</p>;
@@ -80,7 +80,7 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
               return;
             }
             const target = event.target as HTMLElement;
-            if (target.closest('input, textarea, select, video, [contenteditable=true], [aria-label="Video player"]')) return;
+            if (target.closest('input, textarea, select, video, [contenteditable=true], [data-video-player]')) return;
             if (["ArrowUp", "ArrowDown"].includes(event.key) && target.closest("[data-preview-scroll]")) return;
             if (event.key.startsWith("Arrow")) {
               event.preventDefault();
@@ -149,6 +149,17 @@ function previewTitle(t: Translations<"QuickPreview">, item: Item): string {
   return item.type === "note" ? t("untitledNote") : item.type === "image" ? t("image") : t("video");
 }
 
+/** What sits under the title: the file name, the site, how many images, or the note's format. */
+function previewDetail(t: Translations<"QuickPreview">, item: Item): string {
+  switch (item.type) {
+    case "document": return item.sourceFileName;
+    case "link": return linkCardHost(item);
+    case "image": return t("imageCount", { count: item.assetIds.length });
+    case "video": return t("localVideo");
+    case "note": return item.format === "markdown" ? t("markdown") : t("plainText");
+  }
+}
+
 function PreviewTitle({ title }: { title: string }) {
   const titleRef = useRef<HTMLElement>(null);
   const [truncated, setTruncated] = useState(false);
@@ -203,7 +214,7 @@ function LinkPreview({ item, reviewing }: { item: LinkItem; reviewing: boolean }
   const [selected, setSelected] = useState(cover);
   const shown = selected && linkStripOptions(item, true).some(option => option.assetId === selected) ? selected : cover;
   const details = <ItemPreviewContentTransition itemId={item.id} source><div className={`flex w-full flex-col gap-4 ${reviewing ? "" : "mx-auto max-w-prose"}`}>
-    <a href={item.url} target="_blank" rel="noreferrer" aria-label={t("openSource", { url: item.url })} className={buttonClassName({ size: "none", className: "min-h-11 max-w-full self-start gap-2 px-3 text-sm text-text-secondary justify-start" })}><LinkIcon className="size-4" /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon className="size-4" /></a>
+    <a href={item.url} target="_blank" rel="noreferrer" data-preview-source aria-label={t("openSource", { url: item.url })} className={buttonClassName({ size: "none", className: "min-h-11 max-w-full self-start gap-2 px-3 text-sm text-text-secondary justify-start" })}><LinkIcon className="size-4" /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon className="size-4" /></a>
     {item.previewDescription ? <p className="whitespace-pre-wrap break-words text-text-secondary">{item.previewDescription}</p> : null}
     {item.noteContent ? <section aria-label={t("linkNotes")} className="border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />{t("notes")}</p><NoteContent className="library-preview-document" content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
   </div></ItemPreviewContentTransition>;

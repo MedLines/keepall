@@ -97,7 +97,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
     setDuration(Number.isFinite(value) ? value : 0);
   };
 
-  return <div ref={playerRef} className={styles.player} role="region" aria-label="Video player" tabIndex={0}
+  return <div ref={playerRef} className={styles.player} data-video-player role="region" aria-label="Video player" tabIndex={0}
     data-idle={idle && playing} onPointerMove={revealControls} onPointerDown={revealControls} onFocusCapture={revealControls}
     onPointerLeave={() => scheduleHide(350)} onBlurCapture={() => scheduleHide(350)}
     onKeyDown={event => {

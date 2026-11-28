@@ -170,7 +170,6 @@ export function LibraryItem({
   layoutMode,
 }: LibraryItemProps) {
   const t = useTranslations("LibraryItem");
-  const menuText = useTranslations("ItemMenu");
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
   const [imageRatio, setImageRatio] = useState(1.6);
@@ -313,7 +312,7 @@ export function LibraryItem({
   const cardActions = !inspected && !editing && !pendingDelete ? (
     <button type="button"
       ref={actionsRef}
-      aria-label={menuText("actionsFor", { title: actionLabel })}
+      aria-label={t("actionsFor", { title: actionLabel })}
       data-item-actions={item.id}
       disabled={mutationBusy}
       className={`library-card-actions absolute z-30 flex cursor-pointer items-center justify-center text-text-secondary hover:text-text-primary disabled:cursor-default ${isList ? "library-list-actions library-card-media-chrome" : "library-card-media-chrome library-card-corner-control library-card-corner-end"}`}
