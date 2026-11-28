@@ -41,10 +41,10 @@ const TILE_CONTROL = "library-card-media-chrome library-card-corner-control libr
 // Positioned, so the control's enlarged hit area stays around it instead of covering the page.
 const ROW_CONTROL = "library-card-media-chrome library-card-corner-control relative flex shrink-0 items-center justify-center";
 
-type T = Translations<"AgentReview">;
+type AgentReviewText = Translations<"AgentReview">;
 
 /** Images saved from the web are titled by their site, which says nothing in a grid of them; use the caption or file name. */
-function title(t: T, item: Item | undefined) {
+function title(t: AgentReviewText, item: Item | undefined) {
   if (!item) return t("untitled");
   if (item.type === "image") return item.caption.trim() || item.sourceFileName?.replace(/\.[^.]+$/, "") || t("image");
   return itemListTitle(item) || t("untitled");
@@ -125,7 +125,8 @@ function Group({ group, items, excluded, onToggle, review, focus }: { group: Rev
   const keys = group.effects.map((effect) => effect.key);
   const chosen = keys.filter((key) => !excluded.has(key)).length;
   const t = useTranslations("AgentReview");
-  const reviewText = useTranslations("Review");
+  const common = useTranslations("Common");
+  const itemsOrChanges = group.itemIds.length ? t("items", { count: group.itemIds.length }) : t("changes", { count: group.effects.length });
   const keysFor = (itemId: string) => group.effects.filter((effect) => "itemId" in effect && effect.itemId === itemId).map((effect) => effect.key);
   return (
     <section aria-labelledby={headingId} className="library-panel border border-border-control bg-bg-surface p-4 sm:p-5">
@@ -133,12 +134,9 @@ function Group({ group, items, excluded, onToggle, review, focus }: { group: Rev
         <div className="min-w-0 flex-1">
           <h2 id={headingId} className={cn("text-base font-semibold", group.caution ? "text-text-danger" : "text-text-primary")}>{group.title}</h2>
           <p className="mt-0.5 text-xs text-text-secondary">
-            {(() => {
-              const summary = group.itemIds.length ? t("items", { count: group.itemIds.length }) : t("changes", { count: group.effects.length });
-              return chosen < keys.length ? t("withIncluded", { summary, count: chosen }) : summary;
-            })()}
+            {chosen < keys.length ? t("withIncluded", { summary: itemsOrChanges, count: chosen }) : itemsOrChanges}
           </p>
-          {group.reasons.map((reason) => <p key={reason} className="mt-2 text-sm leading-6 text-text-secondary">{reviewText("quoted", { text: reason })}</p>)}
+          {group.reasons.map((reason) => <p key={reason} className="mt-2 text-sm leading-6 text-text-secondary">{common("quoted", { text: reason })}</p>)}
         </div>
         <Button onClick={() => onToggle(keys, chosen < keys.length)}>{chosen < keys.length ? t("includeAll") : t("leaveOutAll")}</Button>
       </div>
@@ -170,7 +168,7 @@ export function ReviewHeader({ children }: { children: ReactNode }) {
   );
 }
 
-function summaryLine(t: T, locale: string | undefined, groups: readonly ReviewGroup[]) {
+function summaryLine(t: AgentReviewText, locale: string | undefined, groups: readonly ReviewGroup[]) {
   const summary = reviewSummary(groups);
   const parts = [
     summary.collections ? t("collections", { count: summary.collections }) : "",
@@ -242,13 +240,13 @@ export type ReviewOutcome = {
   declined: boolean;
 };
 
-function outcomeHeading(t: T, outcome: ReviewOutcome) {
+function outcomeHeading(t: AgentReviewText, outcome: ReviewOutcome) {
   if (outcome.declined) return t("declined");
   if (outcome.undone) return t("undone");
   return t("applied", { count: outcome.applied });
 }
 
-function appliedLine(t: T, backup: ReviewOutcome["backup"]) {
+function appliedLine(t: AgentReviewText, backup: ReviewOutcome["backup"]) {
   if (backup.status === "saved") return t("backupSaved");
   if (backup.status === "failed") return t("backupFailed", { message: backup.message });
   return t("undoLater");

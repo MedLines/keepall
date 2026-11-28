@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planChanges, type LibraryState } from "./agent-changes";
-import { agentDisplayName, decisionRequests, digestChanges, effectLabel, effectsByItem, groupEffects, reviewSummary, suggestedDecision } from "./agent-review";
+import { agentDisplayName, decisionRequests, digestChanges, effectsByItem, groupEffects, reviewSummary, suggestedDecision } from "./agent-review";
 import type { Item } from "./item";
 
 const image = (id: string, extra: Partial<Item> = {}) =>
@@ -28,7 +28,7 @@ describe("effects", () => {
     const groups = groupEffects(result.steps.map((step, index) => ({ ...step, reason: index ? "They show card layouts" : undefined })));
     expect(groups.map((group) => [group.title, group.itemIds])).toEqual([["Add tag “Dark UI”", ["a", "b"]], ["Add tag “cards”", ["a", "b"]]]);
     expect(groups[1].reasons).toEqual(["They show card layouts"]);
-    expect(effectsByItem(groups).get("a")?.map(effectLabel)).toEqual(["+ Dark UI", "+ cards"]);
+    expect(effectsByItem(groups).get("a")?.map((effect) => effect.kind === "tag" ? `${effect.op} ${effect.tag}` : effect.kind)).toEqual(["add Dark UI", "add cards"]);
     expect(reviewSummary(groups)).toMatchObject({ items: 2, effects: 4, tags: 2 });
   });
 

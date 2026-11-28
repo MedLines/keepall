@@ -6,6 +6,7 @@
 export const en = {
   Common: {
     labelValue: "{label}: {value}",
+    quoted: "“{text}”",
     withShortcut: "{label} · {shortcut}",
   },
   LibraryTypes: {
@@ -529,7 +530,6 @@ export const en = {
     notifications: "Notifications",
   },
   Review: {
-    quoted: "“{text}”",
     suggestedLabel: "What {agent} suggested",
     suggestedBy: "{agent} suggested",
     effects: {

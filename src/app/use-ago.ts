@@ -1,9 +1,10 @@
+import { useMemo } from "react";
 import { useFormatLocale } from "@/i18n/use-translations";
 
 /** "5 minutes ago", "yesterday": a time relative to now, in the interface locale. */
 export function useAgo() {
   const locale = useFormatLocale();
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const relative = useMemo(() => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }), [locale]);
   return (time: number, now: number) => {
     const minutes = Math.round((time - now) / 60_000);
     if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");

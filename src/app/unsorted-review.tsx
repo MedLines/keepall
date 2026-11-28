@@ -18,6 +18,7 @@ import { SHELL_DESTRUCTIVE_BTN } from "./shell-styles";
 import { buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
+import { srOnly } from "@/i18n/rich-tags";
 
 type Props = {
   items: Item[];
@@ -140,6 +141,6 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
   </div>;
   return <LibraryQuickPreview item={item} index={index} count={queue.length} onMove={move} onClose={() => { if (!inFlight.current) onClose(); }} onOpenItem={(entry, animate) => { if (!inFlight.current) startTransition(() => { onClose(); onOpenItem(entry, animate, true); }); }} returnFocus={returnFocus}
     review={{ footer, organization, busy, progress: <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{done
-      ? t.rich("reviewedProgress", { done: reviewedCount, total: queue.length, sr: (chunks) => <span className="sr-only">{chunks}</span> })
-      : t.rich("itemProgressReviewed", { index: index + 1, total: queue.length, reviewed: reviewedCount, sr: (chunks) => <span className="sr-only">{chunks}</span> })}</p>, emptyState: <div className="max-w-prose space-y-3 text-sm text-text-secondary"><h2 className="text-lg font-semibold text-text-primary">{queue.length === 0 ? t("nothing") : done ? reviewedCount === queue.length ? t("complete") : t("end") : t("itemMoved")}</h2><p>{done ? t("unsortedDoneNote") : t("queueChanged")}</p><p>{t("undoUntilClose")}</p></div> }} />;
+      ? t.rich("reviewedProgress", { done: reviewedCount, total: queue.length, sr: srOnly })
+      : t.rich("itemProgressReviewed", { index: index + 1, total: queue.length, reviewed: reviewedCount, sr: srOnly })}</p>, emptyState: <div className="max-w-prose space-y-3 text-sm text-text-secondary"><h2 className="text-lg font-semibold text-text-primary">{queue.length === 0 ? t("nothing") : done ? reviewedCount === queue.length ? t("complete") : t("end") : t("itemMoved")}</h2><p>{done ? t("unsortedDoneNote") : t("queueChanged")}</p><p>{t("undoUntilClose")}</p></div> }} />;
 }

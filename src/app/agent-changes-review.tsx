@@ -23,6 +23,7 @@ import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "./shell-icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { srOnly } from "@/i18n/rich-tags";
 
 
 // Videos saved from a review get a poster frame, as Add files gives them.
@@ -99,11 +100,12 @@ function effectLabel(t: Translations<"Review">, effect: StepEffect): string {
 
 export function SuggestionSummary({ agentName, effects, reasons }: Pick<CardsProps, "agentName" | "effects" | "reasons">) {
   const t = useTranslations("Review");
+  const common = useTranslations("Common");
   return (
     <section className={captureStyles["org-section"]} aria-label={t("suggestedLabel", { agent: agentName })}>
       <p className="text-xs font-medium text-text-secondary">{t("suggestedBy", { agent: agentName })}</p>
       <p className="text-sm text-text-primary">{effects.map((effect) => effectLabel(t, effect)).join(" · ")}</p>
-      {reasons.map((reason) => <p key={reason} className="text-xs leading-5 text-text-secondary">{t("quoted", { text: reason })}</p>)}
+      {reasons.map((reason) => <p key={reason} className="text-xs leading-5 text-text-secondary">{common("quoted", { text: reason })}</p>)}
     </section>
   );
 }
@@ -363,8 +365,8 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
         content: item && isNew && pendingFileIds(item) ? <PendingFileContent item={item} /> : undefined,
         description: t("agentDescription"),
         progress: <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{done
-          ? t.rich("reviewedProgress", { done: queue.length - remaining, total: queue.length, sr: (chunks) => <span className="sr-only">{chunks}</span> })
-          : t.rich("itemProgress", { index: index + 1, total: queue.length, sr: (chunks) => <span className="sr-only">{chunks}</span> })}</p>,
+          ? t.rich("reviewedProgress", { done: queue.length - remaining, total: queue.length, sr: srOnly })
+          : t.rich("itemProgress", { index: index + 1, total: queue.length, sr: srOnly })}</p>,
       }}
     />
   );
