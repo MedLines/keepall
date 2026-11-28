@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowRightIcon, PlayIcon } from "../shell-icons";
 import { RecordedDemo } from "./recorded-demo";
 import { HeroFlightLayer, useHeroFlight } from "./hero-flight";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useTranslations } from "@/i18n/use-translations";
 
 const SCENE = { landscapeTravel: 220, stackTop: 108, stackStep: 24, cardBottom: 786 };
 
@@ -52,23 +53,27 @@ export function HeroScene({ children, preview }: { children: ReactNode; preview:
 }
 
 const views = [
-  { name: "Your library", recording: "library-demo", caption: "Browse saves in grid or list view, then open Preview." },
-  { name: "Collections", recording: "collections-demo", caption: "Browse your folders, peek inside, then open a collection." },
-  { name: "Tags", recording: "tags-demo", caption: "Filter the library by a tag." },
-  { name: "Search", recording: "search-demo", caption: "Search file contents and recognized screenshot text." },
-];
+  { id: "library", recording: "library-demo" },
+  { id: "collections", recording: "collections-demo" },
+  { id: "tags", recording: "tags-demo" },
+  { id: "search", recording: "search-demo" },
+] as const;
+
+const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 export function FeatureGallery({ panels }: { panels: ReactNode[] }) {
+  const t = useTranslations("AboutGallery");
   const [selected, selectView] = useState(0);
+  const name = (index: number) => t(`views.${views[index].id}.name`);
 
   // Keep recordings mounted so a slide can reverse without remounting media.
   return <div className="ka-gallery">
-    <p className="ka-gallery-hint">Choose a walkthrough</p>
-    <div className="ka-gallery-tabs" role="group" aria-label="Explore Keepall features">{views.map((view, index) => <button key={view.name} type="button" aria-pressed={selected === index} aria-controls="ka-gallery-panel" onClick={() => selectView(index)}><PlayIcon /><span>{view.name}</span></button>)}</div>
-    <div className="ka-gallery-window" id="ka-gallery-panel" role="region" aria-label={views[selected].name}>
-      {panels.map((panel, index) => <div key={views[index].name} className="ka-gallery-content" aria-hidden={selected !== index} inert={selected !== index} style={{ "--demo-offset": `${index < selected ? -105 : 105}%` } as CSSProperties}><RecordedDemo active={selected === index} name={views[index].name} src={`/marketing/${views[index].recording}`} onComplete={() => selectView(current => current === index ? (index + 1) % views.length : current)} poster={panel} /></div>)}
+    <p className="ka-gallery-hint">{t("hint")}</p>
+    <div className="ka-gallery-tabs" role="group" aria-label={t("tabsLabel")}>{views.map((view, index) => <button key={view.id} type="button" aria-pressed={selected === index} aria-controls="ka-gallery-panel" onClick={() => selectView(index)}><PlayIcon /><span>{name(index)}</span></button>)}</div>
+    <div className="ka-gallery-window" id="ka-gallery-panel" role="region" aria-label={name(selected)}>
+      {panels.map((panel, index) => <div key={views[index].id} className="ka-gallery-content" aria-hidden={selected !== index} inert={selected !== index} style={{ "--demo-offset": `${index < selected ? -105 : 105}%` } as CSSProperties}><RecordedDemo active={selected === index} name={name(index)} src={`/marketing/${views[index].recording}`} onComplete={() => selectView(current => current === index ? (index + 1) % views.length : current)} poster={panel} /></div>)}
     </div>
-    <div className="ka-gallery-foot"><span>0{selected + 1} / 0{views.length}</span><p role="status">{views[selected].caption}</p><div><button type="button" aria-label="Previous feature" onClick={() => selectView((selected + views.length - 1) % views.length)}><ArrowLeftIcon className="size-5" /></button><button type="button" aria-label="Next feature" onClick={() => selectView((selected + 1) % views.length)}><ArrowRightIcon className="size-5" /></button></div></div>
+    <div className="ka-gallery-foot"><span>{twoDigits(selected + 1)} / {twoDigits(views.length)}</span><p role="status">{t(`views.${views[selected].id}.caption`)}</p><div><button type="button" aria-label={t("previous")} onClick={() => selectView((selected + views.length - 1) % views.length)}><ArrowLeftIcon className="size-5" /></button><button type="button" aria-label={t("next")} onClick={() => selectView((selected + 1) % views.length)}><ArrowRightIcon className="size-5" /></button></div></div>
   </div>;
 }
 

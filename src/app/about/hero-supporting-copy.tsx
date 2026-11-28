@@ -1,15 +1,17 @@
 import Link from "next/link";
+import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon } from "../shell-icons";
+import type { SiteLanguage } from "../website-routes";
 
-export function HeroSupportingCopy() {
+export function HeroSupportingCopy({ lang }: { lang: SiteLanguage }) {
+  const t = getTranslations(lang, "AboutHero");
   return <>
     <p className="ka-lede ka-hero-description">
-      Save links, notes, media, and documents.<br className="ka-desktop-break" />{" "}
-      Keep them in a personal library on your device.
+      {t.rich("description", { br: () => <br className="ka-desktop-break" /> })}
     </p>
     <div className="ka-hero-actions">
-      <Link href="/" className="ka-button">Start your library <ArrowRightIcon /></Link>
-      <p className="ka-fine-print">Free to use. No account needed.</p>
+      <Link href="/" className="ka-button">{t("startLibrary")} <ArrowRightIcon /></Link>
+      <p className="ka-fine-print">{t("finePrint")}</p>
     </div>
   </>;
 }

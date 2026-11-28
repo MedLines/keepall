@@ -62,6 +62,7 @@ const BUTTON_PADDING_SYNTAX = [
 // Files whose interface text lives in src/i18n/messages. Add a file once its strings move there;
 // from then on, text written straight into its JSX is an error. See docs/interface-conventions.md.
 const TRANSLATED_FILES = [
+  "src/app/about/**",
   "src/app/agent-changes-review.tsx",
   "src/app/article-content.tsx",
   "src/app/article-reader.tsx",
