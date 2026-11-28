@@ -1,4 +1,15 @@
 if (!globalThis.__keepallCreateFileCapture) {
+  // Interface text helpers (extension/README.md, "Interface text").
+  const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const uiLanguage = chrome.i18n.getUILanguage();
+  const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+  const msgCount = (base, n, ...subs) => {
+    const args = [n.toLocaleString(uiLocale), ...subs].map(String);
+    return chrome.i18n.getMessage(`${base}_${new Intl.PluralRules(uiLocale).select(n)}`, args) || msg(`${base}_other`, ...args);
+  };
+  // No grouping, as String() and toFixed(1) printed before ("1023 B", "1536.0 KiB").
+  const byteCount = new Intl.NumberFormat(uiLocale, { useGrouping: false });
+  const kibibytes = new Intl.NumberFormat(uiLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
   globalThis.__keepallCreateFileCapture = function ({ document, request, createNoteEditor, getOrganization, sourceUrl, onChange, onBusy, onComplete, draft, pollDelay = 500 }) {
     const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,image/avif,video/mp4,video/webm,.txt,.md,.pdf";
     const CHUNK = 256 * 1024;
@@ -19,25 +30,25 @@ if (!globalThis.__keepallCreateFileCapture) {
     let editors = [];
     const urls = new Map();
     const element = node("section", "file-capture");
-    const input = node("input"); input.type = "file"; input.multiple = true; input.accept = ACCEPT; input.hidden = true; input.setAttribute("aria-label", "Choose files");
-    const add = button("Add files", () => input.click(), "file-add");
-    if (globalThis.__keepallDrawerUi) add.innerHTML = globalThis.__keepallDrawerUi.icon("upload") + "<span>Add files</span>";
+    const input = node("input"); input.type = "file"; input.multiple = true; input.accept = ACCEPT; input.hidden = true; input.setAttribute("aria-label", msg("fileCaptureChooseFiles"));
+    const add = button(msg("fileCaptureAddFiles"), () => input.click(), "file-add");
+    if (globalThis.__keepallDrawerUi) { add.innerHTML = globalThis.__keepallDrawerUi.icon("upload"); add.append(node("span", "", msg("fileCaptureAddFiles"))); }
 
     const panel = node("div", "file-staging");
-    const list = node("ul", "file-list"); list.setAttribute("aria-label", "Files to save");
-    const layout = node("div", "file-layout"); layout.setAttribute("role", "group"); layout.setAttribute("aria-label", "Image layout");
-    for (const [label, mode] of [["One image item", "gallery"], ["Separate image items", "separate"]]) {
+    const list = node("ul", "file-list"); list.setAttribute("aria-label", msg("fileCaptureFileList"));
+    const layout = node("div", "file-layout"); layout.setAttribute("role", "group"); layout.setAttribute("aria-label", msg("fileCaptureImageLayout"));
+    for (const [label, mode] of [[msg("fileCaptureOneImageItem"), "gallery"], [msg("fileCaptureSeparateImageItems"), "separate"]]) {
       const control = button(label, () => { state.imageMode = mode; invalidate(); render(); }); control.dataset.mode = mode; layout.append(control);
     }
     const explanation = node("p", "note-help");
     const details = node("div", "file-details");
-    const removeAll = button("Remove all files", () => { releaseUrls(); state.entries = []; state.units = []; state.imageMode = null; state.gallery = { content: "", format: "plain" }; render(); });
+    const removeAll = button(msg("fileCaptureRemoveAll"), () => { releaseUrls(); state.entries = []; state.units = []; state.imageMode = null; state.gallery = { content: "", format: "plain" }; render(); });
     const progress = node("p", "file-progress"); progress.setAttribute("role", "status");
     const error = node("p", "error"); error.setAttribute("role", "alert");
     const actions = node("div", "file-actions");
-    const retry = button("Continue import", () => void save()); retry.hidden = true;
-    const cancel = button("Cancel import", () => { cancelRequested = true; cancel.disabled = true; progress.textContent = "Cancelling. Waiting for confirmed save results…"; if (!busy) void save(); }); cancel.hidden = true;
-    const open = button("Open in Keepall", async () => {
+    const retry = button(msg("fileCaptureContinueImport"), () => void save()); retry.hidden = true;
+    const cancel = button(msg("fileCaptureCancelImport"), () => { cancelRequested = true; cancel.disabled = true; progress.textContent = msg("fileCaptureCancelling"); if (!busy) void save(); }); cancel.hidden = true;
+    const open = button(msg("fileCaptureOpenInKeepall"), async () => {
       open.disabled = true;
       try { await send("open-results", { actionIds: [...new Set(state.units.map(unit => unit.actionId).filter(Boolean))] }); }
       catch (reason) { error.textContent = reason.message; }
@@ -68,15 +79,15 @@ if (!globalThis.__keepallCreateFileCapture) {
       return "unsupported";
     }
     function validate(files) {
-      if (files.length > 50) throw new Error("Choose up to 50 files per import.");
-      if (files.reduce((sum, file) => sum + file.size, 0) > 200 * 1024 * 1024) throw new Error("Choose 200 MiB or less per import.");
+      if (files.length > 50) throw new Error(msg("fileCaptureTooManyFiles"));
+      if (files.reduce((sum, file) => sum + file.size, 0) > 200 * 1024 * 1024) throw new Error(msg("fileCaptureImportTooLarge"));
       for (const file of files) {
-        if (!file.name.trim() || file.name.length > 255 || /[\\/\u0000-\u001f\u007f]/.test(file.name)) throw new Error("Use a valid filename.");
+        if (!file.name.trim() || file.name.length > 255 || /[\\/\u0000-\u001f\u007f]/.test(file.name)) throw new Error(msg("fileCaptureInvalidFilename"));
         const kind = classify(file);
-        if (kind === "unsupported") throw new Error("Use PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, .txt, .md, or .pdf files.");
+        if (kind === "unsupported") throw new Error(msg("fileCaptureUnsupportedType"));
         const limit = kind === "image" ? 20 : kind === "video" ? 100 : kind === "pdf" ? 50 : 10;
-        if (file.size > limit * 1024 * 1024) throw new Error(`${file.name} must be ${limit} MiB or smaller.`);
-        if (!file.size && ["image", "video"].includes(kind)) throw new Error(`${file.name} is empty.`);
+        if (file.size > limit * 1024 * 1024) throw new Error(msg("fileCaptureFileTooLarge", file.name, limit.toLocaleString(uiLocale)));
+        if (!file.size && ["image", "video"].includes(kind)) throw new Error(msg("fileCaptureFileEmpty", file.name));
       }
     }
     function releaseUrls() { for (const url of urls.values()) URL.revokeObjectURL(url); urls.clear(); }
@@ -96,8 +107,8 @@ if (!globalThis.__keepallCreateFileCapture) {
           if (["txt", "md"].includes(kind)) {
             const bytes = new Uint8Array(await file.arrayBuffer());
             try { entry.originalText = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-            catch { throw new Error("Use a UTF-8 text file. This file has an unsupported encoding."); }
-            if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(entry.originalText)) throw new Error("This file contains binary data instead of text.");
+            catch { throw new Error(msg("fileCaptureUnsupportedEncoding")); }
+            if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(entry.originalText)) throw new Error(msg("fileCaptureBinaryText"));
             entry.content = entry.originalText;
           }
           additions.push(entry);
@@ -105,7 +116,7 @@ if (!globalThis.__keepallCreateFileCapture) {
         if (disposed) return;
         if (state.entries.length === 1 && allImages()) state.gallery = { content: state.entries[0].content, format: state.entries[0].format };
         state.entries.push(...additions); invalidate(); render();
-      } catch (reason) { error.textContent = reason.message || "Could not read this file."; panel.hidden = false; }
+      } catch (reason) { error.textContent = reason.message || msg("fileCaptureReadFailed"); panel.hidden = false; }
       finally { busy = false; if (!disposed) { onBusy(false); updateDisabled(); } }
     }
     function paste(event) {
@@ -137,28 +148,30 @@ if (!globalThis.__keepallCreateFileCapture) {
         }
         if (entry.kind !== "image" && globalThis.__keepallDrawerUi) visual.innerHTML = globalThis.__keepallDrawerUi.icon(entry.kind === "video" ? "video" : entry.kind === "pdf" ? "pdf" : "note", "size-[18px] text-text-secondary");
         row.append(visual);
-        const name = node("div", "file-name"); name.append(node("span", "file-title", entry.file.name), node("small", "file-status block", `${entry.file.size < 1024 ? entry.file.size + " B" : (entry.file.size / 1024).toFixed(1) + " KiB"}${entry.saved ? " · Saved" : entry.error ? " · " + entry.error : ""}`));
+        const size = entry.file.size < 1024 ? msg("fileCaptureSizeBytes", byteCount.format(entry.file.size)) : msg("fileCaptureSizeKibibytes", kibibytes.format(entry.file.size / 1024));
+        const status = entry.saved ? msg("fileCaptureFileSaved", size) : entry.error ? msg("fileCaptureFileFailed", size, entry.error) : size;
+        const name = node("div", "file-name"); name.append(node("span", "file-title", entry.file.name), node("small", "file-status block", status));
         const remove = button("×", () => {
           if (urls.has(entry.id)) URL.revokeObjectURL(urls.get(entry.id)); urls.delete(entry.id);
           state.entries = state.entries.filter(item => item !== entry);
           if (state.imageMode === "gallery" && state.entries.length === 1) Object.assign(state.entries[0], state.gallery);
           invalidate(); render();
-        }, "file-remove"); remove.setAttribute("aria-label", `Remove ${entry.file.name}`); if (globalThis.__keepallDrawerUi) remove.innerHTML = globalThis.__keepallDrawerUi.icon("close");
+        }, "file-remove"); remove.setAttribute("aria-label", msg("fileCaptureRemoveFile", entry.file.name)); if (globalThis.__keepallDrawerUi) remove.innerHTML = globalThis.__keepallDrawerUi.icon("close");
         remove.dataset.entryId = entry.id; remove.disabled = !!entry.saved;
         row.append(name, remove); list.append(row);
       }
       const single = state.entries.length === 1 ? state.entries[0] : undefined;
       if (single && !single.saved) {
         if (single.kind === "video") {
-          const label = node("label", "field", "Video title"); const title = node("input", "text-input"); title.value = single.title; title.maxLength = 500;
+          const label = node("label", "field", msg("fileCaptureVideoTitle")); const title = node("input", "text-input"); title.value = single.title; title.maxLength = 500;
           title.addEventListener("input", () => { single.title = title.value; invalidate(); }); label.append(title); details.append(label);
         }
-        if (single.kind !== "pdf") addEditor(single, single.kind === "image" ? "Caption (optional)" : ["txt", "md"].includes(single.kind) ? "File contents" : "Video note (optional)");
-      } else if (images && state.imageMode === "gallery" && !state.entries.some(entry => entry.saved)) addEditor(state.gallery, "Caption (optional)");
-      explanation.textContent = images && state.entries.length > 1 && !state.imageMode ? "Choose how to save these images." : state.entries.length > 1 && state.imageMode !== "gallery" ? "Each file saves as a separate item with its own filename." : single?.kind === "pdf" ? "The original PDF will be saved. Open it in Keepall to read it." : single && ["txt", "md"].includes(single.kind) ? "Unchanged text keeps the original file bytes. Edits save as a new version of this file." : "Source: " + sourceUrl;
+        if (single.kind !== "pdf") addEditor(single, single.kind === "image" ? msg("fileCaptureCaption") : ["txt", "md"].includes(single.kind) ? msg("fileCaptureFileContents") : msg("fileCaptureVideoNote"));
+      } else if (images && state.imageMode === "gallery" && !state.entries.some(entry => entry.saved)) addEditor(state.gallery, msg("fileCaptureCaption"));
+      explanation.textContent = images && state.entries.length > 1 && !state.imageMode ? msg("fileCaptureChooseLayoutHelp") : state.entries.length > 1 && state.imageMode !== "gallery" ? msg("fileCaptureSeparateHelp") : single?.kind === "pdf" ? msg("fileCapturePdfHelp") : single && ["txt", "md"].includes(single.kind) ? msg("fileCaptureTextHelp") : msg("fileCaptureSource", sourceUrl);
       const saved = state.entries.filter(entry => entry.saved).length;
       open.hidden = !saved || !state.units.some(unit => unit.actionId);
-      open.textContent = new Set(state.units.flatMap(unit => unit.results?.filter(result => result.status === "saved").map(result => result.itemId) ?? [])).size > 1 ? "Open library" : "Open in Keepall";
+      open.textContent = new Set(state.units.flatMap(unit => unit.results?.filter(result => result.status === "saved").map(result => result.itemId) ?? [])).size > 1 ? msg("fileCaptureOpenLibrary") : msg("fileCaptureOpenInKeepall");
       updateDisabled(); onChange();
     }
     function updateDisabled() {
@@ -173,7 +186,7 @@ if (!globalThis.__keepallCreateFileCapture) {
     }
     async function send(operation, payload = {}) {
       const result = await request(operation, payload);
-      if (!result?.success) throw new Error(result?.error || "Keepall did not confirm the action. Continue to check its status.");
+      if (!result?.success) throw new Error(result?.error || msg("fileCaptureNotConfirmed"));
       return result;
     }
     async function freeze() {
@@ -209,7 +222,10 @@ if (!globalThis.__keepallCreateFileCapture) {
       unit.saved = unit.results.length === unit.files.length && unit.results.every(item => item.status === "saved");
       unit.terminal = ["complete", "cancelled"].includes(result.stage);
       const count = state.entries.filter(entry => entry.saved).length;
-      progress.textContent = `${count} of ${state.entries.length} files saved${result.processing ? ` · ${result.processing === "preparing-video" ? "Preparing video" : result.processing === "reading" ? "Reading files" : "Saving"}` : ""}`;
+      const total = state.entries.length;
+      progress.textContent = result.processing
+        ? msgCount("fileCaptureProgressWithStep", total, count.toLocaleString(uiLocale), result.processing === "preparing-video" ? msg("fileCaptureStepPreparingVideo") : result.processing === "reading" ? msg("fileCaptureStepReading") : msg("fileCaptureStepSaving"))
+        : msgCount("fileCaptureProgress", total, count.toLocaleString(uiLocale));
     }
     async function poll(unit, result) {
       for (let attempt = 0; result.stage === "saving" && attempt < 120; attempt++) {
@@ -219,7 +235,7 @@ if (!globalThis.__keepallCreateFileCapture) {
         result = await send("status", { sessionId: unit.sessionId });
       }
       accept(unit, result);
-      if (result.stage === "saving") throw new Error("Keepall is still processing. Continue to check the saved results.");
+      if (result.stage === "saving") throw new Error(msg("fileCaptureStillProcessing"));
       return result;
     }
     async function transfer(unit) {
@@ -245,7 +261,8 @@ if (!globalThis.__keepallCreateFileCapture) {
           const bytes = new Uint8Array(await file.slice(offset, offset + CHUNK).arrayBuffer());
           let binary = ""; for (let start = 0; start < bytes.length; start += 8192) binary += String.fromCharCode(...bytes.subarray(start, start + 8192));
           await send("chunk", { sessionId: unit.sessionId, fileIndex, offset, data: btoa(binary) });
-          progress.textContent = `Sending ${file.name} · ${Math.min(offset + CHUNK, file.size)} of ${file.size} bytes`;
+          // The byte counts stay unformatted, as before; the count only picks the plural form.
+          progress.textContent = msgCount("fileCaptureSending", file.size, file.name, Math.min(offset + CHUNK, file.size), file.size);
         }
       }
       if (cancelRequested) { await poll(unit, await send("cancel", { sessionId: unit.sessionId })); return; }
@@ -254,7 +271,7 @@ if (!globalThis.__keepallCreateFileCapture) {
     async function save() {
       if (busy || disabled || !state.entries.length) return;
       error.textContent = "";
-      if (allImages() && state.entries.length > 1 && !state.imageMode && !state.entries.some(entry => entry.saved)) { error.textContent = "Choose One image item or Separate image items."; return; }
+      if (allImages() && state.entries.length > 1 && !state.imageMode && !state.entries.some(entry => entry.saved)) { error.textContent = msg("fileCaptureChooseLayoutError"); return; }
       busy = true; uncertain = false; retry.hidden = true; cancel.hidden = false; cancel.disabled = false; onBusy(true); updateDisabled();
       try {
         await freeze();
@@ -267,13 +284,16 @@ if (!globalThis.__keepallCreateFileCapture) {
         }
         const saved = state.entries.filter(entry => entry.saved).length;
         const complete = saved === state.entries.length;
-        progress.textContent = complete ? `${saved} ${saved === 1 ? "file" : "files"} saved to Keepall.` : `${saved} of ${state.entries.length} files saved. ${cancelRequested ? "Import cancelled." : "Some files could not be saved."}`;
-        retry.textContent = cancelRequested ? "Continue import" : "Retry failed files"; retry.hidden = complete;
+        const total = state.entries.length;
+        progress.textContent = complete ? msgCount("fileCaptureSaved", saved)
+          : cancelRequested ? msgCount("fileCaptureCancelled", total, saved.toLocaleString(uiLocale))
+          : msgCount("fileCapturePartlySaved", total, saved.toLocaleString(uiLocale));
+        retry.textContent = cancelRequested ? msg("fileCaptureContinueImport") : msg("fileCaptureRetryFailed"); retry.hidden = complete;
         if (complete) onComplete({ count: saved, actionIds: [...new Set(state.units.map(unit => unit.actionId).filter(Boolean))] });
       } catch (reason) {
         uncertain = !!activeUnit?.sessionId && !activeUnit.terminal;
-        error.textContent = reason.message || "Could not finish importing. Continue to check saved results.";
-        retry.textContent = uncertain ? "Continue import" : "Retry failed files"; retry.hidden = false;
+        error.textContent = reason.message || msg("fileCaptureImportFailed");
+        retry.textContent = uncertain ? msg("fileCaptureContinueImport") : msg("fileCaptureRetryFailed"); retry.hidden = false;
       } finally {
         busy = false; cancelRequested = false; cancel.hidden = !uncertain; cancel.disabled = false;
         onBusy(uncertain); render();

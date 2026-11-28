@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
+import { chromeI18n } from "@/app/extension-test-i18n";
 import { NotePreview } from "./note-preview";
+
+// The bundle runs as a content script, where chrome.i18n holds its text.
+beforeAll(() => { Object.assign(globalThis, { chrome: { i18n: chromeI18n() } }); });
 
 test("renders headings, lists, tables and disabled task controls", () => {
   render(<NotePreview format="markdown" content={'# Heading\n\n- One\n- Two\n\n- [x] Done\n- [ ] Pending\n\n| A | B |\n| - | - |\n| 1 | 2 |'} />);

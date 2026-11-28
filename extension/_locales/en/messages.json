@@ -1158,5 +1158,378 @@
   "toastLoadFailed": {
     "message": "Could not load collections and tags. Try again.",
     "description": "Organize panel error when the library's collections and tags could not be loaded and no other reason was given."
+  },
+
+  "fileCaptureChooseFiles": {
+    "message": "Choose files",
+    "description": "Accessible name of the hidden file picker behind the Add files button in the capture drawer's Files tab."
+  },
+  "fileCaptureAddFiles": {
+    "message": "Add files",
+    "description": "Button in the capture drawer's Files tab that opens the file picker."
+  },
+  "fileCaptureFileList": {
+    "message": "Files to save",
+    "description": "Accessible name of the list of files waiting to be saved in the capture drawer."
+  },
+  "fileCaptureImageLayout": {
+    "message": "Image layout",
+    "description": "Accessible name of the pair of buttons that choose how several images are saved."
+  },
+  "fileCaptureOneImageItem": {
+    "message": "One image item",
+    "description": "Button: save all the chosen images together as one item. fileCaptureChooseLayoutError quotes it."
+  },
+  "fileCaptureSeparateImageItems": {
+    "message": "Separate image items",
+    "description": "Button: save each chosen image as its own item. fileCaptureChooseLayoutError quotes it."
+  },
+  "fileCaptureRemoveAll": {
+    "message": "Remove all files",
+    "description": "Button that clears every file waiting to be saved in the capture drawer."
+  },
+  "fileCaptureContinueImport": {
+    "message": "Continue import",
+    "description": "Button that resumes a file import that was cancelled or whose result is not confirmed yet."
+  },
+  "fileCaptureCancelImport": {
+    "message": "Cancel import",
+    "description": "Button that stops a file import in progress."
+  },
+  "fileCaptureCancelling": {
+    "message": "Cancelling. Waiting for confirmed save results…",
+    "description": "Progress line after Cancel import, while the extension waits for Keepall to say which files were saved."
+  },
+  "fileCaptureOpenInKeepall": {
+    "message": "Open in Keepall",
+    "description": "Button after saving files that opens the saved item in the Keepall library. Keepall is a product name."
+  },
+  "fileCaptureOpenLibrary": {
+    "message": "Open library",
+    "description": "Button after saving several files as separate items; it opens the Keepall library."
+  },
+  "fileCaptureTooManyFiles": {
+    "message": "Choose up to 50 files per import.",
+    "description": "Error when more than 50 files are chosen at once."
+  },
+  "fileCaptureImportTooLarge": {
+    "message": "Choose 200 MiB or less per import.",
+    "description": "Error when the chosen files add up to more than 200 MiB. MiB is the unit symbol for mebibytes."
+  },
+  "fileCaptureInvalidFilename": {
+    "message": "Use a valid filename.",
+    "description": "Error when a chosen file's name is empty, too long or contains slashes or control characters."
+  },
+  "fileCaptureUnsupportedType": {
+    "message": "Use PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, .txt, .md, or .pdf files.",
+    "description": "Error when a chosen file has a type the extension cannot save. Keep the format names and extensions unchanged."
+  },
+  "fileCaptureFileTooLarge": {
+    "message": "$NAME$ must be $LIMIT$ MiB or smaller.",
+    "description": "Error when one file is over the size limit for its kind. MiB is the unit symbol for mebibytes.",
+    "placeholders": { "name": { "content": "$1", "example": "holiday.mp4" }, "limit": { "content": "$2", "example": "100" } }
+  },
+  "fileCaptureFileEmpty": {
+    "message": "$NAME$ is empty.",
+    "description": "Error when an image or video file has no content.",
+    "placeholders": { "name": { "content": "$1", "example": "photo.png" } }
+  },
+  "fileCaptureUnsupportedEncoding": {
+    "message": "Use a UTF-8 text file. This file has an unsupported encoding.",
+    "description": "Error when a .txt or .md file is not UTF-8 text. Keep UTF-8 unchanged."
+  },
+  "fileCaptureBinaryText": {
+    "message": "This file contains binary data instead of text.",
+    "description": "Error when a .txt or .md file holds binary data."
+  },
+  "fileCaptureReadFailed": {
+    "message": "Could not read this file.",
+    "description": "Error when a chosen file could not be read for an unknown reason."
+  },
+  "fileCaptureSizeBytes": {
+    "message": "$SIZE$ B",
+    "description": "File size under 1 KiB in the list of files to save. B is the unit symbol for bytes.",
+    "placeholders": { "size": { "content": "$1", "example": "512" } }
+  },
+  "fileCaptureSizeKibibytes": {
+    "message": "$SIZE$ KiB",
+    "description": "File size of 1 KiB or more in the list of files to save. KiB is the unit symbol for kibibytes.",
+    "placeholders": { "size": { "content": "$1", "example": "1.5" } }
+  },
+  "fileCaptureFileSaved": {
+    "message": "$SIZE$ · Saved",
+    "description": "Status under a file in the list once it is saved. $SIZE$ is fileCaptureSizeBytes or fileCaptureSizeKibibytes.",
+    "placeholders": { "size": { "content": "$1", "example": "1.5 KiB" } }
+  },
+  "fileCaptureFileFailed": {
+    "message": "$SIZE$ · $ERROR$",
+    "description": "Status under a file in the list when it could not be saved. $SIZE$ is fileCaptureSizeBytes or fileCaptureSizeKibibytes; $ERROR$ is Keepall's reason.",
+    "placeholders": { "size": { "content": "$1", "example": "1.5 KiB" }, "error": { "content": "$2", "example": "Try again" } }
+  },
+  "fileCaptureRemoveFile": {
+    "message": "Remove $NAME$",
+    "description": "Accessible name of the remove button beside a file in the list.",
+    "placeholders": { "name": { "content": "$1", "example": "photo.png" } }
+  },
+  "fileCaptureVideoTitle": {
+    "message": "Video title",
+    "description": "Label of the title field when one video file is chosen."
+  },
+  "fileCaptureCaption": {
+    "message": "Caption (optional)",
+    "description": "Label of the note editor for an image item's caption."
+  },
+  "fileCaptureFileContents": {
+    "message": "File contents",
+    "description": "Label of the editor that shows a chosen .txt or .md file's text."
+  },
+  "fileCaptureVideoNote": {
+    "message": "Video note (optional)",
+    "description": "Label of the note editor for a video item."
+  },
+  "fileCaptureChooseLayoutHelp": {
+    "message": "Choose how to save these images.",
+    "description": "Help line when several images are chosen and no layout is picked yet."
+  },
+  "fileCaptureSeparateHelp": {
+    "message": "Each file saves as a separate item with its own filename.",
+    "description": "Help line when several files will be saved as separate items."
+  },
+  "fileCapturePdfHelp": {
+    "message": "The original PDF will be saved. Open it in Keepall to read it.",
+    "description": "Help line when one PDF file is chosen."
+  },
+  "fileCaptureTextHelp": {
+    "message": "Unchanged text keeps the original file bytes. Edits save as a new version of this file.",
+    "description": "Help line when one .txt or .md file is chosen."
+  },
+  "fileCaptureSource": {
+    "message": "Source: $URL$",
+    "description": "Help line that names the page the files are saved from.",
+    "placeholders": { "url": { "content": "$1", "example": "https://example.com/article" } }
+  },
+  "fileCaptureNotConfirmed": {
+    "message": "Keepall did not confirm the action. Continue to check its status.",
+    "description": "Error when Keepall gave no answer to a file import step. Continue refers to fileCaptureContinueImport."
+  },
+  "fileCaptureProgress_one": {
+    "message": "$SAVED$ of $COUNT$ files saved",
+    "description": "Progress line while files are being saved; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
+    "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
+  },
+  "fileCaptureProgress_other": {
+    "message": "$SAVED$ of $COUNT$ files saved",
+    "description": "Progress line while files are being saved; $COUNT$ is the number of files chosen and picks the plural form.",
+    "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
+  },
+  "fileCaptureProgressWithStep_one": {
+    "message": "$SAVED$ of $COUNT$ files saved · $STEP$",
+    "description": "Progress line while Keepall processes files; $COUNT$ is the number of files chosen and picks the plural form, $STEP$ is fileCaptureStepPreparingVideo, fileCaptureStepReading or fileCaptureStepSaving. English uses files for one too.",
+    "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" }, "step": { "content": "$3", "example": "Preparing video" } }
+  },
+  "fileCaptureProgressWithStep_other": {
+    "message": "$SAVED$ of $COUNT$ files saved · $STEP$",
+    "description": "Progress line while Keepall processes files; $COUNT$ is the number of files chosen and picks the plural form, $STEP$ is fileCaptureStepPreparingVideo, fileCaptureStepReading or fileCaptureStepSaving.",
+    "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" }, "step": { "content": "$3", "example": "Reading files" } }
+  },
+  "fileCaptureStepPreparingVideo": {
+    "message": "Preparing video",
+    "description": "Processing step shown at the end of the file progress line."
+  },
+  "fileCaptureStepReading": {
+    "message": "Reading files",
+    "description": "Processing step shown at the end of the file progress line."
+  },
+  "fileCaptureStepSaving": {
+    "message": "Saving",
+    "description": "Processing step shown at the end of the file progress line."
+  },
+  "fileCaptureStillProcessing": {
+    "message": "Keepall is still processing. Continue to check the saved results.",
+    "description": "Error when Keepall takes too long to finish saving files. Continue refers to fileCaptureContinueImport."
+  },
+  "fileCaptureSending_one": {
+    "message": "Sending $NAME$ · $SENT$ of $TOTAL$ bytes",
+    "description": "Progress line while a file is sent to Keepall; the file's size in bytes picks the plural form. The counts are shown unformatted.",
+    "placeholders": { "name": { "content": "$2", "example": "photo.png" }, "sent": { "content": "$3", "example": "1" }, "total": { "content": "$4", "example": "1" } }
+  },
+  "fileCaptureSending_other": {
+    "message": "Sending $NAME$ · $SENT$ of $TOTAL$ bytes",
+    "description": "Progress line while a file is sent to Keepall; the file's size in bytes picks the plural form. The counts are shown unformatted.",
+    "placeholders": { "name": { "content": "$2", "example": "photo.png" }, "sent": { "content": "$3", "example": "262144" }, "total": { "content": "$4", "example": "1048576" } }
+  },
+  "fileCaptureChooseLayoutError": {
+    "message": "Choose One image item or Separate image items.",
+    "description": "Error when saving several images before picking a layout. Use your translations of fileCaptureOneImageItem and fileCaptureSeparateImageItems."
+  },
+  "fileCaptureSaved_one": {
+    "message": "$COUNT$ file saved to Keepall.",
+    "description": "Confirmation after every chosen file is saved.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "fileCaptureSaved_other": {
+    "message": "$COUNT$ files saved to Keepall.",
+    "description": "Confirmation after every chosen file is saved.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "fileCaptureCancelled_one": {
+    "message": "$SAVED$ of $COUNT$ files saved. Import cancelled.",
+    "description": "Progress line after a file import is cancelled; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
+    "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
+  },
+  "fileCaptureCancelled_other": {
+    "message": "$SAVED$ of $COUNT$ files saved. Import cancelled.",
+    "description": "Progress line after a file import is cancelled; $COUNT$ is the number of files chosen and picks the plural form.",
+    "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
+  },
+  "fileCapturePartlySaved_one": {
+    "message": "$SAVED$ of $COUNT$ files saved. Some files could not be saved.",
+    "description": "Progress line when some files failed to save; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
+    "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
+  },
+  "fileCapturePartlySaved_other": {
+    "message": "$SAVED$ of $COUNT$ files saved. Some files could not be saved.",
+    "description": "Progress line when some files failed to save; $COUNT$ is the number of files chosen and picks the plural form.",
+    "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
+  },
+  "fileCaptureRetryFailed": {
+    "message": "Retry failed files",
+    "description": "Button that tries again to save the files that failed."
+  },
+  "fileCaptureImportFailed": {
+    "message": "Could not finish importing. Continue to check saved results.",
+    "description": "Error when a file import stopped for an unknown reason. Continue refers to fileCaptureContinueImport."
+  },
+  "orgPickerLoading": {
+    "message": "Loading collections and tags…",
+    "description": "Status in the capture drawer while the collections and tags load."
+  },
+  "orgPickerCollection": {
+    "message": "Collection",
+    "description": "Heading of the collection field in the capture drawer."
+  },
+  "orgPickerTags": {
+    "message": "Tags",
+    "description": "Heading of the tags field in the capture drawer."
+  },
+  "orgPickerBrowseCollections": {
+    "message": "Browse all collections",
+    "description": "Button beside the Collection heading that opens the full list of collections."
+  },
+  "orgPickerBrowseTags": {
+    "message": "Browse all tags",
+    "description": "Button beside the Tags heading that opens the full list of tags."
+  },
+  "orgPickerCollectionInput": {
+    "message": "Filter or new collection",
+    "description": "Accessible name of the collection text field."
+  },
+  "orgPickerTagInput": {
+    "message": "Filter or create tag",
+    "description": "Accessible name of the tag text field."
+  },
+  "orgPickerCollectionChoices": {
+    "message": "Collections",
+    "description": "Accessible name of the group of collection buttons under the collection field."
+  },
+  "orgPickerTagChoices": {
+    "message": "Existing tags",
+    "description": "Accessible name of the group of suggested tag buttons under the tag field."
+  },
+  "orgPickerCollectionName": {
+    "message": "Collection name",
+    "description": "Placeholder of the collection field when there are no collections yet."
+  },
+  "orgPickerTagName": {
+    "message": "Tag name",
+    "description": "Placeholder of the tag field when there are no tags yet."
+  },
+  "orgPickerFindCollection": {
+    "message": "Find or create a collection…",
+    "description": "Placeholder of the collection field when collections exist."
+  },
+  "orgPickerFindTag": {
+    "message": "Find or create a tag…",
+    "description": "Placeholder of the tag field when tags exist."
+  },
+  "orgPickerRetry": {
+    "message": "Retry",
+    "description": "Button that loads the collections and tags again after they failed to load."
+  },
+  "orgPickerUnsorted": {
+    "message": "Unsorted",
+    "description": "Choice for saving into no collection. Use the web app's name for items outside any collection."
+  },
+  "orgPickerNoMatchingCollections": {
+    "message": "No matching collections.",
+    "description": "Shown under the collection field when no collection matches what was typed."
+  },
+  "orgPickerNoMatchingTags": {
+    "message": "No matching tags.",
+    "description": "Shown under the tag field when no tag matches what was typed."
+  },
+  "orgPickerCreateCollection": {
+    "message": "Create collection “$NAME$”",
+    "description": "Button that creates a collection with the typed name. Use your language's quotation marks.",
+    "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
+  },
+  "orgPickerCreateTag": {
+    "message": "Create tag “$NAME$”",
+    "description": "Button that creates a tag with the typed name. Use your language's quotation marks.",
+    "placeholders": { "name": { "content": "$1", "example": "design" } }
+  },
+  "orgPickerRemoveTag": {
+    "message": "Remove tag $NAME$",
+    "description": "Accessible name of the remove button on a chosen tag.",
+    "placeholders": { "name": { "content": "$1", "example": "design" } }
+  },
+  "orgPickerChooseCollection": {
+    "message": "Choose a collection",
+    "description": "Title of the dialog that lists every collection."
+  },
+  "orgPickerChooseTag": {
+    "message": "Choose a tag",
+    "description": "Title of the dialog that lists every tag."
+  },
+  "orgPickerBrowseDescription": {
+    "message": "Search the complete list.",
+    "description": "Line under the title of the dialog that lists every collection or tag."
+  },
+  "orgPickerClose": {
+    "message": "Close",
+    "description": "Accessible name of the close button of the collection or tag dialog."
+  },
+  "orgPickerSearchCollections": {
+    "message": "Search collections",
+    "description": "Accessible name of the search field in the collection dialog."
+  },
+  "orgPickerSearchTags": {
+    "message": "Search tags",
+    "description": "Accessible name of the search field in the tag dialog."
+  },
+  "orgPickerNoMatches": {
+    "message": "No matches.",
+    "description": "Shown in the collection or tag dialog when the search matches nothing."
+  },
+  "orgPickerSelected": {
+    "message": "Selected",
+    "description": "Marker on the current collection in the collection dialog."
+  },
+  "orgPickerLoadFailed": {
+    "message": "Could not load collections and tags. You can save now and organize it later in Keepall.",
+    "description": "Status when the collections and tags could not load."
+  },
+  "notePreviewImage": {
+    "message": "Image: $ALT$",
+    "description": "Stands in for an image in a Markdown note preview, which never loads images. $ALT$ is the image's description.",
+    "placeholders": { "alt": { "content": "$1", "example": "Sunset over the bay" } }
+  },
+  "notePreviewImageNoDescription": {
+    "message": "Image: no description",
+    "description": "Stands in for an image without a description in a Markdown note preview."
+  },
+  "notePreviewChecklistItem": {
+    "message": "Checklist item",
+    "description": "Accessible name of a checklist box in a Markdown note preview when the item has no text."
   }
 }
