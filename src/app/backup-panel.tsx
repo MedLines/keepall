@@ -17,6 +17,7 @@ import { formatFileSize } from "@/lib/format-file-size";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "./shell-icons";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { useBackupValidationReason } from "./backup-validation-reason";
 
 type ImportMode = "merge" | "replace";
 type Operation = "export" | "read-backup" | "restore";
@@ -73,6 +74,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
   const router = useRouter();
   const locale = useFormatLocale();
   const t = useTranslations("BackupPanel");
+  const validationReason = useBackupValidationReason();
   function openImportedFolder(href: string) {
     onClose?.();
     router.push(href);
@@ -162,7 +164,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
       if (mounted.current && version === readVersion.current) {
         if (controller.signal.aborted) setStatus(t("readCancelled"));
         else setError(caught instanceof BackupValidationError
-          ? t("invalidBackup", { reason: caught.message })
+          ? t("invalidBackup", { reason: validationReason(caught) })
           : t("readError"));
       }
     } finally {
@@ -222,7 +224,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     } catch (caught) {
       if (mounted.current) {
         if (controller.signal.aborted) setStatus(t("importCancelled"));
-        else setError(caught instanceof BackupValidationError ? caught.message :
+        else setError(caught instanceof BackupValidationError ? validationReason(caught) :
           mode === "merge" ? t("mergeError") : t("replaceError"));
       }
     } finally {

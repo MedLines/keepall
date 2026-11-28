@@ -86,12 +86,13 @@ test("reload remembers success and revoked access needs an explicit reconnect", 
 
 test("an unsuccessful first backup shows failure and offers retry without a success date", async () => {
   mocks.connectBackupFolder.mockImplementation(async () => {
-    emit({ ...settings(false), lastError: "Disk full. Try again." });
-    throw new BackupFolderError("write-failed", "Disk full. Try again.");
+    const error = new BackupFolderError("write-failed");
+    emit({ ...settings(false), lastError: error.message, lastErrorReason: error.reason });
+    throw error;
   });
   render(<BackupFolderControls />);
   fireEvent.click(await screen.findByRole("button", { name: "Choose backup folder" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Disk full");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not save the backup. Check folder access and available disk space.");
   expect(screen.getByText("No completed backup yet")).toBeVisible();
   expect(screen.getByRole("button", { name: "Back up now" })).toBeEnabled();
 });

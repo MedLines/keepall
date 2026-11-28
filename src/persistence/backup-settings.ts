@@ -2,7 +2,7 @@ import { readBackupSnapshot } from "./backup-snapshot";
 import { liveQuery } from "dexie";
 import { getDb } from "./db";
 import { exportKeepallArchive } from "./backup-archive";
-import { BackupFolderError, pruneAutomaticBackups, writeAutomaticBackup, type CompletedAutomaticBackup } from "./backup-folder";
+import { BackupFolderError, pruneAutomaticBackups, writeAutomaticBackup, type BackupFolderFailureReason, type CompletedAutomaticBackup } from "./backup-folder";
 
 export type BackupFolderHandle = FileSystemDirectoryHandle & {
   queryPermission(options: { mode: "readwrite" }): Promise<PermissionState>;
@@ -16,7 +16,11 @@ export type BackupFolderSettings = {
   enabled: boolean;
   directory: BackupFolderHandle;
   completed: CompletedAutomaticBackup[];
+  /** English, for logs. The UI shows the message for `lastErrorReason`. */
   lastError: string | null;
+  /** Missing on failures recorded before reasons were stored. */
+  lastErrorReason?: BackupFailureReason | null;
+  /** English, for logs. Set when older backups couldn't be removed. */
   cleanupWarning: string | null;
   lastBackupRevision?: string;
   lastBackedUpItemCount?: number;
@@ -37,7 +41,7 @@ export function supportsFolderBackups(): boolean {
 export async function chooseBackupFolder(): Promise<BackupFolderHandle | null> {
   const pickerWindow = window as PickerWindow;
   if (!supportsFolderBackups() || !pickerWindow.showDirectoryPicker) {
-    throw new BackupFolderError("write-failed", "Folder backups are not supported in this browser. Use Export backup instead.");
+    throw new BackupFolderError("unsupported");
   }
   try {
     return await pickerWindow.showDirectoryPicker({ id: "keepall-backups", mode: "readwrite" });
@@ -73,6 +77,14 @@ export function observeBackupFolderStatus(
   return () => subscription.unsubscribe();
 }
 
+/** Why a folder backup failed; "unknown" for anything that is not a BackupFolderError. */
+export type BackupFailureReason = BackupFolderFailureReason | "unknown";
+
+export function backupFailureReason(error: unknown): BackupFailureReason {
+  return error instanceof BackupFolderError ? error.reason : "unknown";
+}
+
+/** English, for logs and agents. People read the message for backupFailureReason. */
 export function backupFailureMessage(error: unknown): string {
   return error instanceof BackupFolderError ? error.message :
     "Couldn't save the backup. Check folder access and disk space, then try again.";
@@ -92,7 +104,7 @@ async function updateConnection(settings: BackupFolderSettings, changes: Partial
 
 async function withBackupLock<T>(job: () => Promise<T>): Promise<T> {
   return navigator.locks.request("keepall:folder-backup", { ifAvailable: true }, async (lock) => {
-    if (!lock) throw new BackupFolderError("write-failed", "Another Keepall tab is saving a backup. Try again shortly.");
+    if (!lock) throw new BackupFolderError("busy");
     return job();
   });
 }
@@ -101,7 +113,7 @@ function ensureLibraryNotEmpty(settings: BackupFolderSettings, count: number) {
   const previouslyPopulated = (settings.lastBackedUpItemCount ?? 0) > 0 ||
     (settings.lastBackedUpItemCount === undefined && settings.completed.length > 0);
   if (count === 0 && previouslyPopulated) {
-    throw new BackupFolderError("write-failed", "Folder backups are paused because your library is empty. Import a saved backup or add an item to resume. Existing backups are kept.");
+    throw new BackupFolderError("library-empty");
   }
 }
 
@@ -115,7 +127,7 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     signal?.throwIfAborted();
     await updateConnection(settings, { lastAttemptAt: now });
     if (await settings.directory.queryPermission({ mode: "readwrite" }) !== "granted") {
-      throw new BackupFolderError("permission-required", "Reconnect the backup folder to allow writing.");
+      throw new BackupFolderError("permission-required");
     }
     await ensureLibraryNotEmpty(settings, await getDb().items.count());
     const snapshot = await readBackupSnapshot();
@@ -130,7 +142,7 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     signal?.throwIfAborted();
     // Persist the new success before pruning, so a crash cannot lose its receipt.
     const saved = await updateConnection(settings, {
-      completed: [...settings.completed, completed], lastError: null, cleanupWarning: null,
+      completed: [...settings.completed, completed], lastError: null, lastErrorReason: null, cleanupWarning: null,
       lastBackupRevision: snapshot.revision, lastBackedUpItemCount: snapshot.items.length,
     });
     if (!saved || signal?.aborted) return false;
@@ -147,7 +159,7 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     });
     return true;
   } catch (error) {
-    if (!signal?.aborted) await updateConnection(settings, { lastError: backupFailureMessage(error) });
+    if (!signal?.aborted) await updateConnection(settings, { lastError: backupFailureMessage(error), lastErrorReason: backupFailureReason(error) });
     throw error;
   }
 }
@@ -156,14 +168,14 @@ export function connectBackupFolder(directory: BackupFolderHandle, signal?: Abor
   return withBackupLock(async () => {
     signal?.throwIfAborted();
     if (await directory.queryPermission({ mode: "readwrite" }) !== "granted") {
-      throw new BackupFolderError("permission-required", "Reconnect the backup folder to allow writing.");
+      throw new BackupFolderError("permission-required");
     }
     const previous = await getBackupFolderSettings();
     const sameFolder = previous ? await directory.isSameEntry(previous.directory).catch(() => false) : false;
     const settings: BackupFolderSettings = {
       id: "folder", libraryId: previous?.libraryId ?? crypto.randomUUID(), connectionId: crypto.randomUUID(),
       enabled: true, directory, completed: sameFolder ? previous!.completed : [],
-      lastError: null, cleanupWarning: null,
+      lastError: null, lastErrorReason: null, cleanupWarning: null,
       lastBackedUpItemCount: previous?.lastBackedUpItemCount ?? (previous?.completed.length ? 1 : undefined),
     };
     signal?.throwIfAborted();
@@ -175,7 +187,7 @@ export function connectBackupFolder(directory: BackupFolderHandle, signal?: Abor
 export function saveFolderBackup(signal?: AbortSignal) {
   return withBackupLock(async () => {
     const settings = await getBackupFolderSettings();
-    if (!settings?.enabled) throw new BackupFolderError("write-failed", "Choose or enable a backup folder first.");
+    if (!settings?.enabled) throw new BackupFolderError("no-folder");
     await saveConnectedBackup(settings, signal);
   });
 }
@@ -185,7 +197,7 @@ export async function disableBackupFolder() {
   await db.transaction("rw", db.backupSettings, async () => {
     const settings = await db.backupSettings.get("folder");
     if (settings) await db.backupSettings.put({
-      ...settings, enabled: false, connectionId: crypto.randomUUID(), lastError: null, cleanupWarning: null,
+      ...settings, enabled: false, connectionId: crypto.randomUUID(), lastError: null, lastErrorReason: null, cleanupWarning: null,
     });
   });
 }

@@ -7,22 +7,32 @@ export type ImageAnalysis = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+export type ImageAnalysisValidationCode = "invalid-analysis" | "unknown-asset" | "invalid-palette" | "invalid-text";
+
+/** Rejected image analysis. The UI maps `code` to a message; the English `message` stays for logs. */
+export class ImageAnalysisValidationError extends Error {
+  constructor(readonly code: ImageAnalysisValidationCode, message: string) {
+    super(message);
+    this.name = "ImageAnalysisValidationError";
+  }
+}
+
 /** Metadata is small, bounded, and references original gallery assets. */
 export function validateImageAnalysis(raw: unknown, assetIds: readonly string[]): ImageAnalysis[] {
   if (raw === undefined) return [];
-  if (!Array.isArray(raw) || raw.length > assetIds.length) throw new Error("Invalid image analysis");
+  if (!Array.isArray(raw) || raw.length > assetIds.length) throw new ImageAnalysisValidationError("invalid-analysis", "Invalid image analysis");
   const seen = new Set<string>();
   return raw.map(entry => {
-    if (!entry || typeof entry !== "object" || typeof entry.assetId !== "string" || !assetIds.includes(entry.assetId) || seen.has(entry.assetId)) throw new Error("Image analysis needs a unique gallery asset");
+    if (!entry || typeof entry !== "object" || typeof entry.assetId !== "string" || !assetIds.includes(entry.assetId) || seen.has(entry.assetId)) throw new ImageAnalysisValidationError("unknown-asset", "Image analysis needs a unique gallery asset");
     seen.add(entry.assetId);
     const result: ImageAnalysis = { assetId: entry.assetId };
     if (entry.palette !== undefined) {
-      if (!Array.isArray(entry.palette) || entry.palette.length > 6 || entry.palette.some((color: unknown) => typeof color !== "string" || !HEX.test(color))) throw new Error("Invalid image palette");
+      if (!Array.isArray(entry.palette) || entry.palette.length > 6 || entry.palette.some((color: unknown) => typeof color !== "string" || !HEX.test(color))) throw new ImageAnalysisValidationError("invalid-palette", "Invalid image palette");
       result.palette = entry.palette.map((color: string) => color.toUpperCase());
     }
     if (entry.ocr !== undefined) {
       const ocr = entry.ocr;
-      if (!ocr || typeof ocr.text !== "string" || ocr.text.length > MAX_OCR_TEXT_LENGTH || ocr.language !== "eng" || !Number.isFinite(ocr.confidence) || ocr.confidence < 0 || ocr.confidence > 100 || !Number.isFinite(ocr.extractedAt) || ocr.extractedAt < 0) throw new Error("Invalid image text");
+      if (!ocr || typeof ocr.text !== "string" || ocr.text.length > MAX_OCR_TEXT_LENGTH || ocr.language !== "eng" || !Number.isFinite(ocr.confidence) || ocr.confidence < 0 || ocr.confidence > 100 || !Number.isFinite(ocr.extractedAt) || ocr.extractedAt < 0) throw new ImageAnalysisValidationError("invalid-text", "Invalid image text");
       result.ocr = { text: ocr.text, confidence: ocr.confidence, language: "eng", extractedAt: ocr.extractedAt };
     }
     return result;

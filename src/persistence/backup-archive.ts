@@ -29,7 +29,7 @@ export async function exportKeepallArchive(exportedAt = Date.now(), automaticBac
   const { items, tags, collections, assets, videos, thumbnails, preferences, documents: allDocuments } = snapshot ?? await readBackupSnapshot();
   const referenced = new Set(items.filter((item) => item.type === "document").map((item) => item.assetId));
   const documents = allDocuments.filter((asset) => referenced.has(asset.id));
-  if (documents.length !== referenced.size) throw new BackupValidationError("A document original is missing. Existing backups were kept.");
+  if (documents.length !== referenced.size) throw new BackupValidationError("export-document-missing");
   const manifest: ArchiveManifest = {
     format: "keepall", version: ARCHIVE_VERSION, exportedAt,
     items, tags, collections,
@@ -86,23 +86,23 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
     const byName = new Map(entries.map((entry) => [entry.filename, entry]));
     const manifestEntry = byName.get("manifest.json");
     if (byName.size !== entries.length || !manifestEntry || manifestEntry.directory) {
-      throw new BackupValidationError("Archive has missing or duplicate entries");
+      throw new BackupValidationError("archive-entries");
     }
     if (manifestEntry.uncompressedSize > 50 * 1024 * 1024) {
-      throw new BackupValidationError("Archive manifest is too large");
+      throw new BackupValidationError("archive-manifest-size");
     }
     const manifestText = await manifestEntry.getData(new TextWriter(), { signal });
     let raw: unknown;
     try { raw = JSON.parse(manifestText); }
-    catch { throw new BackupValidationError("Archive manifest is invalid JSON"); }
+    catch { throw new BackupValidationError("archive-manifest-json"); }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new BackupValidationError("Archive manifest must be an object");
+      throw new BackupValidationError("archive-manifest-object");
     }
     const candidate = raw as Record<string, unknown>;
     if (candidate.format !== "keepall" || ![6, 8, 9, ARCHIVE_VERSION].includes(candidate.version as number) ||
         !Array.isArray(candidate.assets) || !Array.isArray(candidate.videos) ||
         !Array.isArray(candidate.thumbnails) || !Array.isArray(candidate.items)) {
-      throw new BackupValidationError("Unsupported archive format");
+      throw new BackupValidationError("archive-unsupported");
     }
     const assets = candidate.assets as Record<string, unknown>[];
     const videos = candidate.videos as Record<string, unknown>[];
@@ -114,7 +114,7 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
           !assetPath.test(record.path) || record.path !== `assets/${record.id}.bin` || paths.has(record.path) ||
           typeof record.byteLength !== "number" || !Number.isSafeInteger(record.byteLength) ||
           record.byteLength < 1 || record.byteLength > MAX_LOCAL_IMAGE_BYTES) {
-        throw new BackupValidationError("Archive has an invalid asset path");
+        throw new BackupValidationError("archive-asset-path");
       }
       paths.add(record.path);
     }
@@ -125,14 +125,14 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
           typeof record.byteLength !== "number" || !Number.isSafeInteger(record.byteLength) ||
           record.byteLength < 1 || record.byteLength > MAX_LOCAL_VIDEO_BYTES ||
           typeof record.createdAt !== "number" || !Number.isFinite(record.createdAt)) {
-        throw new BackupValidationError("Archive has invalid video metadata");
+        throw new BackupValidationError("archive-video-metadata");
       }
       paths.add(record.path);
     }
     const thumbnailAssetIds = new Set([...assets.map((asset) => asset.id), ...videos.map((video) => video.id)]);
     const mediaIds = new Set([...thumbnailAssetIds, ...documents.map((document) => document.id)]);
     if (mediaIds.size !== assets.length + videos.length + documents.length) {
-      throw new BackupValidationError("Archive has duplicate media ids");
+      throw new BackupValidationError("archive-duplicate-media");
     }
     for (const record of thumbnailRecords) {
       if (!record || typeof record.assetId !== "string" || !thumbnailAssetIds.has(record.assetId) ||
@@ -141,12 +141,12 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
           !["image/webp", "image/png", "image/jpeg"].includes(record.mimeType as string) ||
           typeof record.byteLength !== "number" || !Number.isSafeInteger(record.byteLength) ||
           record.byteLength < 1 || record.byteLength > 2 * 1024 * 1024) {
-        throw new BackupValidationError("Archive has invalid thumbnail metadata");
+        throw new BackupValidationError("archive-thumbnail-metadata");
       }
       paths.add(record.path);
     }
     if (entries.length !== paths.size + 1 || [...paths].some((path) => !byName.has(path))) {
-      throw new BackupValidationError("Archive files do not match its manifest");
+      throw new BackupValidationError("archive-files-mismatch");
     }
     const videoItems = (candidate.items as Record<string, unknown>[]).filter((item) => item?.type === "video");
     const ids = new Set(videos.map((video) => video.id));
@@ -166,12 +166,12 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
           item.collectionIds.some((id: unknown) => typeof id !== "string") ||
           typeof item.createdAt !== "number" || !Number.isFinite(item.createdAt) ||
           typeof item.updatedAt !== "number" || !Number.isFinite(item.updatedAt)) {
-        throw new BackupValidationError("Archive has an invalid video item");
+        throw new BackupValidationError("archive-video-item");
       }
       seen.add(item.id);
       referencedVideoIds.add(item.assetId);
     }
-    if (seen.size !== videos.length) throw new BackupValidationError("Archive has an unreferenced video");
+    if (seen.size !== videos.length) throw new BackupValidationError("archive-unreferenced-video");
     const backup = parseKeepallBackup({
       ...candidate, version: KEEPALL_BACKUP_VERSION,
       items: (candidate.items as Record<string, unknown>[]).filter((item) => item?.type !== "video"),
@@ -181,43 +181,43 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
     }, new Set(documents.map((record) => record.id)));
     const documentRefs = new Set(backup.items.filter((item) => item.type === "document").map((item) => item.assetId));
     if (candidate.version !== ARCHIVE_VERSION && backup.items.some(item => item.type === "document" && item.format === "pdf")) {
-      throw new BackupValidationError("This archive version does not support PDFs.");
+      throw new BackupValidationError("archive-pdf-unsupported");
     }
-    if (documentRefs.size !== documents.length) throw new BackupValidationError("Archive has an unreferenced document original.");
+    if (documentRefs.size !== documents.length) throw new BackupValidationError("archive-unreferenced-document");
     const validTagIds = new Set(backup.tags.map((tag) => tag.id));
     const validCollectionIds = new Set(backup.collections.map((collection) => collection.id));
     if (videoItems.some((item) =>
       (item.tagIds as unknown[]).some((id) => !validTagIds.has(id as string)) ||
       (item.collectionIds as unknown[]).some((id) => !validCollectionIds.has(id as string)) ||
       backup.items.some((existing) => existing.id === item.id))) {
-      throw new BackupValidationError("Archive video references missing organization or duplicate item id");
+      throw new BackupValidationError("archive-video-references");
     }
     backup.items.push(...videoItems.map((item) => ({ ...item, noteContent: item.noteContent ?? "" })) as VideoItem[]);
     const binaryAssets = new Map<string, Uint8Array>();
     for (const record of assets) {
       const entry = byName.get(record.path as string);
-      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError(`Archive asset is missing or damaged: ${record.id}`);
+      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError("archive-asset-missing", { id: record.id as string });
       const bytes = await entry.getData(new Uint8ArrayWriter(), { signal });
       if (bytes.byteLength !== record.byteLength ||
           (record.contentHash && await hashAssetBytes(bytes) !== record.contentHash)) {
-        throw new BackupValidationError(`Archive asset is damaged: ${record.id}`);
+        throw new BackupValidationError("archive-asset-damaged", { id: record.id as string });
       }
       binaryAssets.set(record.id as string, bytes);
     }
     const documentAssets = await readArchiveDocuments(documents, async (path, size) => {
       const entry = byName.get(path);
-      if (!entry || entry.directory || entry.uncompressedSize !== size) throw new BackupValidationError("Document original is missing or damaged.");
+      if (!entry || entry.directory || entry.uncompressedSize !== size) throw new BackupValidationError("document-original-missing");
       return entry.getData(new Uint8ArrayWriter(), { signal });
     }, backup.items.filter((item): item is DocumentItem => item.type === "document"));
     const videoAssets: VideoAsset[] = [];
     for (const record of videos) {
       const entry = byName.get(record.path as string);
-      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError(`Archive video is missing or damaged: ${record.id}`);
+      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError("archive-video-missing", { id: record.id as string });
       const blob = typeof Blob.prototype.stream === "function"
         ? await entry.getData(new BlobWriter(record.mimeType as string), { signal })
         : new Blob([new Uint8Array(await entry.getData(new Uint8ArrayWriter(), { signal }))], { type: record.mimeType as string });
       if (blob.size !== record.byteLength) {
-        throw new BackupValidationError(`Archive video is damaged: ${record.id}`);
+        throw new BackupValidationError("archive-video-damaged", { id: record.id as string });
       }
       videoAssets.push({
         id: record.id as string, mimeType: record.mimeType as string,
@@ -228,16 +228,16 @@ async function readArchive(file: Blob, signal?: AbortSignal): Promise<{
     const thumbnails: Thumbnail[] = [];
     for (const record of thumbnailRecords) {
       const entry = byName.get(record.path as string);
-      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError("Archive thumbnail is missing or damaged");
+      if (!entry || entry.directory || entry.uncompressedSize !== record.byteLength) throw new BackupValidationError("archive-thumbnail-missing");
       const bytes = await entry.getData(new Uint8ArrayWriter(), { signal });
-      if (bytes.byteLength !== record.byteLength) throw new BackupValidationError("Archive thumbnail is damaged");
+      if (bytes.byteLength !== record.byteLength) throw new BackupValidationError("archive-thumbnail-damaged");
       thumbnails.push({ assetId: record.assetId as string, blob: new Blob([new Uint8Array(bytes)], { type: record.mimeType as string }) });
     }
     return { backup, binaryAssets, videoAssets, thumbnails, documentAssets, automaticBackup: parseAutomaticBackupIdentity(candidate.automaticBackup) };
   } catch (error) {
     if (signal?.aborted) throw signal.reason;
     if (error instanceof BackupValidationError) throw error;
-    throw new BackupValidationError("Could not read backup archive");
+    throw new BackupValidationError("archive-unreadable");
   } finally {
     await reader.close();
   }
@@ -256,14 +256,14 @@ export async function readAutomaticBackupMetadata(file: Blob) {
     const manifests = entries.filter((entry) => entry.filename === "manifest.json");
     const manifest = manifests[0];
     if (manifests.length !== 1 || !manifest || manifest.directory || manifest.uncompressedSize > 50 * 1024 * 1024) {
-      throw new BackupValidationError("Automatic backup manifest is missing or damaged");
+      throw new BackupValidationError("automatic-manifest");
     }
     const raw: unknown = JSON.parse(await manifest.getData(new TextWriter()));
     if (!raw || typeof raw !== "object" || !("format" in raw) || raw.format !== "keepall" ||
         !("version" in raw) || ![8, 9, ARCHIVE_VERSION].includes(raw.version as number) ||
         !("exportedAt" in raw) || typeof raw.exportedAt !== "number" || !Number.isFinite(raw.exportedAt) ||
         !("automaticBackup" in raw)) {
-      throw new BackupValidationError("Automatic backup metadata is invalid");
+      throw new BackupValidationError("automatic-metadata");
     }
     return { exportedAt: raw.exportedAt, automaticBackup: parseAutomaticBackupIdentity(raw.automaticBackup) };
   } finally {
@@ -305,7 +305,7 @@ export async function prepareBackupFile(file: File, signal?: AbortSignal): Promi
   } else {
     let raw: unknown;
     try { raw = JSON.parse(await abortable(file.text(), signal)) as unknown; }
-    catch { if (signal?.aborted) throw signal.reason; throw new BackupValidationError("Backup file is not valid JSON or ZIP"); }
+    catch { if (signal?.aborted) throw signal.reason; throw new BackupValidationError("not-json-or-zip"); }
     const backup = parseKeepallBackup(raw);
     const binaryAssets = new Map<string, Uint8Array>();
     for (const record of backup.assets) {
@@ -314,11 +314,11 @@ export async function prepareBackupFile(file: File, signal?: AbortSignal): Promi
       try {
         bytes = base64ToBytes(record.dataBase64);
       } catch {
-        throw new BackupValidationError(`Backup asset is invalid: ${record.id}`);
+        throw new BackupValidationError("backup-asset-invalid", { id: record.id });
       }
       if (bytes.byteLength !== record.byteLength || bytes.byteLength > MAX_LOCAL_IMAGE_BYTES ||
           (record.contentHash && await hashAssetBytes(bytes) !== record.contentHash)) {
-        throw new BackupValidationError(`Backup asset is damaged: ${record.id}`);
+        throw new BackupValidationError("backup-asset-damaged", { id: record.id });
       }
       binaryAssets.set(record.id, bytes);
     }
