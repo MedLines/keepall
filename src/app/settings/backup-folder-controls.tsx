@@ -174,7 +174,7 @@ function FolderBackupContent({ view, disabled, actions, status }: {
   const enabled = settings?.enabled ?? false;
   const needsAccess = enabled && view.permission !== "granted";
   const t = useTranslations("BackupFolder");
-  const failureText = useTranslations("BackupFolderFailure");
+  const notice = useTranslations("BackupFolderNotice");
   return <>
     <p className="mt-3 text-xs leading-5 text-text-secondary">
       {t.rich("intro", { name: (chunks) => <span className="font-medium">{chunks}</span> })}
@@ -189,7 +189,7 @@ function FolderBackupContent({ view, disabled, actions, status }: {
     </ul>
     <p className="mt-3 text-xs leading-5 text-text-secondary">{t("runsWhileOpen")}</p>
     {settings && !enabled ? <p className="mt-2 text-xs leading-5 text-text-secondary">{t("offNote")}</p> : null}
-    {settings?.cleanupWarning && enabled ? <p className="mt-2 text-sm text-text-secondary">{failureText("cleanupWarning")}</p> : null}
+    {settings?.cleanupWarning && enabled ? <p className="mt-2 text-sm text-text-secondary">{notice("cleanupWarning")}</p> : null}
   </>;
 }
 

@@ -7,6 +7,9 @@ export type StorageQuotaWarning =
   | { kind: "nearly-full"; percent: number }
   | { kind: "large" };
 
+/** Without a storage estimate, imports of at least this many megabytes get a warning. */
+const LARGE_WITHOUT_ESTIMATE_MB = 50;
+
 /**
  * Warn when a folder import would push browser storage near its limit.
  * Returns null when no warning is needed; format the warning with storageQuotaWarningText.
@@ -18,7 +21,7 @@ export async function storageQuotaWarningForImport(
     return null;
   }
   if (typeof navigator === "undefined" || !navigator.storage?.estimate) {
-    if (additionalBytes >= 50 * 1024 * 1024) {
+    if (additionalBytes >= LARGE_WITHOUT_ESTIMATE_MB * 1024 * 1024) {
       return { kind: "large-without-estimate" };
     }
     return null;
@@ -47,7 +50,11 @@ export async function storageQuotaWarningForImport(
 }
 
 export function storageQuotaWarningText(t: Translations<"StorageQuotaWarning">, warning: StorageQuotaWarning): string {
-  return warning.kind === "nearly-full" ? t("nearly-full", { percent: warning.percent }) : t(warning.kind);
+  switch (warning.kind) {
+    case "nearly-full": return t("nearly-full", { percent: warning.percent });
+    case "large-without-estimate": return t("large-without-estimate", { size: LARGE_WITHOUT_ESTIMATE_MB });
+    case "large": return t("large");
+  }
 }
 
 export function sumImportableFolderBytes(files: File[]): number {

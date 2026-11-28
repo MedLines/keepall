@@ -1,7 +1,8 @@
 import type { BackupValidationError } from "@/domain/backup";
 import { ImageAnalysisValidationError } from "@/domain/image-analysis";
-import { shortcutLabel, ShortcutValidationError } from "@/domain/keyboard-shortcuts";
+import { ShortcutValidationError } from "@/domain/keyboard-shortcuts";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { shortcutValidationMessage } from "./settings/shortcut-validation-message";
 
 /** The message for why a backup was rejected, from its code and values. */
 export function backupValidationReason(
@@ -11,9 +12,7 @@ export function backupValidationReason(
 ): string {
   const cause = error.cause;
   if (error.code === "invalid-shortcuts" && cause instanceof ShortcutValidationError) {
-    return cause.code === "already-assigned"
-      ? shortcuts("errors.already-assigned", { shortcut: shortcutLabel(cause.shortcut ?? "") })
-      : shortcuts(`errors.${cause.code}`);
+    return shortcutValidationMessage(shortcuts, cause);
   }
   if (error.code === "image-analysis" && cause instanceof ImageAnalysisValidationError) {
     return t(`imageAnalysis.${cause.code}`);

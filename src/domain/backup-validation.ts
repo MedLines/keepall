@@ -3,8 +3,8 @@ type Id = { id: string };
 type IndexId = Index & Id;
 type IdList = Index & { field: "tagIds" | "collectionIds" | "pinnedItemIds" };
 
-/** The values each rejection carries. The UI passes them to the message for its code. */
-export type BackupValidationValues = {
+/** The values a caller passes for each rejection. */
+type CallerValues = {
   "not-object": object;
   "wrong-format": object;
   "unsupported-version": { latest: number };
@@ -99,6 +99,31 @@ export type BackupValidationValues = {
   "backup-asset-damaged": Id;
 };
 
+/** Backup file field names and literals a message names. They are fixed per code, so callers don't pass them. */
+const FIXED_VALUES = {
+  "wrong-format": { format: "keepall" },
+  "exported-at": { field: "exportedAt" },
+  "pinned-array": { field: "pinnedCollectionIds" },
+  "tag-created-at": { field: "createdAt" },
+  "collection-created-at": { field: "createdAt" },
+  "asset-mime-type": { field: "mimeType" },
+  "asset-byte-length": { field: "byteLength" },
+  "asset-data": { field: "dataBase64" },
+  "asset-created-at": { field: "createdAt" },
+  "item-timestamps": { field: "createdAt", otherField: "updatedAt" },
+  "item-collection-added-at": { field: "collectionAddedAt" },
+  "item-deleted-at": { field: "deletedAt" },
+  "image-assets": { field: "assetIds" },
+  "image-source-url": { field: "sourceUrl" },
+} as const satisfies { [C in keyof CallerValues]?: Record<string, string> };
+
+type FixedValues = typeof FIXED_VALUES;
+
+/** The values each rejection carries. The UI passes them to the message for its code. */
+export type BackupValidationValues = {
+  [C in keyof CallerValues]: CallerValues[C] & (C extends keyof FixedValues ? FixedValues[C] : unknown);
+};
+
 export type BackupValidationCode = keyof BackupValidationValues;
 
 const causeMessage = (cause: unknown, fallback: string) => cause instanceof Error ? cause.message : fallback;
@@ -106,15 +131,15 @@ const causeMessage = (cause: unknown, fallback: string) => cause instanceof Erro
 /** English for logs and agents. People read the catalogue message for the code instead. */
 const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C], cause: unknown) => string } = {
   "not-object": () => "Backup must be a JSON object",
-  "wrong-format": () => 'Backup format must be "keepall"',
+  "wrong-format": ({ format }) => `Backup format must be "${format}"`,
   "unsupported-version": ({ latest }) => `Unsupported backup version (supported: 1-${latest})`,
-  "exported-at": () => "Backup exportedAt must be a number",
+  "exported-at": ({ field }) => `Backup ${field} must be a number`,
   "items-array": () => "Backup items must be an array",
   "tags-array": () => "Backup tags must be an array",
   "collections-array": () => "Backup collections must be an array",
   "assets-array": () => "Backup assets must be an array when present",
   "preferences-object": () => "Backup preferences must be an object",
-  "pinned-array": () => "Backup preferences need pinnedCollectionIds as an array",
+  "pinned-array": ({ field }) => `Backup preferences need ${field} as an array`,
   "pinned-invalid": ({ index }) => `Backup preferences have an invalid pinned collection at ${index}`,
   "pinned-missing": ({ id }) => `Backup preferences reference missing collection id: ${id}`,
   "pinned-duplicate": () => "Backup preferences contain duplicate pinned collection ids",
@@ -123,28 +148,28 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "tag-object": ({ index }) => `Tag at index ${index} must be an object`,
   "tag-id": ({ index }) => `Tag at index ${index} needs a non-empty id`,
   "tag-name": ({ index }) => `Tag at index ${index} needs a non-empty name`,
-  "tag-created-at": ({ index }) => `Tag at index ${index} needs a numeric createdAt`,
+  "tag-created-at": ({ index, field }) => `Tag at index ${index} needs a numeric ${field}`,
   "collection-object": ({ index }) => `Collection at index ${index} must be an object`,
   "collection-id": ({ index }) => `Collection at index ${index} needs a non-empty id`,
   "collection-name": ({ index }) => `Collection at index ${index} needs a non-empty name`,
-  "collection-created-at": ({ index }) => `Collection at index ${index} needs a numeric createdAt`,
+  "collection-created-at": ({ index, field }) => `Collection at index ${index} needs a numeric ${field}`,
   "id-list-array": ({ index, field }) => `Item at index ${index} needs ${field} as an array`,
   "id-list-entry": ({ index, field, entryIndex }) => `Item at index ${index} has an invalid ${field} entry at ${entryIndex}`,
   "asset-object": ({ index }) => `Asset at index ${index} must be an object`,
   "asset-id": ({ index }) => `Asset at index ${index} needs a non-empty id`,
-  "asset-mime-type": ({ index }) => `Asset at index ${index} needs a non-empty mimeType`,
-  "asset-byte-length": ({ index }) => `Asset at index ${index} needs a non-negative byteLength`,
-  "asset-data": ({ index }) => `Asset at index ${index} needs dataBase64`,
-  "asset-created-at": ({ index }) => `Asset at index ${index} needs a numeric createdAt`,
+  "asset-mime-type": ({ index, field }) => `Asset at index ${index} needs a non-empty ${field}`,
+  "asset-byte-length": ({ index, field }) => `Asset at index ${index} needs a non-negative ${field}`,
+  "asset-data": ({ index, field }) => `Asset at index ${index} needs ${field}`,
+  "asset-created-at": ({ index, field }) => `Asset at index ${index} needs a numeric ${field}`,
   "item-object": ({ index }) => `Item at index ${index} must be an object`,
   "item-id": ({ index }) => `Item at index ${index} needs a non-empty id`,
-  "item-timestamps": ({ index }) => `Item at index ${index} needs numeric createdAt and updatedAt`,
-  "item-collection-added-at": ({ index }) => `Item at index ${index} needs a numeric collectionAddedAt`,
+  "item-timestamps": ({ index, field, otherField }) => `Item at index ${index} needs numeric ${field} and ${otherField}`,
+  "item-collection-added-at": ({ index, field }) => `Item at index ${index} needs a numeric ${field}`,
   "item-title": ({ index }) => `Item at index ${index} needs a string title`,
   "item-missing-tag": ({ index, id }) => `Item at index ${index} references missing tag id: ${id}`,
   "item-missing-collection": ({ index, id }) => `Item at index ${index} references missing collection id: ${id}`,
   "item-type": ({ index }) => `Item at index ${index} has an unsupported type`,
-  "item-deleted-at": () => "Item has an invalid deletedAt timestamp",
+  "item-deleted-at": ({ field }) => `Item has an invalid ${field} timestamp`,
   "note-content": ({ index }) => `Note at index ${index} needs non-empty content`,
   "note-format": ({ index }) => `Note at index ${index} has an unknown format`,
   "note-missing-image": ({ index, id }) => `Note at index ${index} references missing image: ${id}`,
@@ -154,8 +179,8 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "link-article": ({ index }) => `Link at index ${index} has an invalid saved article`,
   "link-article-image": ({ index }) => `Link at index ${index} has a missing article image`,
   "image-caption-format": ({ index }) => `Image at index ${index} has an unknown caption format`,
-  "image-assets": ({ index }) => `Image at index ${index} needs known assetIds`,
-  "image-source-url": ({ index }) => `Image at index ${index} sourceUrl must be http or https`,
+  "image-assets": ({ index, field }) => `Image at index ${index} needs known ${field}`,
+  "image-source-url": ({ index, field }) => `Image at index ${index} ${field} must be http or https`,
   "image-analysis": (_, cause) => causeMessage(cause, "Invalid image analysis"),
   "document-metadata": () => "Document metadata or original is invalid. Use a ZIP backup containing the original file.",
   "document-file": (_, cause) => causeMessage(cause, "Invalid document"),
@@ -197,9 +222,9 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
 
 export const BACKUP_VALIDATION_CODES = Object.keys(ENGLISH) as BackupValidationCode[];
 
-type ValuesArgument<C extends BackupValidationCode> = object extends BackupValidationValues[C]
-  ? [values?: BackupValidationValues[C], options?: { cause?: unknown }]
-  : [values: BackupValidationValues[C], options?: { cause?: unknown }];
+type ValuesArgument<C extends BackupValidationCode> = object extends CallerValues[C]
+  ? [values?: CallerValues[C], options?: { cause?: unknown }]
+  : [values: CallerValues[C], options?: { cause?: unknown }];
 
 /**
  * Why a backup file was rejected. The UI maps `code` and `values` to a message; the English
@@ -209,7 +234,8 @@ export class BackupValidationError<C extends BackupValidationCode = BackupValida
   readonly values: BackupValidationValues[C];
 
   constructor(readonly code: C, ...[values, options]: ValuesArgument<C>) {
-    const resolved = (values ?? {}) as BackupValidationValues[C];
+    const fixed = (FIXED_VALUES as Partial<Record<BackupValidationCode, object>>)[code];
+    const resolved = { ...values, ...fixed } as BackupValidationValues[C];
     super(ENGLISH[code](resolved, options?.cause), options);
     this.values = resolved;
     this.name = "BackupValidationError";

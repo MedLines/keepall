@@ -11,7 +11,7 @@ import { backupFailureMessage, backupFailureReason } from "@/persistence/backup-
 import { backupValidationReason } from "./backup-validation-reason";
 import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 
-const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "BackupFolderFailure" | "StorageQuotaWarning">(namespace: N) =>
+const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "BackupFolderFailure" | "BackupFolderNotice" | "StorageQuotaWarning">(namespace: N) =>
   createTranslator({ locale: "en", messages: en, namespace });
 const t = translator("BackupValidation");
 const shortcuts = translator("KeyboardShortcuts");
@@ -85,7 +85,7 @@ describe("backup validation reasons", () => {
 
 describe("folder backup failures", () => {
   const failure = translator("BackupFolderFailure");
-  const reasons = Object.keys(en.BackupFolderFailure).filter((key) => key !== "unknown" && key !== "cleanupWarning") as BackupFolderFailureReason[];
+  const reasons = Object.keys(en.BackupFolderFailure).filter((key) => key !== "unknown") as BackupFolderFailureReason[];
 
   it.each(reasons)("%s reads as its English message", (key) => {
     const error = new BackupFolderError(key);
@@ -97,6 +97,10 @@ describe("folder backup failures", () => {
   it("maps anything else to the generic failure", () => {
     expect(backupFailureReason(new Error("Disk full"))).toBe("unknown");
     expect(failure("unknown")).toBe(backupFailureMessage(new Error("Disk full")));
+  });
+
+  it("words the cleanup notice as the saved settings do", () => {
+    expect(translator("BackupFolderNotice")("cleanupWarning")).toBe("Backup saved, but older backups couldn't be removed. Try Back up now again later.");
   });
 
   it("groups reasons under the codes callers check", () => {
