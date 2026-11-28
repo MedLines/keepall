@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SitePath } from "../website-routes";
 
-/** The extension privacy policy's English sections. A translation copies this to policy.fr.tsx and maps it in ./content.ts. */
+/** The extension privacy policy's English sections. ./policy.fr.tsx mirrors them; ./content.ts maps each language. */
 export function ExtensionPrivacyPolicy({ path }: { path: SitePath }) {
   return (
     <>

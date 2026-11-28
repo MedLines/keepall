@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SitePath } from "../website-routes";
 
-/** The privacy policy's English text. A translation copies this to policy.fr.tsx and maps it in ./content.ts. */
+/** The privacy policy's English text. ./policy.fr.tsx mirrors it section for section; ./content.ts maps each language. */
 export function PrivacyPolicy({ path }: { path: SitePath }) {
   return (
     <>
