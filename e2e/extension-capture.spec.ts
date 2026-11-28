@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
+import { chromeI18n, chromeI18nScript } from "../src/app/extension-test-i18n";
 
 const port = process.env.KEEPALL_E2E_PORT ?? "3100";
 const origin = `http://localhost:${port}`;
@@ -38,6 +39,7 @@ test("extension registers distinct page-save and toolbar-library menu actions", 
   let clears = 0;
   runInNewContext(await readFile(path.resolve("extension/worker.js"), "utf8"), {
     chrome: {
+      i18n: chromeI18n(),
       storage: { local: { setAccessLevel: () => Promise.resolve() }, onChanged: event("storage") },
       alarms: { create: () => Promise.resolve(), onAlarm: event("alarm") },
       runtime: { onInstalled: event("install"), onStartup: event("startup"), onMessageExternal: event("external"), onMessage: event("message") },
@@ -70,7 +72,9 @@ test("extension registers distinct page-save and toolbar-library menu actions", 
     title: "Save page with screenshot",
     contexts: ["page"],
     documentUrlPatterns: ["http://*/*", "https://*/*"],
-  }, { id: "open-keepall-library", title: "Open Keepall library", contexts: ["action"] }]);
+  }, { id: "open-keepall-library", title: "Open Keepall library", contexts: ["action"] },
+  // Shown, with a count, only while agent changes wait for review.
+  { id: "review-agent-changes", title: "Review agent changes", contexts: ["action"], visible: false }]);
 });
 
 test("toolbar library menu uses the configured origin without repurposing other tabs", async () => {
@@ -81,6 +85,7 @@ test("toolbar library menu uses the configured origin without repurposing other 
   let tabs: Array<{ id: number; windowId: number; url?: string }> = [];
   const calls: Array<[string, unknown, unknown?]> = [];
   const scope = { URL, setTimeout, clearTimeout, chrome: {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: async () => {}, get: async () => ({ origin: configuredOrigin }) }, onChanged: event("storage") },
     alarms: { create: async () => {}, onAlarm: event("alarm") },
     runtime: { onInstalled: event("install"), onStartup: event("startup"), onMessageExternal: event("external"), onMessage: event("message") },
@@ -1436,6 +1441,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
       lastSave: () => lastSave,
     };
   }, origin);
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "page-ui.js"]) {
     await page.addScriptTag({ content: await readFile(path.resolve("extension", file), "utf8") });
   }
@@ -1523,7 +1529,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
     collectionName: "New collection", tagNames: ["New tag"],
   });
   await bridge.evaluate((value, message) => value.send(message), {
-    type: "editor-feedback", editorId, success: false, message: "This link changed in Keepall.",
+    type: "editor-feedback", editorId, success: false, message: "This link changed in Keepall.", reason: "link-changed",
   });
   await close();
   await open();
@@ -1566,6 +1572,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
 
 test("extension picker browses the full list and accepts new names", async ({ page }) => {
   await page.setContent("<div id='picker-host'></div>");
+  await page.addScriptTag({ content: `globalThis.chrome = {}; ${chromeI18nScript()}` });
   await page.addScriptTag({ path: "extension/org-picker.js" });
   const picker = await page.evaluateHandle(() => {
     const host = document.querySelector("#picker-host") as HTMLElement;

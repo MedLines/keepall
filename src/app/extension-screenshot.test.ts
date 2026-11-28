@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n, extensionCatalogue } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 const offscreenSource = readFileSync("extension/offscreen.js", "utf8");
 afterEach(() => { vi.useRealTimers(); });
+// The worker sends the offscreen document the text it may show (offscreen documents have no chrome.i18n).
+const interfaceText = Object.fromEntries(Object.entries(extensionCatalogue()).filter(([key]) => key.startsWith("offscreen")).map(([key, { message }]) => [key, message]));
 
 const ORIGIN = "https://www.keepall.app";
 const PAGE = "https://studio.example/work";
@@ -19,6 +22,7 @@ function worker() {
   const session: Record<string, unknown> = {};
   const calls: string[] = [];
   const chrome = {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
       get: vi.fn(async (key: string) => ({ [key]: session[key] })),
       set: vi.fn(async (values: object) => Object.assign(session, values)),
@@ -61,7 +65,7 @@ test("captures with Keepall's page UI hidden and sends the image to the saved li
   expect(calls).toEqual(["screenshot-hide", "capture", "screenshot-show"]);
   expect(chrome.tabs.captureVisibleTab).toHaveBeenCalledWith(4, { format: "png" });
   expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
-    target: "offscreen", type: "capture-screenshot", origin: ORIGIN,
+    target: "offscreen", type: "capture-screenshot", origin: ORIGIN, interfaceText,
     payload: expect.objectContaining({ itemId: "item", url: PAGE, mimeType: "image/webp", width: 1600, height: 1000, data: btoa("\u0001\u0002\u0003") }),
   }));
 });
@@ -109,7 +113,7 @@ function offscreen() {
   const frame = { contentWindow: { postMessage }, remove: vi.fn(), src: "", hidden: false };
   const chrome = { runtime: { id: "test", onMessage: { addListener: (fn: typeof listener) => { listener = fn; } } } };
   runInNewContext(offscreenSource, { chrome, window: { addEventListener: (_type: string, fn: typeof message) => { message = fn; } }, document: { createElement: () => frame, body: { append: vi.fn() } }, crypto, atob, Uint8Array, setTimeout, clearTimeout });
-  const send = (type: string, payload: object) => new Promise<Record<string, unknown>>(resolve => listener({ target: "offscreen", type, origin: ORIGIN, payload }, { id: "test" }, result => resolve(result as Record<string, unknown>)));
+  const send = (type: string, payload: object) => new Promise<Record<string, unknown>>(resolve => listener({ target: "offscreen", type, origin: ORIGIN, interfaceText, payload }, { id: "test" }, result => resolve(result as Record<string, unknown>)));
   const incoming = (data: object) => message({ source: frame.contentWindow, origin: ORIGIN, data: { channel: "keepall-extension", ...data } });
   return { send, incoming, postMessage };
 }

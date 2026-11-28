@@ -1,17 +1,21 @@
 if (!globalThis.__keepallCreateToastCollections) {
+  // Interface text helpers (extension/README.md, "Interface text").
+  const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+  // Messages go into the panel's markup, so a translation's own characters must stay text.
+  const escapeHtml = (text) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
   globalThis.__keepallCreateToastCollections = function ({ request, onClose, onMoved, onTagged, host, document: panelDocument = document }) {
     const panel = panelDocument.createElement("section");
     panel.className = "toast-collections";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Organize item");
-    panel.innerHTML = `<div class="toast-collections-header"><span>Organize</span><button type="button" class="toast-close" aria-label="Close organizer">×</button></div>
-      <div class="toast-collections-controls"><div class="toast-organize-types" role="group" aria-label="Organization type">
-        <button type="button" data-kind="collection" aria-pressed="true">Collection</button>
-        <button type="button" data-kind="tag" aria-pressed="false">Tags</button>
+    panel.setAttribute("aria-label", msg("toastOrganizeLabel"));
+    panel.innerHTML = `<div class="toast-collections-header"><span>${escapeHtml(msg("toastOrganizeHeading"))}</span><button type="button" class="toast-close" aria-label="${escapeHtml(msg("toastCloseOrganizer"))}">×</button></div>
+      <div class="toast-collections-controls"><div class="toast-organize-types" role="group" aria-label="${escapeHtml(msg("toastOrganizationType"))}">
+        <button type="button" data-kind="collection" aria-pressed="true">${escapeHtml(msg("toastCollectionKind"))}</button>
+        <button type="button" data-kind="tag" aria-pressed="false">${escapeHtml(msg("toastTagKind"))}</button>
       </div>
-      <div class="toast-collections-search-wrap"><input class="toast-collections-search" type="search" placeholder="Find or create a collection…" aria-label="Find a collection" autocomplete="off" maxlength="120" disabled><button type="button" class="toast-search-clear" aria-label="Clear search" hidden disabled><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div></div>
-      <div class="toast-collections-list" role="group" aria-label="Collections"></div>
-      <div class="toast-collections-footer"><p class="toast-collections-status" role="status">Loading collections and tags…</p><button type="button" class="toast-collections-retry" hidden>Retry</button></div>`;
+      <div class="toast-collections-search-wrap"><input class="toast-collections-search" type="search" placeholder="${escapeHtml(msg("toastFindOrCreateCollection"))}" aria-label="${escapeHtml(msg("toastFindCollection"))}" autocomplete="off" maxlength="120" disabled><button type="button" class="toast-search-clear" aria-label="${escapeHtml(msg("toastClearSearch"))}" hidden disabled><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div></div>
+      <div class="toast-collections-list" role="group" aria-label="${escapeHtml(msg("toastCollectionsList"))}"></div>
+      <div class="toast-collections-footer"><p class="toast-collections-status" role="status">${escapeHtml(msg("toastLoading"))}</p><button type="button" class="toast-collections-retry" hidden>${escapeHtml(msg("toastRetry"))}</button></div>`;
     const search = panel.querySelector("input");
     const clear = panel.querySelector(".toast-search-clear");
     const status = panel.querySelector("p");
@@ -34,9 +38,9 @@ if (!globalThis.__keepallCreateToastCollections) {
         queries[kind] = search.value;
         kind = control.dataset.kind;
         search.value = queries[kind];
-        search.setAttribute("aria-label", kind === "tag" ? "Find a tag" : "Find a collection");
-        search.placeholder = kind === "tag" ? "Find or create a tag…" : "Find or create a collection…";
-        list.setAttribute("aria-label", kind === "tag" ? "Tags" : "Collections");
+        search.setAttribute("aria-label", msg(kind === "tag" ? "toastFindTag" : "toastFindCollection"));
+        search.placeholder = msg(kind === "tag" ? "toastFindOrCreateTag" : "toastFindOrCreateCollection");
+        list.setAttribute("aria-label", msg(kind === "tag" ? "toastTagsList" : "toastCollectionsList"));
         for (const tab of switches) tab.setAttribute("aria-pressed", String(tab === control));
         render();
         if (options) search.focus();
@@ -116,7 +120,7 @@ if (!globalThis.__keepallCreateToastCollections) {
       const name = normalize(search.value);
       const query = name.toLowerCase();
       const isTag = kind === "tag";
-      const entries = isTag ? options.tags : [{ id: null, name: "Unsorted" }, ...options.collections];
+      const entries = isTag ? options.tags : [{ id: null, name: msg("toastUnsorted") }, ...options.collections];
       const selected = (id) => isTag ? options.tagIds.includes(id) : id === (options.collectionIds[0] ?? null);
       const choices = entries.filter((entry) => normalize(entry.name).toLowerCase().includes(query))
         .sort((left, right) => Number(selected(right.id)) - Number(selected(left.id)));
@@ -136,16 +140,16 @@ if (!globalThis.__keepallCreateToastCollections) {
       const append = (entry) => list.append(choice(entry.name, selected(entry.id), () => save(entry, false), entry.id));
       chosen.forEach(append);
       if (recent.length) {
-        group("Recent");
+        group(msg("toastRecent"));
         recent.forEach(append);
-        if (rest.length) group(isTag ? "All tags" : "All collections");
+        if (rest.length) group(msg(isTag ? "toastAllTags" : "toastAllCollections"));
       }
       rest.forEach(append);
       if (name && choices.length === 0) {
-        list.append(choice(`Create “${name}”`, undefined, () => save({ name }, true)));
+        list.append(choice(msg("toastCreate", name), undefined, () => save({ name }, true)));
       }
       status.setAttribute("role", "status");
-      status.textContent = choices.length || name ? "" : isTag ? "Type a name to create your first tag." : "No collections found";
+      status.textContent = choices.length || name ? "" : msg(isTag ? "toastFirstTag" : "toastNoCollections");
     }
 
     function setDisabled(value) {
@@ -160,7 +164,7 @@ if (!globalThis.__keepallCreateToastCollections) {
       saving = true;
       setDisabled(true);
       status.setAttribute("role", "status");
-      status.textContent = creating ? "Creating…" : kind === "tag" ? "Updating tags…" : "Moving…";
+      status.textContent = msg(creating ? "toastCreating" : kind === "tag" ? "toastUpdatingTags" : "toastMoving");
       let focusId;
       const typed = Boolean(normalize(search.value));
       try {
@@ -196,7 +200,7 @@ if (!globalThis.__keepallCreateToastCollections) {
       } catch (error) {
         if (disposed) return;
         status.setAttribute("role", "alert");
-        status.textContent = error.message || "Could not organize this item. Try again.";
+        status.textContent = error.message || msg("toastOrganizeFailed");
       } finally {
         saving = false;
         if (!disposed) {
@@ -221,7 +225,7 @@ if (!globalThis.__keepallCreateToastCollections) {
       retry.hidden = true;
       retry.disabled = true;
       status.setAttribute("role", "status");
-      status.textContent = "Loading collections and tags…";
+      status.textContent = msg("toastLoading");
       try {
         const result = await request("collections");
         if (disposed) return;
@@ -234,7 +238,7 @@ if (!globalThis.__keepallCreateToastCollections) {
       } catch (error) {
         if (disposed) return;
         status.setAttribute("role", "alert");
-        status.textContent = stale ? "Saved. Could not refresh choices. Retry to continue organizing." : error.message || "Could not load collections and tags. Try again.";
+        status.textContent = stale ? msg("toastRefreshFailed") : error.message || msg("toastLoadFailed");
         if (!stale) for (const control of switches) control.disabled = false;
         retry.hidden = false;
         retry.disabled = false;

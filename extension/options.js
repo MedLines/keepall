@@ -1,3 +1,27 @@
+// Interface text lives in _locales/<lang>/messages.json; see "Interface text" in README.md.
+const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+
+// options.html keeps its English in the markup; these attributes name the message that replaces it.
+function richText(text) {
+  // Messages may wrap words in <strong> or <code>; nothing else becomes markup.
+  const parts = text.split(/<(strong|code)>(.*?)<\/\1>/);
+  return parts.flatMap((part, index) => {
+    if (index % 3 === 0) return part ? [part] : [];
+    if (index % 3 === 2) return [];
+    const element = document.createElement(part);
+    element.textContent = parts[index + 1];
+    return [element];
+  });
+}
+document.documentElement.lang = msg("languageTag");
+for (const element of document.querySelectorAll("[data-i18n]")) element.textContent = msg(element.dataset.i18n);
+for (const element of document.querySelectorAll("[data-i18n-html]")) element.replaceChildren(...richText(msg(element.dataset.i18nHtml)));
+for (const attribute of ["title", "aria-label", "alt"]) {
+  for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
+    element.setAttribute(attribute, msg(element.getAttribute(`data-i18n-${attribute}`)));
+  }
+}
+
 const form = document.querySelector("#settings");
 const input = document.querySelector("#origin");
 const status = document.querySelector("#status");
@@ -23,36 +47,36 @@ function normalizeOrigin(origin) {
 
 function setDestination(origin) {
   savedOrigin = normalizeOrigin(origin);
-  destination.textContent = savedOrigin === PRODUCTION_ORIGIN ? "keepall.app" : `Local library · ${savedOrigin}`;
+  destination.textContent = savedOrigin === PRODUCTION_ORIGIN ? "keepall.app" : msg("optionsLocalLibraryDestination", savedOrigin);
   libraryLink.href = `${savedOrigin}/`;
   connectionRevision++;
-  connectionStatus.textContent = "Not checked yet";
+  connectionStatus.textContent = msg("optionsConnectionNotChecked");
   connectionStatus.dataset.state = "idle";
   connectionCheck.removeAttribute("aria-disabled");
-  connectionCheck.textContent = "Check connection";
+  connectionCheck.textContent = msg("optionsConnectionCheck");
 }
 
 async function checkConnection() {
   const revision = ++connectionRevision;
   connectionCheck.setAttribute("aria-disabled", "true");
-  connectionStatus.textContent = "Checking your library…";
+  connectionStatus.textContent = msg("optionsConnectionChecking");
   connectionStatus.dataset.state = "checking";
   try {
     const result = await chrome.runtime.sendMessage({ type: "check-connection" });
     if (revision !== connectionRevision) return;
     if (result?.origin && result.origin !== savedOrigin) return;
     connectionStatus.dataset.state = result?.success ? "success" : "error";
-    connectionStatus.textContent = result?.success ? "Connected to your library." : result?.reason === "access"
-      ? "Library access is missing. Choose Restore library access below."
-      : savedOrigin === PRODUCTION_ORIGIN ? "Could not reach Keepall. Open your library, then try again."
-        : "Could not reach your local library. Check that it is running, then try again.";
-    connectionCheck.textContent = result?.success ? "Check again" : "Try again";
+    connectionStatus.textContent = result?.success ? msg("optionsConnectionConnected") : result?.reason === "access"
+      ? msg("optionsConnectionNoAccess")
+      : savedOrigin === PRODUCTION_ORIGIN ? msg("optionsConnectionUnreachable")
+        : msg("optionsConnectionLocalUnreachable");
+    connectionCheck.textContent = msg(result?.success ? "optionsConnectionCheckAgain" : "optionsConnectionTryAgain");
     await refreshLibraryAccess();
   } catch {
     if (revision !== connectionRevision) return;
-    connectionStatus.textContent = "Could not check the connection. Try again.";
+    connectionStatus.textContent = msg("optionsConnectionFailed");
     connectionStatus.dataset.state = "error";
-    connectionCheck.textContent = "Try again";
+    connectionCheck.textContent = msg("optionsConnectionTryAgain");
   } finally {
     if (revision === connectionRevision) connectionCheck.removeAttribute("aria-disabled");
   }
@@ -86,22 +110,22 @@ async function refreshShortcut() {
     shortcutValue.textContent = shortcut;
     shortcutValue.hidden = !shortcut;
     shortcutState.hidden = Boolean(shortcut);
-    shortcutState.textContent = shortcut ? "" : "No shortcut set";
+    shortcutState.textContent = shortcut ? "" : msg("optionsShortcutNone");
     const focusShortcut = commands.find((command) => command.name === "focus-notification")?.shortcut?.trim() ?? "";
     focusShortcutValue.textContent = focusShortcut;
     focusShortcutValue.hidden = !focusShortcut;
     focusShortcutState.hidden = Boolean(focusShortcut);
-    focusShortcutState.textContent = focusShortcut ? "" : "No shortcut set";
+    focusShortcutState.textContent = focusShortcut ? "" : msg("optionsShortcutNone");
   } catch {
     if (refresh !== shortcutRefresh) return;
     shortcutValue.hidden = true;
     shortcutValue.textContent = "";
     shortcutState.hidden = false;
-    shortcutState.textContent = "Could not check your shortcut";
+    shortcutState.textContent = msg("optionsShortcutUnavailable");
     focusShortcutValue.hidden = true;
     focusShortcutValue.textContent = "";
     focusShortcutState.hidden = false;
-    focusShortcutState.textContent = "Could not check your shortcut";
+    focusShortcutState.textContent = msg("optionsShortcutUnavailable");
   }
 }
 
@@ -111,7 +135,7 @@ shortcutChange.addEventListener("click", async () => {
   try {
     await chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
   } catch {
-    shortcutError.textContent = "Open chrome://extensions/shortcuts in Chrome, then find Keepall Capture.";
+    shortcutError.textContent = msg("optionsShortcutOpenFailed");
     shortcutError.hidden = false;
   } finally {
     shortcutChange.disabled = false;
@@ -144,15 +168,15 @@ async function refreshLibraryAccess() {
   if (connected && document.activeElement === libraryAccessRestore) connectionStatus.focus();
   libraryAccessRestore.hidden = connected;
   libraryAccessStatus.hidden = connected;
-  libraryAccessStatus.textContent = connected ? "" : "The extension has lost access to your library. Restore it before saving.";
+  libraryAccessStatus.textContent = connected ? "" : msg("optionsLibraryAccessLost");
   libraryAccessStatus.dataset.state = connected ? "success" : "error";
   libraryAccessRestore.disabled = false;
   if (!connected) {
     connectionRevision++;
-    connectionStatus.textContent = "Library access is missing. Choose Restore library access below.";
+    connectionStatus.textContent = msg("optionsConnectionNoAccess");
     connectionStatus.dataset.state = "access";
     connectionCheck.removeAttribute("aria-disabled");
-    connectionCheck.textContent = "Check connection";
+    connectionCheck.textContent = msg("optionsConnectionCheck");
   } else if (connectionStatus.dataset.state === "access") {
     setDestination(savedOrigin);
   }
@@ -163,13 +187,13 @@ async function restoreLibraryAccess() {
   libraryAccessRestore.disabled = true;
   try {
     const granted = await chrome.permissions.request({ origins: [`*://${new URL(savedOrigin).hostname}/*`] });
-    if (!granted) throw new Error("Allow library access to connect Keepall.");
+    if (!granted) throw new Error(msg("optionsLibraryAccessDenied"));
     await resetCaptureBridge();
     await refreshLibraryAccess();
     await checkConnection();
   } catch (error) {
     libraryAccessStatus.hidden = false;
-    libraryAccessStatus.textContent = error instanceof Error ? error.message : "Could not restore library access.";
+    libraryAccessStatus.textContent = error instanceof Error ? error.message : msg("optionsLibraryAccessRestoreFailed");
     libraryAccessStatus.dataset.state = "error";
   } finally {
     restoringLibraryAccess = false;
@@ -182,7 +206,7 @@ libraryAccessRestore.addEventListener("click", () => { void restoreLibraryAccess
 void refreshLibraryAccess().catch(() => {
   libraryAccessRestore.hidden = false;
   libraryAccessStatus.hidden = false;
-  libraryAccessStatus.textContent = "Could not check library access. Try restoring it.";
+  libraryAccessStatus.textContent = msg("optionsLibraryAccessCheckFailed");
   libraryAccessStatus.dataset.state = "error";
 });
 
@@ -190,14 +214,14 @@ async function refreshImageAccess() {
   const granted = await hasAllWebsiteAccess();
   if (granted && document.activeElement === imageAccessEnable) imageAccessStatus.focus();
   imageAccessEnable.disabled = granted;
-  imageAccessEnable.textContent = granted ? "Access to all websites enabled" : "Allow access to all websites";
-  imageAccessDefault.textContent = granted ? "Manage website access in Chrome below." : "Your current choice. No setup needed.";
-  imageAccessBadge.textContent = granted ? "Enabled" : "Optional";
+  imageAccessEnable.textContent = msg(granted ? "optionsAllSitesEnabled" : "optionsAllSitesEnable");
+  imageAccessDefault.textContent = msg(granted ? "optionsImageAccessManageBelow" : "optionsImageAccessDefault");
+  imageAccessBadge.textContent = msg(granted ? "optionsImageAccessEnabled" : "optionsImageAccessOptional");
 }
 
 void refreshImageAccess().catch(() => {
-  imageAccessDefault.textContent = "Could not check your current choice.";
-  imageAccessStatus.textContent = "Could not read Chrome's permissions. Reload this page to try again.";
+  imageAccessDefault.textContent = msg("optionsImageAccessCheckFailed");
+  imageAccessStatus.textContent = msg("optionsPermissionsReadFailed");
   imageAccessStatus.dataset.state = "error";
 });
 
@@ -205,12 +229,10 @@ async function enableImageAccess() {
   imageAccessEnable.disabled = true;
   try {
     const granted = await chrome.permissions.request(ALL_IMAGE_HOSTS);
-    imageAccessStatus.textContent = granted
-      ? "You can now save images without repeated website permission requests."
-      : "Access was not granted. You can still allow individual websites when saving images.";
+    imageAccessStatus.textContent = msg(granted ? "optionsAllSitesGranted" : "optionsAllSitesNotGranted");
     imageAccessStatus.dataset.state = granted ? "success" : "error";
   } catch (error) {
-    imageAccessStatus.textContent = error instanceof Error ? error.message : "Could not enable image access. Try again.";
+    imageAccessStatus.textContent = error instanceof Error ? error.message : msg("optionsAllSitesFailed");
     imageAccessStatus.dataset.state = "error";
   } finally {
     await refreshAccessState();
@@ -219,7 +241,7 @@ async function enableImageAccess() {
 
 async function refreshAccessState() {
   await Promise.all([refreshImageAccess(), refreshLibraryAccess()]).catch(() => {
-    imageAccessStatus.textContent = "Reload this page to check your current permissions.";
+    imageAccessStatus.textContent = msg("optionsPermissionsReload");
     imageAccessStatus.dataset.state = "error";
   });
 }
@@ -227,7 +249,7 @@ async function refreshAccessState() {
 imageAccessEnable.addEventListener("click", () => { void enableImageAccess(); });
 imageAccessManage.addEventListener("click", () => {
   void chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }).catch(() => {
-    imageAccessStatus.textContent = "Open chrome://extensions, find Keepall Capture, and choose Details.";
+    imageAccessStatus.textContent = msg("optionsManageAccessFallback");
     imageAccessStatus.dataset.state = "error";
   });
 });
@@ -251,13 +273,13 @@ form.addEventListener("submit", async (event) => {
     origin = parsed.origin === "https://keepall.app" ? PRODUCTION_ORIGIN : parsed.origin;
     if (parsed.href !== `${parsed.origin}/` ||
         (origin !== PRODUCTION_ORIGIN && !/^http:\/\/localhost:\d{2,5}$/.test(origin))) {
-      throw new Error("Enter https://www.keepall.app or a local development address with a port.");
+      throw new Error(msg("optionsOriginInvalid"));
     }
     await chrome.storage.local.set({ origin });
     input.value = origin;
     input.removeAttribute("aria-invalid");
     input.setAttribute("aria-describedby", "origin-hint");
-    status.textContent = "Address saved.";
+    status.textContent = msg("optionsAddressSaved");
     status.dataset.state = "success";
     setDestination(origin);
   } catch (error) {
@@ -284,7 +306,7 @@ systemTheme.addEventListener("change", () => applyTheme(themePreference));
 chrome.storage.local.get("theme").then(({ theme }) => {
   if (!themeRevision) applyTheme(theme);
 }).catch(() => {
-  themeStatus.textContent = "Could not load your appearance preference. Choose it again below.";
+  themeStatus.textContent = msg("optionsThemeLoadFailed");
   themeStatus.dataset.state = "error";
 });
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -299,12 +321,12 @@ for (const input of themeInputs) input.addEventListener("change", async () => {
   try {
     await chrome.storage.local.set({ theme: input.value });
     if (revision !== themeRevision) return;
-    themeStatus.textContent = "Appearance saved.";
+    themeStatus.textContent = msg("optionsThemeSaved");
     themeStatus.dataset.state = "success";
   } catch {
     if (revision !== themeRevision) return;
     applyTheme(previous);
-    themeStatus.textContent = "Could not save your appearance. Try again.";
+    themeStatus.textContent = msg("optionsThemeSaveFailed");
     themeStatus.dataset.state = "error";
   }
 });

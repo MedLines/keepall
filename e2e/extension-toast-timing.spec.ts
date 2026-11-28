@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 async function openToastPage(page: Page, sendMessage: "ok" | "fail" = "ok") {
   await page.clock.install();
@@ -21,6 +22,7 @@ async function openToastPage(page: Page, sendMessage: "ok" | "fail" = "ok") {
     } } });
     return { send: (message: Record<string, unknown>) => listener(message) };
   }, sendMessage);
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "toast-collections.js", "page-ui.js"]) {
     await page.addScriptTag({ path: path.resolve("extension", file) });
   }

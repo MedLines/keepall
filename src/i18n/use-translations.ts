@@ -23,16 +23,25 @@ function catalogue(language: Language): typeof en {
 /** Storybook (and tests) pin a language here instead of reading the saved preference. */
 export const LanguageOverrideContext = createContext<Language | null>(null);
 
-/** The interface language. Renders English on the server and during hydration, then the saved one. */
+const subscribeNever = () => () => {};
+
+/**
+ * The interface language. Renders English on the server and during hydration, then the saved one.
+ * Under an override it leaves the page alone: the extension drawer renders inside other sites, and
+ * subscribing would rewrite the host page's <html lang>.
+ */
 export function useLanguage(): Language {
   const override = useContext(LanguageOverrideContext);
-  const saved = useSyncExternalStore(subscribeToLanguage, getLanguageSnapshot, getServerLanguageSnapshot);
+  const saved = useSyncExternalStore(
+    override ? subscribeNever : subscribeToLanguage,
+    override ? getServerLanguageSnapshot : getLanguageSnapshot,
+    getServerLanguageSnapshot,
+  );
   return override ?? saved;
 }
 
 const noBrowserLanguages = () => null;
 const browserLanguages = () => readBrowserLanguages().join(",");
-const subscribeNever = () => () => {};
 
 /**
  * The locale for Intl date and number formatting. Undefined on the server and during hydration,
