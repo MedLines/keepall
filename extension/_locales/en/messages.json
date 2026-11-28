@@ -491,17 +491,17 @@
   },
   "workerAgentReviewTitle_other": {
     "message": "Save page to Keepall. $AGENT$ suggested changes to $COUNT$ items.",
-    "description": "Plural of workerAgentReviewTitle_one.",
+    "description": "Tooltip on the extension's toolbar button while an AI agent's suggested changes wait for review: the plural form of workerAgentReviewTitle_one. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "agent": { "content": "$2", "example": "Claude" } }
   },
   "workerAgentReviewTitleUnnamed_one": {
     "message": "Save page to Keepall. An agent suggested changes to $COUNT$ item.",
-    "description": "workerAgentReviewTitle_one when the agent did not give its name.",
+    "description": "Tooltip on the extension's toolbar button while suggested changes from an AI agent that did not give its name wait for review: workerAgentReviewTitle_one without a name. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "workerAgentReviewTitleUnnamed_other": {
     "message": "Save page to Keepall. An agent suggested changes to $COUNT$ items.",
-    "description": "Plural of workerAgentReviewTitleUnnamed_one.",
+    "description": "Tooltip on the extension's toolbar button while suggested changes from an AI agent that did not give its name wait for review: the plural form of workerAgentReviewTitleUnnamed_one. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "workerOpenLibraryFailed": {
