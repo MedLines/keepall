@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { fireEvent, screen, waitFor, within } from "@testing-library/dom";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const source = readFileSync("extension/toast-collections.js", "utf8");
 let dispose: () => void;
 afterEach(() => { dispose?.(); document.body.replaceChildren(); });
 
-async function setup(failInitialLoad = false) {
+async function setup(failInitialLoad = false, i18n = chromeI18n()) {
   const request = vi.fn(async (operation: string, payload?: Record<string, unknown>) => {
     if (operation === "collections") return {
       collections: [{ id: "c1", name: "Reading" }], collectionIds: [] as string[],
@@ -22,7 +23,7 @@ async function setup(failInitialLoad = false) {
   const onClose = vi.fn();
   const host = document.createElement("div");
   document.body.append(host);
-  const context = { document };
+  const context = { document, chrome: { i18n } };
   runInNewContext(source, context);
   const factory = (context as typeof context & { __keepallCreateToastCollections: (input: object) => { element: HTMLElement; destroy: () => void } }).__keepallCreateToastCollections;
   const picker = factory({ request, onMoved, onTagged, onClose, host });
@@ -281,4 +282,15 @@ test("groups recently used names under Recent only while the search is empty", a
   expect(names()).toEqual(["Unsorted", "Recent", "Zeta", "All collections", "Alpha"]);
   fireEvent.input(panel.getByRole("searchbox"), { target: { value: "a" } });
   expect(names()).toEqual(["Alpha", "Zeta"]);
+});
+
+test("reads its text from the extension catalogue and keeps a translation's markup characters as text", async () => {
+  const { panel } = await setup(false, chromeI18n({ uiLanguage: "fr", messages: {
+    toastOrganizeHeading: { message: "Organiser <b>&</b>", description: "test" },
+    toastFindCollection: { message: "Trouver une \"collection\"", description: "test" },
+    toastUnsorted: { message: "Non classé", description: "test" },
+  } }));
+  expect(panel.getByText("Organiser <b>&</b>")).toBeInTheDocument();
+  expect(panel.getByRole("searchbox", { name: "Trouver une \"collection\"" })).toBeInTheDocument();
+  expect(panel.getByRole("button", { name: "Non classé" })).toBeInTheDocument();
 });
