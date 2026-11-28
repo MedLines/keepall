@@ -8,16 +8,17 @@ import { CardNote, CardPin } from "./library-card-details";
 import { SearchHighlight } from "./search-highlight";
 import { ItemViewTransition } from "./item-view-transition";
 import { TextDocumentLoading } from "./document-loading-content";
-import { useFormatLocale } from "@/i18n/use-translations";
+import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 
-function previewStatus(text: string | null, type: "note" | "document") {
-  if (text === null) return "Preview unavailable";
-  return type === "note" ? "No text preview" : "Empty file";
+function previewStatus(t: Translations<"LibraryReadingCard">, text: string | null, type: "note" | "document") {
+  if (text === null) return t("previewUnavailable");
+  return type === "note" ? t("noTextPreview") : t("emptyFile");
 }
 
 export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen }: {
   item: NoteItem | DocumentItem; text: string | null | undefined; query: string; pinned: boolean; openHref?: string; onOpen: () => void;
 }) {
+  const t = useTranslations("LibraryReadingCard");
   const title = itemListTitle(item);
   const locale = useFormatLocale();
   // An untitled note reads as its content; a title derived from the first line would repeat it.
@@ -25,7 +26,7 @@ export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen
   const preview = <div className="library-reading-inset media-squircle-inset" data-document-preview={item.type === "document" ? text ?? undefined : undefined}>
     {text === undefined ? <TextDocumentLoading compact /> : text?.trim() ? <LibraryTextPreview text={text} markdown={item.format === "markdown"} query={query} /> : <div className="library-reading-empty">
       <ItemTypeIcon item={item} className="size-8" />
-      <p>{previewStatus(text, item.type)}</p>
+      <p>{previewStatus(t, text, item.type)}</p>
     </div>}
     <ItemTypeBadge item={item} />
   </div>;
@@ -39,12 +40,15 @@ export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen
   </>;
   const className = "library-reading-open block min-w-0 w-full text-start";
   return <div className="min-w-0">
-    {item.deletedAt !== undefined ? <div className={className}>{body}</div> : openHref ? <ItemOpenLink href={openHref} aria-label={`Open ${title}`} className={className}>{body}</ItemOpenLink>
-      : <button type="button" aria-label={`Open ${title}`} onClick={onOpen} className={className}>{body}</button>}
+    {item.deletedAt !== undefined ? <div className={className}>{body}</div> : openHref ? <ItemOpenLink href={openHref} aria-label={t("open", { title })} className={className}>{body}</ItemOpenLink>
+      : <button type="button" aria-label={t("open", { title })} onClick={onOpen} className={className}>{body}</button>}
     <p className={`library-card-file${showTitle ? "" : " library-reading-file"}`} title={item.type === "document" ? item.sourceFileName : undefined}>
       {item.type === "document" ? <SearchHighlight text={item.sourceFileName} query={query} /> : <>
         {pinned && !showTitle ? <CardPin className="me-1 inline-flex size-4 align-text-bottom" /> : null}
-        {item.deletedAt !== undefined ? "Moved to Trash" : "Edited"} <time dateTime={new Date(item.updatedAt).toISOString()}>{new Date(item.updatedAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}</time></>}
+        {t.rich(item.deletedAt !== undefined ? "movedToTrash" : "edited", {
+          date: new Date(item.updatedAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }),
+          time: chunks => <time dateTime={new Date(item.updatedAt).toISOString()}>{chunks}</time>,
+        })}</>}
     </p>
     {item.type === "document" && item.noteContent.trim() ? <div className="mt-2"><CardNote content={item.noteContent} format={item.noteFormat} title={title} query={query} openHref={openHref} onOpen={onOpen} readOnly={item.deletedAt !== undefined} /></div> : null}
   </div>;

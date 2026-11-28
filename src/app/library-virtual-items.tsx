@@ -5,6 +5,7 @@ import { useCallback, type ReactNode, type RefObject } from "react";
 import type { Item } from "@/domain/item";
 import { LIBRARY_LIST_GAP_PX, LIBRARY_LIST_ROW_ESTIMATE_PX } from "./library-scale";
 import type { MasonryPlacement } from "./library-masonry";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   items: Item[];
@@ -22,6 +23,7 @@ export function LibraryVirtualItems({
   focusedIndex = -1,
   columns = 1,
 }: Props) {
+  const t = useTranslations("LibraryVirtualItems");
   const rangeExtractor = useCallback((range: Parameters<typeof defaultRangeExtractor>[0]) =>
     [...new Set([...defaultRangeExtractor(range), ...(focusedIndex >= 0 ? [focusedIndex] : [])])].sort((a, b) => a - b), [focusedIndex]);
   const rowVirtualizer = useVirtualizer({
@@ -44,7 +46,7 @@ export function LibraryVirtualItems({
     <ul
       ref={rowVirtualizer.containerRef}
       className="library-list relative w-full"
-      aria-label="Library items"
+      aria-label={t("items")}
     >
       {rowVirtualizer.getVirtualItems().map(row => renderItem(items[row.index], {
         index: row.index,

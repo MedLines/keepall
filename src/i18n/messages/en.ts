@@ -1,9 +1,11 @@
+import { libraryMessages } from "./en/library";
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
  * write ICU messages (https://formatjs.io/docs/core-concepts/icu-syntax): a whole sentence per key,
  * with {placeholders} and plurals inside it, never sentences glued together from pieces.
  */
 export const en = {
+  ...libraryMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

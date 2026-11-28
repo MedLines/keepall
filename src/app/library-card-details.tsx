@@ -5,6 +5,7 @@ import { linkFaviconUrls, noteCardText } from "@/domain/card-display";
 import { DocumentIcon } from "./document-icon";
 import { SearchHighlight } from "./search-highlight";
 import { ExternalLinkIcon, LinkIcon, NoteIcon, PinIcon } from "./shell-icons";
+import { useTranslations } from "@/i18n/use-translations";
 
 /**
  * Pin glyph marking an item pinned in the current collection.
@@ -12,7 +13,8 @@ import { ExternalLinkIcon, LinkIcon, NoteIcon, PinIcon } from "./shell-icons";
  * @import import { CardPin } from "@/app/library-card-details";
  */
 export function CardPin({ className = "flex size-4" }: { className?: string }) {
-  return <span role="img" aria-label="Pinned in this collection" className={`library-card-pin ${className} shrink-0 items-center justify-center text-text-secondary`}><PinIcon className="size-4" /><span className="sr-only">Pinned in this collection</span></span>;
+  const t = useTranslations("LibraryCardDetails");
+  return <span role="img" aria-label={t("pinned")} className={`library-card-pin ${className} shrink-0 items-center justify-center text-text-secondary`}><PinIcon className="size-4" /><span className="sr-only">{t("pinned")}</span></span>;
 }
 
 function SourceFavicon({ url }: { url: string }) {
@@ -46,23 +48,25 @@ export function CardSource({ url, query = "", showFavicon = true }: { url: strin
 export function CardNote({ content, format, title, openHref, onOpen, readOnly = false, query = "", iconOnly = false }: {
   content: string; format?: "markdown"; title: string; openHref?: string; onOpen: () => void; readOnly?: boolean; query?: string; iconOnly?: boolean;
 }) {
+  const t = useTranslations("LibraryCardDetails");
   if (!content.trim()) return null;
   const text = noteCardText({ content: content.slice(0, 600), format });
-  const body = <><span role="img" aria-label={format === "markdown" ? "Markdown note" : "Note"} className="library-card-icon-slot">
+  const body = <><span role="img" aria-label={format === "markdown" ? t("markdownNote") : t("note")} className="library-card-icon-slot">
     {format === "markdown" ? <DocumentIcon format="markdown" className="item-type-icon--markdown size-4" /> : <NoteIcon className="item-type-icon--note size-4" />}
   </span>{iconOnly ? null : <span className="truncate"><SearchHighlight text={text} query={query} /></span>}</>;
   const className = `${iconOnly ? "library-attached-note-icon" : "library-attached-note"} library-card-hit-area`;
-  const trigger = readOnly ? <div className={className} tabIndex={iconOnly ? 0 : undefined} aria-label={`Notes for ${title}`}>{body}</div> : openHref ? <Link href={openHref} prefetch={false} aria-label={`Open notes for ${title}`} className={className}>{body}</Link>
-    : <button type="button" onClick={onOpen} aria-label={`Open notes for ${title}`} className={className}>{body}</button>;
+  const trigger = readOnly ? <div className={className} tabIndex={iconOnly ? 0 : undefined} aria-label={t("notesFor", { title })}>{body}</div> : openHref ? <Link href={openHref} prefetch={false} aria-label={t("openNotesFor", { title })} className={className}>{body}</Link>
+    : <button type="button" onClick={onOpen} aria-label={t("openNotesFor", { title })} className={className}>{body}</button>;
   return iconOnly ? <NoteExcerptTooltip trigger={trigger} text={text} format={format} /> : trigger;
 }
 
 function NoteExcerptTooltip({ trigger, text, format }: { trigger: ReactElement; text: string; format?: "markdown" }) {
+  const t = useTranslations("LibraryCardDetails");
   const normalized = text.replace(/\s+/g, " ").trim();
   const cutoff = normalized.slice(0, 240).lastIndexOf(" ");
   const excerpt = normalized.length > 240 ? `${normalized.slice(0, cutoff > 180 ? cutoff : 240).trimEnd()}…` : normalized;
   return <Tooltip content={<>
-    <p className="mb-2 text-xs font-medium text-text-secondary">{format === "markdown" ? "Markdown note" : "Note"}</p>
+    <p className="mb-2 text-xs font-medium text-text-secondary">{format === "markdown" ? t("markdownNote") : t("note")}</p>
     <p className="library-note-excerpt" data-truncated={normalized.length > 200 || undefined}>{excerpt}</p>
   </>} delay={100} closeDelay={100} side="top" align="end" collisionPadding={12} layerClassName="z-[90]" unstyled className="library-note-tooltip ui-popover w-72 max-w-[calc(100vw-2rem)] p-3">{trigger}</Tooltip>;
 }

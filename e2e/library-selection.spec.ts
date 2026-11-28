@@ -183,7 +183,7 @@ test("folder and tag overviews disclose hidden selection but a single-card delet
     await visibleCard.hover();
     await visibleCard.getByRole("button", { name: "Alpha actions" }).click();
     await page.getByRole("menuitem", { name: kind === "collections" ? "Delete folder" : "Delete tag" }).click();
-    const single = page.getByRole("dialog", { name: kind === "collections" ? "Delete 1 folders?" : "Delete 1 tags?" });
+    const single = page.getByRole("dialog", { name: kind === "collections" ? "Delete 1 folder?" : "Delete 1 tag?" });
     await expect(single).not.toContainText("hidden by search");
     await single.getByRole("button", { name: "Cancel" }).click();
     const trigger = bulk.getByRole("button", { name: /Selection actions:/ });
