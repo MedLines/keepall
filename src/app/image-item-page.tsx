@@ -66,6 +66,7 @@ type LoadState =
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   itemId: string;
@@ -79,6 +80,7 @@ const MAX_VISIBLE_GALLERY_PREVIEWS = 15;
 type GalleryMode = "slides" | "scroll";
 
 export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
+  const t = useTranslations("ImageItemPage");
   const router = useRouter();
   const [loadState, setLoadState] = useState<LoadState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "image"
     ? { status: "ready", item: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -186,8 +188,8 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setGalleryError(
         caught instanceof ImageValidationError
-          ? `${caught.message} No images were added.`
-          : "Couldn't add images. No images were added.",
+          ? t("addImagesInvalid", { message: caught.message })
+          : t("addImagesFailed"),
       );
     } finally {
       setGalleryMutation(null);
@@ -213,7 +215,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       setGalleryError(
         caught instanceof ImageValidationError
           ? caught.message
-          : "Couldn't replace image.",
+          : t("replaceFailed"),
       );
     } finally {
       setGalleryMutation(null);
@@ -237,7 +239,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       setRemoveImageError(
         caught instanceof ImageValidationError
           ? caught.message
-          : "Couldn't remove this image.",
+          : t("removeFailed"),
       );
     } finally {
       setGalleryMutation(null);
@@ -263,7 +265,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       setEditError(
         caught instanceof ImageValidationError
           ? caught.message
-          : "Couldn't save image details.",
+          : t("saveDetailsFailed"),
       );
     } finally {
       setActionMutation(null);
@@ -294,7 +296,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       setTagError(
         caught instanceof TagValidationError
           ? caught.message
-          : "Couldn't add tag.",
+          : t("addTagFailed"),
       );
     } finally {
       setActionMutation(null);
@@ -310,7 +312,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       if (updated.type !== "image") throw new Error("Image not found");
       applyItemUpdate(updated);
     } catch {
-      setTagError("Couldn't remove tag.");
+      setTagError(t("removeTagFailed"));
     } finally {
       setActionMutation(null);
     }
@@ -325,7 +327,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       if (updated.type !== "image") throw new Error("Item not found");
       applyItemUpdate(updated);
     } catch {
-      setCollectionError("Couldn't move to Unsorted.");
+      setCollectionError(t("moveToUnsortedFailed"));
     } finally {
       setActionMutation(null);
     }
@@ -357,7 +359,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       setCollectionError(
         caught instanceof CollectionValidationError
           ? caught.message
-          : "Couldn't move item.",
+          : t("moveFailed"),
       );
     } finally {
       setActionMutation(null);
@@ -373,7 +375,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       router.push(returnHref);
     } catch {
-      setDeleteError("Couldn't move item to Trash.");
+      setDeleteError(t("trashFailed"));
     } finally {
       setActionMutation(null);
     }
@@ -386,8 +388,8 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
   if (loadState.status === "error") {
     return (
       <ItemPageMessage
-        title="Couldn't load this image"
-        message="Keepall could not read the item from browser storage."
+        title={t("loadErrorTitle")}
+        message={t("loadErrorMessage")}
         returnHref={returnHref}
       />
     );
@@ -396,8 +398,8 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
   if (loadState.status === "missing") {
     return (
       <ItemPageMessage
-        title="Image not found"
-        message="It may have been deleted, or this URL belongs to another browser profile."
+        title={t("missingTitle")}
+        message={t("missingMessage")}
         returnHref={returnHref}
       />
     );
@@ -492,10 +494,10 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
 
       <ConfirmDialog
         open={removeImageOpen}
-        title="Remove this image?"
-        description={`Remove image ${clampImageSlideIndex(loadState.item.assetIds, slide) + 1} from “${itemActionLabel(loadState.item)}”? The other images will remain.`}
-        confirmLabel="Remove image"
-        pendingLabel="Removing…"
+        title={t("removeImageTitle")}
+        description={t("removeImageDescription", { index: clampImageSlideIndex(loadState.item.assetIds, slide) + 1, title: itemActionLabel(loadState.item) })}
+        confirmLabel={t("removeImageConfirm")}
+        pendingLabel={t("removing")}
         busy={galleryMutation === "remove"}
         error={removeImageError}
         onConfirm={() => void removeCurrentImage()}
@@ -507,10 +509,10 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
 
       <ConfirmDialog
         open={deleteOpen}
-        title="Move this item to Trash?"
-        description={`Move “${itemActionLabel(loadState.item)}” to Trash? You can restore it later.`}
-        confirmLabel="Move to Trash"
-        pendingLabel="Moving…"
+        title={t("trashTitle")}
+        description={t("trashDescription", { title: itemActionLabel(loadState.item) })}
+        confirmLabel={t("trashConfirm")}
+        pendingLabel={t("moving")}
         busy={actionMutation === "delete"}
         error={deleteError}
         onConfirm={() => void confirmDelete()}
@@ -532,6 +534,7 @@ function ItemPageMessage({
   message: string;
   returnHref?: string;
 }) {
+  const t = useTranslations("ImageItemPage");
   return (
     <main className="grid min-h-dvh place-items-center bg-bg-shell p-5">
       <section className="library-panel w-full max-w-lg bg-bg-surface p-8 text-center shadow-panel">
@@ -539,7 +542,7 @@ function ItemPageMessage({
         <p className={title ? "mt-3 text-sm text-text-secondary" : "text-sm text-text-secondary"}>{message}</p>
         {returnHref ? (
           <Link className={`${CONTROL} mt-6`} href={returnHref}>
-            Return to library
+            {t("returnToLibrary")}
           </Link>
         ) : null}
       </section>
@@ -592,6 +595,7 @@ function ImageWorkspace({
   onOrganize: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("ImageItemPage");
   const addInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const replacementIndex = useRef<number | null>(null);
@@ -661,14 +665,14 @@ function ImageWorkspace({
   const galleryControls = (
     <div className="grid gap-2">
       <SegmentedControl
-        label="Gallery view"
+        label={t("galleryView")}
         className="h-11 w-full bg-bg-control"
         thumbClassName="h-10"
         value={galleryMode}
         onChange={onGalleryModeChange}
         choices={[
-          { value: "slides", label: "Slides", ariaLabel: "Slides view" },
-          { value: "scroll", label: "Scroll", ariaLabel: "Scroll view" },
+          { value: "slides", label: t("slides"), ariaLabel: t("slidesView") },
+          { value: "scroll", label: t("scroll"), ariaLabel: t("scrollView") },
         ]}
       />
     </div>
@@ -677,7 +681,7 @@ function ImageWorkspace({
   return (
     <div className={`${loadingReveal ? "item-startup-content" : ""} h-full overflow-hidden bg-bg-canvas`}>
       <div className="flex size-full flex-col">
-        <ItemPageHeader returnHref={returnHref} title={title || "Image item"} sourceUrl={item.sourceUrl} titleAsHeading />
+        <ItemPageHeader returnHref={returnHref} title={title || t("untitled")} sourceUrl={item.sourceUrl} titleAsHeading />
 
         <ScrollPanel role="main" className="min-h-0 flex-1" viewportRef={node => { scrollRef.current = node; }}
           viewportClassName={`${ITEM_PAGE_SCROLL} scroll-fade scroll-fade-6 [--scroll-fade-t-size:0px] [--scroll-fade-edge-opacity:0.5]`}
@@ -689,7 +693,7 @@ function ImageWorkspace({
                   type="file"
                   multiple
                   accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
-                  aria-label="Choose images to add"
+                  aria-label={t("chooseImages")}
                   onChange={(event) => {
                     const files = event.target.files;
                     if (files?.length) onAddImages(Array.from(files));
@@ -701,7 +705,7 @@ function ImageWorkspace({
                   className="sr-only"
                   type="file"
                   accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
-                  aria-label="Choose replacement image"
+                  aria-label={t("chooseReplacement")}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (file) onReplaceImage(file, replacementIndex.current ?? currentSlide);
@@ -710,7 +714,7 @@ function ImageWorkspace({
                   }}
                 />
             <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-            <section className="relative row-start-1 flex min-w-0 flex-col gap-3" aria-label="Image gallery">
+            <section className="relative row-start-1 flex min-w-0 flex-col gap-3" aria-label={t("gallery")}>
               {galleryMode === "slides" && currentAssetId ? (
               <ImageToolsPanel key={currentAssetId} item={item} assetId={currentAssetId} slide={currentSlide} disabled={actionBusy}>
               <ItemViewTransition itemId={item.id} assetId={currentAssetId ?? ""} source={false}>
@@ -723,13 +727,13 @@ function ImageWorkspace({
                     onRemove={onRemoveImage}
                   />
                 </div>
-                <MediaViewerTrigger item={item} assetId={currentAssetId} label="View image full screen" onOpen={() => onViewerOpenChange(true)} />
+                <MediaViewerTrigger item={item} assetId={currentAssetId} label={t("viewFullScreen")} onOpen={() => onViewerOpenChange(true)} />
                 {item.assetIds.length > 1 ? (
                   <>
                     <button
                       className={`${CONTROL} absolute left-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
                       type="button"
-                      aria-label="Previous image"
+                      aria-label={t("previousImage")}
                       disabled={currentSlide === 0}
                       onClick={() => onSlideChange(currentSlide - 1)}
                     >
@@ -738,7 +742,7 @@ function ImageWorkspace({
                     <button
                       className={`${CONTROL} absolute right-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
                       type="button"
-                      aria-label="Next image"
+                      aria-label={t("nextImage")}
                       disabled={currentSlide === item.assetIds.length - 1}
                       onClick={() => onSlideChange(currentSlide + 1)}
                     >
@@ -786,7 +790,7 @@ function ImageWorkspace({
                 aria-labelledby="image-notes-heading"
               >
                 <h2 id="image-notes-heading" className="text-2xl font-semibold leading-tight text-text-primary">
-                  Notes
+                  {t("notes")}
                 </h2>
                 <NoteContent content={item.caption} format={item.captionFormat === "markdown" ? "markdown" : "plain"} className="mt-5 text-text-primary" />
               </article>
@@ -794,9 +798,9 @@ function ImageWorkspace({
             </div>
 
             <ItemLibraryDetails
-              label="Image details"
+              label={t("details")}
               controls={galleryControls}
-              summary={{ label: "Contents", value: `${item.assetIds.length} ${item.assetIds.length === 1 ? "image" : "images"} · ${item.caption?.trim() ? "Notes added" : "No notes"}` }}
+              summary={{ label: t("contents"), value: item.caption?.trim() ? t("contentsWithNotes", { count: item.assetIds.length }) : t("contentsWithoutNotes", { count: item.assetIds.length }) }}
               collections={itemCollections}
               tags={itemTags}
               createdAt={item.createdAt}
@@ -808,9 +812,9 @@ function ImageWorkspace({
               onEdit={onEdit}
               onDelete={onDelete}
               mediaAction={
-                <button className={ITEM_DETAILS_CONTROL} type="button" aria-label={galleryMutation === "add" ? "Adding images" : "Add images"} disabled={galleryMutation !== null} onClick={() => addInputRef.current?.click()}>
+                <button className={ITEM_DETAILS_CONTROL} type="button" aria-label={galleryMutation === "add" ? t("addingImages") : t("addImages")} disabled={galleryMutation !== null} onClick={() => addInputRef.current?.click()}>
                   <PlusIcon className="size-4" />
-                  <span>{galleryMutation === "add" ? "Adding…" : "Add images"}</span>
+                  <span>{galleryMutation === "add" ? t("adding") : t("addImages")}</span>
                 </button>
               }
             />
@@ -832,9 +836,10 @@ function ImageWorkspace({
 }
 
 function ImageCount({ current, total, className = "" }: { current: number; total: number; className?: string }) {
+  const t = useTranslations("ImageItemPage");
   return (
-    <span className={`inline-flex h-12 min-w-16 shrink-0 items-center justify-center rounded-control-xl border border-border-control bg-bg-control px-3 tabular-nums [corner-shape:var(--corner-shape-panel)] ${className}`} aria-label="Current image" title={`Image ${current} of ${total}`}>
-      <span className="sr-only">Image {current} of {total}</span>
+    <span className={`inline-flex h-12 min-w-16 shrink-0 items-center justify-center rounded-control-xl border border-border-control bg-bg-control px-3 tabular-nums [corner-shape:var(--corner-shape-panel)] ${className}`} aria-label={t("currentImage")} title={t("position", { current, total })}>
+      <span className="sr-only">{t("position", { current, total })}</span>
       <span aria-hidden="true" className="flex items-baseline gap-1.5 text-sm">
         <span className="font-semibold text-text-primary">{current}</span>
         <span className="text-text-secondary">/</span>
@@ -853,6 +858,7 @@ function GalleryControls({
   currentSlide: number;
   onSlideChange: (slide: number) => void;
 }) {
+  const t = useTranslations("ImageItemPage");
   const slideCount = item.assetIds.length;
   const visibleCount = Math.min(slideCount, MAX_VISIBLE_GALLERY_PREVIEWS);
   const firstVisibleSlide = Math.max(
@@ -868,14 +874,14 @@ function GalleryControls({
   );
 
   return (
-    <nav className="flex h-14 min-w-0 shrink-0 items-center gap-3" aria-label="Image slides">
+    <nav className="flex h-14 min-w-0 shrink-0 items-center gap-3" aria-label={t("slidesNavigation")}>
       {slideCount > 1 ? <div className="ui-scrollbar-hidden scroll-fade-x flex min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto p-1 sm:gap-2">
         {visibleSlides.map((index) => (
           <button
             key={index}
             type="button"
             className={`control-shape-none h-12 min-w-6 flex-1 overflow-hidden rounded-control-xl border p-0.5 [corner-shape:var(--corner-shape-panel)] sm:min-w-10 sm:max-w-16 ${index === currentSlide ? "border-border-selected bg-bg-selected" : "border-border-control bg-bg-control"}`}
-            aria-label={`Show image ${index + 1}`}
+            aria-label={t("showImage", { index: index + 1 })}
             aria-current={index === currentSlide ? "true" : undefined}
             onClick={() => onSlideChange(index)}
           >
