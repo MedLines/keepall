@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { srOnly } from "@/i18n/rich-tags";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
@@ -43,13 +45,16 @@ type Props = {
 
 export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpenItem, returnFocus, sharedOpening = false, review }: Props) {
   const popupRef = useRef<HTMLDivElement>(null);
+  const t = useTranslations("QuickPreview");
   // The finished-review screen has no item to morph from, so each dialog gets its own transition name; two can be
   // mounted at once while one closes and the next opens.
   const instance = useId().replace(/[^a-zA-Z0-9]/g, "");
   const openingFullItem = useRef(false);
-  const title = item ? previewTitle(item) : "";
+  const title = item ? previewTitle(t, item) : "";
+  const detail = !item ? "" : item.type === "document" ? item.sourceFileName : item.type === "link" ? linkCardHost(item) : item.type === "image" ? t("imageCount", { count: item.assetIds.length }) : item.type === "video" ? t("localVideo") : item.format === "markdown" ? t("markdown") : t("plainText");
+  const subtitle = review ? t("reviewDetail", { label: review.label ?? t("unsortedReview"), detail }) : detail;
   const reviewing = review !== undefined;
-  const progress = review ? review.progress : <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary"><span className="sr-only">{title}. </span>{index + 1} of {count}</p>;
+  const progress = review ? review.progress : <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{t.rich("position", { title, index: index + 1, total: count, sr: srOnly })}</p>;
   useEffect(() => { if (reviewing) popupRef.current?.focus({ preventScroll: true }); }, [reviewing, item?.id]);
   useEffect(() => { if (item) openingFullItem.current = false; }, [item]);
   function openFullItem(animate = false) {
@@ -98,12 +103,12 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
               </span>
               <div className="min-w-0 flex-1">
                 <PreviewTitle key={title} title={title} />
-                <p className="mt-1 truncate text-xs text-text-secondary">{review ? `${review.label ?? "Unsorted review"} · ` : ""}{item.type === "document" ? item.sourceFileName : item.type === "link" ? linkCardHost(item) : item.type === "image" ? `${item.assetIds.length} ${item.assetIds.length === 1 ? "image" : "images"}` : item.type === "video" ? "Local video" : item.format === "markdown" ? "Markdown" : "Plain text"}</p>
+                <p className="mt-1 truncate text-xs text-text-secondary">{subtitle}</p>
               </div>
-              <Dialog.Description className="sr-only">{review ? review.description ?? "Unsorted review. Left and right arrows browse items. Collection and tag controls open the shared picker. Next leaves the item in Unsorted. Escape closes review." : "Quick preview. Arrows browse items. Enter opens the full item."}</Dialog.Description>
-              <Dialog.Close disabled={review?.busy} aria-label="Close preview" className={iconButtonClassName({ size: "lg" })}><CloseIcon /></Dialog.Close>
+              <Dialog.Description className="sr-only">{review ? review.description ?? t("reviewDescription") : t("previewDescription")}</Dialog.Description>
+              <Dialog.Close disabled={review?.busy} aria-label={t("closePreview")} className={iconButtonClassName({ size: "lg" })}><CloseIcon /></Dialog.Close>
             </div>
-            <div key={item.id} className={`${review ? "min-h-[min(6rem,15dvh)]" : "min-h-0"} flex-1 overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-border-focus`} tabIndex={0} role="region" aria-label="Preview content">
+            <div key={item.id} className={`${review ? "min-h-[min(6rem,15dvh)]" : "min-h-0"} flex-1 overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-border-focus`} tabIndex={0} role="region" aria-label={t("previewContent")}>
               {review?.content ?? <PreviewContent item={item} reviewing={reviewing} onGalleryStep={() => popupRef.current?.focus({ preventScroll: true })} />}
             </div>
             {/* In its own row, not over the content, so long text never runs under the counter. */}
@@ -113,19 +118,19 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
             <footer className={review ? "shrink-0" : "library-preview-footer shrink-0"}>
               {review ? review.footer : <>
               <div className="library-preview-navigation flex items-center gap-2">
-                <Tooltip content="Previous item" describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label="Previous item" disabled={index <= 0} onClick={() => onMove(-1)}><ArrowLeftIcon className="size-4 rtl:rotate-180" />Back</button></Tooltip>
+                <Tooltip content={t("previousItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label={t("previousItem")} disabled={index <= 0} onClick={() => onMove(-1)}><ArrowLeftIcon className="size-4 rtl:rotate-180" />{t("back")}</button></Tooltip>
               </div>
-              <div className="library-preview-confirm"><button type="button" className={buttonClassName({ variant: "primary", size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={event => openFullItem(event.detail > 0)}><FullScreenIcon className="size-4" />Open full item</button></div>
-              <div className="library-preview-next"><Tooltip content="Next item" describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label="Next item" disabled={index >= count - 1} onClick={() => onMove(1)}>Next<ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip></div>
+              <div className="library-preview-confirm"><button type="button" className={buttonClassName({ variant: "primary", size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={event => openFullItem(event.detail > 0)}><FullScreenIcon className="size-4" />{t("openFullItem")}</button></div>
+              <div className="library-preview-next"><Tooltip content={t("nextItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label={t("nextItem")} disabled={index >= count - 1} onClick={() => onMove(1)}>{t("next")}<ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip></div>
               </>}
             </footer>
           </> : review ? <>
             <div className="library-preview-surface library-review-content relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border-edge bg-bg-card">
             <div data-review-header className="flex shrink-0 items-center justify-between gap-4 p-4">
-              <Dialog.Title className="text-lg font-semibold">{review.label ?? "Unsorted review"}</Dialog.Title>
-              <Dialog.Close disabled={review.busy} aria-label="Close preview" className={iconButtonClassName({ size: "lg" })}><CloseIcon /></Dialog.Close>
+              <Dialog.Title className="text-lg font-semibold">{review.label ?? t("unsortedReview")}</Dialog.Title>
+              <Dialog.Close disabled={review.busy} aria-label={t("closePreview")} className={iconButtonClassName({ size: "lg" })}><CloseIcon /></Dialog.Close>
             </div>
-            <Dialog.Description className="sr-only">{review.label ?? "Unsorted review"}. Undo returns to the previous review action.</Dialog.Description>
+            <Dialog.Description className="sr-only">{t("emptyReviewDescription", { label: review.label ?? t("unsortedReview") })}</Dialog.Description>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-16">{review.emptyState}</div>
             <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">{review.progress}</div>
             </div>
@@ -138,10 +143,10 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
   </Dialog.Root>;
 }
 
-function previewTitle(item: Item): string {
+function previewTitle(t: Translations<"QuickPreview">, item: Item): string {
   if (item.title.trim()) return item.title;
   if (item.type === "link") return itemListTitle(item);
-  return item.type === "note" ? "Untitled note" : item.type === "image" ? "Image" : "Video";
+  return item.type === "note" ? t("untitledNote") : item.type === "image" ? t("image") : t("video");
 }
 
 function PreviewTitle({ title }: { title: string }) {
@@ -170,6 +175,7 @@ function PreviewTitle({ title }: { title: string }) {
 }
 
 function PreviewContent({ item, onGalleryStep, reviewing }: { item: Item; onGalleryStep: () => void; reviewing: boolean }) {
+  const t = useTranslations("QuickPreview");
   if (item.type === "note") return <ScrollPanel className="h-full min-h-0" viewportClassName="scroll-fade overscroll-contain px-4" contentClassName="!flex min-h-full" viewportProps={{ "data-preview-scroll": "", tabIndex: 0 }}>
     <ItemPreviewContentTransition itemId={item.id} source>
     <NoteContent className={`library-preview-document w-full shrink-0 pb-4 ${reviewing ? "" : "mx-auto max-w-prose"}`} content={item.content} format={item.format ?? "plain"} />
@@ -178,53 +184,55 @@ function PreviewContent({ item, onGalleryStep, reviewing }: { item: Item; onGall
   if (item.type === "image") return <ImagePreview item={item} onGalleryStep={onGalleryStep} />;
   if (item.type === "video") return <div className="flex h-full min-h-0 flex-col gap-4 px-4 pb-4">
     <div className="grid min-h-0 min-w-0 flex-1 place-items-center" data-preview-media>
-      <ItemPreviewContentTransition itemId={item.id} source><PreviewVideo key={item.assetId} assetId={item.assetId} title={previewTitle(item)} /></ItemPreviewContentTransition>
+      <ItemPreviewContentTransition itemId={item.id} source><PreviewVideo key={item.assetId} assetId={item.assetId} title={previewTitle(t, item)} /></ItemPreviewContentTransition>
     </div>
-    {item.noteContent ? <ScrollPanel className="flex max-h-[35%] shrink-0 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": "Video notes" }}>
+    {item.noteContent ? <ScrollPanel className="flex max-h-[35%] shrink-0 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": t("videoNotes") }}>
       <NoteContent className="library-preview-document mx-auto max-w-prose" content={item.noteContent} format={item.noteFormat ?? "plain"} />
     </ScrollPanel> : null}
   </div>;
   if (item.type === "document") return <ScrollPanel className="h-full min-h-0" viewportClassName="overscroll-contain px-4 pb-4" viewportProps={{ "data-preview-scroll": "", "data-document-scroll": "", tabIndex: 0 }}>
     <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source preview><div className={item.format === "pdf" ? "min-w-0" : "library-preview-document mx-auto max-w-prose"}><DocumentContent item={item} /></div></ItemViewTransition>
-    {item.noteContent ? <section aria-label="Document notes" className="mx-auto mt-5 max-w-prose border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />Notes</p><NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
+    {item.noteContent ? <section aria-label={t("documentNotes")} className="mx-auto mt-5 max-w-prose border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />{t("notes")}</p><NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
   </ScrollPanel>;
   return <LinkPreview key={item.id} item={item} reviewing={reviewing} />;
 }
 
 function LinkPreview({ item, reviewing }: { item: LinkItem; reviewing: boolean }) {
+  const t = useTranslations("QuickPreview");
   const cover = linkCoverAssetId(item);
   const [selected, setSelected] = useState(cover);
   const shown = selected && linkStripOptions(item, true).some(option => option.assetId === selected) ? selected : cover;
   const details = <ItemPreviewContentTransition itemId={item.id} source><div className={`flex w-full flex-col gap-4 ${reviewing ? "" : "mx-auto max-w-prose"}`}>
-    <a href={item.url} target="_blank" rel="noreferrer" aria-label={`Open source: ${item.url}`} className={buttonClassName({ size: "none", className: "min-h-11 max-w-full self-start gap-2 px-3 text-sm text-text-secondary justify-start" })}><LinkIcon className="size-4" /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon className="size-4" /></a>
+    <a href={item.url} target="_blank" rel="noreferrer" aria-label={t("openSource", { url: item.url })} className={buttonClassName({ size: "none", className: "min-h-11 max-w-full self-start gap-2 px-3 text-sm text-text-secondary justify-start" })}><LinkIcon className="size-4" /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon className="size-4" /></a>
     {item.previewDescription ? <p className="whitespace-pre-wrap break-words text-text-secondary">{item.previewDescription}</p> : null}
-    {item.noteContent ? <section aria-label="Link notes" className="border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />Notes</p><NoteContent className="library-preview-document" content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
+    {item.noteContent ? <section aria-label={t("linkNotes")} className="border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />{t("notes")}</p><NoteContent className="library-preview-document" content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
   </div></ItemPreviewContentTransition>;
   return shown ? <div className="flex h-full min-h-0 flex-col gap-4 px-4 pb-4">
     <div className="grid min-h-0 min-w-0 flex-1 place-items-center" data-preview-media>
       <LibraryItemMedia item={item} assetId={shown === cover ? undefined : shown} variant="preview" />
     </div>
-    <LinkScreenshotStrip link={item} selected={shown} onSelect={setSelected} includePreview label="Link images" className="shrink-0 justify-center" />
-    <ScrollPanel className="flex max-h-[35%] shrink-0 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": "Link details" }}>{details}</ScrollPanel>
+    <LinkScreenshotStrip link={item} selected={shown} onSelect={setSelected} includePreview label={t("linkImages")} className="shrink-0 justify-center" />
+    <ScrollPanel className="flex max-h-[35%] shrink-0 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": t("linkDetails") }}>{details}</ScrollPanel>
   </div> : <ScrollPanel className="h-full min-h-0" viewportClassName="scroll-fade overscroll-contain px-4" contentClassName="!flex min-h-full" viewportProps={{ "data-preview-scroll": "", tabIndex: 0 }}><div className="m-auto w-full shrink-0 pb-4">{details}</div></ScrollPanel>;
 }
 
 function ImagePreview({ item, onGalleryStep }: { item: Extract<Item, { type: "image" }>; onGalleryStep: () => void }) {
   const [slide, setSlide] = useState(0);
+  const t = useTranslations("QuickPreview");
   const [imageSizing, setImageSizing] = useState<"fit" | "scroll">("fit");
   return <div className="media-viewer-frame flex h-full min-h-0 flex-col gap-4 px-4 pb-4">
-    <MediaViewerToolbar view={<SegmentedControl label="Image sizing" value={imageSizing} onChange={setImageSizing} className="w-40"
-      choices={[{ value: "fit", label: "Fit", ariaLabel: "Fit image" }, { value: "scroll", label: "Scroll", ariaLabel: "Scroll image" }]} />}
+    <MediaViewerToolbar view={<SegmentedControl label={t("imageSizing")} value={imageSizing} onChange={setImageSizing} className="w-40"
+      choices={[{ value: "fit", label: t("fit"), ariaLabel: t("fitImage") }, { value: "scroll", label: t("scroll"), ariaLabel: t("scrollImage") }]} />}
       navigation={item.assetIds.length === 1 ? null : <div className="flex items-center justify-center gap-1.5">
-        <Tooltip content="Previous gallery image" describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label="Previous gallery image" disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
-        <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary"><span className="sr-only">Image </span>{slide + 1} of {item.assetIds.length}</span>
-        <Tooltip content="Next gallery image" describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label="Next gallery image" disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
+        <Tooltip content={t("previousGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
+        <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary">{t.rich("galleryPosition", { index: slide + 1, total: item.assetIds.length, sr: srOnly })}</span>
+        <Tooltip content={t("nextGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon className="size-4 rtl:rotate-180" /></button></Tooltip>
       </div>} />
     <ScrollPanel key={slide} orientation="both" className="min-h-[min(6rem,20dvh)] min-w-0 flex-1"
-      viewportProps={{ "data-preview-media": "", "data-image-sizing": imageSizing, "data-preview-scroll": imageSizing === "scroll" ? "" : undefined, tabIndex: imageSizing === "scroll" ? 0 : -1, role: "region", "aria-label": "Image viewport" }}>
+      viewportProps={{ "data-preview-media": "", "data-image-sizing": imageSizing, "data-preview-scroll": imageSizing === "scroll" ? "" : undefined, tabIndex: imageSizing === "scroll" ? 0 : -1, role: "region", "aria-label": t("imageViewport") }}>
       <LibraryItemMedia item={item} variant="preview" assetId={item.assetIds[slide]} />
     </ScrollPanel>
-    {item.caption ? <ScrollPanel className="flex min-h-0 max-h-[35%] shrink flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": "Image notes" }}>
+    {item.caption ? <ScrollPanel className="flex min-h-0 max-h-[35%] shrink flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": t("imageNotes") }}>
       <NoteContent className="library-preview-document mx-auto max-w-prose" content={item.caption} format={item.captionFormat ?? "plain"} />
     </ScrollPanel> : null}
   </div>;
@@ -233,6 +241,7 @@ function ImagePreview({ item, onGalleryStep }: { item: Extract<Item, { type: "im
 function PreviewVideo({ assetId, title }: { assetId: string; title: string }) {
   const [media, setMedia] = useState<{ url: string | null; error: boolean }>({ url: null, error: false });
   const [ready, setReady] = useState(false);
+  const t = useTranslations("QuickPreview");
   const poster = useThumbnailObjectUrl(assetId);
   useEffect(() => {
     let cancelled = false;
@@ -245,9 +254,9 @@ function PreviewVideo({ assetId, title }: { assetId: string; title: string }) {
     }).catch(() => { if (!cancelled) setMedia({ url: null, error: true }); });
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [assetId]);
-  if (media.error) return <p role="alert" className="text-sm text-text-secondary">This video could not be previewed. Open the full item to retry or check its saved file.</p>;
+  if (media.error) return <p role="alert" className="text-sm text-text-secondary">{t("videoError")}</p>;
   return <div className="preview-video-frame" onLoadedMetadataCapture={() => setReady(true)}>
-    <div role={ready ? undefined : "status"} aria-label={ready ? undefined : "Loading video"} aria-hidden={ready || undefined} data-ready={ready} className="preview-video-loading"><span className="sr-only">Loading video…</span><span aria-hidden="true" /></div>
+    <div role={ready ? undefined : "status"} aria-label={ready ? undefined : t("loadingVideo")} aria-hidden={ready || undefined} data-ready={ready} className="preview-video-loading"><span className="sr-only">{t("loadingVideoProgress")}</span><span aria-hidden="true" /></div>
     {media.url ? <div data-ready={ready} className="preview-video-media size-full min-h-0 min-w-0">
       <VideoPlayer src={media.url} poster={poster ?? undefined} title={title} onError={() => setMedia({ url: null, error: true })} />
     </div> : null}

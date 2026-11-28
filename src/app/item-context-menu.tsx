@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "@/i18n/use-translations";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 import { ContextMenu } from "@base-ui/react/context-menu";
@@ -72,6 +73,7 @@ export function ItemContextMenu({
   onFetchPreview, fetchingPreview = false, hasPreview = false,
   onSaveArticle, savingArticle = false, hasArticle = false,
 }: Props) {
+  const t = useTranslations("ItemMenu");
   const openingDialog = useRef(false);
   const movingToTrash = useRef(false);
 
@@ -82,7 +84,7 @@ export function ItemContextMenu({
 
   return (
     <RowActionMenu
-      label={`Actions for ${title}`}
+      label={t("actionsFor", { title })}
       trigger={trigger}
       disabled={disabled}
       triggerRef={triggerRef}
@@ -97,48 +99,48 @@ export function ItemContextMenu({
         return document.getElementById("library-heading") ?? true;
       }}
       menu={() => trashActions ? <>
-        <Menu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(trashActions.onRestore)}><ArrowRightIcon className="size-4" /><span className="leading-none">Restore</span></Menu.Item>
+        <Menu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(trashActions.onRestore)}><ArrowRightIcon className="size-4" /><span className="leading-none">{t("restore")}</span></Menu.Item>
         <Menu.Separator className="my-1 border-t border-border-edge" />
-        <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 outline-none" })} disabled={busy} onClick={() => openDialog(trashActions.onDelete)}><DeleteIcon className="size-4" /><span className="leading-none">Delete permanently</span></Menu.Item>
+        <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 outline-none" })} disabled={busy} onClick={() => openDialog(trashActions.onDelete)}><DeleteIcon className="size-4" /><span className="leading-none">{t("deletePermanently")}</span></Menu.Item>
       </> :
         <>
           {onOpenFullItem ? <Menu.Item className={MENU_ITEM} onClick={() => openDialog(onOpenFullItem)}>
-            <FullScreenIcon />Open full item
+            <FullScreenIcon />{t("openFullItem")}
           </Menu.Item> : null}
           {openHref ? (
             <>
               <Menu.Item className={MENU_ITEM} render={<a href={openHref} target="_blank" rel="noopener noreferrer" />}>
-                <LinkIcon />Open in new tab
+                <LinkIcon />{t("openInNewTab")}
               </Menu.Item>
               <Menu.Separator className="my-1 border-t border-border-edge" />
             </>
           ) : null}
           {onPreview ? <Menu.Item className={MENU_ITEM} onClick={event => openDialog(() => onPreview(event.detail > 0))}>
-            <EyeIcon />Preview
+            <EyeIcon />{t("preview")}
           </Menu.Item> : null}
           {onFetchPreview ? <Menu.Item className={MENU_ITEM} disabled={busy || fetchingPreview} onClick={onFetchPreview}>
-            <RefreshIcon />{fetchingPreview ? "Fetching preview…" : hasPreview ? "Refresh preview" : "Fetch preview"}
+            <RefreshIcon />{fetchingPreview ? t("fetchingPreview") : hasPreview ? t("refreshPreview") : t("fetchPreview")}
           </Menu.Item> : null}
           {onSaveArticle ? <Menu.Item className={MENU_ITEM} disabled={busy || savingArticle} onClick={onSaveArticle}>
-            <DownloadIcon />{savingArticle ? "Saving article…" : hasArticle ? "Update saved article" : "Save for offline"}
+            <DownloadIcon />{savingArticle ? t("savingArticle") : hasArticle ? t("updateArticle") : t("saveOffline")}
           </Menu.Item> : null}
           <OrganizationMenu kind="tags" entries={tags} assignedIds={assignedTagIds} busy={busy} error={tagError} onSelect={onAddTag} onRemove={onRemoveTag} />
           <OrganizationMenu kind="collections" entries={collections} assignedIds={assignedCollectionIds} busy={busy} error={collectionError} onSelect={onMoveToCollection} onClear={onClearCollection} />
           <ContextMenu.Separator className="my-1 border-t border-border-edge" />
           {onTogglePin ? (
             <ContextMenu.Item className={MENU_ITEM} disabled={busy} onClick={onTogglePin}>
-              <PinIcon />{pinned ? "Unpin" : "Pin"}
+              <PinIcon />{pinned ? t("unpin") : t("pin")}
             </ContextMenu.Item>
           ) : null}
           <ContextMenu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(onEdit)}>
-            <EditIcon />Edit
+            <EditIcon />{t("edit")}
           </ContextMenu.Item>
           <ContextMenu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(onOrganize)}>
-            <LayersIcon />Organize
+            <LayersIcon />{t("organize")}
           </ContextMenu.Item>
           <ContextMenu.Separator className="my-1 border-t border-border-edge" />
           <ContextMenu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 outline-none hover:bg-bg-danger" })} disabled={busy} onClick={() => { movingToTrash.current = true; onDelete(); }}>
-            <DeleteIcon className="size-4" /><span className="leading-none">Move to Trash</span>
+            <DeleteIcon className="size-4" /><span className="leading-none">{t("moveToTrash")}</span>
           </ContextMenu.Item>
         </>
       }
@@ -160,13 +162,14 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
   trigger?: ReactElement;
 }) {
   const [query, setQuery] = useState("");
+  const t = useTranslations("ItemMenu");
   const [optimisticSelection, setOptimisticSelection] = useState<{ baseline: string; ids: string[] } | null>(null);
   const assignmentKey = JSON.stringify(assignedIds);
   const selectedIds = !error && optimisticSelection?.baseline === assignmentKey ? optimisticSelection.ids : assignedIds;
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const isTags = kind === "tags";
-  const label = isTags ? "Tags" : "Collections";
+  const label = isTags ? t("tags") : t("collections");
   const name = isTags ? normalizeTagName(query) : normalizeCollectionName(query);
   const search = name.toLowerCase();
   const matches = entries.filter((entry) => entry.name.toLowerCase().includes(search));
@@ -181,8 +184,8 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
               <SearchIcon className="size-4 text-text-secondary" />
               <input
                 ref={inputRef}
-                aria-label={`Search ${kind}`}
-                placeholder={`Search ${kind}…`}
+                aria-label={isTags ? t("searchTags") : t("searchCollections")}
+                placeholder={isTags ? t("searchTagsPlaceholder") : t("searchCollectionsPlaceholder")}
                 autoComplete="off"
                 className="cursor-text select-text min-h-9 min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary"
                 value={query}
@@ -227,9 +230,9 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
                     if (entry) onSelect(entry.name);
                   }
                 }}>
-                  {"unsorted".includes(search) ? (
+                  {t("unsorted").toLowerCase().includes(search) ? (
                     <Menu.RadioItem value="" className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false}>
-                      <span className="flex-1">Unsorted</span>
+                      <span className="flex-1">{t("unsorted")}</span>
                       <SelectionMark checked={selectedIds.length === 0} />
                     </Menu.RadioItem>
                   ) : null}
@@ -243,10 +246,10 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
               )}
               {canCreate ? (
                 <Menu.Item className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false} onClick={() => { if (!busy) onSelect(name); }}>
-                  <PlusIcon /><span className="min-w-0 truncate">Create “{name}”</span>
+                  <PlusIcon /><span className="min-w-0 truncate">{t("create", { name })}</span>
                 </Menu.Item>
               ) : null}
-              {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">Type a name to create your first tag.</p> : null}
+              {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">{t("firstTag")}</p> : null}
             </ScrollPanel>
             {error ? <p role="alert" className="px-3 py-2 text-sm text-text-danger">{error}</p> : null}
           </Menu.Popup>
