@@ -26,7 +26,10 @@ describe("effects", () => {
     expect(result.steps[0].effects.map((effect) => effect.key)).toEqual(["a#tag:add:dark ui", "b#tag:add:dark ui"]);
     expect(result.steps[1].effects.map((effect) => effect.key)).toEqual(["a#tag:add:cards", "b#tag:add:cards"]);
     const groups = groupEffects(result.steps.map((step, index) => ({ ...step, reason: index ? "They show card layouts" : undefined })));
-    expect(groups.map((group) => [group.title, group.itemIds])).toEqual([["Add tag “Dark UI”", ["a", "b"]], ["Add tag “cards”", ["a", "b"]]]);
+    expect(groups.map((group) => [group.title, group.itemIds])).toEqual([
+      [{ kind: "tag", op: "add", tag: "Dark UI" }, ["a", "b"]],
+      [{ kind: "tag", op: "add", tag: "cards" }, ["a", "b"]],
+    ]);
     expect(groups[1].reasons).toEqual(["They show card layouts"]);
     expect(effectsByItem(groups).get("a")?.map((effect) => effect.kind === "tag" ? `${effect.op} ${effect.tag}` : effect.kind)).toEqual(["add Dark UI", "add cards"]);
     expect(reviewSummary(groups)).toMatchObject({ items: 2, effects: 4, tags: 2 });
@@ -96,7 +99,23 @@ describe("digestChanges", () => {
       { id: "r2", request: { kind: "move", itemIds: ["p1"], collection: "Jobs" } },
     ], { now: 6, newId: () => `c${(counter += 1)}` });
     const digest = digestChanges([first.records, second.records], { tags: new Map(), collections: new Map() });
-    expect(digest.summary).toEqual(["Moved 1 item to “Jobs”", "Tagged 2 items: “interviews”, “career”"]);
-    expect(digest.items.find((entry) => entry.item.id === "p1")?.changes).toEqual(["→ Jobs", "+ interviews", "+ career"]);
+    expect(digest.summary).toEqual([{ kind: "moved", count: 1, to: "Jobs" }, { kind: "tagged", count: 2, tags: { names: ["interviews", "career"], more: 0 } }]);
+    expect(digest.items.find((entry) => entry.item.id === "p1")?.changes).toEqual([
+      { kind: "moved", to: "Jobs" }, { kind: "tagAdded", tag: "interviews" }, { kind: "tagAdded", tag: "career" },
+    ]);
+  });
+
+  it("lists three tag names and counts the rest, and keeps renames last", () => {
+    const tags = ["a", "b", "c", "d", "e"].map((name) => ({ id: name, name, createdAt: 1 }));
+    const after = image("p1", { tagIds: tags.map((tag) => tag.id), collectionIds: [] });
+    const digest = digestChanges([[
+      { table: "collections", id: "c1", before: { id: "c1", name: "Misc", createdAt: 1, pinnedItemIds: [] }, after: { id: "c1", name: "Inbox", createdAt: 1, pinnedItemIds: [] } },
+      { table: "items", id: "p1", before: image("p1", { collectionIds: ["c1"] }), after },
+    ]], { tags: new Map(tags.map((tag) => [tag.id, tag.name])), collections: new Map() });
+    expect(digest.summary).toEqual([
+      { kind: "unsorted", count: 1 },
+      { kind: "tagged", count: 1, tags: { names: ["a", "b", "c"], more: 2 } },
+      { kind: "renamed", from: "Misc", to: "Inbox" },
+    ]);
   });
 });

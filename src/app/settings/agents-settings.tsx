@@ -8,7 +8,7 @@ import {
 import { AGENT_PAIRINGS_CHANNEL, deleteAgentPairing, listAgentPairings, pairingAccess, setAgentPairingAccess } from "@/persistence/agent-pairings";
 import { agentDisplayName, digestChanges } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
-import type { AgentChangeEntry } from "@/persistence/agent-changes";
+import type { AgentChangeEntry, KeptNote } from "@/persistence/agent-changes";
 import { listCollections } from "@/persistence/collections";
 import { listTags } from "@/persistence/tags";
 import { AgentsPanel, type ActivityView, type AgentsPanelProps } from "./agents-panel";
@@ -18,6 +18,7 @@ import { SETUP_AGENT_NAMES, setupInstructions, type SetupAgent } from "@/domain/
 import { createSetupPairing } from "@/persistence/agent-pairings";
 import { wakeExtensionBridge } from "../extension-wake";
 import { useTranslations } from "@/i18n/use-translations";
+import { useAgentText } from "../agent-text";
 
 type Data = Pick<AgentsPanelProps, "proposals" | "activities" | "pairings">;
 const EMPTY: Data = { proposals: [], activities: [], pairings: [] };
@@ -49,7 +50,7 @@ function activities(entries: readonly AgentChangeEntry[], names: ReturnType<type
       }),
       undoable: group.filter((entry) => !entry.undoneAt).map((entry) => entry.id),
       undoneAt: undone.length === group.length ? Math.max(...undone.map((entry) => entry.undoneAt!)) : undefined,
-      undoKept: group.flatMap((entry) => entry.undoKept ?? []),
+      undoKept: group.flatMap((entry): KeptNote[] => entry.undoKeptNotes ?? entry.undoKept ?? []),
     };
   });
 }
@@ -57,7 +58,7 @@ function activities(entries: readonly AgentChangeEntry[], names: ReturnType<type
 async function load(): Promise<Data> {
   const [proposals, changes, pairings, tags, collections] = await Promise.all([listOpenProposals(), listAgentChanges(80), listAgentPairings(), listTags(), listCollections()]);
   return {
-    proposals: proposals.map(({ id, agentName, createdAt, requests }) => ({ id, agentName, createdAt, requests: requests.map(({ id: requestId, text }) => ({ id: requestId, text })) })),
+    proposals: proposals.map(({ id, agentName, createdAt, requests }) => ({ id, agentName, createdAt, requests: requests.map(({ id: requestId, text, summary }) => ({ id: requestId, summary: summary ?? text })) })),
     activities: activities(changes, nameIndex(tags, collections)),
     pairings: pairings.map((pairing) => ({ id: pairing.id, agentName: pairing.agentName, createdAt: pairing.createdAt, lastUsedAt: pairing.lastUsedAt, access: pairingAccess(pairing) })),
   };
@@ -81,6 +82,7 @@ export function AgentsSettings() {
   const [created, setCreated] = useState<ConnectAgentPanelProps["created"]>(null);
   const [relayUrl, setRelayUrl] = useState<string | null>(null);
   const t = useTranslations("AgentsSettings");
+  const text = useAgentText();
 
   const show = useCallback((next: Data | null) => {
     if (next) setData(next);
@@ -107,7 +109,7 @@ export function AgentsSettings() {
     try {
       setStatus(await action());
     } catch (error) {
-      setStatus({ text: error instanceof Error ? error.message : t("actionFailed") });
+      setStatus({ text: text.error(error, t("actionFailed")) });
     } finally {
       setBusy(null);
       await refresh();
@@ -143,9 +145,9 @@ export function AgentsSettings() {
       status={status}
       now={now}
       onUndo={(changeIds, key) => void run(key, async () => {
-        const kept: string[] = [];
+        const kept: KeptNote[] = [];
         // Newest first, so each undo restores the state the next older change left.
-        for (const changeId of changeIds) kept.push(...(await undoAgentChange(changeId)).kept);
+        for (const changeId of changeIds) kept.push(...(await undoAgentChange(changeId)).keptNotes);
         return { text: kept.length ? t("undoneExceptEdits") : t("undone"), details: kept };
       })}
       onAccess={(pairingId, access: AgentAccess) => {

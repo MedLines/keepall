@@ -90,9 +90,14 @@ describe("agent changes", () => {
 
     const undo = await undoAgentChange(applied.changeId);
     expect(undo.kept).toEqual(['"Note 1" was changed again after the agent\'s edit, so it was left as it is']);
+    expect(undo.keptNotes).toEqual([{ kind: "itemEdited", title: "Note 1" }]);
     expect((await getItem(items[0].id))?.collectionIds).toEqual([]);
     expect((await listCollections()).map((collection) => collection.name)).toEqual(["Keep"]);
-    expect(await undoAgentChange(applied.changeId)).toEqual({ restored: 0, kept: undo.kept });
+    expect(await undoAgentChange(applied.changeId)).toEqual({ restored: 0, kept: undo.kept, keptNotes: undo.keptNotes });
+  });
+
+  test("a missing change fails with a code the review can put in words", async () => {
+    await expect(undoAgentChange("gone")).rejects.toMatchObject({ code: "change-not-found", changeId: "gone", message: "No change has the ID gone. Call check_changes for recent change IDs." });
   });
 
   test("declining a proposal changes nothing", async () => {

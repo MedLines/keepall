@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { StepEffect } from "@/domain/agent-changes";
+import type { StepEffect, StepIssue } from "@/domain/agent-changes";
+import type { KeptNote, SkippedStep } from "@/persistence/agent-changes";
+import { useAgentText } from "../agent-text";
 import { reviewSummary, type ReviewGroup } from "@/domain/agent-review";
 import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
@@ -23,8 +25,8 @@ export type AgentReviewPanelProps = {
   now: number;
   groups: ReviewGroup[];
   items: Record<string, Item>;
-  /** Suggestions that can't apply as they stand, in words. */
-  conflicts: string[];
+  /** Why some suggestions can't apply as they stand. */
+  conflicts: StepIssue[];
   /** Effect keys the reviewer left out. */
   excluded: ReadonlySet<string>;
   backupFolder: boolean;
@@ -126,13 +128,14 @@ function Group({ group, items, excluded, onToggle, review, focus }: { group: Rev
   const chosen = keys.filter((key) => !excluded.has(key)).length;
   const t = useTranslations("AgentReview");
   const common = useTranslations("Common");
+  const text = useAgentText();
   const itemsOrChanges = group.itemIds.length ? t("items", { count: group.itemIds.length }) : t("changes", { count: group.effects.length });
   const keysFor = (itemId: string) => group.effects.filter((effect) => "itemId" in effect && effect.itemId === itemId).map((effect) => effect.key);
   return (
     <section aria-labelledby={headingId} className="library-panel border border-border-control bg-bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className={cn("text-base font-semibold", group.caution ? "text-text-danger" : "text-text-primary")}>{group.title}</h2>
+          <h2 id={headingId} className={cn("text-base font-semibold", group.caution ? "text-text-danger" : "text-text-primary")}>{text.groupTitle(group.title)}</h2>
           <p className="mt-0.5 text-xs text-text-secondary">
             {chosen < keys.length ? t("withIncluded", { summary: itemsOrChanges, count: chosen }) : itemsOrChanges}
           </p>
@@ -185,8 +188,10 @@ export function AgentReviewPanel(props: AgentReviewPanelProps) {
   const { agentName, createdAt, now, groups, conflicts, excluded, backupFolder, busy, onReview, onApply, onDecline } = props;
   const focused = useRef<{ itemId: string; from: HTMLElement } | null>(null);
   const t = useTranslations("AgentReview");
+  const text = useAgentText();
   const locale = useFormatLocale();
   const ago = useAgo();
+  const conflictLines = conflicts.map(text.issue);
   const focus: Target = (itemId, from) => {
     focused.current = { itemId, from };
   };
@@ -213,10 +218,10 @@ export function AgentReviewPanel(props: AgentReviewPanelProps) {
           </Tooltip>
         </div>
       </ReviewHeader>
-      {conflicts.length ? (
+      {conflictLines.length ? (
         <div role="note" className="library-panel border border-border-control bg-bg-surface p-4 text-sm leading-6">
           <p className="font-medium text-text-warning">{t("conflictsTitle")}</p>
-          <ul className="mt-1 text-text-secondary">{conflicts.map((conflict) => <li key={conflict}>{conflict}</li>)}</ul>
+          <ul className="mt-1 text-text-secondary">{conflictLines.map((conflict) => <li key={conflict}>{conflict}</li>)}</ul>
         </div>
       ) : null}
       {groups.map((group) => <Group key={group.id} group={group} {...props} review={review} focus={focus} />)}
@@ -234,9 +239,9 @@ export function AgentReviewPanel(props: AgentReviewPanelProps) {
 export type ReviewOutcome = {
   agentName: string;
   applied: number;
-  skipped: Array<{ text: string; reason: string }>;
+  skipped: SkippedStep[];
   backup: { status: "saved" | "off" } | { status: "failed"; message: string };
-  undone: { kept: string[] } | null;
+  undone: { kept: KeptNote[] } | null;
   declined: boolean;
 };
 
@@ -254,23 +259,27 @@ function appliedLine(t: AgentReviewText, backup: ReviewOutcome["backup"]) {
 
 /** What happened, with Undo right where the change was made. */
 export function AgentReviewResult({ outcome, busy, onUndo, next }: { outcome: ReviewOutcome; busy: boolean; onUndo?: () => void; next?: { id: string; agentName: string } }) {
-  const skipped = outcome.skipped.filter((entry) => entry.reason !== "Not chosen");
-  const applied = !outcome.declined && !outcome.undone;
   const t = useTranslations("AgentReview");
   const common = useTranslations("Common");
+  const text = useAgentText();
+  // Results from before the data existed say "Not chosen" in English.
+  const skipped = outcome.skipped.filter((entry) => (entry.why ? entry.why.kind !== "notChosen" : entry.reason !== "Not chosen"))
+    .map((entry) => common("labelValue", { label: text.step(entry.summary ?? entry.text), value: text.skipReason(entry) }));
+  const kept = outcome.undone?.kept.map(text.kept) ?? [];
+  const applied = !outcome.declined && !outcome.undone;
   return (
     <div className="space-y-4">
       <ReviewHeader>
         <div role="status"><h1 className="mt-5 text-2xl font-semibold tracking-heading text-text-primary sm:text-3xl">{outcomeHeading(t, outcome)}</h1></div>
         {applied ? <p className="mt-1 text-sm text-text-secondary">{appliedLine(t, outcome.backup)}</p> : null}
       </ReviewHeader>
-      {outcome.undone?.kept.length ? (
-        <ul className="library-panel border border-border-control bg-bg-surface p-4 text-sm leading-6 text-text-warning">{outcome.undone.kept.map((note) => <li key={note}>{note}</li>)}</ul>
+      {kept.length ? (
+        <ul className="library-panel border border-border-control bg-bg-surface p-4 text-sm leading-6 text-text-warning">{kept.map((note) => <li key={note}>{note}</li>)}</ul>
       ) : null}
       {skipped.length && !outcome.undone ? (
         <div className="library-panel border border-border-control bg-bg-surface p-4 text-sm leading-6">
           <p className="font-medium text-text-primary">{t("skipped")}</p>
-          <ul className="mt-1 text-text-secondary">{skipped.map((entry) => <li key={entry.text}>{common("labelValue", { label: entry.text, value: entry.reason })}</li>)}</ul>
+          <ul className="mt-1 text-text-secondary">{skipped.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">

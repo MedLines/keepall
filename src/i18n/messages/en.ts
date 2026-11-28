@@ -5,6 +5,7 @@ import { documentsVideoMessages } from "./en/documents-video";
 import { editingMiscMessages } from "./en/editing-misc";
 import { backupMessages } from "./en/backup-messages";
 import { itemDomainMessages } from "./en/item-messages";
+import { agentMessages } from "./en/agent-messages";
 
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
@@ -20,6 +21,7 @@ export const en = {
   ...editingMiscMessages,
   ...backupMessages,
   ...itemDomainMessages,
+  ...agentMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

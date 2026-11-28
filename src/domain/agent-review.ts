@@ -1,12 +1,23 @@
 // Shapes a planned proposal for people: changes grouped by what they do, with each item's effects, so a review
-// shows "Add tag dark ui to these 21 images" once, however many agent calls suggested it.
+// shows "Add tag dark ui to these 21 images" once, however many agent calls suggested it. Everything here is data;
+// the review puts it in words in the interface language.
 import type { ChangeRequest, PlannedStep, RecordChange, StepEffect } from "./agent-changes";
 import type { Item } from "./item";
+
+/** What a review group does, for its heading. */
+export type ReviewGroupTitle =
+  | { kind: "collection"; to: string; isNew: boolean }
+  | { kind: "unsorted" }
+  | { kind: "tag"; op: "add" | "remove"; tag: string }
+  | { kind: "note" }
+  | { kind: "trash" }
+  | { kind: "rename"; from: string; to: string }
+  | { kind: "create" };
 
 export type ReviewGroup = {
   id: string;
   kind: StepEffect["kind"];
-  title: string;
+  title: ReviewGroupTitle;
   /** Why the agent suggested it, when it said. */
   reasons: string[];
   effects: StepEffect[];
@@ -33,22 +44,22 @@ export function agentDisplayName(name: string): string {
 
 const ORDER: Record<StepEffect["kind"], number> = { create: 0, collection: 1, tag: 2, note: 3, rename: 4, trash: 5 };
 
-function groupOf(effect: StepEffect): { id: string; title: string } {
+function groupOf(effect: StepEffect): { id: string; title: ReviewGroupTitle } {
   switch (effect.kind) {
     case "collection":
       return effect.to
-        ? { id: `collection:${effect.to.toLowerCase()}`, title: `Move to “${effect.to}”${effect.isNew ? " (new collection)" : ""}` }
-        : { id: "collection:", title: "Take out of their collection" };
+        ? { id: `collection:${effect.to.toLowerCase()}`, title: { kind: "collection", to: effect.to, isNew: effect.isNew } }
+        : { id: "collection:", title: { kind: "unsorted" } };
     case "tag":
-      return { id: `tag:${effect.op}:${effect.tag.toLowerCase()}`, title: `${effect.op === "add" ? "Add" : "Remove"} tag “${effect.tag}”` };
+      return { id: `tag:${effect.op}:${effect.tag.toLowerCase()}`, title: { kind: "tag", op: effect.op, tag: effect.tag } };
     case "note":
-      return { id: "note", title: "Add notes" };
+      return { id: "note", title: { kind: "note" } };
     case "trash":
-      return { id: "trash", title: "Move to Trash" };
+      return { id: "trash", title: { kind: "trash" } };
     case "rename":
-      return { id: effect.key, title: `Rename “${effect.from}” to “${effect.to}”` };
+      return { id: effect.key, title: { kind: "rename", from: effect.from, to: effect.to } };
     case "create":
-      return { id: "create", title: "Save new items" };
+      return { id: "create", title: { kind: "create" } };
   }
 }
 
@@ -150,40 +161,60 @@ export function decisionRequests(item: Item, decision: ItemDecision, tagNames: R
   return requests.filter((request) => request.kind !== "tag" || request.add.length || request.remove.length);
 }
 
-export type ItemDigest = { item: Item; changes: string[] };
+/** What happened to one item, for a chip. A null name is a collection or tag that no longer exists. */
+export type ItemChange =
+  | { kind: "saved" }
+  | { kind: "trashed" }
+  | { kind: "restored" }
+  | { kind: "moved"; to: string | null }
+  | { kind: "unsorted" }
+  | { kind: "tagAdded"; tag: string | null }
+  | { kind: "tagRemoved"; tag: string | null }
+  | { kind: "note" };
+
+/** Names a summary line lists: the first few, and how many more. A null name no longer exists. */
+export type NameList = { names: Array<string | null>; more: number };
+
+/** One line of a change's summary. `count` is how many items it covers. */
+export type DigestLine =
+  | { kind: "moved"; count: number; to: string | null }
+  | { kind: "unsorted"; count: number }
+  | { kind: "tagged"; count: number; tags: NameList }
+  | { kind: "untagged"; count: number; tags: NameList }
+  | { kind: "notes"; count: number }
+  | { kind: "saved"; count: number }
+  | { kind: "trashed"; count: number }
+  | { kind: "renamed"; from: string; to: string };
+
+export type ItemDigest = { item: Item; changes: ItemChange[] };
 /** A change described for people: one line per kind of effect, and each item with what happened to it. */
-export type ChangeDigest = { summary: string[]; items: ItemDigest[]; renames: string[] };
+export type ChangeDigest = { summary: DigestLine[]; items: ItemDigest[] };
 type Names = { tags: ReadonlyMap<string, string>; collections: ReadonlyMap<string, string> };
 
-function itemChanges(before: Item | null, after: Item, names: Names): string[] {
-  if (!before) return ["Saved"];
-  if (after.deletedAt !== undefined && before.deletedAt === undefined) return ["Moved to Trash"];
-  const changes: string[] = [];
-  if (after.deletedAt === undefined && before.deletedAt !== undefined) changes.push("Restored");
+function itemChanges(before: Item | null, after: Item, names: Names): ItemChange[] {
+  if (!before) return [{ kind: "saved" }];
+  if (after.deletedAt !== undefined && before.deletedAt === undefined) return [{ kind: "trashed" }];
+  const changes: ItemChange[] = [];
+  if (after.deletedAt === undefined && before.deletedAt !== undefined) changes.push({ kind: "restored" });
   if (after.collectionIds[0] !== before.collectionIds[0]) {
-    changes.push(after.collectionIds[0] ? `→ ${names.collections.get(after.collectionIds[0]) ?? "a collection"}` : "→ Unsorted");
+    changes.push(after.collectionIds[0] ? { kind: "moved", to: names.collections.get(after.collectionIds[0]) ?? null } : { kind: "unsorted" });
   }
-  for (const id of after.tagIds) if (!before.tagIds.includes(id)) changes.push(`+ ${names.tags.get(id) ?? "tag"}`);
-  for (const id of before.tagIds) if (!after.tagIds.includes(id)) changes.push(`− ${names.tags.get(id) ?? "tag"}`);
+  for (const id of after.tagIds) if (!before.tagIds.includes(id)) changes.push({ kind: "tagAdded", tag: names.tags.get(id) ?? null });
+  for (const id of before.tagIds) if (!after.tagIds.includes(id)) changes.push({ kind: "tagRemoved", tag: names.tags.get(id) ?? null });
   const note = (item: Item) => String((item as Record<string, unknown>)[item.type === "note" ? "content" : item.type === "image" ? "caption" : "noteContent"] ?? "");
-  if (note(after) !== note(before)) changes.push("Note");
+  if (note(after) !== note(before)) changes.push({ kind: "note" });
   return changes;
 }
 
-function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
-
-function listNames(values: readonly string[], limit = 3) {
-  const shown = values.slice(0, limit).map((value) => `“${value}”`).join(", ");
-  return values.length > limit ? `${shown} and ${values.length - limit} more` : shown;
+function listNames(values: ReadonlyArray<string | null>, limit = 3): NameList {
+  return { names: values.slice(0, limit), more: Math.max(0, values.length - limit) };
 }
 
 /** Each touched item's first before-copy and last state, plus every tag and collection name the changes mention. */
 function collect(changes: ReadonlyArray<readonly RecordChange[]>, names: Names) {
   const known = { tags: new Map(names.tags), collections: new Map(names.collections) };
   const items = new Map<string, { before: Item | null; after: Item }>();
-  const renames: string[] = [];
+  const renames: DigestLine[] = [];
   for (const record of changes.flat()) {
     if (record.table === "items") {
       items.set(record.id, { before: items.has(record.id) ? items.get(record.id)!.before : record.before, after: record.after });
@@ -193,31 +224,39 @@ function collect(changes: ReadonlyArray<readonly RecordChange[]>, names: Names) 
     if (!row) continue;
     (record.table === "tags" ? known.tags : known.collections).set(record.id, row.name);
     if (record.table === "collections" && record.before && record.after && record.before.name !== record.after.name) {
-      renames.push(`Renamed “${record.before.name}” to “${record.after.name}”`);
+      renames.push({ kind: "renamed", from: record.before.name, to: record.after.name });
     }
   }
   return { known, items, renames };
 }
 
-function summarize(digests: readonly ItemDigest[], renames: readonly string[]) {
-  const count = (test: (change: string) => boolean) => digests.filter((entry) => entry.changes.some(test)).length;
+const UNSORTED = Symbol("unsorted");
+
+function summarize(digests: readonly ItemDigest[], renames: readonly DigestLine[]): DigestLine[] {
+  const count = (kind: ItemChange["kind"]) => digests.filter((entry) => entry.changes.some((change) => change.kind === kind)).length;
   const all = digests.flatMap((entry) => entry.changes);
-  const moves = new Map<string, number>();
-  for (const change of all) if (change.startsWith("→ ")) moves.set(change.slice(2), (moves.get(change.slice(2)) ?? 0) + 1);
-  const added = [...new Set(all.filter((change) => change.startsWith("+ ")).map((change) => change.slice(2)))];
-  const removed = [...new Set(all.filter((change) => change.startsWith("− ")).map((change) => change.slice(2)))];
-  const notes = count((change) => change === "Note");
-  const saved = count((change) => change === "Saved");
-  const trashed = count((change) => change === "Moved to Trash");
-  return [
-    ...[...moves].map(([where, total]) => `Moved ${plural(total, "item")} to ${where === "Unsorted" ? "Unsorted" : `“${where}”`}`),
-    added.length ? `Tagged ${plural(count((change) => change.startsWith("+ ")), "item")}: ${listNames(added)}` : "",
-    removed.length ? `Removed ${listNames(removed)} from ${plural(count((change) => change.startsWith("− ")), "item")}` : "",
-    notes ? `Added notes to ${plural(notes, "item")}` : "",
-    saved ? `Saved ${plural(saved, "new item")}` : "",
-    trashed ? `Moved ${plural(trashed, "item")} to Trash` : "",
-    ...renames,
-  ].filter(Boolean);
+  // Moves by destination, in the order they first appear: a collection name, null for one that no longer exists, or Unsorted.
+  const moves = new Map<string | null | typeof UNSORTED, { line: DigestLine; total: number }>();
+  for (const change of all) {
+    if (change.kind !== "moved" && change.kind !== "unsorted") continue;
+    const key = change.kind === "unsorted" ? UNSORTED : change.to;
+    const entry = moves.get(key) ?? { line: change.kind === "unsorted" ? { kind: "unsorted", count: 0 } : { kind: "moved", count: 0, to: change.to }, total: 0 };
+    entry.total += 1;
+    moves.set(key, entry);
+  }
+  const tagNames = (kind: "tagAdded" | "tagRemoved") => [...new Set(all.flatMap((change) => (change.kind === kind ? [change.tag] : [])))];
+  const added = tagNames("tagAdded");
+  const removed = tagNames("tagRemoved");
+  const lines: DigestLine[] = [...moves.values()].map(({ line, total }) => ({ ...line, count: total }) as DigestLine);
+  if (added.length) lines.push({ kind: "tagged", count: count("tagAdded"), tags: listNames(added) });
+  if (removed.length) lines.push({ kind: "untagged", count: count("tagRemoved"), tags: listNames(removed) });
+  const notes = count("note");
+  const saved = count("saved");
+  const trashed = count("trashed");
+  if (notes) lines.push({ kind: "notes", count: notes });
+  if (saved) lines.push({ kind: "saved", count: saved });
+  if (trashed) lines.push({ kind: "trashed", count: trashed });
+  return [...lines, ...renames];
 }
 
 /**
@@ -228,5 +267,5 @@ function summarize(digests: readonly ItemDigest[], renames: readonly string[]) {
 export function digestChanges(changes: ReadonlyArray<readonly RecordChange[]>, names: Names): ChangeDigest {
   const { known, items, renames } = collect(changes, names);
   const digests = [...items.values()].map(({ before, after }) => ({ item: after, changes: itemChanges(before, after, known) })).filter((entry) => entry.changes.length);
-  return { summary: summarize(digests, renames), items: digests, renames };
+  return { summary: summarize(digests, renames), items: digests };
 }
