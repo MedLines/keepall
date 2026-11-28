@@ -37,6 +37,10 @@ try {
     const bundledModule = pending.pop();
     if (bundledModule.modules) pending.push(...bundledModule.modules);
     if (!bundledModule.resource?.includes("node_modules")) continue;
+    // The drawer runs inside other websites without Next: Next's code there can throw (see route-pathname).
+    if (bundledModule.resource.includes(`${path.sep}node_modules${path.sep}next${path.sep}`)) {
+      throw new Error(`The extension bundle must not include Next.js code: ${bundledModule.resource}`);
+    }
     let directory = path.dirname(bundledModule.resource);
     while (directory !== path.dirname(directory)) {
       try {
