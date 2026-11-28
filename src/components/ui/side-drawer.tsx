@@ -53,7 +53,8 @@ export function SideDrawer({
         <Drawer.Backdrop className="ui-backdrop ui-drawer-backdrop fixed inset-0 z-[70]" />
         <Drawer.Viewport
           className={`fixed inset-0 z-[70] flex overflow-hidden ${
-            fromRight ? "justify-end" : "justify-start"
+            // `side` is physical, but flex alignment follows the direction: end is the left in right to left.
+            fromRight ? "justify-end rtl:justify-start" : "justify-start rtl:justify-end"
           }`}
         >
           <Drawer.Popup
