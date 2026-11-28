@@ -7,18 +7,21 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { PdfScroll, type PdfScrollHandle } from "../pdf-scroll";
 import { usePdfPageSizes } from "../use-pdf-page-sizes";
 import { PdfViewerControls } from "../pdf-viewer-controls";
+import { useTranslations } from "@/i18n/use-translations";
 
 function SamplePdfPages({ document, page, zoom, view, onPageChange, scrollRef }: {
   document: PDFDocumentProxy; page: number; zoom: string; view: "pages" | "scroll";
   onPageChange: (page: number) => void; scrollRef: RefObject<PdfScrollHandle | null>;
 }) {
+  const t = useTranslations("AboutFeatureDemos");
   const { layout, retry } = usePdfPageSizes(document);
   return layout.status === "ready" ? <PdfScroll key={zoom} document={document} sizes={layout.sizes} zoom={zoom} view={view} startPage={page} onPageChange={onPageChange} ref={scrollRef} />
-    : layout.status === "error" ? <button className="ui-control kd-button" type="button" onClick={retry}>Retry sample pages</button>
-    : <p role="status">Preparing sample pages…</p>;
+    : layout.status === "error" ? <button className="ui-control kd-button" type="button" onClick={retry}>{t("retryPages")}</button>
+    : <p role="status">{t("preparingPages")}</p>;
 }
 
 export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | null }) {
+  const t = useTranslations("AboutFeatureDemos");
   const scrollRef = useRef<PdfScrollHandle>(null);
   const [document, setDocument] = useState<PDFDocumentProxy | null>(null);
   const [failed, setFailed] = useState(false);
@@ -54,10 +57,10 @@ export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | 
     <PdfViewerControls portalContainer={portalContainer} view={view} page={page} pageText={draft ?? String(page)} pageCount={document?.numPages} zoom={zoom}
       onViewChange={setView} onZoomChange={setZoom} onPreviousPage={() => goToPage(page - 1)} onNextPage={() => goToPage(page + 1)}
       onPageFocus={() => setDraft(String(page))} onPageDraftChange={setDraft} onPageCommit={commitPage} />
-    <ScrollPanel className="kd-pdf-pages" viewportClassName="kd-pdf-viewport" viewportProps={{ "data-document-scroll": true, tabIndex: 0, "aria-label": "Sample PDF pages" }}>
+    <ScrollPanel className="kd-pdf-pages" viewportClassName="kd-pdf-viewport" viewportProps={{ "data-document-scroll": true, tabIndex: 0, "aria-label": t("pdfPagesLabel") }}>
       {document ? <SamplePdfPages document={document} page={page} zoom={zoom} view={view} onPageChange={setPage} scrollRef={scrollRef} />
-        : failed ? <p role="alert">Sample PDF unavailable. <button type="button" className="ui-control kd-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>Retry</button></p>
-        : <p role="status">Loading sample PDF…</p>}
+        : failed ? <p role="alert">{t("pdfUnavailable")} <button type="button" className="ui-control kd-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{t("retry")}</button></p>
+        : <p role="status">{t("loadingPdf")}</p>}
     </ScrollPanel>
   </div></Tooltip.Provider>;
 }
