@@ -26,10 +26,18 @@ export function useAgentReviewOffer() {
       window.location.replace("/review");
       return;
     }
-    readAgentReviewOffer().then(setOffer, () => {});
+    // A read can still be in flight when the shell unmounts; its answer is dropped.
+    let mounted = true;
+    const refresh = () => void readAgentReviewOffer().then((next) => {
+      if (mounted) setOffer(next);
+    }, () => {});
+    refresh();
     const channel = new BroadcastChannel(AGENT_CHANGES_CHANNEL);
-    channel.onmessage = () => void readAgentReviewOffer().then(setOffer, () => {});
-    return () => channel.close();
+    channel.onmessage = refresh;
+    return () => {
+      mounted = false;
+      channel.close();
+    };
   }, []);
 
   return { offer };
