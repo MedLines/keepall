@@ -7,14 +7,17 @@ import { CloseIcon, DeleteIcon, ImageIcon, MoreIcon, OcrIcon, PaletteIcon, Refre
 import { iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { Tooltip } from "@/components/ui/tooltip";
+import { useTranslations } from "@/i18n/use-translations";
 
-export function CurrentImageMenu({ busy, canRemove, onReplace, onRemove, label = "Current image actions" }: {
+export function CurrentImageMenu({ busy, canRemove, onReplace, onRemove, label: labelProp }: {
   busy: boolean;
   canRemove: boolean;
   onReplace: () => void;
   onRemove: () => void;
   label?: string;
 }) {
+  const t = useTranslations("ImageActionsMenu");
+  const label = labelProp ?? t("currentImageActions");
   const openingDialog = useRef(false);
   const tools = useImageToolActions();
   return (
@@ -28,24 +31,24 @@ export function CurrentImageMenu({ busy, canRemove, onReplace, onRemove, label =
             <Menu.Item className={menuItemClassName({ className: "data-[disabled]:opacity-50" })} disabled={busy || tools.disabled} onClick={tools.onPalette}>
               <PaletteIcon />{tools.paletteLabel}
             </Menu.Item>
-            <Menu.Item className={menuItemClassName({ className: "data-[disabled]:opacity-50" })} disabled={busy || tools.disabled} title="English · first use needs a connection" onClick={tools.onReadText}>
+            <Menu.Item className={menuItemClassName({ className: "data-[disabled]:opacity-50" })} disabled={busy || tools.disabled} title={t("readTextHint")} onClick={tools.onReadText}>
               <OcrIcon />{tools.textLabel}
             </Menu.Item>
             {tools.retryLabel ? <Menu.Item className={menuItemClassName({ className: "data-[disabled]:opacity-50" })} disabled={busy || tools.disabled} onClick={tools.onRetry}>
               <RefreshIcon />{tools.retryLabel}
             </Menu.Item> : null}
             {tools.running ? <Menu.Item className={menuItemClassName()} onClick={tools.onCancel}>
-              <CloseIcon />Cancel analysis
+              <CloseIcon />{t("cancelAnalysis")}
             </Menu.Item> : null}
             <Menu.Separator className="my-1 border-t border-border-edge" />
             <Menu.Item className={menuItemClassName({ className: "data-[disabled]:opacity-50" })} disabled={busy || tools.running} onClick={onReplace}>
-              <ImageIcon />Replace current image
+              <ImageIcon />{t("replace")}
             </Menu.Item>
             {canRemove ? (
               <>
                 <Menu.Separator className="my-1 border-t border-border-edge" />
                 <Menu.Item className={menuItemClassName({ tone: "danger", className: "data-[disabled]:opacity-50" })} disabled={busy || tools.running} onClick={() => { openingDialog.current = true; onRemove(); }}>
-                  <DeleteIcon />Remove current image
+                  <DeleteIcon />{t("remove")}
                 </Menu.Item>
               </>
             ) : null}

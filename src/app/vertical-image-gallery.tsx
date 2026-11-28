@@ -7,6 +7,7 @@ import { ImageIcon } from "./shell-icons";
 import { CurrentImageMenu } from "./image-actions-menu";
 import { ImageToolsPanel } from "./image-tools-panel";
 import { useNearViewport } from "./use-near-viewport";
+import { useTranslations } from "@/i18n/use-translations";
 
 export function VerticalImageGallery({ item, active, busy, toolsDisabled, listRef, scrollRef, preserveScrollAnchor, onOpen, onReplace, onRemove }: {
   item: ImageItem;
@@ -20,8 +21,9 @@ export function VerticalImageGallery({ item, active, busy, toolsDisabled, listRe
   onReplace: (index: number) => void;
   onRemove: (index: number) => void;
 }) {
+  const t = useTranslations("VerticalImageGallery");
   return (
-    <ol ref={listRef} hidden={!active} aria-label="Images in scroll view" className="isolate space-y-6">
+    <ol ref={listRef} hidden={!active} aria-label={t("list")} className="isolate space-y-6">
       {item.assetIds.map((assetId, index) => (
         <li key={`${assetId}-${index}`} data-gallery-index={index} data-gallery-asset={assetId}>
           <ScrollImage item={item} assetId={assetId} index={index} active={active} busy={busy} toolsDisabled={toolsDisabled} scrollRef={scrollRef} preserveScrollAnchor={preserveScrollAnchor} onOpen={() => onOpen(index)} onReplace={() => onReplace(index)} onRemove={() => onRemove(index)} />
@@ -44,6 +46,7 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
   onReplace: () => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("VerticalImageGallery");
   const { ref, near } = useNearViewport("600px 0px", scrollRef);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   const restorePosition = useRef<(() => void) | null>(null);
@@ -64,12 +67,12 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
       <ImageToolsPanel item={item} assetId={assetId} slide={index} disabled={toolsDisabled}>
       <div ref={ref} style={{ width: dimensions?.width, aspectRatio: dimensions ? dimensions.width / dimensions.height : 4 / 3 }} className="relative mx-auto max-w-full bg-bg-image-viewer">
         <div className="absolute right-3 top-3 z-10">
-          <CurrentImageMenu label={`Image ${index + 1} actions`} busy={busy} canRemove={item.assetIds.length > 1} onReplace={onReplace} onRemove={onRemove} />
+          <CurrentImageMenu label={t("imageActions", { index: index + 1 })} busy={busy} canRemove={item.assetIds.length > 1} onReplace={onReplace} onRemove={onRemove} />
         </div>
         <button
           type="button"
           className="control-shape-none block size-full cursor-zoom-in focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-border-focus"
-          aria-label={`View image ${index + 1} full screen`}
+          aria-label={t("viewFullScreen", { index: index + 1 })}
           onClick={onOpen}
         >
           {active && near ? (
@@ -79,7 +82,7 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
           )}
         </button>
       </div>
-      <figcaption className="mt-2 text-xs tabular-nums text-text-secondary">Image {index + 1} of {item.assetIds.length}</figcaption>
+      <figcaption className="mt-2 text-xs tabular-nums text-text-secondary">{t("position", { current: index + 1, total: item.assetIds.length })}</figcaption>
       </ImageToolsPanel>
     </figure>
   );
