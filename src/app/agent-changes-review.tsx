@@ -5,7 +5,7 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { StepEffect } from "@/domain/agent-changes";
-import { agentDisplayName, effectsByItem, groupEffects, suggestedDecision, type ItemDecision } from "@/domain/agent-review";
+import { agentDisplayName, effectsByItem, groupEffects, suggestedDecision, type ItemDecision, type ReviewGroupTitle } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
 import type { Collection } from "@/domain/collection";
 import type { Item } from "@/domain/item";
@@ -24,6 +24,7 @@ import { LibraryQuickPreview } from "./library-quick-preview";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "./shell-icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
+import { useAgentText } from "./agent-text";
 
 
 // Videos saved from a review get a poster frame, as Add files gives them.
@@ -50,7 +51,7 @@ type Loaded = {
   /** Items the suggestions would save. They aren't in the library until applied. */
   created: ReadonlySet<string>;
   /** Suggestions that aren't about one item, like renaming a collection. */
-  other: string[];
+  other: ReviewGroupTitle[];
 };
 
 type HistoryEntry = { index: number; itemId: string; changeId?: string };
@@ -185,6 +186,7 @@ export function ReviewFooter({ busy, canBack, canNext, onBack, onNext, primary, 
 
 function EndOfReview({ loaded, total, remaining, busy, onApplyRest, onDeclineRest }: { loaded: Loaded | null | undefined; total: number; remaining: number; busy: boolean; onApplyRest(): void; onDeclineRest(): void }) {
   const t = useTranslations("Review");
+  const text = useAgentText();
   let heading = t("complete");
   if (loaded === undefined) heading = t("loading");
   else if (!loaded || !total) heading = t("nothing");
@@ -194,7 +196,7 @@ function EndOfReview({ loaded, total, remaining, busy, onApplyRest, onDeclineRes
     <div className="max-w-prose space-y-3 text-sm text-text-secondary">
       <h2 className="text-lg font-semibold text-text-primary">{heading}</h2>
       {loaded && remaining ? <p>{t("remainingLeft", { count: remaining })}</p> : null}
-      {loaded?.other.length ? <p>{t("alsoSuggested", { agent: loaded.agentName, list: loaded.other.join("; ") })}</p> : null}
+      {loaded?.other.length ? <p>{t("alsoSuggested", { agent: loaded.agentName, list: text.groupTitles(loaded.other) })}</p> : null}
       {open ? (
         <div className="flex flex-wrap gap-2 pt-1">
           <Button variant="primary" disabled={busy} onClick={onApplyRest}>{t("applyRest")}</Button>
@@ -212,6 +214,7 @@ function EndOfReview({ loaded, total, remaining, busy, onApplyRest, onDeclineRes
  */
 export function AgentChangesReview({ collections, tags, onClose, onOpenItem, returnFocus, startItemId }: Props) {
   const t = useTranslations("Review");
+  const text = useAgentText();
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(undefined);
   // Until the reviewer moves, the position follows the item they opened the review on.
   const [chosenIndex, setIndex] = useState<number | null>(null);
@@ -276,7 +279,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
       await action();
       notify();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("updateFailed"));
+      setError(text.error(caught, t("updateFailed")));
     } finally {
       inFlight.current = false; setBusy(false);
     }

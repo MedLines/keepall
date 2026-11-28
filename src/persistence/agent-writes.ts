@@ -70,7 +70,7 @@ async function checkChanges(context: AgentCallContext) {
       decision: proposal.status === "applied" ? "applied" : "declined",
       reviewed_at: new Date(proposal.decidedAt ?? proposal.updatedAt).toISOString(),
       applied: proposal.result?.applied ?? [],
-      skipped: proposal.result?.skipped ?? [],
+      skipped: (proposal.result?.skipped ?? []).map(({ text, reason }) => ({ text, reason })),
       ...(proposal.result?.changeId ? { change_id: proposal.result.changeId } : {}),
     })),
     recent_changes: recent.map((entry) => ({ change_id: entry.id, at: new Date(entry.createdAt).toISOString(), changed: entry.steps, undone: !!entry.undoneAt })),

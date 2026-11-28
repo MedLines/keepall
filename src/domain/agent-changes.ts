@@ -79,9 +79,51 @@ export type StepEffect =
   | { kind: "rename"; key: string; from: string; to: string }
   | { kind: "create"; key: string; itemId: string };
 
-/** One suggested change as people and agents read it. "excluded" means the reviewer unticked all of it. */
+/** A name or text as a suggestion quotes it: cut to 60 characters. */
+export type Quoted = string;
+/** An item's quoted title, or null when it has none (people read "Untitled"). */
+export type QuotedTitle = Quoted | null;
+/** Items a suggestion names: up to two titles, or the first title and how many more. */
+export type ItemList = { titles: QuotedTitle[]; more: number };
+/** Where a new or saved item goes, and the tags it gets. */
+export type Organized = { collection?: { name: Quoted; isNew: boolean }; tags: Quoted[] };
+export type SaveTarget =
+  | { kind: "link"; title: Quoted }
+  | { kind: "note"; title: QuotedTitle }
+  | { kind: "file"; name: Quoted }
+  | { kind: "files"; count: number };
+
+/**
+ * What a suggested change does, as data. People read it in their language; `stepText` gives the US English that
+ * agents read and that the journal keeps.
+ */
+export type StepSummary =
+  | { kind: "move"; items: ItemList; to: Quoted | null; isNew: boolean }
+  | { kind: "tag"; items: ItemList; add: Quoted[]; remove: Quoted[] }
+  | { kind: "noteMissing"; itemId: string }
+  | { kind: "note"; title: QuotedTitle; text: Quoted; replace: boolean }
+  | { kind: "rename"; from: Quoted; to: Quoted }
+  | { kind: "save"; target: SaveTarget; organized: Organized }
+  | { kind: "alreadySaved"; title: Quoted; organized: Organized; note: boolean }
+  | { kind: "trash"; items: ItemList }
+  /** Files that failed to save, by name. */
+  | { kind: "saveNamed"; names: string };
+
+/** Why a suggestion, or part of it, can't apply as it stands. `issueText` gives the US English for agents. */
+export type StepIssue =
+  | { kind: "missing"; itemId: string }
+  | { kind: "changed"; title: Quoted }
+  | { kind: "noCollection"; name: Quoted }
+  | { kind: "collectionExists"; name: Quoted }
+  | { kind: "notWebAddress" };
+
+/**
+ * One suggested change as people and agents read it. "excluded" means the reviewer unticked all of it. `text` and
+ * `notes` are the US English of `summary` and `issues`, for agents.
+ */
 export type PlannedStep = {
-  id: string; text: string; status: "planned" | "unchanged" | "skipped" | "excluded"; notes: string[]; itemIds: string[]; effects: StepEffect[];
+  id: string; text: string; summary: StepSummary; status: "planned" | "unchanged" | "skipped" | "excluded"; notes: string[]; issues: StepIssue[];
+  itemIds: string[]; effects: StepEffect[];
 };
 /**
  * An item to save from files. It isn't in `records`: files are saved the way Add files saves them, with their
@@ -220,15 +262,91 @@ export function parseChangeRequest(tool: AgentWriteTool, args: Record<string, un
 
 // Planning.
 
-function quote(value: string) {
-  const short = value.length > 60 ? `${value.slice(0, 57)}…` : value;
-  return `"${short}"`;
+function short(value: string): Quoted {
+  return value.length > 60 ? `${value.slice(0, 57)}…` : value;
 }
 
-function itemList(items: readonly Item[]) {
-  const titles = items.map((item) => quote(itemListTitle(item) || "Untitled"));
-  if (titles.length <= 2) return titles.join(" and ") || "no items";
-  return `${titles[0]} and ${titles.length - 1} more`;
+function titleOf(item: Item): QuotedTitle {
+  const title = itemListTitle(item);
+  return title ? short(title) : null;
+}
+
+function itemList(items: readonly Item[]): ItemList {
+  const titles = items.map(titleOf);
+  return titles.length <= 2 ? { titles, more: 0 } : { titles: titles.slice(0, 1), more: titles.length - 1 };
+}
+
+// US English for agents and the journal. People read these through the message catalogue.
+
+function quote(value: string) {
+  return `"${value}"`;
+}
+
+function quoteTitle(title: QuotedTitle) {
+  return quote(title ?? "Untitled");
+}
+
+function itemListText({ titles, more }: ItemList) {
+  const quoted = titles.map(quoteTitle);
+  if (more) return `${quoted[0]} and ${more} more`;
+  return quoted.join(" and ") || "no items";
+}
+
+function organizedParts({ collection, tags }: Organized) {
+  return [
+    ...(collection ? [`to ${quote(collection.name)}${collection.isNew ? " (new collection)" : ""}`] : []),
+    ...(tags.length ? [`tagged ${tags.map(quote).join(", ")}`] : []),
+  ];
+}
+
+function saveTargetText(target: SaveTarget) {
+  switch (target.kind) {
+    case "link": return `Save link ${quote(target.title)}`;
+    case "note": return `Save note ${quoteTitle(target.title)}`;
+    case "file": return `Save ${quote(target.name)}`;
+    case "files": return `Save ${target.count} ${target.count === 1 ? "file" : "files"}`;
+  }
+}
+
+function moveText({ items, to, isNew }: Extract<StepSummary, { kind: "move" }>) {
+  return `Move ${itemListText(items)} to ${to === null ? "Unsorted" : `${quote(to)}${isNew ? " (new collection)" : ""}`}`;
+}
+
+function tagText({ items, add, remove }: Extract<StepSummary, { kind: "tag" }>) {
+  const parts = [add.length ? `add ${add.map(quote).join(", ")}` : "", remove.length ? `remove ${remove.map(quote).join(", ")}` : ""];
+  return `Tags on ${itemListText(items)}: ${parts.filter(Boolean).join("; ")}`;
+}
+
+/** A suggested change in US English, as agents read it and the journal keeps it. */
+export function stepText(summary: StepSummary): string {
+  switch (summary.kind) {
+    case "move": return moveText(summary);
+    case "tag": return tagText(summary);
+    case "noteMissing": return `Add a note to ${summary.itemId}`;
+    case "note": return `${summary.replace ? "Replace the note on" : "Add a note to"} ${quoteTitle(summary.title)}: ${quote(summary.text)}`;
+    case "rename": return `Rename collection ${quote(summary.from)} to ${quote(summary.to)}`;
+    case "save": {
+      const parts = organizedParts(summary.organized);
+      return `${saveTargetText(summary.target)}${parts.length ? ` ${parts.join(", ")}` : ""}`;
+    }
+    case "alreadySaved": {
+      const changes = [...organizedParts(summary.organized).map((part) => `move it ${part}`), ...(summary.note ? ["add the note"] : [])];
+      return `${quote(summary.title)} is already saved${changes.length ? `: ${changes.join(", ")}` : ""}`;
+    }
+    case "trash": return `Move ${itemListText(summary.items)} to Trash`;
+    case "saveNamed": return `Save ${summary.names}`;
+  }
+}
+
+/** Why a suggestion can't apply, in US English for agents. */
+export function issueText(issue: StepIssue): string {
+  switch (issue.kind) {
+    case "missing": return `${issue.itemId} isn't in the library (it may be in Trash)`;
+    case "changed": return `${quote(issue.title)} changed in Keepall after this was suggested`;
+    case "noCollection": return `No collection is named ${quote(issue.name)}`;
+    case "collectionExists": return `A collection named ${quote(issue.name)} already exists. Move its items instead.`;
+    case "notWebAddress": return "Only http and https addresses can be saved";
+  }
 }
 
 function same(left: string, right: string) {
@@ -251,7 +369,22 @@ export function itemNote(item: Item): string {
   return String((item as Record<string, unknown>)[NOTE_FIELD[item.type]] ?? "");
 }
 
-type Targets = { found: Item[]; notes: string[] };
+type Targets = { found: Item[]; issues: StepIssue[] };
+
+/** Sets a step's summary and its English text together. */
+function describe(step: PlannedStep, summary: StepSummary) {
+  step.summary = summary;
+  step.text = stepText(summary);
+}
+
+function addIssues(step: PlannedStep, issues: readonly StepIssue[]) {
+  step.issues.push(...issues);
+  step.notes.push(...issues.map(issueText));
+}
+
+function isItem(value: Item | StepIssue): value is Item {
+  return "type" in value;
+}
 
 /** Applies requests to a working copy of the library, recording each touched row's original and planned state. */
 class ChangePlanner {
@@ -275,7 +408,7 @@ class ChangePlanner {
 
   plan(inputs: readonly PlanInput[]): ChangePlan {
     const steps = inputs.map(({ id, request, seen }) => {
-      const step: PlannedStep = { id, text: "", status: "planned", notes: [], itemIds: [], effects: [] };
+      const step: PlannedStep = { id, text: "", summary: { kind: "saveNamed", names: "" }, status: "planned", notes: [], issues: [], itemIds: [], effects: [] };
       this.skippedByReviewer = 0;
       this.apply(step, request, seen);
       if (step.status !== "planned" && this.skippedByReviewer && !step.effects.length) step.status = "excluded";
@@ -350,25 +483,25 @@ class ChangePlanner {
   }
 
   /** The live item for an ID, or why it can't be changed. */
-  private target(id: string, seen: SeenItems | undefined): Item | string {
+  private target(id: string, seen: SeenItems | undefined): Item | StepIssue {
     const item = this.items.get(id);
-    if (!item || item.deletedAt !== undefined) return `${id} isn't in the library (it may be in Trash)`;
+    if (!item || item.deletedAt !== undefined) return { kind: "missing", itemId: id };
     const original = this.originalItems.get(id);
     const saw = seen?.[id];
     const changed = saw !== undefined && original && (typeof saw === "number" ? original.updatedAt !== saw : itemFingerprint(original) !== saw);
-    if (changed) return `${quote(itemListTitle(item))} changed in Keepall after this was suggested`;
+    if (changed) return { kind: "changed", title: short(itemListTitle(item)) };
     return item;
   }
 
   private targets(ids: readonly string[], seen: SeenItems | undefined): Targets {
     const found: Item[] = [];
-    const notes: string[] = [];
+    const issues: StepIssue[] = [];
     for (const id of ids) {
       const result = this.target(id, seen);
-      if (typeof result === "string") notes.push(result);
-      else found.push(result);
+      if (isItem(result)) found.push(result);
+      else issues.push(result);
     }
-    return { found, notes };
+    return { found, issues };
   }
 
   /**
@@ -376,8 +509,8 @@ class ChangePlanner {
    * reviewer can untick; a new item is created whole.
    */
   private organize(step: PlannedStep, item: Item, collection: string | undefined, tagNames: readonly string[], existing: boolean) {
-    const parts: string[] = [];
-    let next = this.file(step, item, collection, existing, parts);
+    const organized: Organized = { tags: [] };
+    let next = this.file(step, item, collection, existing, organized);
     const added: string[] = [];
     for (const name of tagNames) {
       if (existing && this.unticked(effectKeys.tag(item.id, "add", name))) continue;
@@ -387,22 +520,22 @@ class ChangePlanner {
       added.push(tag.name);
       if (existing) step.effects.push({ kind: "tag", key: effectKeys.tag(item.id, "add", tag.name), itemId: item.id, tag: tag.name, op: "add" });
     }
-    if (added.length) parts.push(`tagged ${added.map(quote).join(", ")}`);
-    return { item: next, parts };
+    organized.tags = added.map(short);
+    return { item: next, organized };
   }
 
   /** The collection half of organize. */
-  private file(step: PlannedStep, item: Item, collection: string | undefined, existing: boolean, parts: string[]): Item {
+  private file(step: PlannedStep, item: Item, collection: string | undefined, existing: boolean, organized: Organized): Item {
     if (!collection || (existing && this.unticked(effectKeys.collection(item.id)))) return item;
     const { collection: row, isNew } = this.ensureCollection(collection);
     if (item.collectionIds[0] === row.id) return item;
-    parts.push(`to ${quote(row.name)}${isNew ? " (new collection)" : ""}`);
+    organized.collection = { name: short(row.name), isNew };
     if (existing) step.effects.push({ kind: "collection", key: effectKeys.collection(item.id), itemId: item.id, to: row.name, isNew });
     return { ...item, collectionIds: [row.id], collectionAddedAt: this.now };
   }
 
   private settle(step: PlannedStep, changed: readonly Item[], targets: Targets) {
-    step.notes.push(...targets.notes);
+    addIssues(step, targets.issues);
     step.itemIds = changed.map((item) => item.id);
     if (!changed.length) step.status = targets.found.length ? "unchanged" : "skipped";
   }
@@ -420,16 +553,14 @@ class ChangePlanner {
       this.putItem(this.bump({ ...item, ...(destination.collection ? { collectionIds: [destination.collection.id], collectionAddedAt: this.now } : { collectionIds: [] }) }));
       step.effects.push({ kind: "collection", key: effectKeys.collection(item.id), itemId: item.id, to: name, isNew: destination.isNew });
     }
-    const where = name ? `${quote(name)}${destination.isNew ? " (new collection)" : ""}` : "Unsorted";
-    step.text = `Move ${itemList(moved.length ? moved : targets.found)} to ${where}`;
+    describe(step, { kind: "move", items: itemList(moved.length ? moved : targets.found), to: name ? short(name) : null, isNew: !!name && destination.isNew });
     this.settle(step, moved, targets);
   }
 
   private tag(step: PlannedStep, request: Extract<ChangeRequest, { kind: "tag" }>, seen: SeenItems | undefined) {
     const targets = this.targets(request.itemIds, seen);
     const changed = targets.found.filter((item) => this.retag(step, item, request));
-    const parts = [request.add.length ? `add ${request.add.map(quote).join(", ")}` : "", request.remove.length ? `remove ${request.remove.map(quote).join(", ")}` : ""];
-    step.text = `Tags on ${itemList(changed.length ? changed : targets.found)}: ${parts.filter(Boolean).join("; ")}`;
+    describe(step, { kind: "tag", items: itemList(changed.length ? changed : targets.found), add: request.add.map(short), remove: request.remove.map(short) });
     this.settle(step, changed, targets);
   }
 
@@ -456,15 +587,15 @@ class ChangePlanner {
 
   private note(step: PlannedStep, request: Extract<ChangeRequest, { kind: "note" }>, seen: SeenItems | undefined) {
     const item = this.target(request.itemId, seen);
-    if (typeof item === "string") {
-      step.text = `Add a note to ${request.itemId}`;
-      this.settle(step, [], { found: [], notes: [item] });
+    if (!isItem(item)) {
+      describe(step, { kind: "noteMissing", itemId: request.itemId });
+      this.settle(step, [], { found: [], issues: [item] });
       return;
     }
     const before = itemNote(item);
     const current = before.trim();
     const next = request.replace || !current ? request.text : `${current}\n\n${request.text}`;
-    step.text = `${request.replace && current ? "Replace the note on" : "Add a note to"} ${quote(itemListTitle(item) || "Untitled")}: ${quote(request.text)}`;
+    describe(step, { kind: "note", title: titleOf(item), text: short(request.text), replace: request.replace && !!current });
     const changed = next !== before && !this.unticked(effectKeys.note(item.id, step.id));
     if (changed) {
       // A new or replaced note takes the format of its text. Added text keeps the note's format, unless the agent
@@ -473,22 +604,22 @@ class ChangePlanner {
       this.putItem(this.bump(withNoteFormat({ ...item, [NOTE_FIELD[item.type]]: next } as Item, format)));
       step.effects.push({ kind: "note", key: effectKeys.note(item.id, step.id), itemId: item.id, before, after: next });
     }
-    this.settle(step, changed ? [item] : [], { found: [item], notes: [] });
+    this.settle(step, changed ? [item] : [], { found: [item], issues: [] });
   }
 
   private rename(step: PlannedStep, request: Extract<ChangeRequest, { kind: "rename_collection" }>) {
     const collection = this.findCollection(request.from);
     const to = normalizeCollectionName(request.to);
     const clash = this.findCollection(to);
-    step.text = `Rename collection ${quote(request.from)} to ${quote(to)}`;
+    describe(step, { kind: "rename", from: short(request.from), to: short(to) });
     if (!collection) {
       step.status = "skipped";
-      step.notes.push(`No collection is named ${quote(request.from)}`);
+      addIssues(step, [{ kind: "noCollection", name: short(request.from) }]);
     } else if (collection.name === to) {
       step.status = "unchanged";
     } else if (clash && clash.id !== collection.id) {
       step.status = "skipped";
-      step.notes.push(`A collection named ${quote(clash.name)} already exists. Move its items instead.`);
+      addIssues(step, [{ kind: "collectionExists", name: short(clash.name) }]);
     } else if (this.unticked(effectKeys.rename(collection.name))) {
       step.status = "excluded";
     } else {
@@ -502,9 +633,9 @@ class ChangePlanner {
   private saveLink(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_link" }>) {
     const url = normalizeLinkUrl(request.url);
     if (!url || !/^https?:/i.test(url)) {
-      step.text = `Save link ${quote(request.url)}`;
+      describe(step, { kind: "save", target: { kind: "link", title: short(request.url) }, organized: { tags: [] } });
       step.status = "skipped";
-      step.notes.push("Only http and https addresses can be saved");
+      addIssues(step, [{ kind: "notWebAddress" }]);
       return;
     }
     const existing = [...this.items.values()].find((item) => item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === url);
@@ -512,7 +643,8 @@ class ChangePlanner {
       this.updateSavedLink(step, existing, request);
       return;
     }
-    step.text = `Save link ${quote(request.title || url)}`;
+    const target: SaveTarget = { kind: "link", title: short(request.title || url) };
+    describe(step, { kind: "save", target, organized: { tags: [] } });
     if (this.unticked(effectKeys.create(step.id))) {
       step.status = "excluded";
       return;
@@ -523,7 +655,7 @@ class ChangePlanner {
     this.created.items.push(link.id);
     step.itemIds = [link.id];
     step.effects.push({ kind: "create", key: effectKeys.create(step.id), itemId: link.id });
-    if (organized.parts.length) step.text += ` ${organized.parts.join(", ")}`;
+    describe(step, { kind: "save", target, organized: organized.organized });
   }
 
   /** Saving a link that's already in the library organizes the saved one instead of adding a duplicate. */
@@ -537,16 +669,16 @@ class ChangePlanner {
       step.effects.push({ kind: "note", key: effectKeys.note(existing.id, step.id), itemId: existing.id, before, after: itemNote(withNote) });
     }
     const organized = this.organize(step, withNote, request.collection, request.tags, true);
-    const changes = [...organized.parts.map((part) => `move it ${part}`), ...(withNote !== existing ? ["add the note"] : [])];
-    step.text = `${quote(itemListTitle(existing))} is already saved${changes.length ? `: ${changes.join(", ")}` : ""}`;
+    describe(step, { kind: "alreadySaved", title: short(itemListTitle(existing)), organized: organized.organized, note: withNote !== existing });
     const changed = organized.item !== existing;
     if (changed) this.putItem(this.bump(organized.item));
-    this.settle(step, changed ? [existing] : [], { found: [existing], notes: [] });
+    this.settle(step, changed ? [existing] : [], { found: [existing], issues: [] });
   }
 
   private saveNote(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_note" }>) {
     const note = buildNote({ content: request.text, title: request.title, format: resolvedFormat(request.format, request.text) }, { id: request.itemId ?? this.newId(), now: this.now });
-    step.text = `Save note ${quote(itemListTitle(note) || "Untitled")}`;
+    const target: SaveTarget = { kind: "note", title: titleOf(note) };
+    describe(step, { kind: "save", target, organized: { tags: [] } });
     if (this.unticked(effectKeys.create(step.id))) {
       step.status = "excluded";
       return;
@@ -556,13 +688,13 @@ class ChangePlanner {
     this.created.items.push(note.id);
     step.itemIds = [note.id];
     step.effects.push({ kind: "create", key: effectKeys.create(step.id), itemId: note.id });
-    if (organized.parts.length) step.text += ` ${organized.parts.join(", ")}`;
+    describe(step, { kind: "save", target, organized: organized.organized });
   }
 
   private saveFile(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_file" }>) {
     const groups = fileGroups(request.files, request.gallery);
-    const label = groups.length === 1 ? quote(request.title || groups[0][0].name) : `${groups.length} files`;
-    step.text = `Save ${label}`;
+    const target: SaveTarget = groups.length === 1 ? { kind: "file", name: short(request.title || groups[0][0].name) } : { kind: "files", count: groups.length };
+    describe(step, { kind: "save", target, organized: { tags: [] } });
     for (const [index, files] of groups.entries()) {
       const id = request.itemIds[index] ?? this.newId();
       if (this.unticked(effectKeys.create(step.id, id))) continue;
@@ -571,7 +703,7 @@ class ChangePlanner {
       this.created.items.push(id);
       step.itemIds.push(id);
       step.effects.push({ kind: "create", key: effectKeys.create(step.id, id), itemId: id });
-      if (index === 0 && organized.parts.length) step.text += ` ${organized.parts.join(", ")}`;
+      if (index === 0) describe(step, { kind: "save", target, organized: organized.organized });
     }
     if (!step.effects.length) step.status = "excluded";
   }
@@ -602,7 +734,7 @@ class ChangePlanner {
       this.putItem({ ...this.bump(item), deletedAt: this.now });
       step.effects.push({ kind: "trash", key: effectKeys.trash(item.id), itemId: item.id });
     }
-    step.text = `Move ${itemList(trashed.length ? trashed : targets.found)} to Trash`;
+    describe(step, { kind: "trash", items: itemList(trashed.length ? trashed : targets.found) });
     this.settle(step, trashed, targets);
   }
 }
@@ -628,9 +760,29 @@ function fieldsMatch(left: Item, right: Item) {
   return COMPARED_ITEM_FIELDS.every((field) => JSON.stringify((left as Record<string, unknown>)[field]) === JSON.stringify((right as Record<string, unknown>)[field]));
 }
 
-export type UndoPlan = { records: RecordChange[]; restored: number; kept: string[] };
+/** A part of a change that Undo left as it is, and why. `keptText` gives the US English for agents. */
+export type UndoKept =
+  | { kind: "itemEdited"; title: QuotedTitle }
+  | { kind: "collectionInUse"; name: Quoted }
+  | { kind: "collectionRenamed"; name: Quoted }
+  | { kind: "nameTaken"; name: Quoted; previous: Quoted }
+  | { kind: "tagInUse"; name: Quoted };
 
-type UndoState = { items: Map<string, Item>; collections: Map<string, Collection>; tags: Map<string, Tag>; records: RecordChange[]; kept: string[]; now: number };
+/** What Undo left as it is, in US English for agents. */
+export function keptText(kept: UndoKept): string {
+  switch (kept.kind) {
+    case "itemEdited": return `${quoteTitle(kept.title)} was changed again after the agent's edit, so it was left as it is`;
+    case "collectionInUse": return `Kept the new collection ${quote(kept.name)} because items are in it`;
+    case "collectionRenamed": return `Collection ${quote(kept.name)} was renamed again, so it was left as it is`;
+    case "nameTaken": return `Couldn't rename ${quote(kept.name)} back to ${quote(kept.previous)} because that name is taken`;
+    case "tagInUse": return `Kept the new tag ${quote(kept.name)} because items use it`;
+  }
+}
+
+/** `kept` is the US English of `keptNotes`, for agents. */
+export type UndoPlan = { records: RecordChange[]; restored: number; kept: string[]; keptNotes: UndoKept[] };
+
+type UndoState = { items: Map<string, Item>; collections: Map<string, Collection>; tags: Map<string, Tag>; records: RecordChange[]; kept: UndoKept[]; now: number };
 
 function undoItem(change: Extract<RecordChange, { table: "items" }>, state: UndoState) {
   const current = state.items.get(change.id);
@@ -644,7 +796,7 @@ function undoItem(change: Extract<RecordChange, { table: "items" }>, state: Undo
     return;
   }
   if (!fieldsMatch(current, change.after)) {
-    state.kept.push(`${quote(itemListTitle(current) || "Untitled")} was changed again after the agent's edit, so it was left as it is`);
+    state.kept.push({ kind: "itemEdited", title: titleOf(current) });
     return;
   }
   const next = { ...current, updatedAt } as Record<string, unknown>;
@@ -662,19 +814,19 @@ function undoCollection(change: Extract<RecordChange, { table: "collections" }>,
   if (!current) return;
   if (!change.before) {
     if ([...state.items.values()].some((item) => item.collectionIds.includes(change.id))) {
-      state.kept.push(`Kept the new collection ${quote(current.name)} because items are in it`);
+      state.kept.push({ kind: "collectionInUse", name: short(current.name) });
     } else {
       state.records.push({ table: "collections", id: change.id, before: current, after: null });
     }
     return;
   }
   if (!change.after || current.name !== change.after.name) {
-    state.kept.push(`Collection ${quote(current.name)} was renamed again, so it was left as it is`);
+    state.kept.push({ kind: "collectionRenamed", name: short(current.name) });
     return;
   }
   const previous = change.before.name;
   if ([...state.collections.values()].some((collection) => collection.id !== change.id && same(collection.name, previous))) {
-    state.kept.push(`Couldn't rename ${quote(current.name)} back to ${quote(previous)} because that name is taken`);
+    state.kept.push({ kind: "nameTaken", name: short(current.name), previous: short(previous) });
     return;
   }
   state.records.push({ table: "collections", id: change.id, before: current, after: { ...current, name: previous } });
@@ -684,7 +836,7 @@ function undoTag(change: Extract<RecordChange, { table: "tags" }>, state: UndoSt
   const current = state.tags.get(change.id);
   if (change.before || !current) return;
   if ([...state.items.values()].some((item) => item.tagIds.includes(change.id))) {
-    state.kept.push(`Kept the new tag ${quote(current.name)} because items use it`);
+    state.kept.push({ kind: "tagInUse", name: short(current.name) });
     return;
   }
   state.records.push({ table: "tags", id: change.id, before: current, after: null });
@@ -707,5 +859,5 @@ export function planUndo(changes: readonly RecordChange[], library: LibraryState
     if (change.table === "collections") undoCollection(change, state);
     if (change.table === "tags") undoTag(change, state);
   }
-  return { records: state.records, restored: state.records.length, kept: state.kept };
+  return { records: state.records, restored: state.records.length, kept: state.kept.map(keptText), keptNotes: state.kept };
 }

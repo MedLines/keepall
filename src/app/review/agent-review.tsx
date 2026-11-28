@@ -4,6 +4,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
+import { issueText, type StepIssue } from "@/domain/agent-changes";
 import { agentDisplayName, groupEffects, type ReviewGroup } from "@/domain/agent-review";
 import type { Item } from "@/domain/item";
 import {
@@ -15,6 +16,7 @@ import { listTags } from "@/persistence/tags";
 import type { Collection } from "@/domain/collection";
 import type { Tag } from "@/domain/tag";
 import { AgentChangesReview } from "../agent-changes-review";
+import { useAgentText } from "../agent-text";
 import { itemPageHref } from "../item-page-navigation";
 import { AgentReviewPanel, AgentReviewResult, ReviewHeader, type ReviewOutcome } from "./agent-review-panel";
 
@@ -23,7 +25,7 @@ type Loaded =
   | { status: "empty" }
   | {
     status: "ready"; proposalId: string; agentName: string; createdAt: number; groups: ReviewGroup[]; items: Record<string, Item>;
-    conflicts: string[]; others: Array<{ id: string; agentName: string }>; backupFolder: boolean; collections: Collection[]; tags: Tag[];
+    conflicts: StepIssue[]; others: Array<{ id: string; agentName: string }>; backupFolder: boolean; collections: Collection[]; tags: Tag[];
   };
 
 async function load(): Promise<Loaded> {
@@ -40,7 +42,8 @@ async function load(): Promise<Loaded> {
     createdAt: proposal.createdAt,
     groups: groupEffects(preview.steps),
     items: preview.items,
-    conflicts: [...new Set(preview.steps.flatMap((step) => step.notes))],
+    // The same problem from two suggestions shows once.
+    conflicts: [...new Map(preview.steps.flatMap((step) => step.issues).map((issue) => [issueText(issue), issue])).values()],
     others: open.filter((entry) => entry.id !== proposal.id).map((entry) => ({ id: entry.id, agentName: agentDisplayName(entry.agentName) })),
     backupFolder: !!backup?.enabled,
     collections,
@@ -50,6 +53,7 @@ async function load(): Promise<Loaded> {
 
 export function AgentReview() {
   const t = useTranslations("AgentReview");
+  const text = useAgentText();
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -90,7 +94,7 @@ export function AgentReview() {
           setBusy(true);
           try {
             const result = await undoAgentChange(done.changeId!);
-            setDone({ ...done, outcome: { ...done.outcome, undone: { kept: result.kept } } });
+            setDone({ ...done, outcome: { ...done.outcome, undone: { kept: result.keptNotes } } });
           } finally {
             setBusy(false);
           }
@@ -120,7 +124,7 @@ export function AgentReview() {
       setLoaded(await load());
     } catch (error) {
       finished.current = false;
-      setError(error instanceof Error ? error.message : t("actionFailed"));
+      setError(text.error(error, t("actionFailed")));
     } finally {
       setBusy(false);
     }

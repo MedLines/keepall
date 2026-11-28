@@ -118,6 +118,25 @@ export async function deletePendingFiles(fileIds: readonly string[]) {
   if (fileIds.length) await getDb().agentFiles.bulkDelete([...fileIds]);
 }
 
+/**
+ * A file that couldn't be saved. `code` says why: "not-waiting" when its bytes are gone from this browser,
+ * "failed" when saving threw (`reason` is that error's message), "unknown" otherwise. `reason` is the English
+ * that agents read.
+ */
+export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string };
+
+class PendingFileGoneError extends Error {
+  constructor() {
+    super("The file is no longer waiting in this browser. Ask the agent to save it again.");
+  }
+}
+
+function saveFailure(name: string, error: unknown): FileSaveFailure {
+  if (error instanceof PendingFileGoneError) return { name, code: "not-waiting", reason: error.message };
+  if (error instanceof Error) return { name, code: "failed", reason: error.message };
+  return { name, code: "unknown", reason: "Couldn't save this file." };
+}
+
 function noteFormat(note: string | undefined, format: "plain" | "markdown" | undefined) {
   if (!note) return undefined;
   return format ?? (looksLikeMarkdown(note) ? "markdown" : "plain");
@@ -128,9 +147,9 @@ function noteFormat(note: string | undefined, format: "plain" | "markdown" | und
  * and tags the plan resolved (write the plan's records first, so new ones exist). Saving the same item twice
  * returns the saved one, so a retry is safe. Returns journal records for what it created.
  */
-export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>): Promise<{ records: RecordChange[]; failed: Array<{ name: string; reason: string }> }> {
+export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>): Promise<{ records: RecordChange[]; failed: FileSaveFailure[] }> {
   const records: RecordChange[] = [];
-  const failed: Array<{ name: string; reason: string }> = [];
+  const failed: FileSaveFailure[] = [];
   for (const entry of planned) {
     const { item, files } = entry;
     const names = files.map((file) => file.name).join(", ");
@@ -142,7 +161,7 @@ export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFo
       else if (earlier) continue;
       const contents = await Promise.all(files.map(async (file) => {
         const bytes = await bytesFor(file.fileId);
-        if (!bytes) throw new Error("The file is no longer waiting in this browser. Ask the agent to save it again.");
+        if (!bytes) throw new PendingFileGoneError();
         return bytes;
       }));
       const organization = { collectionIds: item.collectionIds, tagIds: item.tagIds };
@@ -162,7 +181,7 @@ export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFo
       }
       records.push({ table: "items", id: saved.id, before: null, after: saved });
     } catch (error) {
-      failed.push({ name: names, reason: error instanceof Error ? error.message : "Couldn't save this file." });
+      failed.push(saveFailure(names, error));
     }
   }
   return { records, failed };
