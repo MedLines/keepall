@@ -235,7 +235,8 @@ function settingsSectionFor(message) {
   return null;
 }
 
-async function showFeedback(tabId, message, success, source = "toolbar", editorId, actions) {
+/** `reason` is a stable code for a failure the page reacts to: "link-changed" (the drawer's link changed in Keepall). */
+async function showFeedback(tabId, message, success, source = "toolbar", editorId, actions, reason) {
   if (!success && !actions) {
     const section = settingsSectionFor(message);
     if (section) actions = { settings: section };
@@ -262,7 +263,7 @@ async function showFeedback(tabId, message, success, source = "toolbar", editorI
     await chrome.scripting.executeScript({ target: { tabId }, files: ["toast-collections.js", "page-ui.js"] });
     await chrome.tabs.sendMessage(tabId, {
       type: source === "editor" ? "editor-feedback" : "toast-feedback",
-      message, success, editorId, actions, focusShortcut, theme: await captureTheme(),
+      message, success, editorId, actions, focusShortcut, theme: await captureTheme(), ...(reason ? { reason } : {}),
     });
   } catch {
     // The badge remains visible on restricted browser pages.
@@ -474,7 +475,7 @@ async function pendingCapture(url, title, noteContent, noteFormat, existingLink,
 }
 
 async function saveTab(tab, options = {}) {
-  const feedback = (message, success, actions) => showFeedback(tab.id, message, success, options.source, options.editorId, actions);
+  const feedback = (message, success, actions, reason) => showFeedback(tab.id, message, success, options.source, options.editorId, actions, reason);
   if (!tab?.id) return;
   if (!/^https?:\/\//i.test(tab.url ?? "")) {
     await feedback(msg("workerPageCannotBeSaved"), false);
@@ -507,7 +508,7 @@ async function saveTab(tab, options = {}) {
     });
     if (result?.error) {
       if (!result.retryable) await chrome.storage.local.remove(key);
-      throw new Error(result.error);
+      throw Object.assign(new Error(result.error), result.reason === "link-changed" ? { reason: "link-changed" } : {});
     }
     if (result?.captureId !== payload.captureId || typeof result.itemId !== "string") {
       throw new Error(msg("offscreenSaveNotConfirmed"));
@@ -530,7 +531,7 @@ async function saveTab(tab, options = {}) {
     if (options.screenshot) ({ message, success } = await screenshotAfterSave(tab.id, message, actions));
     await feedback(message, success, actions);
   } catch (error) {
-    await feedback(error instanceof Error ? error.message : msg("workerSaveFailed"), false);
+    await feedback(error instanceof Error ? error.message : msg("workerSaveFailed"), false, undefined, error?.reason);
   }
 }
 

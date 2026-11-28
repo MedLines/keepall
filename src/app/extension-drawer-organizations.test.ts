@@ -14,7 +14,7 @@ function worker(offscreenResult: object) {
   let listener: Listener | undefined;
   const chrome = {
     i18n: chromeI18n(),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
+    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})), set: vi.fn(async () => {}), remove: vi.fn(async () => {}) }, session: {
       get: vi.fn(async (key: string) => ({ [key]: session[key] })),
       set: vi.fn(async () => {}),
     }, onChanged: { addListener: vi.fn() } },
@@ -24,7 +24,7 @@ function worker(offscreenResult: object) {
     contextMenus: { onClicked: { addListener: vi.fn() } }, permissions: { contains: vi.fn(async () => true) },
     tabs: { sendMessage: vi.fn(async () => undefined), query: vi.fn(async () => []), onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() } },
     scripting: { executeScript: vi.fn(async () => {}) },
-    action: { onClicked: { addListener: vi.fn() } }, commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
+    action: { onClicked: { addListener: vi.fn() }, setBadgeBackgroundColor: vi.fn(async () => {}), setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) }, commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
   };
   const context = { chrome, crypto, URL, setTimeout, clearTimeout, btoa } as Record<string, unknown>;
   runInNewContext(workerSource, context);
@@ -62,4 +62,19 @@ test("retrying for the open editor loads the collections again", async () => {
   listener()({ type: "retry-editor-organizations", editorId: "editor" }, { tab: { id: 1 } }, respond);
   await vi.waitFor(() => expect(respond).toHaveBeenCalledWith({ success: true }));
   expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, expect.objectContaining({ type: "organizations", editorId: "editor" }));
+});
+
+test("a save refused because the link changed reaches the drawer as a reason code, not text", async () => {
+  const { listener, chrome } = worker({ error: "Ce lien a changé dans Keepall.", reason: "link-changed" });
+  listener()({ type: "save-from-editor", editorId: "editor", title: "Work" }, { tab: { id: 1, url: PAGE, title: "Work" } }, vi.fn());
+  await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, expect.objectContaining({
+    type: "editor-feedback", editorId: "editor", success: false, message: "Ce lien a changé dans Keepall.", reason: "link-changed",
+  })));
+});
+
+test("another save failure carries no reason code", async () => {
+  const { listener, chrome } = worker({ error: "This link changed in Keepall.", reason: "something-else" });
+  listener()({ type: "save-from-editor", editorId: "editor", title: "Work" }, { tab: { id: 1, url: PAGE, title: "Work" } }, vi.fn());
+  await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, expect.objectContaining({ type: "editor-feedback", success: false })));
+  expect(chrome.tabs.sendMessage).not.toHaveBeenCalledWith(1, expect.objectContaining({ reason: expect.anything() }));
 });

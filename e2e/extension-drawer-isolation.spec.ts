@@ -373,7 +373,7 @@ test("a changed link reloads in place and keeps what you typed", async ({ page }
   await title.press("Control+Enter");
   await bridge.evaluate((value) => value.send({
     type: "editor-feedback", editorId: "isolation-editor", success: false,
-    message: "This link changed in Keepall. Reopen capture and try again.",
+    message: "This link changed in Keepall. Reopen capture and try again.", reason: "link-changed",
   }));
   await expect(editor.getByRole("alert")).toContainText("Loading the latest version");
   expect(await bridge.evaluate((value) => value.messages())).toContainEqual({ type: "retry-editor-organizations", editorId: "isolation-editor" });

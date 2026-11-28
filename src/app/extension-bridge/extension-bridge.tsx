@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createFileTransfer } from "./file-transfer";
+import { createFileTransfer, UnknownFileSessionError } from "./file-transfer";
 import { captureExtensionFiles } from "@/persistence/extension-file-capture";
 import { prepareLocalVideo } from "../prepare-local-video";
 import { isUuid } from "@/domain/extension-file-capture";
-import { getExtensionOrganizationOptions, saveExtensionImage, saveExtensionLink, saveExtensionScreenshot, type ExtensionImageCapture, type ExtensionLinkCapture, type ExtensionScreenshotCapture } from "@/persistence/extension-capture";
+import { CaptureLinkChangedError, getExtensionOrganizationOptions, saveExtensionImage, saveExtensionLink, saveExtensionScreenshot, type ExtensionImageCapture, type ExtensionLinkCapture, type ExtensionScreenshotCapture } from "@/persistence/extension-capture";
 import { ITEMS_CHANGED_EVENT } from "../items-events";
 import { getCaptureCollections, moveCaptureToCollection, updateCaptureTag } from "@/persistence/extension-collections";
 import { saveExtensionSelection } from "@/persistence/extension-selection";
@@ -192,7 +192,8 @@ export function ExtensionBridge() {
           const status = fileTransfer.handle(`${event.origin}:${tabId}:${editorId}`, operation, payload);
           reply({ type: "file-result", requestId, success: true, ...status }, event.origin);
         } catch (error) {
-          reply({ type: "file-result", requestId, success: false, error: error instanceof Error ? error.message : t("fileActionFailed") }, event.origin);
+          reply({ type: "file-result", requestId, success: false, error: error instanceof Error ? error.message : t("fileActionFailed"),
+            ...(error instanceof UnknownFileSessionError ? { reason: "unknown-session" } : {}) }, event.origin);
         }
         return;
       }
@@ -261,7 +262,8 @@ export function ExtensionBridge() {
         const message = error instanceof Error && (error.message.includes("personal note") || error.message.includes("no longer available") || error.message.includes("changed in Keepall") || error.message.includes("local images"))
           ? error.message
           : t("linkFailed");
-        reply({ type: "result", captureId: capture.captureId, error: message }, event.origin);
+        reply({ type: "result", captureId: capture.captureId, error: message,
+          ...(error instanceof CaptureLinkChangedError ? { reason: "link-changed" } : {}) }, event.origin);
       }
     }
 

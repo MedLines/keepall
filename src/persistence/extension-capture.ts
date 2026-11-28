@@ -10,6 +10,14 @@ import { linkScreenshots, MAX_LINK_SCREENSHOTS } from "@/domain/link-screenshot"
 import { getLibraryPreferences } from "./library-preferences";
 import { createCaptureUndo } from "./extension-capture-undo";
 
+/** The drawer's snapshot of an existing link no longer matches Keepall. The bridge reports it as reason "link-changed". */
+export class CaptureLinkChangedError extends Error {
+  constructor() {
+    super("This link changed in Keepall. Reopen capture and try again.");
+    this.name = "CaptureLinkChangedError";
+  }
+}
+
 export type ExtensionLinkSnapshot = {
   id: string;
   title: string;
@@ -140,7 +148,7 @@ function assertCurrentLink(link: LinkItem, input: ExtensionLinkCapture, nextNote
         snapshot.noteFormat !== (link.noteFormat === "markdown" ? "markdown" : "plain") ||
         !sameIds(snapshot.collectionIds, link.collectionIds) ||
         !sameIds(snapshot.tagIds, link.tagIds)) {
-      throw new Error("This link changed in Keepall. Reopen capture and try again.");
+      throw new CaptureLinkChangedError();
     }
   } else if (nextNote && link.noteContent?.trim() && link.noteContent.trim() !== nextNote) {
     throw new Error("This link already has a personal note. Edit it in Keepall.");
@@ -305,7 +313,7 @@ export async function saveExtensionLink(
     const links = await db.items.where("type").equals("link").toArray();
     const existing = matchingLink(links, normalizedUrl);
     if (existing) return reuseLink(db, existing, input, organization);
-    if (input.existingLink) throw new Error("This link changed in Keepall. Reopen capture and try again.");
+    if (input.existingLink) throw new CaptureLinkChangedError();
 
     const link = buildLink({
       url: input.url,

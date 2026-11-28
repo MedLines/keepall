@@ -759,8 +759,7 @@ if (!globalThis.__keepallPageUi) {
     const heading = document.createElement("label"); heading.className = drawerClass("field-label"); heading.textContent = label;
     const input = document.createElement("textarea"); input.className = drawerClass("note-input");
     input.id = `keepall-note-${++noteEditorSequence}`; input.value = content;
-    // file-capture.js still names text files by their English label; maxLength lets it say so outright.
-    input.maxLength = maxLength ?? (label === "File contents" ? 10 * 1024 * 1024 : 10000); heading.htmlFor = input.id;
+    input.maxLength = maxLength ?? 10000; heading.htmlFor = input.id;
     const controlsHost = document.createElement("div"); controlsHost.className = "min-w-0 max-w-full";
     const preview = document.createElement("div"); preview.className = drawerClass("note-preview");
     preview.setAttribute("role", "region"); preview.setAttribute("aria-label", msg("pageUiNotePreview", label)); preview.tabIndex = 0; preview.hidden = true;
@@ -1129,7 +1128,7 @@ if (!globalThis.__keepallPageUi) {
         fileCapture.setDisabled(false);
         bulk.disabled = false;
         errorLine.textContent = message.message;
-        if (typeof message.message === "string" && message.message.includes("changed in Keepall")) {
+        if (message.reason === "link-changed") {
           keptSelection = picker.loaded ? picker.selection() : keptSelection;
           snapshotLoaded = false;
           refreshingAfterConflict = true;

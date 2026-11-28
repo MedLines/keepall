@@ -125,8 +125,8 @@ if (!globalThis.__keepallCreateFileCapture) {
       if (!files.length) return;
       event.preventDefault(); void addFiles(files);
     }
-    function addEditor(entry, label) {
-      const editor = createNoteEditor({ label, content: entry.content, format: entry.format, onChange(value) {
+    function addEditor(entry, label, maxLength) {
+      const editor = createNoteEditor({ label, content: entry.content, format: entry.format, maxLength, onChange(value) {
         entry.content = value.content; entry.format = value.format; invalidate(); onChange();
       } });
       editors.push(editor); details.append(editor.element);
@@ -166,7 +166,9 @@ if (!globalThis.__keepallCreateFileCapture) {
           const label = node("label", "field", msg("fileCaptureVideoTitle")); const title = node("input", "text-input"); title.value = single.title; title.maxLength = 500;
           title.addEventListener("input", () => { single.title = title.value; invalidate(); }); label.append(title); details.append(label);
         }
-        if (single.kind !== "pdf") addEditor(single, single.kind === "image" ? msg("fileCaptureCaption") : ["txt", "md"].includes(single.kind) ? msg("fileCaptureFileContents") : msg("fileCaptureVideoNote"));
+        if (single.kind === "image") addEditor(single, msg("fileCaptureCaption"));
+        else if (["txt", "md"].includes(single.kind)) addEditor(single, msg("fileCaptureFileContents"), 10 * 1024 * 1024);
+        else if (single.kind !== "pdf") addEditor(single, msg("fileCaptureVideoNote"));
       } else if (images && state.imageMode === "gallery" && !state.entries.some(entry => entry.saved)) addEditor(state.gallery, msg("fileCaptureCaption"));
       explanation.textContent = images && state.entries.length > 1 && !state.imageMode ? msg("fileCaptureChooseLayoutHelp") : state.entries.length > 1 && state.imageMode !== "gallery" ? msg("fileCaptureSeparateHelp") : single?.kind === "pdf" ? msg("fileCapturePdfHelp") : single && ["txt", "md"].includes(single.kind) ? msg("fileCaptureTextHelp") : msg("fileCaptureSource", sourceUrl);
       const saved = state.entries.filter(entry => entry.saved).length;
@@ -186,7 +188,7 @@ if (!globalThis.__keepallCreateFileCapture) {
     }
     async function send(operation, payload = {}) {
       const result = await request(operation, payload);
-      if (!result?.success) throw new Error(result?.error || msg("fileCaptureNotConfirmed"));
+      if (!result?.success) throw Object.assign(new Error(result?.error || msg("fileCaptureNotConfirmed")), { reason: result?.reason });
       return result;
     }
     async function freeze() {
@@ -242,7 +244,7 @@ if (!globalThis.__keepallCreateFileCapture) {
       let result;
       if (unit.sessionId) {
         try { result = await send("status", { sessionId: unit.sessionId }); }
-        catch (reason) { if (!/Unknown or expired file session/i.test(reason.message)) throw reason; unit.sessionId = undefined; }
+        catch (failure) { if (failure.reason !== "unknown-session") throw failure; unit.sessionId = undefined; }
       }
       if (result && ["complete", "cancelled"].includes(result.stage)) {
         accept(unit, result);

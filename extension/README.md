@@ -308,6 +308,10 @@ from it as `__MSG_key__`.
   `executeScript({ world: "MAIN", func })` and the offscreen document (which only
   gets `chrome.runtime`) cannot call it. The worker looks the text up and passes it in
   `args` or the message.
+- **Never match text**: a script that reacts to another's message checks a code
+  sent with it, such as `reason: "link-changed"` on a save error or
+  `reason: "unknown-session"` on a file action, or an option such as
+  `maxLength`, never the words, which change with the language.
 - **HTML pages**: `options.html` keeps its English in the markup and marks each
   element with `data-i18n` (text), `data-i18n-html` (text with `<strong>`/`<code>`)
   or `data-i18n-title`, `data-i18n-aria-label`, `data-i18n-alt`. `options.js`
@@ -321,6 +325,8 @@ from it as `__MSG_key__`.
   key used exists and every key is used, and runs the helpers above.
   `src/app/extension-options.test.ts` checks that the English in `options.html`
   matches the catalogue and that no string on the page skips it.
+  `src/app/extension-locales.test.ts` checks that every other locale has English's
+  keys and placeholders, extra plural forms aside, and no empty message.
 - **Adding a language**: copy `_locales/en/messages.json` to `_locales/<code>/`
   (Chrome's codes use `_`, such as `pt_BR`), translate each `message`, set
   `languageTag`, and leave placeholders' `content` alone. Chrome falls back to
