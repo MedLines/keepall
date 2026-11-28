@@ -13,6 +13,7 @@ import { AGENT_PAIRINGS_CHANNEL, saveAgentPairing } from "@/persistence/agent-pa
 import { LogoIcon } from "../shell-icons";
 import { wakeExtensionBridge } from "../extension-wake";
 import { useAccessChoices } from "../settings/agents-panel";
+import { useTranslations, type Translations } from "@/i18n/use-translations";
 
 const CONFIRM_TIMEOUT_MS = 20_000;
 
@@ -24,20 +25,20 @@ type State =
   | { step: "error"; link: PairingLink; message: string };
 
 /** Runs the library's half of pairing over the relay. Resolves once the agent proves it derived the same key. */
-function pair(link: PairingLink): Promise<Bytes> {
+function pair(link: PairingLink, t: Translations<"ConnectAgent">): Promise<Bytes> {
   return new Promise((resolve, reject) => {
     void acceptPairing(link).then(({ pairKey, acceptFrame }) => {
       const socket = new WebSocket(channelSocketUrl(link.relayUrl, link.channelId, "library"));
       socket.binaryType = "arraybuffer";
       let agent: Bytes | undefined;
-      const timer = setTimeout(() => finish(new Error("The agent stopped waiting. Ask it for a new link.")), CONFIRM_TIMEOUT_MS);
+      const timer = setTimeout(() => finish(new Error(t("agentStoppedWaiting"))), CONFIRM_TIMEOUT_MS);
       function finish(error: Error | null) {
         clearTimeout(timer);
         socket.close(1000, "Pairing finished");
         if (error) reject(error);
         else resolve(pairKey);
       }
-      socket.addEventListener("error", () => finish(new Error("Couldn't reach the Keepall relay. Check your connection and try again.")));
+      socket.addEventListener("error", () => finish(new Error(t("relayUnreachable"))));
       socket.addEventListener("message", (event: MessageEvent<string | ArrayBuffer>) => {
         if (typeof event.data === "string") return;
         const split = splitConnectionFrame(new Uint8Array(event.data));
@@ -56,6 +57,7 @@ function pair(link: PairingLink): Promise<Bytes> {
 }
 
 export function ConnectAgent() {
+  const t = useTranslations("ConnectAgent");
   const [state, setState] = useState<State>({ step: "loading" });
   const [access, setAccess] = useState<AgentAccess>("suggest");
   const accessChoices = useAccessChoices();
@@ -80,7 +82,7 @@ export function ConnectAgent() {
     started.current = true;
     setState({ step: "connecting", link });
     try {
-      const pairKey = await pair(link);
+      const pairKey = await pair(link, t);
       await saveAgentPairing({ id: link.channelId, relayUrl: link.relayUrl, agentName: link.agentName, pairKey, createdAt: Date.now(), access });
       const channel = new BroadcastChannel(AGENT_PAIRINGS_CHANNEL);
       channel.postMessage("changed");
@@ -88,7 +90,7 @@ export function ConnectAgent() {
       setState({ step: "done", link, extension: await wakeExtensionBridge() });
     } catch (error) {
       started.current = false;
-      setState({ step: "error", link, message: error instanceof Error ? error.message : "Couldn't connect. Ask the agent for a new link." });
+      setState({ step: "error", link, message: error instanceof Error ? error.message : t("connectFailed") });
     }
   }
 
@@ -96,28 +98,28 @@ export function ConnectAgent() {
     <main className="grid min-h-dvh place-items-center bg-bg-shell p-4">
       <section aria-labelledby="connect-title" className="w-full max-w-md rounded-panel bg-bg-surface p-6 sm:p-8">
         <LogoIcon className="size-8 text-text-primary" />
-        {state.step === "loading" ? <p className="mt-6 text-sm text-text-secondary">Loading…</p> : null}
+        {state.step === "loading" ? <p className="mt-6 text-sm text-text-secondary">{t("loading")}</p> : null}
         {state.step === "invalid" ? (
           <>
-            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">This link doesn&apos;t work</h1>
-            <p className="mt-3 text-sm leading-6 text-text-secondary">Ask your agent for a new Keepall link and open it in this browser.</p>
-            <Link href="/" className="mt-6 inline-block text-sm font-medium text-text-primary underline underline-offset-2">Go to your library</Link>
+            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">{t("invalidTitle")}</h1>
+            <p className="mt-3 text-sm leading-6 text-text-secondary">{t("invalidBody")}</p>
+            <Link href="/" className="mt-6 inline-block text-sm font-medium text-text-primary underline underline-offset-2">{t("goToLibrary")}</Link>
           </>
         ) : null}
         {state.step === "cancelled" ? (
           <>
-            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">Not connected</h1>
-            <p className="mt-3 text-sm leading-6 text-text-secondary">The agent can&apos;t reach your library. You can close this tab.</p>
+            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">{t("cancelledTitle")}</h1>
+            <p className="mt-3 text-sm leading-6 text-text-secondary">{t("cancelledBody")}</p>
           </>
         ) : null}
         {state.step === "ready" || state.step === "connecting" || state.step === "error" ? (
           <>
-            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">Connect {state.link.agentName} to Keepall?</h1>
+            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">{t("readyTitle", { agent: state.link.agentName })}</h1>
             <p className="mt-3 text-sm leading-6 text-text-secondary">
-              {state.link.agentName} will be able to search this library and read everything you&apos;ve saved, including notes, saved articles, documents, and images. Images are sent as resized copies.
+              {t("readyBody", { agent: state.link.agentName })}
             </p>
             <fieldset className="mt-5 grid gap-2" disabled={state.step === "connecting"}>
-              <legend className="mb-2 text-sm font-medium text-text-primary">What {state.link.agentName} can do</legend>
+              <legend className="mb-2 text-sm font-medium text-text-primary">{t("accessLegend", { agent: state.link.agentName })}</legend>
               {accessChoices.map((choice) => (
                 <RadioCard key={choice.value} name="access" value={choice.value} checked={access === choice.value} onChange={() => setAccess(choice.value)}>
                   <span><span className="block font-medium text-text-primary">{choice.label}</span><span className="mt-0.5 block text-text-secondary">{choice.description}</span></span>
@@ -125,34 +127,34 @@ export function ConnectAgent() {
               ))}
             </fieldset>
             <p className="mt-4 text-xs leading-5 text-text-secondary">
-              You can change this later in Settings, Agents. Keepall keeps a copy of everything an agent changes, so any change can be undone.
+              {t("changeLater")}
             </p>
             <p className="mt-3 text-sm leading-6 text-text-secondary">
-              Requests are encrypted between the agent and this browser. Keepall&apos;s relay passes them along without being able to read them.
+              {t("encrypted")}
             </p>
             {state.step === "error" ? <p role="alert" className="mt-4 text-sm text-text-danger">{state.message}</p> : null}
             <div className="mt-6 flex flex-wrap gap-3">
               <Button variant="primary" disabled={state.step === "connecting"} onClick={() => void allow(state.link)}>
-                {state.step === "connecting" ? "Connecting…" : "Connect"}
+                {state.step === "connecting" ? t("connecting") : t("connect")}
               </Button>
-              <Button disabled={state.step === "connecting"} onClick={() => setState({ step: "cancelled" })}>Cancel</Button>
+              <Button disabled={state.step === "connecting"} onClick={() => setState({ step: "cancelled" })}>{t("cancel")}</Button>
             </div>
           </>
         ) : null}
         {state.step === "done" ? (
           <>
-            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">{state.link.agentName} is connected</h1>
+            <h1 id="connect-title" className="mt-6 text-heading font-semibold text-text-primary">{t("doneTitle", { agent: state.link.agentName })}</h1>
             {state.extension ? (
               <p className="mt-3 text-sm leading-6 text-text-secondary">
-                Go back to {state.link.agentName} and ask it to search Keepall. Keepall Capture answers while Chrome is open, so you can close this tab.
+                {t("doneWithExtension", { agent: state.link.agentName })}
               </p>
             ) : (
               <>
                 <p className="mt-3 text-sm leading-6 text-text-secondary">
-                  Go back to {state.link.agentName} and ask it to search Keepall.
+                  {t("doneWithoutExtension", { agent: state.link.agentName })}
                 </p>
                 <p role="status" className="mt-3 text-sm leading-6 text-text-warning">
-                  Keepall Capture didn&apos;t respond, so {state.link.agentName} can reach this library only while a Keepall tab is open. Keep this tab open, or install Keepall Capture and set its library address to {location.origin} so it answers without a tab.
+                  {t("noExtension", { agent: state.link.agentName, origin: location.origin })}
                 </p>
               </>
             )}

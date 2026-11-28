@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { safeLibraryReturnHref } from "./item-page-navigation";
 import { ItemPageContent } from "./item-page-content";
+import { useTranslations } from "@/i18n/use-translations";
 
 type OfflineItem = { id: string; returnHref: string };
 
@@ -23,6 +24,7 @@ function itemFromCurrentUrl(): OfflineItem | null {
 }
 
 export function OfflineFallbackContent() {
+  const t = useTranslations("OfflineFallbackContent");
   const [item, setItem] = useState<OfflineItem | null>(null);
 
   useEffect(() => {
@@ -36,15 +38,12 @@ export function OfflineFallbackContent() {
 
   return (
     <main className="mx-auto max-w-xl p-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Keepall</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-4 text-sm text-text-primary">
-        You are offline and this page is not in the cached app shell yet. Open
-        Keepall once while online, then it can load from this device without a
-        network.
+        {t("notCached")}
       </p>
       <p className="mt-2 text-sm text-text-secondary">
-        Your library still lives in IndexedDB on this browser, not in the
-        service worker cache.
+        {t("libraryLocal")}
       </p>
     </main>
   );
