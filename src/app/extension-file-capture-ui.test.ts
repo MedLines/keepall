@@ -133,18 +133,32 @@ test("an expired session, known by its reason code in any language, starts a new
   await waitFor(()=>expect(onComplete).toHaveBeenCalledOnce()); expect(begins).toHaveLength(2);
 });
 
+test("a library from before reason codes still restarts an expired session from its English text",async()=>{
+  const begins:unknown[]=[]; let commits=0;
+  const {ui,panel,onComplete}=setup(undefined,async(operation,payload)=>{
+    if(operation==="begin"){begins.push(payload);return {success:true,sessionId:`s${begins.length}`,stage:"receiving",results:[]};}
+    if(operation==="chunk")return {success:true};
+    if(operation==="commit"){if(++commits===1)throw new Error("Reply lost");return {success:true,stage:"complete",results:[{fileIndex:0,status:"saved",itemId:"id"}]};}
+    if(operation==="status")return {success:false,error:"Unknown or expired file session."};
+    return {success:true};
+  });
+  await ui.addFiles([file("one.txt","abc")]); await ui.save();
+  fireEvent.click(panel.getByRole("button",{name:"Continue import"}));
+  await waitFor(()=>expect(onComplete).toHaveBeenCalledOnce()); expect(begins).toHaveLength(2);
+});
+
 test("another status failure keeps the session and shows the error",async()=>{
   let commits=0;
   const {ui,panel,request}=setup(undefined,async(operation)=>{
     if(operation==="begin")return {success:true,sessionId:"s",stage:"receiving",results:[]};
     if(operation==="chunk")return {success:true};
     if(operation==="commit"){commits++;throw new Error("Reply lost");}
-    if(operation==="status")return {success:false,error:"Unknown or expired file session."};
+    if(operation==="status")return {success:false,error:"Library storage is unavailable."};
     return {success:true};
   });
   await ui.addFiles([file("one.txt","abc")]); await ui.save();
   fireEvent.click(panel.getByRole("button",{name:"Continue import"}));
-  await waitFor(()=>expect(panel.getByRole("alert")).toHaveTextContent("Unknown or expired file session."));
+  await waitFor(()=>expect(panel.getByRole("alert")).toHaveTextContent("Library storage is unavailable."));
   expect(request.mock.calls.filter(([op])=>op==="begin")).toHaveLength(1); expect(commits).toBe(1);
 });
 

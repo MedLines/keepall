@@ -311,7 +311,9 @@ from it as `__MSG_key__`.
 - **Never match text**: a script that reacts to another's message checks a code
   sent with it, such as `reason: "link-changed"` on a save error or
   `reason: "unknown-session"` on a file action, or an option such as
-  `maxLength`, never the words, which change with the language.
+  `maxLength`, never the words, which change with the language. The one
+  exception is a fallback for libraries deployed before those codes: when a
+  message has no `reason`, the check may still match the app's English text.
 - **HTML pages**: `options.html` keeps its English in the markup and marks each
   element with `data-i18n` (text), `data-i18n-html` (text with `<strong>`/`<code>`)
   or `data-i18n-title`, `data-i18n-aria-label`, `data-i18n-alt`. `options.js`

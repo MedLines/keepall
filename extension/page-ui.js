@@ -1128,7 +1128,8 @@ if (!globalThis.__keepallPageUi) {
         fileCapture.setDisabled(false);
         bulk.disabled = false;
         errorLine.textContent = message.message;
-        if (message.reason === "link-changed") {
+        // Libraries deployed before reason codes send only the English text.
+        if (message.reason === "link-changed" || (!message.reason && String(message.message).includes("changed in Keepall"))) {
           keptSelection = picker.loaded ? picker.selection() : keptSelection;
           snapshotLoaded = false;
           refreshingAfterConflict = true;

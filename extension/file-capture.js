@@ -244,7 +244,12 @@ if (!globalThis.__keepallCreateFileCapture) {
       let result;
       if (unit.sessionId) {
         try { result = await send("status", { sessionId: unit.sessionId }); }
-        catch (failure) { if (failure.reason !== "unknown-session") throw failure; unit.sessionId = undefined; }
+        catch (failure) {
+          // Libraries deployed before reason codes send only the English text.
+          const expired = failure.reason === "unknown-session" || (!failure.reason && /Unknown or expired file session/i.test(String(failure.message)));
+          if (!expired) throw failure;
+          unit.sessionId = undefined;
+        }
       }
       if (result && ["complete", "cancelled"].includes(result.stage)) {
         accept(unit, result);
