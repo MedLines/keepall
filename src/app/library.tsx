@@ -731,8 +731,9 @@ export function Library() {
       clearSelection();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       libraryHeadingRef.current?.focus();
-    } catch (error) {
-      setOrganizationDeleteError(error instanceof Error ? error.message : tView("deleteFailed"));
+    } catch {
+      // Persistence errors carry English or Dexie text, so the dialog shows its own sentence.
+      setOrganizationDeleteError(tView("deleteFailed"));
     } finally {
       setPendingMutation(null);
     }

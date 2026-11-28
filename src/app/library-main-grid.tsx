@@ -147,9 +147,9 @@ export function LibraryMainGrid({
   }
 
   const grid = visibleItems.length === 0 ? empty : layout === "grid" ? (
-    <LibraryMasonry key={scopeKey} items={visibleItems} scopeKey={scopeKey} heightScope={heightScope} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} />
+    <LibraryMasonry key={scopeKey} items={visibleItems} label={t("items")} scopeKey={scopeKey} heightScope={heightScope} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} />
   ) : visibleItems.length >= LIBRARY_VIRTUALIZE_MIN ? (
-    <LibraryVirtualItems key={scopeKey} items={visibleItems} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} columns={columns} />
+    <LibraryVirtualItems key={scopeKey} items={visibleItems} label={t("items")} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} columns={columns} />
   ) : (
     <ul className="library-list grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} aria-label={t("items")}>{visibleItems.map(item => renderItem(item))}</ul>
   );

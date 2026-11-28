@@ -161,6 +161,7 @@ export const libraryMessages = {
     tags: "Library tags",
   },
   LibraryMainGrid: {
+    /** The item list's name in every layout: grid, list and masonry. */
     items: "Library items",
     instructions: "Arrow keys browse items in result order. Shift and an arrow selects a range.",
     /** {shortcut} is a key name such as "Space". */
@@ -178,15 +179,17 @@ export const libraryMessages = {
     /** Words on the paper sheets of the empty-state folder artwork, after "404". */
     emptySheetLeft: "Not",
     emptySheetRight: "Found",
-  },
-  LibraryVirtualItems: {
-    items: "Library items",
+    /** Hover label for a type icon on the folder artwork. */
+    typeTitle: {
+      link: "link",
+      note: "note",
+      image: "image",
+      video: "video",
+      document: "document",
+    },
   },
   LibraryTags: {
     noItems: "No items yet",
-  },
-  LibraryMasonry: {
-    items: "Library items",
   },
   BackupStatusNotice: {
     label: "Folder backup needs attention",

@@ -30,7 +30,7 @@ export function LibraryFolderArtwork({ previews, itemTypes, emptyState = false }
 }
 
 function FolderFront({ itemTypes }: { itemTypes: Item["type"][] }) {
-  const t = useTranslations("LibraryTypes");
+  const t = useTranslations("LibraryCollections");
   const gradientId = useId();
   return (
     <span className="collection-folder-front">
@@ -47,7 +47,7 @@ function FolderFront({ itemTypes }: { itemTypes: Item["type"][] }) {
       {itemTypes.length > 0 ? <span className="collection-folder-types">
         {itemTypes.map(type => {
           const Icon = itemIcons[type];
-          return <span key={type} className="collection-folder-type" data-type={type} title={t(`singular.${type}`)}><Icon /></span>;
+          return <span key={type} className="collection-folder-type" data-type={type} title={t(`typeTitle.${type}`)}><Icon /></span>;
         })}
       </span> : null}
     </span>

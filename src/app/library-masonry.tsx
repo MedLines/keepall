@@ -27,7 +27,6 @@ import {
   LIBRARY_VIRTUALIZE_MIN,
   estimateLibraryGridItemHeight,
 } from "./library-scale";
-import { useTranslations } from "@/i18n/use-translations";
 
 export type MasonryPlacement = {
   index: number;
@@ -39,6 +38,8 @@ export type MasonryPlacement = {
 
 type Props = {
   items: Item[];
+  /** The list's accessible name, shared with the plain grid and list layouts. */
+  label: string;
   scrollRef: RefObject<HTMLElement | null>;
   scopeKey: string;
   /** What the cards show beyond the scope, such as the search query; defaults to the scope. */
@@ -62,8 +63,7 @@ function whenIdle(callback: () => void): () => void {
   return () => window.clearTimeout(handle);
 }
 
-export function LibraryMasonry({ items, scrollRef, scopeKey, heightScope = scopeKey, renderItem, focusedIndex = -1 }: Props) {
-  const t = useTranslations("LibraryMasonry");
+export function LibraryMasonry({ items, label, scrollRef, scopeKey, heightScope = scopeKey, renderItem, focusedIndex = -1 }: Props) {
   const gridRef = useRef<HTMLUListElement>(null);
   const [width, setWidth] = useState(0);
   const [scrollMargin, setScrollMargin] = useState(0);
@@ -164,7 +164,7 @@ export function LibraryMasonry({ items, scrollRef, scopeKey, heightScope = scope
 
   return (
     <>
-      <ul ref={setGridRef} aria-label={t("items")} data-masonry-scope={scopeKey} className="relative w-full">
+      <ul ref={setGridRef} aria-label={label} data-masonry-scope={scopeKey} className="relative w-full">
         {width > 0 ? virtualizer.getVirtualItems().map(cell => renderItem(items[cell.index], {
           index: cell.index,
           measureElement: virtualizer.measureElement,
