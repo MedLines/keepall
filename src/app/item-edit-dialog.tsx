@@ -21,6 +21,7 @@ import { DocumentEditDialog } from "./document-edit-dialog";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
 
 export type ImageDetailsDraft = {
   title: string;
@@ -245,6 +246,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
   onSave: (draft: NoteDetailsDraft) => void;
 }) {
   const t = useTranslations("ItemEditDialog");
+  const itemError = useItemErrorMessage();
   const [content, setContent] = useState(item.content);
   const [format, setFormat] = useState<"plain" | "markdown">(item.format === "markdown" ? "markdown" : "plain");
   const [images, setImages] = useState<PendingNoteImage[]>([]);
@@ -291,7 +293,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
       setImageError(null);
     } catch (caught) {
       if (generation === generationRef.current) {
-        setImageError(caught instanceof ImageValidationError ? caught.message : t("imageAddFailed"));
+        setImageError(caught instanceof ImageValidationError ? itemError(caught) : t("imageAddFailed"));
       }
     } finally {
       if (generation === generationRef.current) setPreparing(false);

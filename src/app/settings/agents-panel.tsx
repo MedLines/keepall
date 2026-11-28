@@ -4,8 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { RadioCard } from "@/components/ui/radio-card";
-import type { AgentAccess } from "@/domain/agent-changes";
-import { agentDisplayName } from "@/domain/agent-review";
+import type { AgentAccess, StepSummary } from "@/domain/agent-changes";
+import { agentDisplayName, type DigestLine, type ItemChange } from "@/domain/agent-review";
+import type { KeptNote } from "@/persistence/agent-changes";
 import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { itemPageHref } from "../item-page-navigation";
@@ -14,16 +15,18 @@ import { NoteIcon } from "../shell-icons";
 import { headingClass, paragraphClass, sectionClass } from "./settings-sections";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";
+import { useAgentText } from "../agent-text";
 
-export type ProposalView = { id: string; agentName: string; createdAt: number; requests: Array<{ id: string; text: string }> };
+/** A suggestion waiting for review: what it does as data, or as English from before Keepall kept the data. */
+export type ProposalView = { id: string; agentName: string; createdAt: number; requests: Array<{ id: string; summary: StepSummary | string }> };
 /** One item in an activity: what happened to it, and the change that did it. */
-export type ActivityItem = { item: Item; changes: string[]; entryId: string; undone: boolean; alone: boolean };
+export type ActivityItem = { item: Item; changes: ItemChange[]; entryId: string; undone: boolean; alone: boolean };
 /** Changes from one review or one agent call, shown together. */
 export type ActivityView = {
-  id: string; agentName: string; createdAt: number; summary: string[]; items: ActivityItem[];
+  id: string; agentName: string; createdAt: number; summary: DigestLine[]; items: ActivityItem[];
   /** Changes in this activity that can still be undone, newest first. */
   undoable: string[];
-  undoneAt?: number; undoKept?: string[];
+  undoneAt?: number; undoKept?: KeptNote[];
 };
 export type PairingView = { id: string; agentName: string; createdAt: number; lastUsedAt?: number; access: AgentAccess };
 
@@ -33,8 +36,8 @@ export type AgentsPanelProps = {
   pairings: PairingView[];
   /** The ID of the proposal, change, or pairing an action is running for. */
   busy: string | null;
-  /** The last action's outcome, announced politely. */
-  status: { text: string; details?: string[] } | null;
+  /** The last action's outcome, announced politely, with what Undo left as it is. */
+  status: { text: string; details?: KeptNote[] } | null;
   now: number;
   /** Undoes these changes, newest first; `key` names what's busy. */
   onUndo(changeIds: readonly string[], key: string): void;
@@ -57,13 +60,14 @@ function Proposal({ proposal, now }: { proposal: ProposalView } & Pick<AgentsPan
   const headingId = `proposal-${proposal.id}`;
   const shown = proposal.requests.slice(0, 3);
   const t = useTranslations("AgentsPanel");
+  const text = useAgentText();
   const ago = useAgo();
   return (
     <article aria-labelledby={headingId} className="mt-5 rounded-panel border border-border-control p-4 sm:p-5">
       <h3 id={headingId} className="text-base font-semibold text-text-primary">{t("suggests", { agent: agentDisplayName(proposal.agentName), count: proposal.requests.length })}</h3>
       <p className="mt-1 text-xs text-text-secondary">{t("started", { when: ago(proposal.createdAt, now) })}</p>
       <ul className="mt-3 space-y-1 text-sm leading-6 text-text-secondary">
-        {shown.map((request) => <li key={request.id} className="truncate">{request.text}</li>)}
+        {shown.map((request) => <li key={request.id} className="truncate">{text.step(request.summary)}</li>)}
         {proposal.requests.length > shown.length ? <li>{t("andMore", { count: proposal.requests.length - shown.length })}</li> : null}
       </ul>
       <Link href={`/review?proposal=${encodeURIComponent(proposal.id)}`} className={buttonClassName({ variant: "primary", className: "mt-4" })}>{t("reviewChanges")}</Link>
@@ -91,6 +95,7 @@ function itemName(t: Translations<"AgentsPanel">, item: Item) {
 /** Every item in an activity, with what happened to it and, where it was its own change, Undo. */
 function ActivityItems({ activity, undone, busy, onUndo }: { activity: ActivityView; undone: boolean } & Pick<AgentsPanelProps, "busy" | "onUndo">) {
   const t = useTranslations("AgentsPanel");
+  const text = useAgentText();
   return (
     <details className="group mt-3">
       <summary className={buttonClassName({ size: "none", className: "inline-flex min-h-9 cursor-pointer list-none px-3 text-xs font-medium" })}>
@@ -103,7 +108,7 @@ function ActivityItems({ activity, undone, busy, onUndo }: { activity: ActivityV
             <ItemThumbnail item={entry.item} />
             <div className="min-w-0 flex-1">
               <Link href={itemPageHref(entry.item.id, "/")} className="block truncate text-sm font-medium text-text-primary underline-offset-2 hover:underline">{itemName(t, entry.item)}</Link>
-              <p className="truncate text-xs text-text-secondary">{entry.undone ? t("undone") : entry.changes.join(" · ")}</p>
+              <p className="truncate text-xs text-text-secondary">{entry.undone ? t("undone") : entry.changes.map(text.itemChange).join(" · ")}</p>
             </div>
             {entry.alone && !entry.undone && !undone
               ? <Button disabled={busy === entry.entryId} onClick={() => onUndo([entry.entryId], entry.entryId)}>{busy === entry.entryId ? t("undoing") : t("undo")}</Button>
@@ -121,7 +126,10 @@ function Activity({ activity, busy, now, onUndo }: { activity: ActivityView } & 
   const shown = activity.items.slice(0, STRIP_LIMIT);
   const headingId = `activity-${activity.id}`;
   const t = useTranslations("AgentsPanel");
+  const text = useAgentText();
   const ago = useAgo();
+  const summary = activity.summary.map(text.digestLine);
+  const kept = (activity.undoKept ?? []).map(text.kept);
   return (
     <article aria-labelledby={headingId} className={cn("mt-4 rounded-panel border border-border-control p-4 sm:p-5", undone && "opacity-(--opacity-disabled)")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -129,7 +137,7 @@ function Activity({ activity, busy, now, onUndo }: { activity: ActivityView } & 
           <h3 id={headingId} className="text-sm font-medium text-text-primary">
             {t.rich("activityHeading", { agent: agentDisplayName(activity.agentName), when: ago(activity.createdAt, now), meta: (chunks) => <span className="font-normal text-text-secondary">{chunks}</span> })}
           </h3>
-          <ul className="mt-1 space-y-0.5 text-sm leading-6 text-text-primary">{activity.summary.map((line) => <li key={line}>{line}</li>)}</ul>
+          <ul className="mt-1 space-y-0.5 text-sm leading-6 text-text-primary">{summary.map((line) => <li key={line}>{line}</li>)}</ul>
         </div>
         {undone
           ? <p className="text-xs text-text-secondary">{activity.undoneAt ? t("undoneWhen", { when: ago(activity.undoneAt, now) }) : t("undone")}</p>
@@ -145,7 +153,7 @@ function Activity({ activity, busy, now, onUndo }: { activity: ActivityView } & 
           {activity.items.length > shown.length ? <li className="library-list-thumbnail media-squircle flex items-center justify-center bg-bg-raised text-xs font-medium text-text-secondary">{t("moreItems", { count: activity.items.length - shown.length })}</li> : null}
         </ul>
       ) : null}
-      {activity.undoKept?.length ? <ul className="mt-2 space-y-1 text-xs leading-5 text-text-warning">{activity.undoKept.map((note) => <li key={note}>{note}</li>)}</ul> : null}
+      {kept.length ? <ul className="mt-2 space-y-1 text-xs leading-5 text-text-warning">{kept.map((note) => <li key={note}>{note}</li>)}</ul> : null}
       {activity.items.length ? <ActivityItems activity={activity} undone={undone} busy={busy} onUndo={onUndo} /> : null}
     </article>
   );
@@ -183,12 +191,13 @@ function Pairing({ pairing, busy, now, onAccess, onDisconnect }: { pairing: Pair
 export function AgentsPanel(props: AgentsPanelProps) {
   const { proposals, activities, pairings, status } = props;
   const t = useTranslations("AgentsPanel");
+  const text = useAgentText();
   return (
     <>
       {status ? (
         <div role="status" className="library-panel border border-border-control bg-bg-surface p-4 text-sm text-text-primary">
           <p className="font-medium">{status.text}</p>
-          {status.details?.length ? <ul className="mt-2 space-y-1 text-text-secondary">{status.details.map((detail, index) => <li key={index}>{detail}</li>)}</ul> : null}
+          {status.details?.length ? <ul className="mt-2 space-y-1 text-text-secondary">{status.details.map((detail, index) => <li key={index}>{text.kept(detail)}</li>)}</ul> : null}
         </div>
       ) : null}
       <section className={sectionClass} aria-labelledby="agents-review-heading">

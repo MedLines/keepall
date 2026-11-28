@@ -9,8 +9,11 @@ export type CreateCollectionInput = {
   name: string;
 };
 
+export type CollectionValidationCode = "name-required" | "name-exists";
+
+/** `code` is what the interface translates; the English `message` is for logs and agents. */
 export class CollectionValidationError extends Error {
-  constructor(message: string) {
+  constructor(readonly code: CollectionValidationCode, message: string) {
     super(message);
     this.name = "CollectionValidationError";
   }
@@ -27,7 +30,7 @@ export function buildCollection(
   const name = normalizeCollectionName(input.name);
 
   if (!name) {
-    throw new CollectionValidationError("Collection name is required");
+    throw new CollectionValidationError("name-required", "Collection name is required");
   }
 
   const now = options?.now ?? Date.now();

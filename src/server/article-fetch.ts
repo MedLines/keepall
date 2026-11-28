@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
 import { JSDOM } from "jsdom-reader";
-import { MAX_ARTICLE_TEXT_CHARACTERS, articleContentText, parseSavedArticle, type CapturedArticle, type SavedArticle } from "@/domain/article";
+import { MAX_ARTICLE_TEXT_CHARACTERS, articleContentText, parseSavedArticle, type ArticleCaptureCode, type CapturedArticle, type SavedArticle } from "@/domain/article";
 import { extractArticleContent } from "./article-content";
 import { parsePreviewCandidateUrl, PreviewUrlBlockedError } from "./preview-ssrf";
 import { fetchPublicArticlePage } from "./article-http";
@@ -11,7 +11,7 @@ export const ARTICLE_TIMEOUT_MS = 15_000;
 const MAX_REDIRECTS = 5;
 
 export class ArticleCaptureError extends Error {
-  constructor(message: string) { super(message); this.name = "ArticleCaptureError"; }
+  constructor(readonly code: ArticleCaptureCode, message: string) { super(message); this.name = "ArticleCaptureError"; }
 }
 
 function articleHeading(document: Document): string | undefined {
@@ -44,7 +44,7 @@ export function extractArticleHtml(html: string, sourceUrl: string, capturedAt =
     const document = dom.window.document;
     const headingTitle = articleHeading(document);
     if (document.getElementsByTagName("*").length > 20_000) {
-      throw new ArticleCaptureError("No readable article was found. The page may need a login, or its text may load only in a browser.");
+      throw new ArticleCaptureError("no-article-login", "No readable article was found. The page may need a login, or its text may load only in a browser.");
     }
     // Preserve article images wrapped in enlargement controls before Readability removes buttons.
     for (const button of document.querySelectorAll("button")) {
@@ -58,23 +58,23 @@ export function extractArticleHtml(html: string, sourceUrl: string, capturedAt =
     }).parse();
     const content = result?.content ?? [];
     const text = articleContentText(content);
-    if (!result || text.length < 200) throw new ArticleCaptureError("No readable article was found. Open the original page or try again later.");
-    if (text.length > MAX_ARTICLE_TEXT_CHARACTERS) throw new ArticleCaptureError("This article is too long to save. Save a text document instead.");
+    if (!result || text.length < 200) throw new ArticleCaptureError("no-article", "No readable article was found. Open the original page or try again later.");
+    if (text.length > MAX_ARTICLE_TEXT_CHARACTERS) throw new ArticleCaptureError("too-long", "This article is too long to save. Save a text document instead.");
     return parseSavedArticle({ title: (headingTitle || result.title?.trim() || new URL(sourceUrl).hostname).slice(0, 500), text, content, sourceUrl, capturedAt,
       ...(result.byline?.trim() ? { author: result.byline.trim().slice(0, 500) } : {}),
       ...(result.siteName?.trim() ? { siteName: result.siteName.trim().slice(0, 500) } : {}),
       ...(result.publishedTime && result.publishedTime.length <= 128 && Number.isFinite(Date.parse(result.publishedTime)) ? { publishedAt: result.publishedTime } : {}) });
   } catch (error) {
     if (error instanceof ArticleCaptureError) throw error;
-    throw new ArticleCaptureError("Couldn't extract readable text from this page. Open the original or try again later.");
+    throw new ArticleCaptureError("extract-failed", "Couldn't extract readable text from this page. Open the original or try again later.");
   } finally { dom.window.close(); }
 }
 
 async function readHtml(response: Response): Promise<string> {
-  if (!response.body) throw new ArticleCaptureError("The page returned no article text.");
+  if (!response.body) throw new ArticleCaptureError("empty-response", "The page returned no article text.");
   if (Number(response.headers.get("content-length")) > MAX_ARTICLE_HTML_BYTES) {
     await response.body.cancel();
-    throw new ArticleCaptureError("This page is too large to capture.");
+    throw new ArticleCaptureError("page-too-large", "This page is too large to capture.");
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -84,7 +84,7 @@ async function readHtml(response: Response): Promise<string> {
       const chunk = await reader.read();
       if (chunk.done) return html + decoder.decode();
       bytes += chunk.value.byteLength;
-      if (bytes > MAX_ARTICLE_HTML_BYTES) throw new ArticleCaptureError("This page is too large to capture.");
+      if (bytes > MAX_ARTICLE_HTML_BYTES) throw new ArticleCaptureError("page-too-large", "This page is too large to capture.");
       html += decoder.decode(chunk.value, { stream: true });
     }
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
@@ -94,7 +94,9 @@ async function captureResponse(response: Response, sourceUrl: string): Promise<S
   const type = response.headers.get("content-type") ?? "";
   if (!response.ok || (type && !/text\/html|application\/xhtml\+xml/i.test(type))) {
     await response.body?.cancel();
-    throw new ArticleCaptureError(response.ok ? "Save article works with HTML pages. Import this file as a document instead." : "The website couldn't provide this article. It may require a login or be temporarily unavailable.");
+    throw response.ok
+      ? new ArticleCaptureError("not-html", "Save article works with HTML pages. Import this file as a document instead.")
+      : new ArticleCaptureError("site-unavailable", "The website couldn't provide this article. It may require a login or be temporarily unavailable.");
   }
   return extractArticleHtml(await readHtml(response), sourceUrl);
 }
@@ -112,7 +114,7 @@ export async function fetchArticle(rawUrl: string, options?: { fetchImpl?: typeo
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         await response.body?.cancel();
         const location = response.headers.get("location");
-        if (!location) throw new ArticleCaptureError("The page redirected without a destination.");
+        if (!location) throw new ArticleCaptureError("redirect-missing", "The page redirected without a destination.");
         current = new URL(location, allowed).href;
         continue;
       }
@@ -121,9 +123,11 @@ export async function fetchArticle(rawUrl: string, options?: { fetchImpl?: typeo
       const images = await captureArticleImages(article.content, { ...options, signal: controller.signal, deadline });
       return images.length ? { ...article, images } : article;
     }
-    throw new ArticleCaptureError("The website redirected too many times. Open the original page.");
+    throw new ArticleCaptureError("too-many-redirects", "The website redirected too many times. Open the original page.");
   } catch (error) {
     if (error instanceof ArticleCaptureError || error instanceof PreviewUrlBlockedError) throw error;
-    throw new ArticleCaptureError(controller.signal.aborted ? "Article capture timed out. Try again when the website responds." : "Couldn't reach this article. Check your connection and try again.");
+    throw controller.signal.aborted
+      ? new ArticleCaptureError("timeout", "Article capture timed out. Try again when the website responds.")
+      : new ArticleCaptureError("unreachable", "Couldn't reach this article. Check your connection and try again.");
   } finally { clearTimeout(timer); }
 }

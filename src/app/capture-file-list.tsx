@@ -7,12 +7,13 @@ import { classifyCaptureFile } from "@/domain/capture-file";
 import type { FileImportResult } from "@/persistence/file-import";
 import { ImageIcon, NoteIcon, PdfIcon, VideoIcon, UploadIcon, CloseIcon } from "./shell-icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { fileImportFailureMessage } from "./item-error-message";
 
 type Props = { files: File[]; results: FileImportResult[]; disabled: boolean; onRemove: (index: number) => void };
 
-function fileStatus(t: Translations<"Capture">, file: File, result: FileImportResult | undefined) {
+function fileStatus(t: Translations<"Capture">, tError: Translations<"ItemErrors">, file: File, result: FileImportResult | undefined) {
   if (result?.status === "saved") return t("fileSaved");
-  if (result?.status === "failed") return result.error;
+  if (result?.status === "failed") return fileImportFailureMessage(tError, result.failure);
   if (result?.status === "cancelled") return t("notImported");
   const { kind } = classifyCaptureFile(file);
   if (kind === "document") return /\.pdf$/i.test(file.name) ? t("pdfDocument") : /\.md$/i.test(file.name) ? t("markdownNote") : t("textNote");
@@ -22,6 +23,7 @@ function fileStatus(t: Translations<"Capture">, file: File, result: FileImportRe
 export function CaptureFileList({ files, results, disabled, onRemove }: Props) {
   const [previews, setPreviews] = useState<Map<File, string>>(new Map());
   const t = useTranslations("Capture");
+  const tError = useTranslations("ItemErrors");
   useEffect(() => {
     let active = true;
     const next = new Map(files.filter((file) => classifyCaptureFile(file).kind === "image").map((file) => [file, URL.createObjectURL(file)]));
@@ -44,7 +46,7 @@ export function CaptureFileList({ files, results, disabled, onRemove }: Props) {
           </div>
           <div className={captureStyles["heading"]}><p className={captureStyles["file-title"]}>{file.name}</p>
             <p className={`mt-1 text-xs ${result?.status === "failed" ? "text-text-danger" : "text-text-secondary"}`}>
-              {fileStatus(t, file, result)}
+              {fileStatus(t, tError, file, result)}
             </p>
           </div>
           <button type="button" className={captureStyles["file-remove"]} aria-label={t("removeFile", { name: file.name })} disabled={disabled} onClick={() => onRemove(index)}><CloseIcon className="size-4" /></button>

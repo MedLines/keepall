@@ -7,7 +7,6 @@ import Link from "next/link";
 import { ItemPageLoading } from "./library-loading-content";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { itemActionLabel } from "@/domain/item-label";
 import type { VideoItem } from "@/domain/video";
 import type { Tag } from "@/domain/tag";
 import type { Collection } from "@/domain/collection";
@@ -31,6 +30,7 @@ import { ITEM_DETAILS_CONTROL, ITEM_DETAILS_POSITION, ITEM_MEDIA_HEIGHT, ITEM_PA
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
 import { buttonClassName } from "@/components/ui/button";
+import { useItemTitles } from "./use-item-titles";
 
 type VideoState =
   | { itemId: string; status: "loading" | "missing" | "error" }
@@ -56,6 +56,7 @@ function VideoPlayback({ title, poster, media, onRetry, onError }: { title: stri
 }
 
 export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+  const titles = useItemTitles();
   const t = useTranslations("VideoItemPage");
   const router = useRouter();
   const [state, setState] = useState<VideoState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "video"
@@ -170,7 +171,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
       </div>
     </ScrollPanel>
     {editing ? <VideoItemEditDialog item={item} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
-    <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side="right" itemTitle={itemActionLabel(item)}
+    <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side="right" itemTitle={titles.actionLabel(item)}
       tags={tags} collections={collections} tagSuggestions={currentState.tags.map((tag) => ({ id: tag.id, name: tag.name }))}
       collectionSuggestions={currentState.collections.map((collection) => ({ id: collection.id, name: collection.name }))}
       disabled={busy} pendingTag={busy} pendingCollection={busy} tagError={actionError} collectionError={actionError}
@@ -193,7 +194,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
         if (next.type === "video") applyUpdate(next, { collection });
       })}
     />
-    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: itemActionLabel(item) })}
+    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: titles.actionLabel(item) })}
       confirmLabel={t("deleteConfirm")} pendingLabel={t("deletePending")} busy={busy} error={actionError} onConfirm={() => {
         setBusy(true); setActionError(null);
         void deleteItem(itemId).then(() => { window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); router.push(returnHref); })

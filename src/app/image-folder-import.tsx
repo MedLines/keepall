@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { normalizeCollectionName } from "@/domain/collection";
-import { formatImageFolderImportStatus, imageFolderImportSkippedDetail, suggestImageFolderCollectionName } from "@/domain/image-folder-import";
+import { suggestImageFolderCollectionName } from "@/domain/image-folder-import";
+import { imageFolderImportSkippedDetail, imageFolderImportStatus } from "./image-folder-import-summary";
 import { listCollections } from "@/persistence/collections";
 import { importImageFolder } from "@/persistence/image-folder-import";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "./shell-icons";
-import { storageQuotaWarningForImport, sumImportableFolderBytes } from "./storage-quota-warning";
+import { storageQuotaWarningForImport, storageQuotaWarningText, sumImportableFolderBytes } from "./storage-quota-warning";
 import { readImageDirectory, type ImageDirectoryPicker } from "./read-image-directory";
 import { buttonClassName as controlButtonClassName } from "@/components/ui/button";
 
@@ -30,6 +31,8 @@ type Props = {
 export function ImageFolderImport({ buttonClassName, label, disabled = false, defaultCollectionName, onBusyChange, onOpenFolder }: Props) {
   const router = useRouter();
   const t = useTranslations("ImageFolderImport");
+  const quotaText = useTranslations("StorageQuotaWarning");
+  const tSummary = useTranslations("ImageFolderImportSummary");
   const locale = useFormatLocale();
   const reducedMotion = useReducedMotion();
   const imageFolderInputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +70,8 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
     }
     setPendingImageFiles(files);
     setImageCollectionDraft(normalizeCollectionName(defaultCollectionName || folderName || suggestImageFolderCollectionName(files)));
-    setImageQuotaWarning(await storageQuotaWarningForImport(sumImportableFolderBytes(files)));
+    const quotaWarning = await storageQuotaWarningForImport(sumImportableFolderBytes(files));
+    setImageQuotaWarning(quotaWarning ? storageQuotaWarningText(quotaText, quotaWarning) : null);
   }
 
   async function chooseImageFolder() {
@@ -142,10 +146,10 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
         onProgress: setImageImportProgress,
       });
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-      const message = formatImageFolderImportStatus(summary);
-      const skippedDetail = imageFolderImportSkippedDetail(summary);
+      const message = imageFolderImportStatus(tSummary, summary);
+      const skippedDetail = imageFolderImportSkippedDetail(tSummary, summary);
       setCompletion({ message, skippedDetail, collectionName: collectionName ?? null, savedCount: summary.added + summary.reused });
-      setStatus(skippedDetail ? `${message} (${skippedDetail})` : message);
+      setStatus(skippedDetail ? tSummary("statusWithDetail", { status: message, detail: skippedDetail }) : message);
       setPendingImageFiles(null);
     } catch {
       setError(t("importStopped"));

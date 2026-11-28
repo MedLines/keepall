@@ -23,10 +23,10 @@ export function snapshotVideoPoster(video: HTMLVideoElement): () => Promise<Blob
   canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
   canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
   const context = canvas.getContext("2d");
-  if (!context) throw new VideoValidationError("Couldn't create a video poster");
+  if (!context) throw new VideoValidationError("poster-failed", "Couldn't create a video poster");
   context.drawImage(video, 0, 0, canvas.width, canvas.height);
   return () => new Promise<Blob>((resolve, reject) => canvas.toBlob(
-    blob => blob ? resolve(blob) : reject(new VideoValidationError("Couldn't create a video poster")), "image/webp", 0.8,
+    blob => blob ? resolve(blob) : reject(new VideoValidationError("poster-failed", "Couldn't create a video poster")), "image/webp", 0.8,
   ));
 }
 
@@ -39,21 +39,21 @@ export async function prepareLocalVideo(file: File): Promise<Blob> {
   assertLocalVideo(file);
   const video = document.createElement("video");
   if (!video.canPlayType(file.type)) {
-    throw new VideoValidationError("This browser cannot play that video format");
+    throw new VideoValidationError("unsupported-format", "This browser cannot play that video format");
   }
   const url = URL.createObjectURL(file);
   video.preload = "auto";
   video.muted = true;
   try {
     await new Promise<void>((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new VideoValidationError("Couldn't read this video")), 12_000);
+      const timer = window.setTimeout(() => reject(new VideoValidationError("read-failed", "Couldn't read this video")), 12_000);
       video.onloadeddata = () => { window.clearTimeout(timer); resolve(); };
-      video.onerror = () => { window.clearTimeout(timer); reject(new VideoValidationError("This browser cannot play this video")); };
+      video.onerror = () => { window.clearTimeout(timer); reject(new VideoValidationError("unplayable", "This browser cannot play this video")); };
       video.src = url;
       video.load();
     });
     if (!video.videoWidth || !video.videoHeight) {
-      throw new VideoValidationError("This browser cannot read this video");
+      throw new VideoValidationError("unreadable", "This browser cannot read this video");
     }
     if (Number.isFinite(video.duration) && video.duration > 0.1) {
       for (const time of videoPreviewTimes(video.duration)) {

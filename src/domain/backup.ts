@@ -1,6 +1,6 @@
 import { validateShortcuts, type KeyboardShortcuts } from "./keyboard-shortcuts";
 import { articleAssetIds, parseSavedArticle } from "./article";
-import { documentFormat, DocumentValidationError, type DocumentFormat } from "./document";
+import { documentFormat, type DocumentFormat } from "./document";
 import { isHttpUrl } from "./classify";
 import type { Collection } from "./collection";
 import { coerceExclusiveCollectionIds } from "./collection";
@@ -14,6 +14,7 @@ import { coerceLinkScreenshotFields, linkScreenshots } from "./link-screenshot";
 import { noteImageAssetIds, type NoteItem } from "./note";
 import type { Tag } from "./tag";
 import { normalizePinnedCollectionIds } from "./library-preferences";
+import { BackupValidationError } from "./backup-validation";
 
 export const KEEPALL_BACKUP_FORMAT = "keepall";
 export const KEEPALL_BACKUP_VERSION = 7;
@@ -87,12 +88,7 @@ export function summarizeBackupContents(
   return Object.freeze(counts);
 }
 
-export class BackupValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "BackupValidationError";
-  }
-}
+export { BackupValidationError, type BackupValidationCode, type BackupValidationValues } from "./backup-validation";
 
 export function buildKeepallBackup(input: {
   items: Item[];
@@ -116,43 +112,41 @@ export function buildKeepallBackup(input: {
 
 export function parseKeepallBackup(raw: unknown, documentAssetIds: Set<string> = new Set()): KeepallBackup {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError("Backup must be a JSON object");
+    throw new BackupValidationError("not-object");
   }
 
   const candidate = raw as Record<string, unknown>;
 
   if (candidate.format !== KEEPALL_BACKUP_FORMAT) {
-    throw new BackupValidationError('Backup format must be "keepall"');
+    throw new BackupValidationError("wrong-format");
   }
 
   if (![1, 2, 3, 4, 5, KEEPALL_BACKUP_VERSION].includes(candidate.version as number)) {
-    throw new BackupValidationError(
-      `Unsupported backup version (supported: 1-${KEEPALL_BACKUP_VERSION})`,
-    );
+    throw new BackupValidationError("unsupported-version", { latest: KEEPALL_BACKUP_VERSION });
   }
 
   if (
     typeof candidate.exportedAt !== "number" ||
     !Number.isFinite(candidate.exportedAt)
   ) {
-    throw new BackupValidationError("Backup exportedAt must be a number");
+    throw new BackupValidationError("exported-at");
   }
 
   if (!Array.isArray(candidate.items)) {
-    throw new BackupValidationError("Backup items must be an array");
+    throw new BackupValidationError("items-array");
   }
 
   if (!Array.isArray(candidate.tags)) {
-    throw new BackupValidationError("Backup tags must be an array");
+    throw new BackupValidationError("tags-array");
   }
 
   if (!Array.isArray(candidate.collections)) {
-    throw new BackupValidationError("Backup collections must be an array");
+    throw new BackupValidationError("collections-array");
   }
 
   const rawAssets = candidate.assets;
   if (rawAssets !== undefined && !Array.isArray(rawAssets)) {
-    throw new BackupValidationError("Backup assets must be an array when present");
+    throw new BackupValidationError("assets-array");
   }
 
   const tags = candidate.tags.map((tag, index) => parseTag(tag, index));
@@ -212,47 +206,39 @@ function parseBackupPreferences(
     return { pinnedCollectionIds: [] };
   }
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError("Backup preferences must be an object");
+    throw new BackupValidationError("preferences-object");
   }
 
   const ids = (raw as Record<string, unknown>).pinnedCollectionIds;
   if (!Array.isArray(ids)) {
-    throw new BackupValidationError(
-      "Backup preferences need pinnedCollectionIds as an array",
-    );
+    throw new BackupValidationError("pinned-array");
   }
   for (const [index, id] of ids.entries()) {
     if (typeof id !== "string" || !id) {
-      throw new BackupValidationError(
-        `Backup preferences have an invalid pinned collection at ${index}`,
-      );
+      throw new BackupValidationError("pinned-invalid", { index });
     }
     if (!collectionIds.has(id)) {
-      throw new BackupValidationError(
-        `Backup preferences reference missing collection id: ${id}`,
-      );
+      throw new BackupValidationError("pinned-missing", { id });
     }
   }
   if (new Set(ids).size !== ids.length) {
-    throw new BackupValidationError(
-      "Backup preferences contain duplicate pinned collection ids",
-    );
+    throw new BackupValidationError("pinned-duplicate");
   }
 
   const shortcuts = (raw as Record<string, unknown>).keyboardShortcuts;
   try {
     return { pinnedCollectionIds: normalizePinnedCollectionIds(ids), ...(shortcuts === undefined ? {} : { keyboardShortcuts: validateShortcuts(shortcuts) }) };
   } catch (error) {
-    throw new BackupValidationError(error instanceof Error ? error.message : "Invalid app shortcuts");
+    throw new BackupValidationError("invalid-shortcuts", {}, { cause: error });
   }
 }
 
-function assertUniqueIds(ids: string[], label: string) {
+function assertUniqueIds(ids: string[], kind: "tag" | "collection" | "asset" | "item") {
   const seen = new Set<string>();
 
   for (const id of ids) {
     if (seen.has(id)) {
-      throw new BackupValidationError(`Duplicate ${label} id: ${id}`);
+      throw new BackupValidationError("duplicate-id", { kind, id });
     }
     seen.add(id);
   }
@@ -260,25 +246,21 @@ function assertUniqueIds(ids: string[], label: string) {
 
 function parseTag(raw: unknown, index: number): Tag {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError(`Tag at index ${index} must be an object`);
+    throw new BackupValidationError("tag-object", { index });
   }
 
   const tag = raw as Record<string, unknown>;
 
   if (typeof tag.id !== "string" || !tag.id) {
-    throw new BackupValidationError(`Tag at index ${index} needs a non-empty id`);
+    throw new BackupValidationError("tag-id", { index });
   }
 
   if (typeof tag.name !== "string" || !tag.name.trim()) {
-    throw new BackupValidationError(
-      `Tag at index ${index} needs a non-empty name`,
-    );
+    throw new BackupValidationError("tag-name", { index });
   }
 
   if (typeof tag.createdAt !== "number" || !Number.isFinite(tag.createdAt)) {
-    throw new BackupValidationError(
-      `Tag at index ${index} needs a numeric createdAt`,
-    );
+    throw new BackupValidationError("tag-created-at", { index });
   }
 
   return {
@@ -290,32 +272,24 @@ function parseTag(raw: unknown, index: number): Tag {
 
 function parseCollection(raw: unknown, index: number): Collection {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError(
-      `Collection at index ${index} must be an object`,
-    );
+    throw new BackupValidationError("collection-object", { index });
   }
 
   const collection = raw as Record<string, unknown>;
 
   if (typeof collection.id !== "string" || !collection.id) {
-    throw new BackupValidationError(
-      `Collection at index ${index} needs a non-empty id`,
-    );
+    throw new BackupValidationError("collection-id", { index });
   }
 
   if (typeof collection.name !== "string" || !collection.name.trim()) {
-    throw new BackupValidationError(
-      `Collection at index ${index} needs a non-empty name`,
-    );
+    throw new BackupValidationError("collection-name", { index });
   }
 
   if (
     typeof collection.createdAt !== "number" ||
     !Number.isFinite(collection.createdAt)
   ) {
-    throw new BackupValidationError(
-      `Collection at index ${index} needs a numeric createdAt`,
-    );
+    throw new BackupValidationError("collection-created-at", { index });
   }
 
   return {
@@ -332,7 +306,7 @@ function parseCollection(raw: unknown, index: number): Collection {
 
 function parseStringIdArray(
   value: unknown,
-  label: string,
+  field: "tagIds" | "collectionIds" | "pinnedItemIds",
   index: number,
 ): string[] {
   // Missing field = same as Library normalize-on-read (pre-tags / pre-collections rows).
@@ -341,16 +315,12 @@ function parseStringIdArray(
   }
 
   if (!Array.isArray(value)) {
-    throw new BackupValidationError(
-      `Item at index ${index} needs ${label} as an array`,
-    );
+    throw new BackupValidationError("id-list-array", { index, field });
   }
 
   return value.map((entry, entryIndex) => {
     if (typeof entry !== "string" || !entry) {
-      throw new BackupValidationError(
-        `Item at index ${index} has an invalid ${label} entry at ${entryIndex}`,
-      );
+      throw new BackupValidationError("id-list-entry", { index, field, entryIndex });
     }
     return entry;
   });
@@ -358,21 +328,17 @@ function parseStringIdArray(
 
 function parseAsset(raw: unknown, index: number): BackupAssetRecord {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError(`Asset at index ${index} must be an object`);
+    throw new BackupValidationError("asset-object", { index });
   }
 
   const asset = raw as Record<string, unknown>;
 
   if (typeof asset.id !== "string" || !asset.id) {
-    throw new BackupValidationError(
-      `Asset at index ${index} needs a non-empty id`,
-    );
+    throw new BackupValidationError("asset-id", { index });
   }
 
   if (typeof asset.mimeType !== "string" || !asset.mimeType.trim()) {
-    throw new BackupValidationError(
-      `Asset at index ${index} needs a non-empty mimeType`,
-    );
+    throw new BackupValidationError("asset-mime-type", { index });
   }
 
   if (
@@ -380,24 +346,18 @@ function parseAsset(raw: unknown, index: number): BackupAssetRecord {
     !Number.isFinite(asset.byteLength) ||
     asset.byteLength < 0
   ) {
-    throw new BackupValidationError(
-      `Asset at index ${index} needs a non-negative byteLength`,
-    );
+    throw new BackupValidationError("asset-byte-length", { index });
   }
 
   if (typeof asset.dataBase64 !== "string" || !asset.dataBase64) {
-    throw new BackupValidationError(
-      `Asset at index ${index} needs dataBase64`,
-    );
+    throw new BackupValidationError("asset-data", { index });
   }
 
   if (
     typeof asset.createdAt !== "number" ||
     !Number.isFinite(asset.createdAt)
   ) {
-    throw new BackupValidationError(
-      `Asset at index ${index} needs a numeric createdAt`,
-    );
+    throw new BackupValidationError("asset-created-at", { index });
   }
 
   return {
@@ -420,15 +380,13 @@ function parseItem(
   documentAssetIds: Set<string>,
 ): Item {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new BackupValidationError(`Item at index ${index} must be an object`);
+    throw new BackupValidationError("item-object", { index });
   }
 
   const item = raw as Record<string, unknown>;
 
   if (typeof item.id !== "string" || !item.id) {
-    throw new BackupValidationError(
-      `Item at index ${index} needs a non-empty id`,
-    );
+    throw new BackupValidationError("item-id", { index });
   }
 
   if (
@@ -437,21 +395,17 @@ function parseItem(
     typeof item.updatedAt !== "number" ||
     !Number.isFinite(item.updatedAt)
   ) {
-    throw new BackupValidationError(
-      `Item at index ${index} needs numeric createdAt and updatedAt`,
-    );
+    throw new BackupValidationError("item-timestamps", { index });
   }
 
   if (item.collectionAddedAt !== undefined && (typeof item.collectionAddedAt !== "number" || !Number.isFinite(item.collectionAddedAt))) {
-    throw new BackupValidationError(`Item at index ${index} needs a numeric collectionAddedAt`);
+    throw new BackupValidationError("item-collection-added-at", { index });
   }
   const membership = item.collectionAddedAt === undefined ? {} : { collectionAddedAt: item.collectionAddedAt as number };
   const trash = parseTrashFields(item.deletedAt);
 
   if (typeof item.title !== "string") {
-    throw new BackupValidationError(
-      `Item at index ${index} needs a string title`,
-    );
+    throw new BackupValidationError("item-title", { index });
   }
 
   const itemTagIds = parseStringIdArray(item.tagIds, "tagIds", index);
@@ -461,32 +415,26 @@ function parseItem(
 
   for (const tagId of itemTagIds) {
     if (!tagIds.has(tagId)) {
-      throw new BackupValidationError(
-        `Item at index ${index} references missing tag id: ${tagId}`,
-      );
+      throw new BackupValidationError("item-missing-tag", { index, id: tagId });
     }
   }
 
   for (const collectionId of itemCollectionIds) {
     if (!collectionIds.has(collectionId)) {
-      throw new BackupValidationError(
-        `Item at index ${index} references missing collection id: ${collectionId}`,
-      );
+      throw new BackupValidationError("item-missing-collection", { index, id: collectionId });
     }
   }
 
   if (item.type === "note") {
     if (typeof item.content !== "string" || !item.content.trim()) {
-      throw new BackupValidationError(
-        `Note at index ${index} needs non-empty content`,
-      );
+      throw new BackupValidationError("note-content", { index });
     }
     if (item.format !== undefined && item.format !== "markdown") {
-      throw new BackupValidationError(`Note at index ${index} has an unknown format`);
+      throw new BackupValidationError("note-format", { index });
     }
     for (const assetId of noteImageAssetIds(item.content)) {
       if (!assetIds.has(assetId)) {
-        throw new BackupValidationError(`Note at index ${index} references missing image: ${assetId}`);
+        throw new BackupValidationError("note-missing-image", { index, id: assetId });
       }
     }
 
@@ -508,21 +456,19 @@ function parseItem(
 
   if (item.type === "link") {
     if (typeof item.url !== "string" || !isHttpUrl(item.url)) {
-      throw new BackupValidationError(
-        `Link at index ${index} needs an http or https URL`,
-      );
+      throw new BackupValidationError("link-url", { index });
     }
     if (item.noteContent !== undefined && typeof item.noteContent !== "string") {
-      throw new BackupValidationError(`Link at index ${index} has an invalid personal note`);
+      throw new BackupValidationError("link-note", { index });
     }
     if (item.noteFormat !== undefined && item.noteFormat !== "markdown") {
-      throw new BackupValidationError(`Link at index ${index} has an unknown note format`);
+      throw new BackupValidationError("link-note-format", { index });
     }
 
     let article;
     try { article = item.article === undefined ? undefined : parseSavedArticle(item.article); }
-    catch { throw new BackupValidationError(`Link at index ${index} has an invalid saved article`); }
-    if (articleAssetIds(article).some(id => !assetIds.has(id))) throw new BackupValidationError(`Link at index ${index} has a missing article image`);
+    catch { throw new BackupValidationError("link-article", { index }); }
+    if (articleAssetIds(article).some(id => !assetIds.has(id))) throw new BackupValidationError("link-article-image", { index });
     const preview = coerceLinkPreviewFields(item as Partial<LinkItem>);
     const previewAssetId =
       preview.previewAssetId && assetIds.has(preview.previewAssetId)
@@ -554,26 +500,22 @@ function parseItem(
 
   if (item.type === "image") {
     if (item.captionFormat !== undefined && item.captionFormat !== "markdown") {
-      throw new BackupValidationError(`Image at index ${index} has an unknown caption format`);
+      throw new BackupValidationError("image-caption-format", { index });
     }
     const fields = coerceImageFields(item as Partial<ImageItem>);
     if (
       fields.assetIds.length === 0 ||
       fields.assetIds.some((id) => !assetIds.has(id))
     ) {
-      throw new BackupValidationError(
-        `Image at index ${index} needs known assetIds`,
-      );
+      throw new BackupValidationError("image-assets", { index });
     }
     if (fields.sourceUrl && !isHttpUrl(fields.sourceUrl)) {
-      throw new BackupValidationError(
-        `Image at index ${index} sourceUrl must be http or https`,
-      );
+      throw new BackupValidationError("image-source-url", { index });
     }
 
     let analysis;
     try { analysis = validateImageAnalysis(item.analysis, fields.assetIds); }
-    catch (error) { throw new BackupValidationError(error instanceof Error ? error.message : "Invalid image analysis"); }
+    catch (error) { throw new BackupValidationError("image-analysis", {}, { cause: error }); }
     const image: ImageItem = {
       id: item.id,
       type: "image",
@@ -595,14 +537,13 @@ function parseItem(
   }
 
   if (item.type === "document") {
-    try {
-      if (typeof item.sourceFileName !== "string" || documentFormat(item.sourceFileName, 0) !== item.format ||
-          typeof item.assetId !== "string" || !documentAssetIds.has(item.assetId) ||
-          typeof item.noteContent !== "string" || (item.noteFormat !== undefined && item.noteFormat !== "markdown")) {
-        throw new DocumentValidationError("Document metadata or original is invalid. Use a ZIP backup containing the original file.");
-      }
-    } catch (error) {
-      throw new BackupValidationError(error instanceof Error ? error.message : "Invalid document");
+    let format: DocumentFormat | undefined;
+    try { format = typeof item.sourceFileName === "string" ? documentFormat(item.sourceFileName, 0) : undefined; }
+    catch (error) { throw new BackupValidationError("document-file", {}, { cause: error }); }
+    if (format === undefined || format !== item.format ||
+        typeof item.assetId !== "string" || !documentAssetIds.has(item.assetId) ||
+        typeof item.noteContent !== "string" || (item.noteFormat !== undefined && item.noteFormat !== "markdown")) {
+      throw new BackupValidationError("document-metadata");
     }
     return {
       id: item.id, type: "document", format: item.format as DocumentFormat, title: item.title,
@@ -613,16 +554,14 @@ function parseItem(
     };
   }
 
-  throw new BackupValidationError(
-    `Item at index ${index} has an unsupported type`,
-  );
+  throw new BackupValidationError("item-type", { index });
 }
 
 /** Shared with binary video backups. Missing means an active item. */
 export function parseTrashFields(deletedAt: unknown): { deletedAt?: number } {
   if (deletedAt === undefined) return {};
   if (typeof deletedAt !== "number" || !Number.isFinite(deletedAt) || deletedAt < 0) {
-    throw new BackupValidationError("Item has an invalid deletedAt timestamp");
+    throw new BackupValidationError("item-deleted-at");
   }
   return { deletedAt };
 }

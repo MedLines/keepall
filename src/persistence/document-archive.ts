@@ -7,10 +7,10 @@ export type ArchiveDocument = Omit<DocumentAsset, "bytes"> & { path: string };
 
 export function parseArchiveDocuments(raw: unknown, supported: boolean): ArchiveDocument[] {
   if (!supported) {
-    if (raw !== undefined) throw new BackupValidationError("This archive version does not support documents.");
+    if (raw !== undefined) throw new BackupValidationError("archive-documents-unsupported");
     return [];
   }
-  if (!Array.isArray(raw)) throw new BackupValidationError("Archive documents must be an array.");
+  if (!Array.isArray(raw)) throw new BackupValidationError("archive-documents-array");
   const seen = new Set<string>();
   return raw.map((record) => {
     if (!record || typeof record !== "object" || typeof record.id !== "string" ||
@@ -18,7 +18,7 @@ export function parseArchiveDocuments(raw: unknown, supported: boolean): Archive
         !Number.isSafeInteger(record.byteLength) || record.byteLength < 0 || record.byteLength > MAX_PDF_DOCUMENT_BYTES ||
         typeof record.contentHash !== "string" || !/^[0-9a-f]{64}$/.test(record.contentHash) ||
         typeof record.createdAt !== "number" || !Number.isFinite(record.createdAt)) {
-      throw new BackupValidationError("Archive has invalid document metadata.");
+      throw new BackupValidationError("archive-document-metadata");
     }
     seen.add(record.id);
     return { id: record.id, path: record.path, byteLength: record.byteLength, contentHash: record.contentHash, createdAt: record.createdAt };
@@ -32,7 +32,7 @@ export async function readArchiveDocuments(records: ArchiveDocument[], readBytes
   for (const record of records) {
     const bytes = await readBytes(record.path, record.byteLength);
     if (bytes.byteLength !== record.byteLength || await hashAssetBytes(bytes) !== record.contentHash) {
-      throw new BackupValidationError("Document original is damaged.");
+      throw new BackupValidationError("document-original-damaged");
     }
     let pdfText: string | undefined;
     try {
@@ -42,7 +42,7 @@ export async function readArchiveDocuments(records: ArchiveDocument[], readBytes
         decodeTextDocument(bytes);
       }
     }
-    catch (error) { throw new BackupValidationError(error instanceof Error ? error.message : "Document original is invalid."); }
+    catch (error) { throw new BackupValidationError("document-original-invalid", {}, { cause: error }); }
     originals.push({ id: record.id, bytes, byteLength: record.byteLength, contentHash: record.contentHash, createdAt: record.createdAt, ...(pdfText !== undefined ? { pdfText } : {}) });
   }
   return originals;

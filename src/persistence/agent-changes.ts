@@ -1,6 +1,6 @@
 import {
-  createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, itemFingerprint, parseChangeRequest, planChanges, planUndo, withCreatedItemId, type AgentWriteTool, type ChangeRequest, type LibraryState,
-  type PlannedStep, type RecordChange, type SeenItems,
+  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, stepText, withCreatedItemId, type AgentWriteTool,
+  type ChangeRequest, type FileSaveFailure, type LibraryState, type PlannedStep, type RecordChange, type SeenItems, type StepIssue, type StepSummary, type UndoKept,
 } from "@/domain/agent-changes";
 import type { Item } from "@/domain/item";
 import { decisionRequests, type ItemDecision } from "@/domain/agent-review";
@@ -19,11 +19,47 @@ export const AGENT_CHANGES_CHANNEL = "keepall-agent-changes";
 const JOURNAL_LIMIT = 200;
 
 export type AgentProposalRequest = {
-  id: string; tool: AgentWriteTool | "save_file"; request: ChangeRequest; text: string; seen: SeenItems; addedAt: number;
+  id: string; tool: AgentWriteTool | "save_file"; request: ChangeRequest;
+  /** What it does in US English, for agents. `summary` is the same as data, for people; older suggestions lack it. */
+  text: string; summary?: StepSummary;
+  seen: SeenItems; addedAt: number;
   /** The agent's one-line reason, shown to the reviewer. */
   reason?: string;
 };
-export type AgentProposalResult = { applied: string[]; skipped: Array<{ text: string; reason: string }>; changeId?: string; backup: BackupOutcome; effects?: number };
+
+/** Why a suggestion didn't apply. */
+export type SkipReason =
+  | { kind: "notChosen" }
+  | { kind: "alreadyDone" }
+  | { kind: "skipped" }
+  | { kind: "declined" }
+  | { kind: "issues"; issues: StepIssue[] }
+  | { kind: "saveFailed"; failure: FileSaveFailure };
+
+/** A suggestion that didn't apply. `text` and `reason` are US English for agents; `summary` and `why` are data for people, missing on older results. */
+export type SkippedStep = { text: string; reason: string; summary?: StepSummary; why?: SkipReason };
+export type AgentProposalResult = { applied: string[]; skipped: SkippedStep[]; changeId?: string; backup: BackupOutcome; effects?: number };
+
+/** Why a suggestion didn't apply, in US English for agents. */
+export function skipReasonText(why: SkipReason): string {
+  switch (why.kind) {
+    case "notChosen": return "Not chosen";
+    case "alreadyDone": return "Already done";
+    case "skipped": return "Skipped";
+    case "declined": return "Declined";
+    case "issues": return why.issues.map(issueText).join("; ");
+    case "saveFailed": return why.failure.reason;
+  }
+}
+
+function skippedStep(summary: StepSummary, why: SkipReason): SkippedStep {
+  return { text: stepText(summary), reason: skipReasonText(why), summary, why };
+}
+
+function alreadyReviewed() {
+  return new AgentChangeError("already-reviewed", "These suggestions were already reviewed.");
+}
+
 export type AgentProposal = {
   id: string;
   pairingId: string;
@@ -49,8 +85,13 @@ export type AgentChangeEntry = {
   steps: string[];
   records: RecordChange[];
   undoneAt?: number;
+  /** What Undo left as it is, in US English for agents. `undoKeptNotes` is the same as data; older entries lack it. */
   undoKept?: string[];
+  undoKeptNotes?: UndoKept[];
 };
+
+/** What Undo left as it is: data, or US English from entries undone before Keepall kept the data. */
+export type KeptNote = UndoKept | string;
 
 export type BackupOutcome = { status: "saved" | "off" } | { status: "failed"; message: string };
 
@@ -81,7 +122,7 @@ function proposalFileIds(proposal: AgentProposal) {
  * Runs outside a transaction: saving a file hashes it and makes thumbnails, as Add files does.
  */
 async function saveFilesInto(changeId: string | undefined, files: ChangePlan["files"], base: Omit<AgentChangeEntry, "id" | "records" | "steps">, steps: string[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>) {
-  if (!files.length) return { changeId, failed: [] as Array<{ name: string; reason: string }> };
+  if (!files.length) return { changeId, failed: [] as FileSaveFailure[] };
   const saved = await saveFileItems(files, bytesFor);
   if (!saved.records.length) return { changeId, failed: saved.failed };
   const db = getDb();
@@ -168,7 +209,7 @@ export async function submitAgentChange(pairing: AgentPairing, requestId: string
 
     const items = new Map(state.items.map((item) => [item.id, item]));
     const seen = Object.fromEntries(targetIds(request).flatMap((id) => (items.has(id) ? [[id, itemFingerprint(items.get(id)!)]] : [])));
-    const entry: AgentProposalRequest = { id: requestId, tool, request, text: step.text, seen, addedAt: now, ...(reason ? { reason } : {}) };
+    const entry: AgentProposalRequest = { id: requestId, tool, request, text: step.text, summary: step.summary, seen, addedAt: now, ...(reason ? { reason } : {}) };
     const proposal: AgentProposal = open
       ? { ...open, requests: [...open.requests, entry], updatedAt: now }
       : { id: crypto.randomUUID(), pairingId: pairing.id, agentName: pairing.agentName, status: "open", requests: [entry], createdAt: now, updatedAt: now };
@@ -238,7 +279,7 @@ export async function submitAgentFiles(pairing: AgentPairing, requestId: string,
       return { plan, step };
     }
     await storePendingFiles(requestId, request, payloads);
-    const entry: AgentProposalRequest = { id: requestId, tool: "save_file", request, text: step.text, seen: {}, addedAt: now, ...(reason ? { reason } : {}) };
+    const entry: AgentProposalRequest = { id: requestId, tool: "save_file", request, text: step.text, summary: step.summary, seen: {}, addedAt: now, ...(reason ? { reason } : {}) };
     const proposal: AgentProposal = open
       ? { ...open, requests: [...open.requests, entry], updatedAt: now }
       : { id: crypto.randomUUID(), pairingId: pairing.id, agentName: pairing.agentName, status: "open", requests: [entry], createdAt: now, updatedAt: now };
@@ -305,14 +346,14 @@ export async function applyAgentProposal(proposalId: string, excludedKeys: reado
   const db = getDb();
   const result = await db.transaction("rw", agentTables(), async () => {
     const proposal = await db.agentProposals.get(proposalId);
-    if (!proposal || proposal.status !== "open") throw new Error("These suggestions were already reviewed.");
+    if (!proposal || proposal.status !== "open") throw alreadyReviewed();
     const now = Date.now();
     const plan = planOpenProposal(await readState(), proposal, { now, excluded: excludedKeys });
     const { applied } = summarize(plan.steps);
-    const skipped = plan.steps.filter((step) => step.status !== "planned" || step.notes.length).map((step) => ({
-      text: step.text,
-      reason: step.status === "excluded" ? "Not chosen" : step.notes.join("; ") || (step.status === "unchanged" ? "Already done" : "Skipped"),
-    }));
+    const skipped = plan.steps.filter((step) => step.status !== "planned" || step.issues.length).map((step) => skippedStep(step.summary,
+      step.status === "excluded" ? { kind: "notChosen" }
+        : step.issues.length ? { kind: "issues", issues: step.issues }
+          : step.status === "unchanged" ? { kind: "alreadyDone" } : { kind: "skipped" }));
     let changeId: string | undefined;
     if (plan.records.length) {
       changeId = crypto.randomUUID();
@@ -329,7 +370,8 @@ export async function applyAgentProposal(proposalId: string, excludedKeys: reado
   let outcome = result.outcome;
   if (plan.files.length) {
     const saved = await saveFilesInto(outcome.changeId, plan.files, { pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now }, outcome.applied, pendingBytes);
-    outcome = { ...outcome, changeId: saved.changeId, skipped: [...outcome.skipped, ...saved.failed.map((entry) => ({ text: `Save ${entry.name}`, reason: entry.reason }))] };
+    const failed = saved.failed.map((failure) => skippedStep({ kind: "saveNamed", names: failure.name }, { kind: "saveFailed", failure }));
+    outcome = { ...outcome, changeId: saved.changeId, skipped: [...outcome.skipped, ...failed] };
     await db.agentProposals.update(proposalId, { result: outcome });
   }
   await deletePendingFiles(proposalFileIds(proposal));
@@ -345,11 +387,11 @@ export async function applyAgentItemDecision(proposalId: string, itemId: string,
   const db = getDb();
   const result = await db.transaction("rw", agentTables(), async () => {
     const proposal = await db.agentProposals.get(proposalId);
-    if (!proposal || proposal.status !== "open") throw new Error("These suggestions were already reviewed.");
+    if (!proposal || proposal.status !== "open") throw alreadyReviewed();
     const state = await readState();
     const item = state.items.find((entry) => entry.id === itemId && entry.deletedAt === undefined);
     const creating = item ? undefined : proposal.requests.find((entry) => createdItemIds(entry.request).includes(itemId));
-    if (!item && !creating) throw new Error("This item is no longer in your library.");
+    if (!item && !creating) throw new AgentChangeError("item-gone", "This item is no longer in your library.");
     const now = Date.now();
     // A new item is saved with the reviewer's collection and tags; "Move to Trash" on it means don't save it.
     const requests = item ? decisionRequests(item, decision, nameIndex(state.tags, state.collections).tags)
@@ -375,7 +417,9 @@ export async function applyAgentItemDecision(proposalId: string, itemId: string,
   let { changeId } = result;
   if (result.plan.files.length) {
     const saved = await saveFilesInto(changeId, result.plan.files, { pairingId: result.proposal.pairingId, agentName: result.proposal.agentName, proposalId, createdAt: result.now }, result.steps, pendingBytes);
-    if (saved.failed.length) throw new Error(`Couldn't save ${saved.failed.map((entry) => `${entry.name}: ${entry.reason}`).join("; ")}`);
+    if (saved.failed.length) {
+      throw new AgentChangeError("files-not-saved", `Couldn't save ${saved.failed.map((entry) => `${entry.name}: ${entry.reason}`).join("; ")}`, undefined, saved.failed);
+    }
     changeId = saved.changeId;
   }
   // Keep waiting files while the review is open, so Undo and saving again still work; forget them once it closes.
@@ -393,8 +437,8 @@ function savingRequest(request: ChangeRequest, decision: ItemDecision): ChangeRe
 }
 
 /** Undoes one item's decision and puts the item back up for review. */
-export async function reopenAgentItem(proposalId: string, itemId: string, changeId?: string): Promise<{ kept: string[] }> {
-  const undo = changeId ? await undoAgentChange(changeId) : { restored: 0, kept: [] };
+export async function reopenAgentItem(proposalId: string, itemId: string, changeId?: string): Promise<{ kept: string[]; keptNotes: KeptNote[] }> {
+  const undo = changeId ? await undoAgentChange(changeId) : { restored: 0, kept: [], keptNotes: [] };
   const db = getDb();
   await db.transaction("rw", db.agentProposals, db.items, async () => {
     const proposal = await db.agentProposals.get(proposalId);
@@ -406,7 +450,7 @@ export async function reopenAgentItem(proposalId: string, itemId: string, change
     await db.agentProposals.put({ ...proposal, requests, status: "open", decidedAt: undefined, decidedItems: (proposal.decidedItems ?? []).filter((id) => id !== itemId), updatedAt: Date.now() });
   });
   announce({ type: "reopened", proposalId });
-  return { kept: undo.kept };
+  return { kept: undo.kept, keptNotes: undo.keptNotes };
 }
 
 export async function rejectAgentProposal(proposalId: string): Promise<void> {
@@ -416,23 +460,27 @@ export async function rejectAgentProposal(proposalId: string): Promise<void> {
     if (!proposal || proposal.status !== "open") return;
     const now = Date.now();
     await db.agentFiles.bulkDelete(proposalFileIds(proposal));
-    await db.agentProposals.put({ ...proposal, status: "rejected", decidedAt: now, updatedAt: now, result: { applied: [], skipped: proposal.requests.map((entry) => ({ text: entry.text, reason: "Declined" })), backup: { status: "off" } } });
+    const skipped = proposal.requests.map((entry): SkippedStep => ({ text: entry.text, reason: "Declined", ...(entry.summary ? { summary: entry.summary } : {}), why: { kind: "declined" } }));
+    await db.agentProposals.put({ ...proposal, status: "rejected", decidedAt: now, updatedAt: now, result: { applied: [], skipped, backup: { status: "off" } } });
   });
   announce({ type: "rejected", proposalId });
 }
 
-/** Reverses one applied change using its before-copies. Rows edited since are left alone and reported. */
-export async function undoAgentChange(changeId: string): Promise<{ restored: number; kept: string[] }> {
+/**
+ * Reverses one applied change using its before-copies. Rows edited since are left alone and reported: `kept` in
+ * US English for agents, `keptNotes` for people.
+ */
+export async function undoAgentChange(changeId: string): Promise<{ restored: number; kept: string[]; keptNotes: KeptNote[] }> {
   const db = getDb();
   const result = await db.transaction("rw", agentTables(), async () => {
     const entry = await db.agentChanges.get(changeId);
-    if (!entry) throw new AgentToolError(`No change has the ID ${changeId}. Call check_changes for recent change IDs.`);
-    if (entry.undoneAt) return { restored: 0, kept: entry.undoKept ?? [] };
+    if (!entry) throw new AgentChangeError("change-not-found", `No change has the ID ${changeId}. Call check_changes for recent change IDs.`, changeId);
+    if (entry.undoneAt) return { restored: 0, kept: entry.undoKept ?? [], keptNotes: entry.undoKeptNotes ?? entry.undoKept ?? [] };
     const now = Date.now();
     const undo = planUndo(entry.records, await readState(), now);
     await writeRecords(undo.records);
-    await db.agentChanges.put({ ...entry, undoneAt: now, undoKept: undo.kept });
-    return { restored: undo.restored, kept: undo.kept };
+    await db.agentChanges.put({ ...entry, undoneAt: now, undoKept: undo.kept, undoKeptNotes: undo.keptNotes });
+    return { restored: undo.restored, kept: undo.kept, keptNotes: undo.keptNotes };
   });
   announce({ type: "undone", changeId });
   return result;

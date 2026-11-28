@@ -1,7 +1,7 @@
 import { ItemOpenLink } from "./item-open-link";
 import type { DocumentItem } from "@/domain/document";
 import type { NoteItem } from "@/domain/note";
-import { itemListTitle } from "@/domain/item";
+
 import { LibraryTextPreview } from "./library-text-preview";
 import { ItemTypeBadge, ItemTypeIcon } from "./item-type-icon";
 import { CardNote, CardPin } from "./library-card-details";
@@ -9,6 +9,7 @@ import { SearchHighlight } from "./search-highlight";
 import { ItemViewTransition } from "./item-view-transition";
 import { TextDocumentLoading } from "./document-loading-content";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
+import { useItemTitles } from "./use-item-titles";
 
 function previewStatus(t: Translations<"LibraryReadingCard">, text: string | null, type: "note" | "document") {
   if (text === null) return t("previewUnavailable");
@@ -18,8 +19,9 @@ function previewStatus(t: Translations<"LibraryReadingCard">, text: string | nul
 export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen }: {
   item: NoteItem | DocumentItem; text: string | null | undefined; query: string; pinned: boolean; openHref?: string; onOpen: () => void;
 }) {
+  const titles = useItemTitles();
   const t = useTranslations("LibraryReadingCard");
-  const title = itemListTitle(item);
+  const title = titles.listTitle(item);
   const locale = useFormatLocale();
   // An untitled note reads as its content; a title derived from the first line would repeat it.
   const showTitle = item.type === "document" || Boolean(item.title.trim());

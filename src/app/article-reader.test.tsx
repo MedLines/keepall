@@ -26,13 +26,13 @@ test("renders escaped saved text, metadata, original and notes independently wit
 
 test("failed capture leaves saved text available and lets the user retry", async () => {
   const link = { ...buildLink({ url: article.sourceUrl }), article };
-  const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ error: "Website needs a login." }), { status: 422 })).mockResolvedValueOnce(new Response(JSON.stringify(article)));
+  const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ error: "Website needs a login.", code: "no-article-login" }), { status: 422 })).mockResolvedValueOnce(new Response(JSON.stringify(article)));
   vi.stubGlobal("fetch", fetch);
   vi.mocked(saveLinkArticle).mockResolvedValue(link);
   const onSaved = vi.fn();
   render(<ArticleReader link={link} onSaved={onSaved} />);
   fireEvent.click(screen.getByRole("button", { name: "Update saved article" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Website needs a login.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("No readable article was found. The page may need a login, or its text may load only in a browser.");
   expect(screen.getByRole("article", { name: "Article text" })).toHaveTextContent("First paragraph.");
   fireEvent.click(screen.getByRole("button", { name: "Retry saving article" }));
   await screen.findByText("Article saved for offline reading.");

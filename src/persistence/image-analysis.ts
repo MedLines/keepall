@@ -1,5 +1,5 @@
 import { normalizeItem } from "@/domain/item";
-import { validateImageAnalysis, type ImageAnalysis } from "@/domain/image-analysis";
+import { ImageAnalysisError, validateImageAnalysis, type ImageAnalysis } from "@/domain/image-analysis";
 import type { ImageItem } from "@/domain/image";
 import { getDb } from "./db";
 
@@ -8,9 +8,9 @@ export async function saveImageAnalysis(itemId: string, result: ImageAnalysis): 
   const db = getDb();
   return db.transaction("rw", db.items, async () => {
     const row = await db.items.get(itemId);
-    if (!row || row.type !== "image" || row.deletedAt !== undefined) throw new Error("Image not found");
+    if (!row || row.type !== "image" || row.deletedAt !== undefined) throw new ImageAnalysisError("image-not-found", "Image not found");
     const item = normalizeItem(row);
-    if (!item.assetIds.includes(result.assetId)) throw new Error("This image has been replaced or removed");
+    if (!item.assetIds.includes(result.assetId)) throw new ImageAnalysisError("image-replaced", "This image has been replaced or removed");
     const existing = item.analysis?.find(entry => entry.assetId === result.assetId);
     const analysis = validateImageAnalysis([
       ...(item.analysis ?? []).filter(entry => entry.assetId !== result.assetId),

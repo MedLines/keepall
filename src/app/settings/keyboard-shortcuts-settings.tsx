@@ -7,6 +7,7 @@ import { getLibraryPreferences, putKeyboardShortcut, putKeyboardShortcuts } from
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ITEMS_CHANGED_EVENT } from "../items-events";
 import { SHORTCUTS_CHANGED_EVENT } from "../use-app-shortcuts";
+import { shortcutValidationMessage } from "./shortcut-validation-message";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 
@@ -24,10 +25,7 @@ function modifierLabel(event: KeyboardEvent<HTMLElement>) {
 type T = Translations<"KeyboardShortcuts">;
 
 function validationMessage(t: T, caught: unknown, fallback: "saveError" | "recordError") {
-  if (!(caught instanceof ShortcutValidationError)) return t(fallback);
-  return caught.code === "already-assigned"
-    ? t("errors.already-assigned", { shortcut: shortcutLabel(caught.shortcut ?? "") })
-    : t(`errors.${caught.code}`);
+  return caught instanceof ShortcutValidationError ? shortcutValidationMessage(t, caught) : t(fallback);
 }
 
 function isButtonActivation(event: KeyboardEvent<HTMLElement>) {

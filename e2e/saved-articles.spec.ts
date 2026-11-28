@@ -102,7 +102,7 @@ test("article capture retries, persists, reads offline, searches and restores fr
   let attempts = 0;
   await page.route("**/api/article", async route => {
     attempts++;
-    await route.fulfill({ status: attempts === 1 ? 422 : 200, contentType: "application/json", body: JSON.stringify(attempts === 1 ? { error: "This website is temporarily unavailable." } : { ...article, images: [{ sourceUrl: "https://images.example/chart.png", mimeType: "image/webp", dataBase64: imageBytes.toString("base64") }] }) });
+    await route.fulfill({ status: attempts === 1 ? 422 : 200, contentType: "application/json", body: JSON.stringify(attempts === 1 ? { error: "The website couldn't provide this article. It may require a login or be temporarily unavailable.", code: "site-unavailable" } : { ...article, images: [{ sourceUrl: "https://images.example/chart.png", mimeType: "image/webp", dataBase64: imageBytes.toString("base64") }] }) });
   });
   await page.goto("/items/article-reader");
   await page.getByRole("button", { name: "Save for offline", exact: true }).click();

@@ -1,9 +1,15 @@
 import { ArticleCaptureError, fetchArticle } from "@/server/article-fetch";
 import { PreviewUrlBlockedError } from "@/server/preview-ssrf";
+import type { ArticleCaptureCode } from "@/domain/article";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "no-store" };
 const MAX_REQUEST_BYTES = 16_384;
+
+/** `code` is what Keepall translates; `error` stays English for other readers and logs. */
+function failure(code: ArticleCaptureCode, error: string, status: number) {
+  return Response.json({ error, code }, { status, headers });
+}
 
 async function readUrl(request: Request): Promise<string> {
   if (!request.body) throw new Error("Missing request");
@@ -34,14 +40,15 @@ export async function POST(request: Request) {
       const source = new URL(origin);
       sameOrigin = ["http:", "https:"].includes(source.protocol) && source.origin === origin && source.host === host;
     } catch { /* Malformed and opaque origins cannot identify Keepall. */ }
-    if (!sameOrigin) return Response.json({ error: "Save articles from Keepall." }, { status: 403, headers });
+    if (!sameOrigin) return failure("cross-origin", "Save articles from Keepall.", 403);
   }
   let url: string;
   try { url = await readUrl(request); }
-  catch { return Response.json({ error: "Provide a valid article URL." }, { status: 400, headers }); }
+  catch { return failure("invalid-url", "Provide a valid article URL.", 400); }
   try { return Response.json(await fetchArticle(url), { headers }); }
   catch (error) {
-    if (error instanceof PreviewUrlBlockedError) return Response.json({ error: "This URL cannot be captured. Use a public website URL without credentials." }, { status: 400, headers });
-    return Response.json({ error: error instanceof ArticleCaptureError ? error.message : "Couldn't save this article. Try again later." }, { status: 422, headers });
+    if (error instanceof PreviewUrlBlockedError) return failure("blocked-url", "This URL cannot be captured. Use a public website URL without credentials.", 400);
+    if (error instanceof ArticleCaptureError) return failure(error.code, error.message, 422);
+    return failure("failed", "Couldn't save this article. Try again later.", 422);
   }
 }

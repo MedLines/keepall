@@ -21,23 +21,43 @@ export type CompletedAutomaticBackup = AutomaticBackupIdentity & {
 
 type BackupFolderErrorCode = "permission-required" | "file-exists" | "write-failed" | "verification-failed";
 
+/** Each reason has one message; `code` groups reasons for callers that only need the kind of failure. */
+const FAILURES = {
+  "permission-required": { code: "permission-required", message: "Reconnect the backup folder to allow writing." },
+  "file-exists": { code: "file-exists", message: "A backup with this name already exists. Try again with a new snapshot." },
+  "archive-unverified": { code: "verification-failed", message: "The backup archive could not be verified. Existing backups were kept." },
+  "write-failed": { code: "write-failed", message: "Could not save the backup. Check folder access and available disk space." },
+  "saved-unverified": { code: "verification-failed", message: "The saved backup could not be verified. Existing backups were kept." },
+  "receipt-failed": { code: "write-failed", message: "The backup completion record could not be saved. Existing backups were kept." },
+  "unsupported": { code: "write-failed", message: "Folder backups are not supported in this browser. Use Export backup instead." },
+  "busy": { code: "write-failed", message: "Another Keepall tab is saving a backup. Try again shortly." },
+  "library-empty": { code: "write-failed", message: "Folder backups are paused because your library is empty. Import a saved backup or add an item to resume. Existing backups are kept." },
+  "no-folder": { code: "write-failed", message: "Choose or enable a backup folder first." },
+} as const satisfies Record<string, { code: BackupFolderErrorCode; message: string }>;
+
+export type BackupFolderFailureReason = keyof typeof FAILURES;
+
+/** A folder backup failure. The UI maps `reason` to a message; the English `message` stays for logs and agents. */
 export class BackupFolderError extends Error {
-  constructor(public readonly code: BackupFolderErrorCode, message: string, cause?: unknown) {
-    super(message, { cause });
+  readonly code: BackupFolderErrorCode;
+
+  constructor(public readonly reason: BackupFolderFailureReason, cause?: unknown) {
+    super(FAILURES[reason].message, { cause });
+    this.code = FAILURES[reason].code;
     this.name = "BackupFolderError";
   }
 }
 
-function folderError(code: BackupFolderErrorCode, message: string, cause: unknown) {
+function folderError(reason: BackupFolderFailureReason, cause: unknown) {
   if (cause instanceof DOMException && cause.name === "NotAllowedError") {
-    return new BackupFolderError("permission-required", "Reconnect the backup folder to allow writing.", cause);
+    return new BackupFolderError("permission-required", cause);
   }
-  return new BackupFolderError(code, message, cause);
+  return new BackupFolderError(reason, cause);
 }
 
 async function requirePermission(directory: BackupDirectory) {
   if (await directory.queryPermission({ mode: "readwrite" }) !== "granted") {
-    throw new BackupFolderError("permission-required", "Reconnect the backup folder to allow writing.");
+    throw new BackupFolderError("permission-required");
   }
 }
 
@@ -48,7 +68,7 @@ async function requireNewFile(directory: BackupDirectory, name: string) {
     if (error instanceof DOMException && error.name === "NotFoundError") return;
     throw error;
   }
-  throw new BackupFolderError("file-exists", "A backup with this name already exists. Try again with a new snapshot.");
+  throw new BackupFolderError("file-exists");
 }
 
 async function writeFile(directory: BackupDirectory, name: string, data: Blob | string, signal?: AbortSignal) {
@@ -111,7 +131,7 @@ export async function writeAutomaticBackup(
     }
     exportedAt = metadata.exportedAt;
   } catch (error) {
-    throw new BackupFolderError("verification-failed", "The backup archive could not be verified. Existing backups were kept.", error);
+    throw new BackupFolderError("archive-unverified", error);
   }
   const fileName = automaticBackupFileName(identity, exportedAt);
   const markerName = `${fileName}.complete.json`;
@@ -122,7 +142,7 @@ export async function writeAutomaticBackup(
     handle = await writeFile(directory, fileName, archive, signal);
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw folderError("write-failed", "Could not save the backup. Check folder access and available disk space.", error);
+    throw folderError("write-failed", error);
   }
   try {
     const saved = await handle.getFile();
@@ -130,7 +150,7 @@ export async function writeAutomaticBackup(
     await validateKeepallArchive(saved);
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw folderError("verification-failed", "The saved backup could not be verified. Existing backups were kept.", error);
+    throw folderError("saved-unverified", error);
   }
   const completed: CompletedAutomaticBackup = { ...identity, fileName, exportedAt, completedAt: Date.now(), byteLength: archive.size };
   try {
@@ -140,7 +160,7 @@ export async function writeAutomaticBackup(
     }
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw folderError("write-failed", "The backup completion record could not be saved. Existing backups were kept.", error);
+    throw folderError("receipt-failed", error);
   }
   return completed;
 }

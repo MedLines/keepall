@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CAPTURE_FILE_ACCEPT, classifyCaptureFile } from "@/domain/capture-file";
 import { readImageDirectory as readDirectory, type ImageDirectoryPicker } from "./read-image-directory";
-import { storageQuotaWarningForImport } from "./storage-quota-warning";
+import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 import { abortable } from "@/lib/abortable";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
@@ -22,6 +22,7 @@ export function BulkFileImport({ buttonClassName, disabled = false, defaultColle
   const abortRef = useRef<AbortController | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const t = useTranslations("FileImport");
+  const quotaText = useTranslations("StorageQuotaWarning");
   const [reading, setReading] = useState<{ name: string; count: number; currentName: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -42,7 +43,7 @@ export function BulkFileImport({ buttonClassName, disabled = false, defaultColle
     const quotaWarning = await abortable(storageQuotaWarningForImport(total), signal);
     signal.throwIfAborted();
     const collectionName = defaultCollectionName || folderName || "";
-    onSelect(files, collectionName, quotaWarning);
+    onSelect(files, collectionName, quotaWarning ? storageQuotaWarningText(quotaText, quotaWarning) : null);
   }
 
   async function chooseFolder() {

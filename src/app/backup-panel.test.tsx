@@ -60,10 +60,10 @@ test("reads before review, keeps file selected when replacement is canceled, and
 });
 
 test("invalid files show an alert and never offer restore actions", async () => {
-  prepareBackupFile.mockRejectedValue(new BackupValidationError("Archive is damaged"));
+  prepareBackupFile.mockRejectedValue(new BackupValidationError("archive-asset-damaged", { id: "asset-1" }));
   const { container } = render(<BackupPanel />);
   chooseFile(container);
-  expect(await screen.findByRole("alert")).toHaveTextContent("Archive is damaged");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Archive asset is damaged: asset-1. Choose another Keepall backup.");
   expect(screen.queryByRole("dialog", { name: "Import backup" })).not.toBeInTheDocument();
   expect(replace).not.toHaveBeenCalled();
 });

@@ -181,7 +181,7 @@ export async function createImage(input: {
   signal?: AbortSignal;
 }): Promise<ImageItem> {
   if (input.assets.length === 0) {
-    throw new ImageValidationError("Image asset is required");
+    throw new ImageValidationError("asset-required", "Image asset is required");
   }
 
   // Finish hashing before the transaction so async crypto cannot auto-commit it.

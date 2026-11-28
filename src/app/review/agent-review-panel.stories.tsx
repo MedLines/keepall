@@ -50,7 +50,12 @@ export const AllChanges: Story = {
   },
 };
 export const SomeUnticked: Story = { args: { excluded: new Set(["dash#tag:add:dark ui", "junk#trash"]) } };
-export const WithConflict: Story = { args: { conflicts: ['"Type scale notes" changed in Keepall after this was suggested'] } };
+export const WithConflict: Story = {
+  args: { conflicts: [{ kind: "changed", title: "Type scale notes" }] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('"Type scale notes" changed in Keepall after this was suggested')).toBeVisible();
+  },
+};
 export const Applying: Story = { args: { busy: true } };
 
 export const Applied: Story = {
@@ -58,7 +63,10 @@ export const Applied: Story = {
     <AgentReviewResult
       busy={false}
       onUndo={fn()}
-      outcome={{ agentName: "Claude Code", applied: 9, skipped: [{ text: 'Move "test" to Trash', reason: "Not chosen" }], backup: { status: "saved" }, undone: null, declined: false }}
+      outcome={{ agentName: "Claude Code", applied: 9, skipped: [
+        { text: 'Move "test" to Trash', reason: "Not chosen", summary: { kind: "trash", items: { titles: ["test"], more: 0 } }, why: { kind: "notChosen" } },
+        { text: 'Rename collection "Misc" to "Inbox"', reason: 'A collection named "Inbox" already exists. Move its items instead.', summary: { kind: "rename", from: "Misc", to: "Inbox" }, why: { kind: "issues", issues: [{ kind: "collectionExists", name: "Inbox" }] } },
+      ], backup: { status: "saved" }, undone: null, declined: false }}
     />
   ),
 };

@@ -79,9 +79,9 @@ describe("assertLocalImageBytes", () => {
 });
 
 describe("imageListTitle", () => {
-  test("falls back through title, caption, host, Image", () => {
+  test("falls back through title, caption, host, then none", () => {
     const base = buildImage({ assetId: "a1" }, { id: "i1", now: 1 });
-    expect(imageListTitle(base)).toBe("Image");
+    expect(imageListTitle(base)).toBeNull();
     expect(imageListTitle({ ...base, caption: "Shot" })).toBe("Shot");
     expect(
       imageListTitle({ ...base, sourceUrl: "https://example.com/path" }),

@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildImage } from "@/domain/image";
-import type { ImageAnalysis } from "@/domain/image-analysis";
+import { ImageAnalysisError, type ImageAnalysis } from "@/domain/image-analysis";
 import { ImageToolsPanel } from "./image-tools-panel";
 import { CurrentImageMenu } from "./image-actions-menu";
 import type { ComponentProps } from "react";
@@ -169,13 +169,13 @@ describe("image tools", () => {
 
   it("offers an explicit retry after recognition fails", async () => {
     const tools = await import("./image-analysis-client");
-    vi.mocked(tools.recognizeImageText).mockRejectedValueOnce(new Error("Couldn't read this image."));
+    vi.mocked(tools.recognizeImageText).mockRejectedValueOnce(new ImageAnalysisError("read-failed", "Couldn't read this image. Check that the recognition engine is available and retry."));
     vi.mocked(tools.recognizeImageText).mockResolvedValueOnce({ assetId: "a", ocr: { text: "Invoice 4823", confidence: 95, language: "eng", extractedAt: 1 } });
     const item = buildImage({ assetId: "a" }, { id: "image" });
     await getDb().items.put(item);
     render(<Tools item={item} assetId="a" slide={0} />);
     await chooseTool("Read text");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read this image.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read this image. Check that the recognition engine is available and retry.");
     await chooseTool("Retry reading text");
     await screen.findByText("Text saved and searchable");
     expect(await getDb().items.get(item.id)).toHaveProperty("analysis.0.ocr.text", "Invoice 4823");

@@ -8,6 +8,7 @@ import { SETUP_AGENT_NAMES, SETUP_AGENTS, type SetupAgent, type SetupInstruction
 import { useAccessChoices } from "./agents-panel";
 import { headingClass, paragraphClass, sectionClass } from "./settings-sections";
 import { useTranslations } from "@/i18n/use-translations";
+import { useAgentText } from "../agent-text";
 
 export type ConnectAgentPanelProps = {
   /** Agent access needs a relay for this Keepall address; without one, the section explains instead. */
@@ -42,6 +43,7 @@ function CreatedSetup({ created, onReset }: { created: NonNullable<ConnectAgentP
   const result = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLButtonElement>(null);
   const t = useTranslations("ConnectAgentPanel");
+  const steps = useAgentText().setup(created.instructions.agent);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const node = result.current;
@@ -51,13 +53,13 @@ function CreatedSetup({ created, onReset }: { created: NonNullable<ConnectAgentP
   }, []);
   return (
     <div ref={result} className="mt-5 border-t border-border-control pt-5">
-      <p className="text-sm font-medium text-text-primary">{created.instructions.where}</p>
+      <p className="text-sm font-medium text-text-primary">{steps.where}</p>
       <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-input border border-border-control bg-bg-raised p-3 font-mono text-xs leading-5 text-text-primary">{created.instructions.text}</pre>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <CopyButton ref={copy} text={created.instructions.text} />
         <Button onClick={onReset}>{t("setUpAnother")}</Button>
       </div>
-      <p className="mt-3 text-sm leading-6 text-text-secondary">{created.instructions.then}</p>
+      <p className="mt-3 text-sm leading-6 text-text-secondary">{steps.then}</p>
       <p className="mt-2 text-xs leading-5 text-text-secondary">
         {t("keyWarning", { agent: created.agentName })}
       </p>

@@ -10,8 +10,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { itemActionLabel } from "@/domain/item-label";
-import { itemListTitle, type Item } from "@/domain/item";
+import type { Item } from "@/domain/item";
 import type { LibraryLayout } from "@/domain/library-view";
 import type { SearchExcerpt } from "@/domain/search";
 import {
@@ -47,6 +46,7 @@ import {
   type DocumentDetailsDraft,
 } from "./item-edit-dialog";
 import { buttonClassName } from "@/components/ui/button";
+import { useItemTitles } from "./use-item-titles";
 
 export type PendingMutation =
   | { op: "save-note"; id: string }
@@ -169,6 +169,7 @@ export function LibraryItem({
   onTogglePin,
   layoutMode,
 }: LibraryItemProps) {
+  const titles = useItemTitles();
   const t = useTranslations("LibraryItem");
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
@@ -198,8 +199,8 @@ export function LibraryItem({
     (entry) => !item.collectionIds.includes(entry.id),
   );
 
-  const title = itemListTitle(item);
-  const actionLabel = itemActionLabel(item);
+  const title = titles.listTitle(item);
+  const actionLabel = titles.actionLabel(item);
   const isList = layoutMode === "list";
   const videoPreviewEnabled = item.type === "video" && !reduceMotion && !selectionActive && !trashActions && !inspected && !editing && !pendingDelete && !isDragging && !organizerOpen;
   const hasGridFooter = item.type !== "image" || Boolean(

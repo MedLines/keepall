@@ -19,25 +19,25 @@ const meta = {
     proposals: [{
       id: "proposal-1", agentName: "claude-code", createdAt: minutes(4),
       requests: [
-        { id: "r1", text: 'Move "Studio grid study" and 6 more to "Portfolio inspo" (new collection)' },
-        { id: "r2", text: 'Tags on "Dashboard sidebar" and 3 more: add "dashboards", "dark mode"' },
-        { id: "r3", text: 'Add a note to "Type scale notes": "Use the 1.25 ratio for headings"' },
-        { id: "r4", text: 'Move "Old landing page" to Trash' },
+        { id: "r1", summary: { kind: "move", items: { titles: ["Studio grid study"], more: 6 }, to: "Portfolio inspo", isNew: true } },
+        { id: "r2", summary: { kind: "tag", items: { titles: ["Dashboard sidebar"], more: 3 }, add: ["dashboards", "dark mode"], remove: [] } },
+        { id: "r3", summary: { kind: "note", title: "Type scale notes", text: "Use the 1.25 ratio for headings", replace: false } },
+        { id: "r4", summary: { kind: "trash", items: { titles: ["Old landing page"], more: 0 } } },
       ],
     }],
     activities: [
       {
         id: "review-1", agentName: "claude-code", createdAt: minutes(2), undoable: ["e2", "e1"],
-        summary: ["Moved 2 items to “Portfolio inspo”", "Tagged 3 items: “interviews”, “career”"],
+        summary: [{ kind: "moved", count: 2, to: "Portfolio inspo" }, { kind: "tagged", count: 3, tags: { names: ["interviews", "career"], more: 0 } }],
         items: [
-          { item: link("a", "Studio grid study", "https://studio.example/grid"), changes: ["→ Portfolio inspo", "+ interviews"], entryId: "e1", undone: false, alone: true },
-          { item: link("b", "Type scale notes", "https://type.example/scale"), changes: ["→ Portfolio inspo", "+ career"], entryId: "e2", undone: false, alone: true },
-          { item: note("c", "Palette ideas", "Warm neutrals"), changes: ["+ interviews"], entryId: "e2", undone: false, alone: false },
+          { item: link("a", "Studio grid study", "https://studio.example/grid"), changes: [{ kind: "moved", to: "Portfolio inspo" }, { kind: "tagAdded", tag: "interviews" }], entryId: "e1", undone: false, alone: true },
+          { item: link("b", "Type scale notes", "https://type.example/scale"), changes: [{ kind: "moved", to: "Portfolio inspo" }, { kind: "tagAdded", tag: "career" }], entryId: "e2", undone: false, alone: true },
+          { item: note("c", "Palette ideas", "Warm neutrals"), changes: [{ kind: "tagAdded", tag: "interviews" }], entryId: "e2", undone: false, alone: false },
         ],
       },
       {
         id: "call-1", agentName: "codex", createdAt: minutes(180), undoable: [], undoneAt: minutes(170),
-        summary: ["Renamed “Misc” to “Inbox”"], items: [], undoKept: ['"Hero ideas" was changed again after the agent\'s edit, so it was left as it is'],
+        summary: [{ kind: "renamed", from: "Misc", to: "Inbox" }], items: [], undoKept: [{ kind: "itemEdited", title: "Hero ideas" }],
       },
     ],
     pairings: [
@@ -58,6 +58,8 @@ export const WaitingForReview: Story = {
     await expect(args.onUndo).toHaveBeenCalledWith(["e2", "e1"], "review-1");
     await canvas.getByText("Show all 3 items").click();
     await expect(canvas.getByText("→ Portfolio inspo · + interviews")).toBeVisible();
+    await expect(canvas.getByText('Move "Studio grid study" and 6 more to "Portfolio inspo" (new collection)')).toBeVisible();
+    await expect(canvas.getByText("Tagged 3 items: “interviews”, “career”")).toBeVisible();
   },
 };
 

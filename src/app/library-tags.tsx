@@ -1,10 +1,11 @@
 "use client";
 
-import { itemListTitle, type Item } from "@/domain/item";
+import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { LibraryOrganizationLinkPreview } from "./library-organization-link-preview";
 import { HashIcon, ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "./shell-icons";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemTitles } from "./use-item-titles";
 
 const itemIcons = { note: NoteIcon, image: ImageIcon, link: LinkIcon, video: VideoIcon, document: NoteIcon };
 
@@ -20,10 +21,11 @@ export function LibraryTagArtwork({ previews, compact = false }: { previews: Ite
 }
 
 function TagItemPreview({ item, compact }: { item: Item; compact: boolean }) {
+  const titles = useItemTitles();
   const Icon = itemIcons[item.type];
   return <span className="library-tag-preview" data-type={item.type}>
     {compact ? <LibraryItemMedia item={item} compact /> : item.type === "note" ? <span className="library-tag-note">
-      <span className="library-tag-note-heading"><Icon className="size-3.5" /><span>{itemListTitle(item)}</span></span>
+      <span className="library-tag-note-heading"><Icon className="size-3.5" /><span>{titles.listTitle(item)}</span></span>
       <span className="library-tag-note-content">{item.content.slice(0, 400)}</span>
     </span> : item.type === "link" ? <LibraryOrganizationLinkPreview item={item} showType /> : <>
       <LibraryItemMedia item={item} compact />

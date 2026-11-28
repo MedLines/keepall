@@ -5,11 +5,12 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } 
 import { Button, IconButton } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import type { Collection } from "@/domain/collection";
-import { itemListTitle, type Item } from "@/domain/item";
+import type { Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import { useTranslations } from "@/i18n/use-translations";
 import { collectionMarkerStyle } from "./collection-marker";
 import { CloseIcon, DeleteIcon, EditIcon, HashIcon, PinIcon, SearchIcon } from "./shell-icons";
+import { useItemTitles } from "./use-item-titles";
 
 export type JumpFilter = "all" | "collections" | "tags";
 
@@ -306,6 +307,7 @@ function Preview({ result, recent, renaming, mutationBusy, onOpen, onTogglePin, 
   onCancelRename: () => void;
   onDelete: () => void;
 }) {
+  const titles = useItemTitles();
   const t = useTranslations("JumpPalette");
   const isCollection = result.kind === "collection";
   const kind = isCollection ? (result.pinned ? "pinned" : "collection") : "tag";
@@ -338,7 +340,7 @@ function Preview({ result, recent, renaming, mutationBusy, onOpen, onTogglePin, 
         <div className="flex min-h-0 flex-col gap-1.5">
           <p className="text-2xs font-semibold tracking-wide text-text-secondary uppercase">{t("recentlyAdded")}</p>
           <ul className="flex flex-col gap-1 text-sm text-text-secondary">
-            {recent.map(item => <li key={item.id} className="truncate">{itemListTitle(item)}</li>)}
+            {recent.map(item => <li key={item.id} className="truncate">{titles.listTitle(item)}</li>)}
           </ul>
         </div>
       ) : null}

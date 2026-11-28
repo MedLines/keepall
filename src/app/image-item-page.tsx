@@ -5,7 +5,6 @@ import { ScrollPanel } from "@/components/ui/scroll-panel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { itemActionLabel } from "@/domain/item-label";
 import { clampImageSlideIndex, assertLocalImageFile, ImageValidationError, type ImageItem } from "@/domain/image";
 import {
   resolveItemCollections,
@@ -67,6 +66,8 @@ import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
+import { useItemTitles } from "./use-item-titles";
 
 type Props = {
   itemId: string;
@@ -80,7 +81,9 @@ const MAX_VISIBLE_GALLERY_PREVIEWS = 15;
 type GalleryMode = "slides" | "scroll";
 
 export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
+  const titles = useItemTitles();
   const t = useTranslations("ImageItemPage");
+  const itemError = useItemErrorMessage();
   const router = useRouter();
   const [loadState, setLoadState] = useState<LoadState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "image"
     ? { status: "ready", item: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -188,7 +191,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setGalleryError(
         caught instanceof ImageValidationError
-          ? t("addImagesInvalid", { message: caught.message })
+          ? t("addImagesInvalid", { message: itemError(caught) })
           : t("addImagesFailed"),
       );
     } finally {
@@ -214,7 +217,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setGalleryError(
         caught instanceof ImageValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("replaceFailed"),
       );
     } finally {
@@ -238,7 +241,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setRemoveImageError(
         caught instanceof ImageValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("removeFailed"),
       );
     } finally {
@@ -264,7 +267,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setEditError(
         caught instanceof ImageValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("saveDetailsFailed"),
       );
     } finally {
@@ -295,7 +298,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setTagError(
         caught instanceof TagValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("addTagFailed"),
       );
     } finally {
@@ -358,7 +361,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     } catch (caught) {
       setCollectionError(
         caught instanceof CollectionValidationError
-          ? caught.message
+          ? itemError(caught)
           : t("moveFailed"),
       );
     } finally {
@@ -463,7 +466,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
         open={organizerOpen}
         onOpenChange={setOrganizerOpen}
         side={organizerSide}
-        itemTitle={itemActionLabel(loadState.item)}
+        itemTitle={titles.actionLabel(loadState.item)}
         tags={resolveItemTags(
           loadState.item,
           new Map(loadState.tags.map((tag) => [tag.id, tag])),
@@ -495,7 +498,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       <ConfirmDialog
         open={removeImageOpen}
         title={t("removeImageTitle")}
-        description={t("removeImageDescription", { index: clampImageSlideIndex(loadState.item.assetIds, slide) + 1, title: itemActionLabel(loadState.item) })}
+        description={t("removeImageDescription", { index: clampImageSlideIndex(loadState.item.assetIds, slide) + 1, title: titles.actionLabel(loadState.item) })}
         confirmLabel={t("removeImageConfirm")}
         pendingLabel={t("removing")}
         busy={galleryMutation === "remove"}
@@ -510,7 +513,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       <ConfirmDialog
         open={deleteOpen}
         title={t("trashTitle")}
-        description={t("trashDescription", { title: itemActionLabel(loadState.item) })}
+        description={t("trashDescription", { title: titles.actionLabel(loadState.item) })}
         confirmLabel={t("trashConfirm")}
         pendingLabel={t("moving")}
         busy={actionMutation === "delete"}
