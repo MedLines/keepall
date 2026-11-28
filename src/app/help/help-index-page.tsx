@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "@/i18n/server";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "../shell-icons";
@@ -23,9 +24,10 @@ import agentsScreenshot from "../../../public/help/agents-settings.webp";
 
 /** /help and /fr/help. The route files only pick the language. */
 export function helpIndexMetadata(lang: SiteLanguage): Metadata {
+  const t = getTranslations(lang, "SiteHelp");
   return {
-    title: "Help · Keepall",
-    description: "Guides to saving, reading documents and articles, writing notes, searching, backing up, and using your Keepall library with AI agents.",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
     alternates: siteAlternates(lang, "/help"),
   };
 }
@@ -47,26 +49,27 @@ const thumbnails: Record<string, StaticImageData> = {
 };
 
 export function HelpIndexPage({ lang }: { lang: SiteLanguage }) {
+  const t = getTranslations(lang, "SiteHelp");
   const guides = guidesFor(lang);
   const path = (href: string) => sitePath(lang, href);
   return <HelpShell lang={lang} path="/help">
-    <section className="kh-intro"><p className="ka-pill">Keepall help</p><h1>Save, read,<br /><span>and find your items.</span></h1><p>Choose a guide for files, search, notes, or backups.</p></section>
-    <nav className="kh-start" aria-label="Quick start">
-      <Link href={path("/help/install-keepall#computer")} className="kh-start-card"><InstallVisual compact /><div className="kh-start-copy"><span className="kh-eyebrow">On your computer or phone</span><h2>Install Keepall</h2><p>Open your library from its own app icon.</p><span className="kh-card-action">Read the install guide <ArrowRightIcon /></span></div></Link>
-      <Link href={path("/help/chrome-capture#install")} className="kh-start-card"><div className="kh-extension-preview"><Image src={capturePoster} alt="A real Keepall Capture demo showing selected text on a website" width={1080} height={1040} sizes="(max-width: 650px) 90vw, 520px" /></div><div className="kh-start-copy"><span className="kh-eyebrow">For Chrome on your computer</span><h2>Save from Chrome</h2><p>Save pages, images, and selected text with Keepall Capture.</p><span className="kh-card-action">Set up Keepall Capture <ArrowRightIcon /></span></div></Link>
+    <section className="kh-intro"><p className="ka-pill">{t("pill")}</p><h1>{t.rich("title", { br: () => <br />, accent: (chunks) => <span>{chunks}</span> })}</h1><p>{t("intro")}</p></section>
+    <nav className="kh-start" aria-label={t("quickStart")}>
+      <Link href={path("/help/install-keepall#computer")} className="kh-start-card"><InstallVisual lang={lang} compact /><div className="kh-start-copy"><span className="kh-eyebrow">{t("installEyebrow")}</span><h2>{t("installTitle")}</h2><p>{t("installBody")}</p><span className="kh-card-action">{t("installAction")} <ArrowRightIcon /></span></div></Link>
+      <Link href={path("/help/chrome-capture#install")} className="kh-start-card"><div className="kh-extension-preview"><Image src={capturePoster} alt={t("chromeImageAlt")} width={1080} height={1040} sizes="(max-width: 650px) 90vw, 520px" /></div><div className="kh-start-copy"><span className="kh-eyebrow">{t("chromeEyebrow")}</span><h2>{t("chromeTitle")}</h2><p>{t("chromeBody")}</p><span className="kh-card-action">{t("chromeAction")} <ArrowRightIcon /></span></div></Link>
     </nav>
     <section aria-labelledby="guides-title">
-      <div className="kh-list-heading"><h2 id="guides-title">Help guides</h2><span>{guides.length} guides · Step-by-step instructions</span></div>
-      <nav className="kh-group-nav" aria-label="Guide topics">{guideGroups.map(group => <a key={group.id} href={`#${group.id}`}>{group.title}</a>)}</nav>
+      <div className="kh-list-heading"><h2 id="guides-title">{t("guidesTitle")}</h2><span>{t("guidesCount", { count: guides.length })}</span></div>
+      <nav className="kh-group-nav" aria-label={t("topics")}>{guideGroups.map(group => <a key={group.id} href={`#${group.id}`}>{t(`groups.${group.id}`)}</a>)}</nav>
       {guideGroups.map(group => <section className="kh-guide-group" key={group.id} id={group.id} aria-labelledby={`${group.id}-title`}>
-        <h3 id={`${group.id}-title`} className="kh-group-title">{group.title}</h3>
+        <h3 id={`${group.id}-title`} className="kh-group-title">{t(`groups.${group.id}`)}</h3>
         {group.slugs.map((slug, index) => {
           const guide = getGuide(lang, slug)!;
-          return <Link key={guide.slug} href={path(`/help/${guide.slug}`)} className="kh-guide-row"><span className="kh-guide-number">{String(index + 1).padStart(2, "0")}</span><div className="kh-guide-copy"><span className="kh-eyebrow">{guide.category} · {guide.minutes}</span><h4>{guide.title}</h4><p>{guide.summary}</p></div><div className="kh-guide-thumbnail">{slug === "install-keepall" ? <InstallVisual compact /> : <Image src={thumbnails[slug]} alt="" sizes="140px" />}</div><ArrowRightIcon /></Link>;
+          return <Link key={guide.slug} href={path(`/help/${guide.slug}`)} className="kh-guide-row"><span className="kh-guide-number">{String(index + 1).padStart(2, "0")}</span><div className="kh-guide-copy"><span className="kh-eyebrow">{guide.category} · {guide.minutes}</span><h4>{guide.title}</h4><p>{guide.summary}</p></div><div className="kh-guide-thumbnail">{slug === "install-keepall" ? <InstallVisual lang={lang} compact /> : <Image src={thumbnails[slug]} alt="" sizes="140px" />}</div><ArrowRightIcon /></Link>;
         })}
-        {group.id === "read-and-explore" && <nav className="kh-topic-links" aria-label="Image and video topics"><span className="kh-eyebrow">Working with media</span><Link href={path("/help/images-and-videos#palette")}>Palette <ArrowRightIcon /></Link><Link href={path("/help/images-and-videos#image-text")}>Read text <ArrowRightIcon /></Link><Link href={path("/help/images-and-videos#videos")}>Videos <ArrowRightIcon /></Link></nav>}
+        {group.id === "read-and-explore" && <nav className="kh-topic-links" aria-label={t("mediaTopics")}><span className="kh-eyebrow">{t("mediaEyebrow")}</span><Link href={path("/help/images-and-videos#palette")}>{t("mediaPalette")} <ArrowRightIcon /></Link><Link href={path("/help/images-and-videos#image-text")}>{t("mediaReadText")} <ArrowRightIcon /></Link><Link href={path("/help/images-and-videos#videos")}>{t("mediaVideos")} <ArrowRightIcon /></Link></nav>}
       </section>)}
     </section>
-    <aside className="kh-contact"><div><span className="ka-pill">Still need help?</span><h2>Report a problem.</h2><p>Include your browser, the steps you took, and what happened.</p></div><Link href={path("/contact")} className="ka-button">Contact <ArrowRightIcon /></Link></aside>
+    <aside className="kh-contact"><div><span className="ka-pill">{t("contactPill")}</span><h2>{t("contactTitle")}</h2><p>{t("contactBody")}</p></div><Link href={path("/contact")} className="ka-button">{t("contact")} <ArrowRightIcon /></Link></aside>
   </HelpShell>;
 }

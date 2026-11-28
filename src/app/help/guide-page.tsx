@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { getTranslations } from "@/i18n/server";
 import { ArrowLeftIcon, ArrowRightIcon } from "../shell-icons";
 import { siteAlternates } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
@@ -19,27 +20,29 @@ export function guideStaticParams(lang: SiteLanguage) {
 
 export function guideMetadata(lang: SiteLanguage, slug: string): Metadata {
   const guide = getGuide(lang, slug);
-  return guide ? { title: `${guide.title} · Keepall Help`, description: guide.summary, alternates: siteAlternates(lang, `/help/${guide.slug}`) } : {};
+  const t = getTranslations(lang, "SiteHelp");
+  return guide ? { title: t("guideMetaTitle", { title: guide.title }), description: guide.summary, alternates: siteAlternates(lang, `/help/${guide.slug}`) } : {};
 }
 
 export function GuidePage({ lang, slug }: { lang: SiteLanguage; slug: string }) {
   const guide = getGuide(lang, slug);
   if (!guide) notFound();
+  const t = getTranslations(lang, "SiteHelp");
   const path = (href: string) => sitePath(lang, href);
-  const guideOrder = guideGroups.flatMap(group => group.slugs);
+  const guideOrder: readonly string[] = guideGroups.flatMap(group => group.slugs);
   const next = getGuide(lang, guideOrder[(guideOrder.indexOf(guide.slug) + 1) % guideOrder.length])!;
   return <HelpShell lang={lang} path={`/help/${guide.slug}`}>
     <div className="kh-guide-layout">
       <aside className="kh-sidebar">
         <ScrollPanel viewportClassName="kh-sidebar-viewport scroll-fade">
-          <Link href={path("/help")} className="kh-back"><ArrowLeftIcon />All guides</Link>
-          <nav aria-label="On this page">
-            <p className="kh-eyebrow">In this guide</p>
+          <Link href={path("/help")} className="kh-back"><ArrowLeftIcon />{t("allGuides")}</Link>
+          <nav aria-label={t("onThisPage")}>
+            <p className="kh-eyebrow">{t("inThisGuide")}</p>
             <ScrollArea orientation="horizontal" className="kh-section-scroll" viewportClassName="scroll-fade-x">
               <ol>{guide.sections.map((section, index) => <li key={section.id}><a href={`#${section.id}`}><span>{String(index + 1).padStart(2, "0")}</span>{section.title}</a></li>)}</ol>
             </ScrollArea>
           </nav>
-          <Link href={path("/help")} className="kh-all-guides">Browse all guides <ArrowRightIcon /></Link>
+          <Link href={path("/help")} className="kh-all-guides">{t("browseAllGuides")} <ArrowRightIcon /></Link>
         </ScrollPanel>
       </aside>
       <article className="kh-article">
@@ -48,13 +51,13 @@ export function GuidePage({ lang, slug }: { lang: SiteLanguage; slug: string }) 
           <div className="kh-section-heading"><span>{String(index + 1).padStart(2, "0")}</span><h2 id={`${section.id}-title`}>{section.title}</h2></div>
           {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           {!!section.steps?.length && <ol className="kh-steps">{section.steps.map(step => <li key={step}>{step}</li>)}</ol>}
-          {section.visual && <GuideFigure visual={section.visual} />}
+          {section.visual && <GuideFigure lang={lang} visual={section.visual} />}
           {section.note && <p className="kh-note">{section.note}</p>}
           {section.images && <div>{section.images.map(image => <figure className="kh-figure" key={image.src}><Image src={image.src} width={image.width} height={image.height} alt={image.alt} sizes="(max-width: 800px) 90vw, 740px" /><figcaption>{image.caption}</figcaption></figure>)}</div>}
           {section.links && <div className="kh-section-links">{section.links.map(link => <Link key={link.href} href={path(link.href)}>{link.label}<ArrowRightIcon /></Link>)}</div>}
         </section>)}</div>
         {guide.action && <Link href={path(guide.action.href)} className="ka-button kh-article-action">{guide.action.label}<ArrowRightIcon /></Link>}
-        <Link href={path(`/help/${next.slug}`)} className="kh-next-guide"><div><span className="kh-eyebrow">Next guide</span><strong>{next.title}</strong></div><ArrowRightIcon /></Link>
+        <Link href={path(`/help/${next.slug}`)} className="kh-next-guide"><div><span className="kh-eyebrow">{t("nextGuide")}</span><strong>{next.title}</strong></div><ArrowRightIcon /></Link>
       </article>
     </div>
   </HelpShell>;
