@@ -3,8 +3,8 @@ import { DocumentValidationError } from "@/domain/document";
 import { ImageAnalysisError } from "@/domain/image-analysis";
 import { ShortcutValidationError } from "@/domain/keyboard-shortcuts";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
-import { shortcutValidationMessage } from "./settings/shortcut-validation-message";
 import { itemErrorMessage } from "./item-error-message";
+import { shortcutValidationMessage } from "./settings/shortcut-validation-message";
 
 /** The message for why a backup was rejected, from its code and values. */
 export function backupValidationReason(

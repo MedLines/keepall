@@ -1,8 +1,9 @@
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it, vi } from "vitest";
-import { BackupValidationError, type BackupValidationCode, type BackupValidationValues } from "@/domain/backup";
+import { BackupValidationError, buildKeepallBackup, parseKeepallBackup, type BackupValidationCode, type BackupValidationValues } from "@/domain/backup";
 import { BACKUP_VALIDATION_CODES } from "@/domain/backup-validation";
-import { DocumentValidationError } from "@/domain/document";
+import { DocumentValidationError, MAX_PDF_PAGES } from "@/domain/document";
+import { buildImage } from "@/domain/image";
 import { ImageAnalysisError, validateImageAnalysis } from "@/domain/image-analysis";
 import { DEFAULT_SHORTCUTS, ShortcutValidationError, validateShortcuts } from "@/domain/keyboard-shortcuts";
 import { en } from "@/i18n/messages/en";
@@ -81,6 +82,48 @@ describe("backup validation reasons", () => {
       const bare = new BackupValidationError(code, {}, { cause: "not an error" });
       expect(reason(bare)).toBe(bare.message);
     }
+  });
+
+  describe("real backup rejections", () => {
+    const asset = { id: "a1", mimeType: "image/png", byteLength: 1, dataBase64: "AQ==", createdAt: 1 };
+    const document = (sourceFileName: string) => ({
+      id: "d1", type: "document", format: "text", title: "Notes", sourceFileName, assetId: "d1-original",
+      noteContent: "", tagIds: [], collectionIds: [], createdAt: 1, updatedAt: 1,
+    });
+
+    function rejection(items: unknown[], assets = [asset]): BackupValidationError {
+      const backup = buildKeepallBackup({ items: items as never, tags: [], collections: [], assets, exportedAt: 1 });
+      try { parseKeepallBackup(JSON.parse(JSON.stringify(backup)), new Set(["d1-original"])); } catch (error) {
+        expect(error).toBeInstanceOf(BackupValidationError);
+        return error as BackupValidationError;
+      }
+      throw new Error("expected a rejection");
+    }
+
+    it.each([
+      ["bad/name.txt", "Use a valid document filename."],
+      ["x.exe", "Use a .txt, .md, or .pdf file."],
+    ])("reads a document named %s through its cause", (fileName, expected) => {
+      const error = rejection([document(fileName)], []);
+      expect(error.code).toBe("document-file");
+      expect(reason(error)).toBe(expected);
+      expect(reason(error)).toBe(error.message);
+    });
+
+    it("reads an image analysis for an unknown asset through its cause", () => {
+      const error = rejection([{ ...buildImage({ assetId: "a1" }), analysis: [{ assetId: "zz" }] }]);
+      expect(error.code).toBe("image-analysis");
+      expect(reason(error)).toBe("Image analysis needs a unique gallery asset");
+      expect(reason(error)).toBe(error.message);
+    });
+
+    it("groups the page limit of a PDF original as the English message does", () => {
+      expect(MAX_PDF_PAGES).toBe(1000);
+      const cause = new DocumentValidationError("pdf-too-many-pages", "PDFs must have 1,000 pages or fewer.");
+      const error = new BackupValidationError("document-original-invalid", {}, { cause });
+      expect(reason(error)).toBe("PDFs must have 1,000 pages or fewer.");
+      expect(reason(error)).toBe(error.message);
+    });
   });
 });
 
