@@ -109,8 +109,9 @@ test("rejects type and size before reading, and reports malformed UTF-8 without 
   ], { prepareVideo });
   expect(read).not.toHaveBeenCalled();
   expect(results.results.map((result) => result.status)).toEqual(["failed", "failed", "failed", "saved"]);
-  expect(results.results[0]).toMatchObject({ error: expect.stringContaining("10 MiB") });
-  expect(results.results[2]).toMatchObject({ error: expect.stringContaining("UTF-8") });
+  expect(results.results[0]).toMatchObject({ failure: { reason: "invalid", error: { code: "text-too-large", message: expect.stringContaining("10 MiB") } } });
+  expect(results.results[1]).toMatchObject({ failure: { reason: "invalid", error: { code: "unsupported-import" } } });
+  expect(results.results[2]).toMatchObject({ failure: { reason: "invalid", error: { code: "unsupported-encoding", message: expect.stringContaining("UTF-8") } } });
   expect(await getDb().items.count()).toBe(1);
   expect(await getDb().documentAssets.count()).toBe(1);
 });
@@ -121,7 +122,7 @@ test("a later quota failure preserves earlier files and reports each failure wit
   const summary = await importFiles([file("first.txt", "first"), file("second.md", "second")], { prepareVideo });
   expect(summary.results).toEqual([
     expect.objectContaining({ status: "saved", fileName: "first.txt" }),
-    expect.objectContaining({ status: "failed", fileName: "second.md", error: expect.stringContaining("storage") }),
+    expect.objectContaining({ status: "failed", fileName: "second.md", failure: { reason: "storage-full" } }),
   ]);
   expect(await getDb().items.count()).toBe(1);
   expect(await getDb().documentAssets.count()).toBe(1);
@@ -139,13 +140,14 @@ test("mixed selections save images, videos and notes in their detected types and
   expect(await getDb().assets.count()).toBe(1);
   expect(await getDb().videoAssets.count()).toBe(1);
   expect(await getDb().documentAssets.count()).toBe(1);
-  expect(summary.results[3]).toMatchObject({ error: expect.stringContaining("HTML support") });
+  expect(summary.results[3]).toMatchObject({ failure: { reason: "invalid", error: { code: "unsupported-import", message: expect.stringContaining("HTML support") } } });
 });
 
 test("a video decoding failure preserves other files without saving an unusable video", async () => {
   const prepare = vi.fn().mockRejectedValue(new Error("Unreadable video"));
   const summary = await importFiles([file("before.txt", "Before"), new File(["broken"], "clip.mp4", { type: "video/mp4" }), file("after.md", "After")], { prepareVideo: prepare });
   expect(summary.results.map((result) => result.status)).toEqual(["saved", "failed", "saved"]);
+  expect(summary.results[1]).toMatchObject({ failure: { reason: "failed" } });
   expect(await getDb().items.count()).toBe(2);
   expect(await getDb().videoAssets.count()).toBe(0);
 });
@@ -222,7 +224,7 @@ test("a failed gallery preserves shared originals and rolls back new assets and 
 
 test("a mixed selection cannot be merged even if a gallery mode is requested", async () => {
   const summary = await importFiles([file("one.md", "# One"), file("two.txt", "Two")], { imageMode: "gallery", collectionName: "Mixed", prepareVideo });
-  expect(summary.results.every((result) => result.status === "failed")).toBe(true);
+  expect(summary.results.every((result) => result.status === "failed" && result.failure.reason === "invalid" && result.failure.error.code === "gallery-images-only")).toBe(true);
   expect(await getDb().items.count()).toBe(0);
   expect(await getDb().collections.count()).toBe(0);
 });

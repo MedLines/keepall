@@ -49,14 +49,34 @@ export function normalizeItem<T extends ItemWithOptionalOrgIds>(
   return withOrg;
 }
 
-export function itemListTitle(item: Item): string {
+/** An item's display title, or `untitled` with its type when it has none for the interface to name. */
+export type ItemTitle = { text: string } | { untitled: Item["type"] };
+
+/** English names for untitled items, in agent-facing text. The interface translates `untitled`. */
+const UNTITLED: Record<Item["type"], string> = { note: "Untitled note", image: "Image", video: "Video", link: "Link", document: "Document" };
+
+export function untitledItemName(type: Item["type"]): string {
+  return UNTITLED[type];
+}
+
+export function itemListTitleData(item: Item): ItemTitle {
   if (item.type === "note") {
-    return noteListTitle(item);
+    const title = noteListTitle(item);
+    return !item.title && title === UNTITLED.note ? { untitled: "note" } : { text: title };
   }
-  if (item.type === "image") return imageListTitle(item);
-  if (item.type === "video") return item.title || "Video";
-  if (item.type === "document") return item.title || item.sourceFileName;
-  return linkListTitle(item);
+  if (item.type === "image") {
+    const title = imageListTitle(item);
+    return title === null ? { untitled: "image" } : { text: title };
+  }
+  if (item.type === "video") return item.title ? { text: item.title } : { untitled: "video" };
+  if (item.type === "document") return { text: item.title || item.sourceFileName };
+  return { text: linkListTitle(item) };
+}
+
+/** The list title in English, for agents and context packs. */
+export function itemListTitle(item: Item): string {
+  const title = itemListTitleData(item);
+  return "text" in title ? title.text : UNTITLED[title.untitled];
 }
 
 export function resolveItemTagNames(

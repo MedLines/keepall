@@ -599,7 +599,7 @@ function parseItem(
       if (typeof item.sourceFileName !== "string" || documentFormat(item.sourceFileName, 0) !== item.format ||
           typeof item.assetId !== "string" || !documentAssetIds.has(item.assetId) ||
           typeof item.noteContent !== "string" || (item.noteFormat !== undefined && item.noteFormat !== "markdown")) {
-        throw new DocumentValidationError("Document metadata or original is invalid. Use a ZIP backup containing the original file.");
+        throw new DocumentValidationError("invalid-backup-document", "Document metadata or original is invalid. Use a ZIP backup containing the original file.");
       }
     } catch (error) {
       throw new BackupValidationError(error instanceof Error ? error.message : "Invalid document");

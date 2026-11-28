@@ -3,7 +3,7 @@ import { POST } from "./route";
 import { fetchArticle, ArticleCaptureError } from "@/server/article-fetch";
 import { PreviewUrlBlockedError } from "@/server/preview-ssrf";
 
-vi.mock("@/server/article-fetch", () => ({ fetchArticle: vi.fn(), ArticleCaptureError: class extends Error {} }));
+vi.mock("@/server/article-fetch", () => ({ fetchArticle: vi.fn(), ArticleCaptureError: class extends Error { constructor(readonly code: string, message: string) { super(message); } } }));
 const request = (body: string, origin?: string) => new Request("https://keepall.example/api/article", { method: "POST", headers: { "Content-Type": "application/json", ...(origin ? { origin } : {}) }, body });
 
 test("captures only valid bounded same-origin requests with uncached responses", async () => {
@@ -26,10 +26,13 @@ test("blocked targets and extraction failures return useful safe errors", async 
   const blocked = await POST(request('{"url":"http://127.0.0.1"}'));
   expect(blocked.status).toBe(400);
   expect(JSON.stringify(await blocked.json())).not.toContain("Private details");
-  vi.mocked(fetchArticle).mockRejectedValueOnce(new ArticleCaptureError("This page needs a login."));
+  vi.mocked(fetchArticle).mockRejectedValueOnce(new ArticleCaptureError("no-article-login", "This page needs a login."));
   const failed = await POST(request('{"url":"https://example.com"}'));
   expect(failed.status).toBe(422);
-  expect(await failed.json()).toEqual({ error: "This page needs a login." });
+  expect(await failed.json()).toEqual({ error: "This page needs a login.", code: "no-article-login" });
+  vi.mocked(fetchArticle).mockRejectedValueOnce(new Error("Private details"));
+  const unknown = await POST(request('{"url":"https://example.com"}'));
+  expect(await unknown.json()).toEqual({ error: "Couldn't save this article. Try again later.", code: "failed" });
 });
 
 test("uses the browser-facing host for local aliases and proxy TLS termination", async () => {

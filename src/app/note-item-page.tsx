@@ -6,7 +6,6 @@ import { ItemPreviewContentTransition } from "./item-view-transition";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { itemActionLabel } from "@/domain/item-label";
 import { ImageValidationError } from "@/domain/image";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
 import { resolveItemCollections, resolveItemTags } from "@/domain/item";
@@ -40,6 +39,8 @@ import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL, ITEM_DETAILS_C
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
+import { useItemTitles } from "./use-item-titles";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
@@ -54,7 +55,9 @@ export function NoteItemPage({
   returnHref: string;
   initialSnapshot?: ItemNavigationSnapshot;
 }) {
+  const titles = useItemTitles();
   const t = useTranslations("NoteItemPage");
+  const itemError = useItemErrorMessage();
   const router = useRouter();
   const [state, setState] = useState<LoadState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "note"
     ? { status: "ready", note: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -150,9 +153,11 @@ export function NoteItemPage({
       setEditing(false);
     } catch (error) {
       setEditError(
-        error instanceof NoteValidationError || error instanceof ImageValidationError
-          ? error.message
-          : t("saveFailed"),
+        error instanceof ImageValidationError
+          ? itemError(error)
+          : error instanceof NoteValidationError
+            ? error.message
+            : t("saveFailed"),
       );
     } finally {
       setSaving(false);
@@ -200,7 +205,7 @@ export function NoteItemPage({
     } catch (error) {
       setTagError(
         error instanceof TagValidationError
-          ? error.message
+          ? itemError(error)
           : t("addTagFailed"),
       );
     } finally {
@@ -263,7 +268,7 @@ export function NoteItemPage({
     } catch (error) {
       setCollectionError(
         error instanceof CollectionValidationError
-          ? error.message
+          ? itemError(error)
           : t("moveFailed"),
       );
     } finally {
@@ -340,7 +345,7 @@ export function NoteItemPage({
         open={organizerOpen}
         onOpenChange={setOrganizerOpen}
         side={organizerSide}
-        itemTitle={itemActionLabel(note)}
+        itemTitle={titles.actionLabel(note)}
         tags={itemTags}
         collections={itemCollections}
         tagSuggestions={state.tags.filter((tag) => !note.tagIds.includes(tag.id))}
@@ -361,7 +366,7 @@ export function NoteItemPage({
       <ConfirmDialog
         open={deleteOpen}
         title={t("trashTitle")}
-        description={t("trashDescription", { label: itemActionLabel(note) })}
+        description={t("trashDescription", { label: titles.actionLabel(note) })}
         confirmLabel={t("trashConfirm")}
         pendingLabel={t("trashPending")}
         busy={deleting}

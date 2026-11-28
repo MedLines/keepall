@@ -1,5 +1,5 @@
 import { noteCardText } from "./card-display";
-import type { Item } from "./item";
+import type { Item, ItemTitle } from "./item";
 import { parseNoteImageLine } from "./note";
 
 const LABEL_LENGTH = 64;
@@ -27,29 +27,27 @@ function hostLabel(url: string): string {
   }
 }
 
-/** A bounded item reference for actions, independent of the complete reading title. */
-export function itemActionLabel(item: Item): string {
-  let label = firstLine(item.title);
-  if (!label) {
-    switch (item.type) {
-      case "note":
-        label = contentLabel(item.content, item.format) || "Untitled note";
-        break;
-      case "image":
-        label = contentLabel(item.caption, item.captionFormat) || hostLabel(item.sourceUrl) || "Image";
-        break;
-      case "link":
-        label = firstLine(item.previewTitle) || hostLabel(item.url) || "Link";
-        break;
-      case "document":
-        label = item.sourceFileName || "Document";
-        break;
-      case "video":
-        label = "Video";
-        break;
-    }
+function fallbackLabel(item: Item): string {
+  switch (item.type) {
+    case "note": return contentLabel(item.content, item.format);
+    case "image": return contentLabel(item.caption, item.captionFormat) || hostLabel(item.sourceUrl);
+    case "link": return firstLine(item.previewTitle) || hostLabel(item.url);
+    case "document": return item.sourceFileName;
+    case "video": return "";
   }
-  label = label.replace(/\s+/g, " ");
+}
+
+/**
+ * A bounded item reference for actions, independent of the complete reading title, or
+ * `untitled` with the item's type when there is nothing to show.
+ */
+export function itemActionLabel(item: Item): ItemTitle {
+  const label = firstLine(item.title) || fallbackLabel(item);
+  return label ? { text: boundedLabel(label) } : { untitled: item.type };
+}
+
+function boundedLabel(text: string): string {
+  const label = text.replace(/\s+/g, " ");
   const characters: string[] = [];
   for (const { segment } of graphemes.segment(label)) {
     if (characters.length === LABEL_LENGTH) {

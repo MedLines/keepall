@@ -12,6 +12,7 @@ import {
   NOTE_SNIPPET_MAX_LENGTH,
 } from "./card-display";
 import { buildLink } from "./link";
+import { itemListTitle } from "./item";
 import { buildNote } from "./note";
 
 describe("cardInitial", () => {
@@ -20,12 +21,12 @@ describe("cardInitial", () => {
       { title: "recipes", content: "flour" },
       { id: "n1", now: 1 },
     );
-    expect(cardInitial(note)).toBe("R");
+    expect(cardInitial(itemListTitle(note))).toBe("R");
   });
 
   test("uses the first letter of an untitled note's content", () => {
     const note = buildNote({ content: "flour" }, { id: "n1", now: 1 });
-    expect(cardInitial(note)).toBe("F");
+    expect(cardInitial(itemListTitle(note))).toBe("F");
   });
 
   test("uses the hostname letter when a link has no title", () => {
@@ -33,7 +34,7 @@ describe("cardInitial", () => {
       { url: "https://example.com/x" },
       { id: "l1", now: 1 },
     );
-    expect(cardInitial(link)).toBe("E");
+    expect(cardInitial(itemListTitle(link))).toBe("E");
   });
 });
 
@@ -143,7 +144,7 @@ describe("cardSecondaryLine", () => {
       { id: "l1", now: 1 },
     );
     const note = buildNote({ content: "hello world\n\nMore text" }, { id: "n1", now: 1 });
-    expect(cardSecondaryLine(link)).toBe("example.com");
-    expect(cardSecondaryLine(note)).toBe("More text");
+    expect(cardSecondaryLine(link)).toEqual({ text: "example.com" });
+    expect(cardSecondaryLine(note)).toEqual({ text: "More text" });
   });
 });

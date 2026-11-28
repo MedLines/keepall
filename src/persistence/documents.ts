@@ -62,11 +62,11 @@ export async function updateDocument(id: string, input: { title: string; noteCon
   let expectedAssetId = input.expectedAssetId;
   if (input.content !== undefined) {
     const snapshot = await db.items.get(id);
-    if (snapshot?.type !== "document" || snapshot.deletedAt !== undefined) throw new DocumentValidationError("This document is no longer available.");
-    if (snapshot.format === "pdf") throw new DocumentValidationError("The PDF file stays unchanged. Edit its title or personal note instead.");
+    if (snapshot?.type !== "document" || snapshot.deletedAt !== undefined) throw new DocumentValidationError("unavailable", "This document is no longer available.");
+    if (snapshot.format === "pdf") throw new DocumentValidationError("pdf-unchanged", "The PDF file stays unchanged. Edit its title or personal note instead.");
     expectedAssetId ??= snapshot.assetId;
     const original = await db.documentAssets.get(snapshot.assetId);
-    if (!original) throw new DocumentValidationError("The saved file is missing. Restore it from a backup before editing.");
+    if (!original) throw new DocumentValidationError("original-missing", "The saved file is missing. Restore it from a backup before editing.");
     if (decodeTextDocument(original.bytes) !== input.content) {
       const bytes = new TextEncoder().encode(input.content);
       documentFormat(snapshot.sourceFileName, bytes.byteLength);
@@ -77,7 +77,7 @@ export async function updateDocument(id: string, input: { title: string; noteCon
   return db.transaction("rw", [db.items, db.documentAssets], async () => {
     const item = await db.items.get(id);
     if (item?.type !== "document" || item.deletedAt !== undefined) throw new Error("This document is no longer available.");
-    if (expectedAssetId && item.assetId !== expectedAssetId) throw new DocumentValidationError("This file changed while you were editing. Reopen it before saving.");
+    if (expectedAssetId && item.assetId !== expectedAssetId) throw new DocumentValidationError("changed-while-editing", "This file changed while you were editing. Reopen it before saving.");
     const next: DocumentItem = { ...item, title: input.title.trim() || item.sourceFileName,
       noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Date.now() };
     if (replacement) {

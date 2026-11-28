@@ -13,6 +13,7 @@ import { ItemTypeIcon } from "./item-type-icon";
 import { PdfCardThumbnail } from "./pdf-card-thumbnail";
 import { peekPreviewLayout, rememberPreviewLayout } from "@/persistence/preview-layouts";
 import { LibraryThumbnailImage } from "./library-thumbnail-image";
+import { useItemTitles } from "./use-item-titles";
 
 type MediaVariant = "card" | "grid" | "inspect" | "canvas" | "viewer" | "preview";
 
@@ -186,8 +187,9 @@ function fallbackClassName(
 }
 
 function FallbackContent({ item, compact }: { item: Item; compact: boolean }) {
+  const titles = useItemTitles();
   if (item.type === "link" || item.type === "document" || item.type === "note" || item.type === "video") return <ItemTypeIcon item={item} className={compact ? "size-6" : "size-10"} />;
-  if (!compact) return cardInitial(item);
+  if (!compact) return cardInitial(titles.listTitle(item));
   return <ItemTypeIcon item={item} className="size-6" />;
 }
 

@@ -3,6 +3,7 @@ import { imageMessages } from "./en/images";
 import { notesLinksMessages } from "./en/notes-links";
 import { documentsVideoMessages } from "./en/documents-video";
 import { editingMiscMessages } from "./en/editing-misc";
+import { itemDomainMessages } from "./en/item-messages";
 
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
@@ -16,6 +17,7 @@ export const en = {
   ...notesLinksMessages,
   ...documentsVideoMessages,
   ...editingMiscMessages,
+  ...itemDomainMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

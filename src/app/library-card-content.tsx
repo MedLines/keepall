@@ -7,7 +7,7 @@ import { SearchHighlight, SearchResult } from "./search-highlight";
 import type { SearchExcerpt } from "@/domain/search";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
-import { itemListTitle, type Item } from "@/domain/item";
+import type { Item } from "@/domain/item";
 import { imageCardSecondary } from "@/domain/card-display";
 import { linkCoverAssetId } from "@/domain/link-screenshot";
 import { CloseIcon, CollectionIcon, HashIcon } from "./shell-icons";
@@ -15,6 +15,7 @@ import { LibraryDocumentCard } from "./library-document-card";
 import { LibraryReadingCard } from "./library-reading-card";
 import { CardNote, CardPin, CardSource } from "./library-card-details";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemTitles } from "./use-item-titles";
 
 function TagPopover({ id, tags, onBrowseTag, onRemoveTag }: {
   id: string;
@@ -62,6 +63,7 @@ export function LibraryCardContent({ item, onOpen, openHref, pinned = false, que
   tagNames?: readonly string[];
   searchExcerpt?: SearchExcerpt;
 }) {
+  const titles = useItemTitles();
   const readOnly = item.deletedAt !== undefined;
   const wrap = (content: ReactNode) => <SearchResult item={item} query={query} tagNames={tagNames} excerpt={searchExcerpt}>{content}</SearchResult>;
   if (item.type === "document") {
@@ -72,7 +74,7 @@ export function LibraryCardContent({ item, onOpen, openHref, pinned = false, que
   }
   const title = item.type === "link" && !item.title.trim() && !item.previewTitle.trim()
     ? item.url.replace(/^https?:\/\//, "")
-    : item.type === "image" ? item.title.trim() : itemListTitle(item);
+    : item.type === "image" ? item.title.trim() : titles.listTitle(item);
   if (item.type === "image" && !title && !imageCardSecondary(item) && !pinned) return query.trim() ? wrap(null) : null;
   const TitleRow = title ? "h2" : "div";
   const hasLinkImage = item.type === "link" && Boolean(linkCoverAssetId(item));
@@ -85,8 +87,8 @@ export function LibraryCardContent({ item, onOpen, openHref, pinned = false, que
       </TitleRow> : null}
       {item.type === "link" && item.previewDescription ? <p className={`library-card-description ${hasLinkImage ? "line-clamp-1" : "line-clamp-2"}`}><SearchHighlight text={item.previewDescription} query={query} /></p> : null}
       {item.type === "link" ? <CardSource url={item.url} query={query} /> : item.type === "image" && item.sourceUrl ? <CardSource url={item.sourceUrl} query={query} /> : null}
-      {item.type === "link" ? <CardNote content={item.noteContent ?? ""} format={item.noteFormat} title={itemListTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} />
-        : item.type === "image" ? <CardNote content={item.caption} format={item.captionFormat} title={itemListTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} /> : null}
+      {item.type === "link" ? <CardNote content={item.noteContent ?? ""} format={item.noteFormat} title={titles.listTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} />
+        : item.type === "image" ? <CardNote content={item.caption} format={item.captionFormat} title={titles.listTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} /> : null}
     </div>
   );
 }

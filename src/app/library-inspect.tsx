@@ -10,9 +10,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { cardSecondaryLine } from "@/domain/card-display";
-import { itemActionLabel } from "@/domain/item-label";
 import { clampImageSlideIndex } from "@/domain/image";
-import { itemListTitle, type Item } from "@/domain/item";
+import type { Item } from "@/domain/item";
 import { linkCanManualPreviewFetch } from "@/domain/preview-enrich";
 import { itemMediaLayoutId } from "@/domain/library-view";
 import { uiMotion } from "@/components/ui/motion-tokens";
@@ -32,6 +31,7 @@ import {
 } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemTitles } from "./use-item-titles";
 
 type Props = {
   item: Item | null;
@@ -136,6 +136,7 @@ export function LibraryInspect({
   pinError,
   onTogglePin,
 }: Props) {
+  const titles = useItemTitles();
   const t = useTranslations("LibraryInspect");
   const reduceMotion = useReducedMotion();
   const titleId = useId();
@@ -204,7 +205,7 @@ export function LibraryInspect({
   }, [item, imageSlide, imageSlideCount, editing, pendingDelete, organizerOpen]);
 
   const open = item !== null;
-  const title = item ? itemListTitle(item) : "";
+  const title = item ? titles.listTitle(item) : "";
   const typeLabel = item
     ? item.type === "link"
       ? t("type.link")
@@ -337,7 +338,7 @@ export function LibraryInspect({
                 <NoteContent content={item.caption} format={item.captionFormat === "markdown" ? "markdown" : "plain"} className="mt-4 text-text-primary" />
               ) : !editing ? (
                 <p className="mt-2 text-pretty text-sm text-text-secondary">
-                  {cardSecondaryLine(item)}
+                  {titles.text(cardSecondaryLine(item))}
                 </p>
               ) : null}
 
@@ -488,7 +489,7 @@ export function LibraryInspect({
                     open={organizerOpen}
                     onOpenChange={setOrganizerOpen}
                     side={organizerSide}
-                    itemTitle={itemActionLabel(item)}
+                    itemTitle={titles.actionLabel(item)}
                     tags={tagNames}
                     collections={collectionSuggestions.filter(entry => item.collectionIds.includes(entry.id))}
                     tagSuggestions={tagSuggestions}

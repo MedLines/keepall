@@ -2,13 +2,14 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ImageItem } from "@/domain/image";
-import type { ImageAnalysis } from "@/domain/image-analysis";
+import { ImageAnalysisError, type ImageAnalysis } from "@/domain/image-analysis";
 import { saveImageAnalysis } from "@/persistence/image-analysis";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { ITEM_DETAILS_CONTROL } from "./item-page-styles";
 import { PaletteSection, ScreenshotTextSection } from "./image-tool-results";
 import { CloseIcon } from "./shell-icons";
 import { useTranslations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
 
 type Tool = "palette" | "ocr";
 type Job = { kind: Tool; status: string; progress: number };
@@ -38,6 +39,8 @@ export function ImageToolsPanel({ item, assetId, slide, disabled = false, childr
   children?: ReactNode;
 }) {
   const t = useTranslations("ImageToolsPanel");
+  const tStage = useTranslations("ImageTextProgress");
+  const itemError = useItemErrorMessage();
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState<{ kind: Tool | null; message: string } | null>(null);
   const [message, setMessage] = useState("");
@@ -63,14 +66,14 @@ export function ImageToolsPanel({ item, assetId, slide, disabled = false, childr
       const tools = await import("./image-analysis-client");
       abort.signal.throwIfAborted();
       const result = kind === "palette" ? await tools.extractImagePalette(assetId, abort.signal)
-        : await tools.recognizeImageText(assetId, abort.signal, (status, progress) => setJob({ kind, status, progress }));
+        : await tools.recognizeImageText(assetId, abort.signal, (stage, progress) => setJob({ kind, status: tStage(stage), progress }));
       abort.signal.throwIfAborted();
       await saveImageAnalysis(item.id, result);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       setMessage(kind === "palette" ? t("paletteSaved") : t("textSaved"));
     } catch (caught) {
       if (abort.signal.aborted) setMessage(t("cancelled"));
-      else setError({ kind, message: caught instanceof Error ? caught.message : t("analyzeFailed") });
+      else setError({ kind, message: caught instanceof ImageAnalysisError ? itemError(caught) : t("analyzeFailed") });
     } finally {
       controller.current = null;
       setJob(null);

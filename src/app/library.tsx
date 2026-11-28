@@ -39,7 +39,6 @@ import {
   sortLibraryItems,
   type LibraryViewState,
 } from "@/domain/library-view";
-import { itemActionLabel } from "@/domain/item-label";
 import { LinkValidationError } from "@/domain/link";
 import { assertLocalImageFile } from "@/domain/image";
 import { NoteValidationError } from "@/domain/note";
@@ -131,6 +130,7 @@ import { UnsortedReview } from "./unsorted-review";
 import { useAgentReviewOffer } from "./use-agent-review-offer";
 import { LibraryEmptyState, getEmptyStateKind, entireLibrarySearch } from "./library-empty-state";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { useItemErrorMessage } from "./item-error-message";
 import { useLibraryTypeAlternatives, useLibraryTypeLabel } from "./use-library-type-label";
 import { readShellPanelOpen, writeShellPanelOpen } from "./shell-styles";
 import { isShellMobileViewport } from "./use-shell-mobile";
@@ -145,6 +145,7 @@ import { ImageValidationError, clampImageSlideIndex } from "@/domain/image";
 import { isPreviewEnrichPaused } from "./preview-enrich-pause";
 import { itemPageHref } from "./item-page-navigation";
 import type { ImageDetailsDraft, LinkDetailsDraft, NoteDetailsDraft, VideoDetailsDraft, DocumentDetailsDraft } from "./item-edit-dialog";
+import { useItemTitles } from "./use-item-titles";
 
 type RestoreFocus = { id: string; action: "edit" | "delete" };
 
@@ -193,8 +194,10 @@ function subscribePanelPreference(onChange: () => void) {
 const panelServerSnapshot = () => null;
 
 export function Library() {
+  const titles = useItemTitles();
   const t = useTranslations("Library");
   const tView = useTranslations("LibraryView");
+  const itemError = useItemErrorMessage();
   const typeLabel = useLibraryTypeLabel();
   const typeAlternatives = useLibraryTypeAlternatives();
   const router = useRouter();
@@ -1126,7 +1129,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof ImageValidationError) {
-        setEditError(caught.message);
+        setEditError(itemError(caught));
       } else {
         setEditError(tView("saveImageFailed"));
       }
@@ -1158,7 +1161,7 @@ export function Library() {
       await updateDocument(id, draft);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch (caught) { setEditError(caught instanceof DocumentValidationError ? caught.message : tView("saveDocumentFailed")); }
+    } catch (caught) { setEditError(caught instanceof DocumentValidationError ? itemError(caught) : tView("saveDocumentFailed")); }
     finally { setPendingMutation(null); }
   }
 
@@ -1188,7 +1191,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof ImageValidationError) {
-        setGalleryError(tView("addImagesInvalid", { reason: caught.message }));
+        setGalleryError(tView("addImagesInvalid", { reason: itemError(caught) }));
       } else {
         setGalleryError(tView("addImagesFailed"));
       }
@@ -1216,7 +1219,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof ImageValidationError) {
-        setGalleryError(caught.message);
+        setGalleryError(itemError(caught));
       } else {
         setGalleryError(tView("replaceImageFailed"));
       }
@@ -1241,7 +1244,7 @@ export function Library() {
     } catch (caught) {
       setTagErrorItemId(itemId);
       if (caught instanceof TagValidationError) {
-        setTagError(caught.message);
+        setTagError(itemError(caught));
       } else {
         setTagError(tView("addTagFailed"));
       }
@@ -1286,7 +1289,7 @@ export function Library() {
     } catch (caught) {
       setCollectionErrorItemId(itemId);
       if (caught instanceof CollectionValidationError) {
-        setCollectionError(caught.message);
+        setCollectionError(itemError(caught));
       } else {
         setCollectionError(tView("addToCollectionFailed"));
       }
@@ -1355,7 +1358,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof TagValidationError) {
-        setBulkError(caught.message);
+        setBulkError(itemError(caught));
       } else {
         setBulkError(tView("bulkAddTagFailed"));
       }
@@ -1453,7 +1456,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof CollectionValidationError) {
-        setBulkError(caught.message);
+        setBulkError(itemError(caught));
       } else {
         setBulkError(tView("bulkCollectionFailed"));
       }
@@ -1616,7 +1619,7 @@ export function Library() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
       if (caught instanceof CollectionValidationError) {
-        setCollectionManageError(caught.message);
+        setCollectionManageError(itemError(caught));
       } else {
         setCollectionManageError(tView("renameCollectionFailed"));
       }
@@ -1829,7 +1832,7 @@ export function Library() {
 
   const trashUndoLatest = trashUndoItems.at(-1) ?? null;
   const trashUndoCount = trashUndoItems.length;
-  const trashUndoLabel = trashUndoLatest ? itemActionLabel(trashUndoLatest) : "";
+  const trashUndoLabel = trashUndoLatest ? titles.actionLabel(trashUndoLatest) : "";
 
   const topBar = (
       <LibraryTopBar
