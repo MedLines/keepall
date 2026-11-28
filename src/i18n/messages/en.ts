@@ -3,7 +3,10 @@
  * write ICU messages (https://formatjs.io/docs/core-concepts/icu-syntax): a whole sentence per key,
  * with {placeholders} and plurals inside it, never sentences glued together from pieces.
  */
+import { libraryMessages } from "./en/library";
+
 export const en = {
+  ...libraryMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

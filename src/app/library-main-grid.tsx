@@ -10,6 +10,7 @@ import { LibraryQuickPreview } from "./library-quick-preview";
 import { ItemPreviewSourceContext, transitionItemPreview } from "./item-view-transition";
 import { shortcutLabel } from "@/domain/keyboard-shortcuts";
 import { useAppShortcuts } from "./use-app-shortcuts";
+import { useTranslations } from "@/i18n/use-translations";
 
 export type LibraryPreviewHandle = { openPreview: (itemId?: string, animate?: boolean) => void };
 
@@ -40,6 +41,7 @@ export function LibraryMainGrid({
   ref, visibleItems, scopeKey, heightScope, layout, listColumns = "auto", scrollRef, empty, renderItem,
   selectedIds, onSelectIds, onOpenItem, previewEnabled = true, keyboardDisabled = false, suspendCardTransitions = false, onPreviewOpenChange,
 }: Props) {
+  const t = useTranslations("LibraryMainGrid");
   const browseRef = useRef<HTMLDivElement>(null);
   const [listColumnTotal, setListColumnTotal] = useState(1);
   const columns = layout === "list" ? listColumns === "auto" ? listColumnTotal : Number(listColumns) : 1;
@@ -145,11 +147,11 @@ export function LibraryMainGrid({
   }
 
   const grid = visibleItems.length === 0 ? empty : layout === "grid" ? (
-    <LibraryMasonry key={scopeKey} items={visibleItems} scopeKey={scopeKey} heightScope={heightScope} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} />
+    <LibraryMasonry key={scopeKey} items={visibleItems} label={t("items")} scopeKey={scopeKey} heightScope={heightScope} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} />
   ) : visibleItems.length >= LIBRARY_VIRTUALIZE_MIN ? (
-    <LibraryVirtualItems key={scopeKey} items={visibleItems} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} columns={columns} />
+    <LibraryVirtualItems key={scopeKey} items={visibleItems} label={t("items")} scrollRef={scrollRef} renderItem={renderItem} focusedIndex={focusedIndex} columns={columns} />
   ) : (
-    <ul className="library-list grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} aria-label="Library items">{visibleItems.map(item => renderItem(item))}</ul>
+    <ul className="library-list grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }} aria-label={t("items")}>{visibleItems.map(item => renderItem(item))}</ul>
   );
 
   return <ItemPreviewSourceContext.Provider value={suspendCardTransitions ? "*" : previewId}><div ref={browseRef} tabIndex={-1} aria-describedby={instructionsId}
@@ -187,7 +189,7 @@ export function LibraryMainGrid({
       }
     }}
   >
-    <p id={instructionsId} className="sr-only">Arrow keys browse items in result order. Shift and an arrow selects a range.{previewEnabled ? ` ${shortcutLabel(shortcuts.preview)} previews. Enter opens the full item.` : ""}</p>
+    <p id={instructionsId} className="sr-only">{previewEnabled ? t("instructionsWithPreview", { shortcut: shortcutLabel(shortcuts.preview) }) : t("instructions")}</p>
     {grid}
     {!handoffActive ? <LibraryQuickPreview item={previewItem} index={previewIndex} count={visibleItems.length} sharedOpening={sharedOpening}
       onClose={closePreview} onOpenItem={openPreviewItem}

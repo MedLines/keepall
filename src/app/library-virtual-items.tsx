@@ -8,6 +8,8 @@ import type { MasonryPlacement } from "./library-masonry";
 
 type Props = {
   items: Item[];
+  /** The list's accessible name, shared with the grid and masonry layouts. */
+  label: string;
   scrollRef: RefObject<HTMLElement | null>;
   renderItem: (item: Item, placement: MasonryPlacement) => ReactNode;
   focusedIndex?: number;
@@ -17,6 +19,7 @@ type Props = {
 /** List-view rows. The grid uses independently measured masonry cards. */
 export function LibraryVirtualItems({
   items,
+  label,
   scrollRef,
   renderItem,
   focusedIndex = -1,
@@ -44,7 +47,7 @@ export function LibraryVirtualItems({
     <ul
       ref={rowVirtualizer.containerRef}
       className="library-list relative w-full"
-      aria-label="Library items"
+      aria-label={label}
     >
       {rowVirtualizer.getVirtualItems().map(row => renderItem(items[row.index], {
         index: row.index,

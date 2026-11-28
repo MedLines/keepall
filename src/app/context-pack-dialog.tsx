@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -8,7 +8,7 @@ import { TextField } from "@/components/ui/text-field";
 import { contextPackSlug, type ContextPack, type ContextPackSource } from "@/domain/context-pack";
 import type { Item } from "@/domain/item";
 import { formatFileSize } from "@/lib/format-file-size";
-import { useFormatLocale } from "@/i18n/use-translations";
+import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import {
   contextPackFileName,
   contextPackFromSnapshot,
@@ -25,14 +25,17 @@ export type ContextPackRequest = {
   pinnedItemIds?: string[];
 };
 
-const TYPE_NAMES: Record<Item["type"], [string, string]> = {
-  link: ["link", "links"], note: ["note", "notes"], image: ["image", "images"], video: ["video", "videos"], document: ["document", "documents"],
-};
+type T = Translations<"ContextPackDialog">;
 
-function describeCounts(pack: ContextPack): string {
+/** "1 link, 2 notes": a short list in the interface locale. */
+function formatList(parts: string[], locale: string | undefined): string {
+  return new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(parts);
+}
+
+function describeCounts(t: T, pack: ContextPack, locale: string | undefined): string {
   const counts = new Map<Item["type"], number>();
   for (const item of pack.manifest.items) counts.set(item.type, (counts.get(item.type) ?? 0) + 1);
-  return [...counts].map(([type, count]) => `${count} ${TYPE_NAMES[type][count === 1 ? 0 : 1]}`).join(", ");
+  return formatList([...counts].map(([type, count]) => t(`typeCount.${type}`, { count })), locale);
 }
 
 function textBytes(pack: ContextPack): number {
@@ -48,13 +51,16 @@ function download(blob: Blob, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
-function progressLabel(progress: ContextPackProgress | null): string {
-  if (progress?.phase === "extracting-text") return `Reading document text… ${progress.completed ?? 0} of ${progress.total ?? 0}`;
-  if (progress?.phase === "writing") return `Writing files… ${progress.completed ?? 0} of ${progress.total ?? 0}`;
-  return "Reading items…";
+function progressLabel(t: T, progress: ContextPackProgress | null): string {
+  if (progress?.phase === "extracting-text") return t("readingText", { completed: progress.completed ?? 0, total: progress.total ?? 0 });
+  if (progress?.phase === "writing") return t("writingFiles", { completed: progress.completed ?? 0, total: progress.total ?? 0 });
+  return t("readingItems");
 }
 
+const strong = (chunks: ReactNode) => <span className="font-medium text-text-primary">{chunks}</span>;
+
 function PackSummary({ pack, includeFiles }: { pack: ContextPack; includeFiles: boolean }) {
+  const t = useTranslations("ContextPackDialog");
   const items = pack.manifest.items;
   const locale = useFormatLocale();
   const gaps = items.filter((item) => item.missing.includes("visuals")).length;
@@ -63,28 +69,29 @@ function PackSummary({ pack, includeFiles }: { pack: ContextPack; includeFiles: 
       .filter((file) => file.bytes >= 10 * 1024 * 1024).sort((a, b) => b.bytes - a.bytes).slice(0, 2)
     : [];
   return <>
-    <p><span className="font-medium text-text-primary">{items.length === 1 ? "1 item" : `${items.length} items`}</span>{items.length ? `: ${describeCounts(pack)}` : ""}</p>
-    <p>About {pack.manifest.totals.estimatedTokens.toLocaleString(locale)} tokens of text</p>
-    {gaps ? <p>{gaps === 1 ? "1 link has" : `${gaps} links have`} no saved text or image. Agents will only see the URL.</p> : null}
-    {largest.length ? <p>Largest: {largest.map((file) => `${file.title} (${formatFileSize(file.bytes, locale)})`).join(", ")}</p> : null}
+    <p>{items.length ? t.rich("summary", { count: items.length, types: describeCounts(t, pack, locale), b: strong }) : t.rich("summaryEmpty", { count: 0, b: strong })}</p>
+    <p>{t("tokens", { count: pack.manifest.totals.estimatedTokens, tokens: pack.manifest.totals.estimatedTokens.toLocaleString(locale) })}</p>
+    {gaps ? <p>{t("textGaps", { count: gaps })}</p> : null}
+    {largest.length ? <p>{t("largest", { files: formatList(largest.map((file) => t("largestFile", { title: file.title, size: formatFileSize(file.bytes, locale) })), locale) })}</p> : null}
   </>;
 }
 
 function ExportDone({ snippet, copied, onCopy }: { snippet: string; copied: boolean; onCopy: () => void }) {
+  const t = useTranslations("ContextPackDialog");
   return <>
     <p className="text-sm leading-relaxed text-text-secondary">
-      Unzip it into your project, for example under <code>references/</code>. The pack has no AGENTS.md of its own,
-      so your project&apos;s instructions stay in charge. To point agents at it, add this line to your AGENTS.md:
+      {t.rich("doneHelp", { folder: "references/", agentsFile: "AGENTS.md", code: (chunks) => <code>{chunks}</code> })}
     </p>
     <div className="flex flex-col gap-2">
       <code className="block rounded-control-xs bg-bg-raised p-3 text-xs leading-relaxed wrap-anywhere">{snippet}</code>
-      <Button className="self-start" onClick={onCopy}>{copied ? "Copied" : "Copy line"}</Button>
+      <Button className="self-start" onClick={onCopy}>{copied ? t("copied") : t("copyLine")}</Button>
     </div>
   </>;
 }
 
 /** Exports a set of items as an agent-ready Context Pack ZIP. Mount with a `key` per request. */
 export function ContextPackDialog({ request, onClose }: { request: ContextPackRequest; onClose: () => void }) {
+  const t = useTranslations("ContextPackDialog");
   const filesId = useId();
   const locale = useFormatLocale();
   const [snapshot, setSnapshot] = useState<ContextPackSnapshot | null>(null);
@@ -93,7 +100,7 @@ export function ContextPackDialog({ request, onClose }: { request: ContextPackRe
   const [includeFiles, setIncludeFiles] = useState(true);
   const [phase, setPhase] = useState<"reading" | "ready" | "exporting" | "done" | "error">("reading");
   const [progress, setProgress] = useState<ContextPackProgress | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"read" | "create" | null>(null);
   const [copied, setCopied] = useState(false);
   const [fileName, setFileName] = useState("");
   const abort = useRef<AbortController | null>(null);
@@ -106,7 +113,7 @@ export function ContextPackDialog({ request, onClose }: { request: ContextPackRe
       .then((result) => { setSnapshot(result); setPhase("ready"); })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setError("Couldn't read these items. Close this dialog and try again.");
+        setError("read");
         setPhase("error");
       });
     return () => controller.abort();
@@ -144,7 +151,7 @@ export function ContextPackDialog({ request, onClose }: { request: ContextPackRe
       setPhase("done");
     } catch {
       if (controller.signal.aborted) { setPhase("ready"); return; }
-      setError("Couldn't create the pack. Try again.");
+      setError("create");
       setPhase("ready");
     }
   }
@@ -159,11 +166,11 @@ export function ContextPackDialog({ request, onClose }: { request: ContextPackRe
   }
 
   const footer = phase === "done"
-    ? <Button variant="primary" onClick={onClose}>Done</Button>
+    ? <Button variant="primary" onClick={onClose}>{t("done")}</Button>
     : <>
-      <Button onClick={() => (busy ? abort.current?.abort() : onClose())}>{busy ? "Cancel export" : "Cancel"}</Button>
+      <Button onClick={() => (busy ? abort.current?.abort() : onClose())}>{busy ? t("cancelExport") : t("cancel")}</Button>
       <Button variant="primary" disabled={phase !== "ready" || !pack?.manifest.items.length} onClick={() => void exportPack()}>
-        {busy ? "Exporting…" : "Export pack"}
+        {busy ? t("exporting") : t("exportPack")}
       </Button>
     </>;
 
@@ -171,39 +178,37 @@ export function ContextPackDialog({ request, onClose }: { request: ContextPackRe
     open
     onOpenChange={(open) => { if (!open) onClose(); }}
     busy={busy}
-    title={phase === "done" ? "Context Pack ready" : "Export for an AI agent"}
-    description={phase === "done"
-      ? `Downloaded ${fileName}.`
-      : "A folder of Markdown cards, a manifest, and the original files, ready to drop into a project for an agent to read."}
+    title={phase === "done" ? t("readyTitle") : t("title")}
+    description={phase === "done" ? t("downloaded", { fileName }) : t("description")}
     footer={footer}
   >
     {phase === "done" ? <ExportDone snippet={snippet} copied={copied} onCopy={() => void copySnippet()} /> : <>
-      <TextField label="Pack name" value={name} disabled={busy} onChange={(event) => setName(event.target.value)}
-        hint={`Downloads as ${slug}.zip`} maxLength={120} />
+      <TextField label={t("packName")} value={name} disabled={busy} onChange={(event) => setName(event.target.value)}
+        hint={t("downloadsAs", { fileName: `${slug}.zip` })} maxLength={120} />
       <fieldset className="flex flex-col gap-2 border-0 p-0" disabled={busy || !packs} aria-describedby={`${filesId}-summary`}>
-        <legend className="mb-2 text-sm font-medium text-text-primary">Files</legend>
+        <legend className="mb-2 text-sm font-medium text-text-primary">{t("files")}</legend>
         <RadioCard name={filesId} checked={includeFiles} onChange={() => setIncludeFiles(true)}>
           <span>
-            <span className="font-medium">Include files</span>
+            <span className="font-medium">{t("includeFiles")}</span>
             <span className="mt-0.5 block text-xs text-text-secondary">
-              Screenshots, images, documents, and videos{sizes ? ` · ${formatFileSize(sizes.withFiles, locale)}` : ""}
+              {sizes ? t("includeFilesHintSize", { size: formatFileSize(sizes.withFiles, locale) }) : t("includeFilesHint")}
             </span>
           </span>
         </RadioCard>
         <RadioCard name={filesId} checked={!includeFiles} onChange={() => setIncludeFiles(false)}>
           <span>
-            <span className="font-medium">Text only</span>
+            <span className="font-medium">{t("textOnly")}</span>
             <span className="mt-0.5 block text-xs text-text-secondary">
-              Cards, notes, and extracted text{sizes ? ` · ${formatFileSize(sizes.textOnly, locale)}` : ""}
+              {sizes ? t("textOnlyHintSize", { size: formatFileSize(sizes.textOnly, locale) }) : t("textOnlyHint")}
             </span>
           </span>
         </RadioCard>
       </fieldset>
       <div id={`${filesId}-summary`} className="flex flex-col gap-1 text-sm text-text-secondary" role="status" aria-live="polite">
-        {pack ? <PackSummary pack={pack} includeFiles={includeFiles} /> : <p>{phase === "error" ? "" : progressLabel(progress)}</p>}
-        {busy ? <p>{progressLabel(progress)}</p> : null}
+        {pack ? <PackSummary pack={pack} includeFiles={includeFiles} /> : <p>{phase === "error" ? "" : progressLabel(t, progress)}</p>}
+        {busy ? <p>{progressLabel(t, progress)}</p> : null}
       </div>
-      {error ? <p role="alert" className="text-sm text-text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-text-danger">{error === "read" ? t("readError") : t("createError")}</p> : null}
     </>}
   </ModalDialog>;
 }

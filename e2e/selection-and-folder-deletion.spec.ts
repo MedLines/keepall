@@ -118,7 +118,7 @@ for (const entry of ["sidebar", "overview", "bulk"]) {
           } else await bulk.getByRole("button", { name: "Delete folders", exact: true }).click();
         }
       }
-      const dialog = page.getByRole("dialog", { name: entry === "sidebar" ? "Delete collection?" : "Delete 1 folders?" });
+      const dialog = page.getByRole("dialog", { name: entry === "sidebar" ? "Delete collection?" : "Delete 1 folder?" });
       await expect(dialog.getByRole("radio", { name: /Move to Unsorted/ })).toBeChecked();
       const initialHeight = await dialog.evaluate(element => (element as HTMLElement).offsetHeight);
       await dialog.getByRole("radio", { name: new RegExp(`Move to ${destination}`) }).check();

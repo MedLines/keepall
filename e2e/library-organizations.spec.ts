@@ -313,7 +313,7 @@ test("overview deletion and scoped item actions use the right controls at wide a
         await bulk.getByRole("button", { name: /Selection actions:/ }).click();
         await page.getByRole("menuitem", { name: deleteLabel }).click();
       }
-      const confirmation = page.getByRole("dialog", { name: new RegExp(`Delete 1 ${kind === "collections" ? "folders" : "tags"}\\?`) });
+      const confirmation = page.getByRole("dialog", { name: new RegExp(`Delete 1 ${kind === "collections" ? "folder" : "tag"}\\?`) });
       await expect(confirmation).toBeVisible();
       await confirmation.getByRole("button", { name: "Cancel" }).click();
       if (width === 1440) await bulk.getByRole("button", { name: "Deselect all" }).click();
