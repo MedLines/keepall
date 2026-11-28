@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { createFileTransfer } from "./file-transfer";
+import { createFileTransfer, UnknownFileSessionError } from "./file-transfer";
 import { TRANSFER_TTL_MS, type ExtensionFileManifest } from "@/domain/extension-file-capture";
 const manifest = (): ExtensionFileManifest => ({ manifestId: crypto.randomUUID(), itemIds: [crypto.randomUUID()], files: [{ name: "a.txt", type: "text/plain", size: 3 }], imageMode: "separate", organization: {} });
 const owner = "tab:1:editor";
@@ -11,7 +11,7 @@ test("acknowledges identical replay and rejects gaps, conflicting bytes and cros
   expect(transfer.chunk(owner, { sessionId, fileIndex: 0, offset: 0, bytes }).receivedBytes).toBe(2);
   expect(() => transfer.chunk(owner, { sessionId, fileIndex: 0, offset: 0, bytes: new Uint8Array([3]).buffer })).toThrow("conflicting");
   expect(() => transfer.chunk(owner, { sessionId, fileIndex: 0, offset: 3, bytes })).toThrow();
-  expect(() => transfer.status("another", sessionId)).toThrow("Unknown");
+  expect(() => transfer.status("another", sessionId)).toThrow(UnknownFileSessionError);
   expect(() => transfer.commit(owner, sessionId)).toThrow("incomplete");
   transfer.dispose();
 });
@@ -33,7 +33,7 @@ test("cancel drops pending bytes and expired sessions allow retransmitting froze
   expect(transfer.cancel(owner, sessionId).stage).toBe("cancelled");
   expect(transfer.status(owner, sessionId).results[0].status).toBe("cancelled");
   vi.advanceTimersByTime(TRANSFER_TTL_MS + 60_000);
-  expect(() => transfer.status(owner, sessionId)).toThrow("expired");
+  expect(() => transfer.status(owner, sessionId)).toThrow(UnknownFileSessionError);
   expect(transfer.begin(owner, input).sessionId).not.toBe(sessionId);
   transfer.dispose(); vi.useRealTimers();
 });

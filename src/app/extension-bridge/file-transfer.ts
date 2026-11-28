@@ -7,6 +7,14 @@ type Session = {
 };
 type Save = (manifest: ExtensionFileManifest, bytes: Uint8Array[], options: Pick<ExtensionCaptureOptions, "signal" | "onResult" | "onStage">) => Promise<ExtensionFileResult[]>;
 
+/** The bridge reports this as reason "unknown-session", so the drawer can start the transfer again. */
+export class UnknownFileSessionError extends Error {
+  constructor() {
+    super("Unknown or expired file session. Retransmit the same manifest and item IDs.");
+    this.name = "UnknownFileSessionError";
+  }
+}
+
 /** Created after mount. All uploaded bytes stay in this trusted frame. */
 export function createFileTransfer(save: Save) {
   const sessions = new Map<string, Session>();
@@ -24,7 +32,7 @@ export function createFileTransfer(save: Save) {
   function get(owner: string, id: unknown) {
     prune();
     const session = isUuid(id) ? sessions.get(id) : undefined;
-    if (!session || session.owner !== owner) throw new Error("Unknown or expired file session. Retransmit the same manifest and item IDs.");
+    if (!session || session.owner !== owner) throw new UnknownFileSessionError();
     session.touched = Date.now();
     return session;
   }

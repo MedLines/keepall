@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { fireEvent, within } from "@testing-library/dom";
 import { afterEach, expect, test } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const source = readFileSync("extension/org-picker.js", "utf8");
 let dispose: () => void;
@@ -11,7 +12,7 @@ function setup() {
   const host = document.createElement("div");
   document.body.append(host);
   const shadow = host.attachShadow({ mode: "open" });
-  const context = { document, clearTimeout, ResizeObserver: class { observe() {} disconnect() {} } };
+  const context = { chrome: { i18n: chromeI18n() }, document, clearTimeout, ResizeObserver: class { observe() {} disconnect() {} } };
   runInNewContext(source, context);
   const factory = (context as typeof context & { __keepallCreateOrgPicker: (root: ShadowRoot) => {
     element: HTMLElement; destroy: () => void; selection: () => object; load: (message: object) => void;

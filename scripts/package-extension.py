@@ -16,18 +16,19 @@ manifest.pop("key", None)  # Chrome assigns the Store item ID; key is for unpack
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(f"/tmp/keepall-capture-{manifest['version']}.zip")
 output.parent.mkdir(parents=True, exist_ok=True)
 temporary = output.with_suffix(".zip.tmp")
-files = sorted(path for path in extension.iterdir() if path.is_file())
+files = sorted(path for path in extension.rglob("*") if path.is_file())  # includes _locales/
+names = [path.relative_to(extension).as_posix() for path in files]
 
 with ZipFile(temporary, "w", ZIP_DEFLATED, compresslevel=9) as archive:
-    for path in files:
-        if path.name == "manifest.json":
-            archive.writestr(path.name, json.dumps(manifest, indent=2) + "\n")
+    for path, name in zip(files, names):
+        if name == "manifest.json":
+            archive.writestr(name, json.dumps(manifest, indent=2) + "\n")
         else:
-            archive.write(path, path.name)
+            archive.write(path, name)
 
 os.replace(temporary, output)
 with ZipFile(output) as archive:
     assert archive.testzip() is None
     assert "key" not in json.loads(archive.read("manifest.json"))
-    assert archive.namelist() == [path.name for path in files]
+    assert archive.namelist() == names
 print(output)

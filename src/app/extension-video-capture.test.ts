@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 const MP4 = new Uint8Array([0, 0, 0, 24, ...[..."ftypisom"].map((c) => c.charCodeAt(0)), 0, 0, 2, 0]);
@@ -13,6 +14,7 @@ function worker(routes: Routes, found: string[] = []) {
   const sessions: Array<{ operation: string; payload: Record<string, unknown> }> = [];
   let manifest: { itemIds: string[]; files: { name: string; type: string; size: number }[]; metadata: object } | undefined;
   const chrome = {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: vi.fn(async () => {}) }, session: { set: vi.fn(async () => {}) }, onChanged: { addListener: vi.fn() } },
     alarms: { create: vi.fn(), onAlarm: { addListener: vi.fn() } },
     runtime: {
@@ -127,7 +129,7 @@ test("rejects a video over 100 MiB from its declared size", async () => {
 });
 
 test("finds the clicked player's address in nested React props and ignores other players", () => {
-  const context: Record<string, unknown> = { chrome: { storage: { local: { setAccessLevel: async () => {} }, onChanged: { addListener() {} } }, alarms: { create() {}, onAlarm: { addListener() {} } }, runtime: { onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessageExternal: { addListener() {} }, onMessage: { addListener() {} } }, contextMenus: { onClicked: { addListener() {} } }, tabs: { onUpdated: { addListener() {} }, onRemoved: { addListener() {} } }, action: { onClicked: { addListener() {} } }, commands: { getAll: async () => [], onCommand: { addListener() {} } } }, crypto, URL };
+  const context: Record<string, unknown> = { chrome: { i18n: chromeI18n(), storage: { local: { setAccessLevel: async () => {} }, onChanged: { addListener() {} } }, alarms: { create() {}, onAlarm: { addListener() {} } }, runtime: { onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessageExternal: { addListener() {} }, onMessage: { addListener() {} } }, contextMenus: { onClicked: { addListener() {} } }, tabs: { onUpdated: { addListener() {} }, onRemoved: { addListener() {} } }, action: { onClicked: { addListener() {} } }, commands: { getAll: async () => [], onCommand: { addListener() {} } } }, crypto, URL };
   runInNewContext(workerSource, context);
   // Chrome serializes the function into the page, so run its source against this document.
   const find = new Function(`return ${String(context.findVideoSources)}`)() as (blobUrl: string) => string[];

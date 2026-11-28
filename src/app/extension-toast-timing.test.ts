@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 afterEach(() => { vi.useRealTimers(); });
@@ -14,6 +15,7 @@ function worker() {
   // Fake timers must be installed before the context copies setTimeout.
   vi.useFakeTimers();
   const chrome = {
+    i18n: chromeI18n(),
     storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
       get: vi.fn(async () => ({})), set: vi.fn(async () => {}),
     }, onChanged: { addListener: vi.fn() } },

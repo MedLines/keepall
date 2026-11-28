@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { File as BrowserFile } from "node:buffer";
 import { fireEvent, within, waitFor } from "@testing-library/dom";
 import { afterEach, expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const source = readFileSync("extension/file-capture.js", "utf8");
 type Draft = Record<string, unknown>;
@@ -11,10 +12,11 @@ afterEach(() => { disposals.splice(0).forEach(dispose => dispose()); document.bo
 function setup(draft?: Draft, transport?: (operation: string, payload: Record<string, unknown>) => Promise<Record<string, unknown>>) {
   const request = vi.fn(transport ?? (async () => ({ success: true })));
   const urls = { createObjectURL: vi.fn(() => "blob:thumbnail"), revokeObjectURL: vi.fn() };
-  const context = { document, crypto, File: BrowserFile, TextDecoder, TextEncoder, Uint8Array, URL: urls, btoa, setTimeout, clearTimeout };
+  const context = { chrome: { i18n: chromeI18n() }, document, crypto, File: BrowserFile, TextDecoder, TextEncoder, Uint8Array, URL: urls, btoa, setTimeout, clearTimeout };
   runInNewContext(source, context);
-  const createNoteEditor = ({ label, content, format, onChange }: {label:string;content:string;format:string;onChange:(value:object)=>void}) => {
+  const createNoteEditor = ({ label, content, format, maxLength, onChange }: {label:string;content:string;format:string;maxLength?:number;onChange:(value:object)=>void}) => {
     const element = document.createElement("textarea"); element.setAttribute("aria-label",label); element.value=content;
+    if (maxLength !== undefined) element.maxLength = maxLength;
     element.addEventListener("input",()=>onChange({content:element.value,format}));
     return { element, destroy() {}, setDisabled(value:boolean){element.disabled=value;} };
   };
@@ -40,6 +42,12 @@ test("stages names and sizes, requires a layout, removes files and recreates thu
   fireEvent.click(reopened.panel.getByRole("button",{name:"Remove one.png"}));
   expect(reopened.panel.queryByRole("button",{name:"One image item"})).toBeNull();
   fireEvent.click(reopened.panel.getByRole("button",{name:"Remove all files"})); expect(reopened.ui.hasFiles).toBe(false);
+});
+
+test("shows file sizes in bytes or KiB and names each remove button",async()=>{
+  const {ui,panel}=setup(); await ui.addFiles([file("small.txt","content"),file("medium.txt","a".repeat(1000)),file("large.txt","a".repeat(1536))]);
+  expect(panel.getByText("7 B")).toBeVisible(); expect(panel.getByText("1000 B")).toBeVisible(); expect(panel.getByText("1.5 KiB")).toBeVisible();
+  expect(panel.getByRole("button",{name:"Remove small.txt"})).toBeVisible();
 });
 
 test("rejects unsupported and oversized files before upload, and only intercepts image paste",async()=>{
@@ -103,6 +111,56 @@ test("preserves original text bytes unless edited and sends bounded acknowledged
   expect(Buffer.concat(chunks.map(chunk=>Buffer.from(chunk,"base64"))).toString()).toBe(bytes);
 });
 
+
+test("a text file's contents allow 10 MiB; a caption keeps the editor's own limit",async()=>{
+  const text=setup(); await text.ui.addFiles([file("notes.md","# Notes")]);
+  expect((text.panel.getByRole("textbox",{name:"File contents"}) as HTMLTextAreaElement).maxLength).toBe(10*1024*1024);
+  const image=setup(); await image.ui.addFiles([file("photo.png","a","image/png")]);
+  expect((image.panel.getByRole("textbox",{name:"Caption (optional)"}) as HTMLTextAreaElement).maxLength).toBe(-1);
+});
+
+test("an expired session, known by its reason code in any language, starts a new transfer",async()=>{
+  const begins:Record<string,unknown>[]=[]; let commits=0;
+  const {ui,panel,onComplete}=setup(undefined,async(operation,payload)=>{
+    if(operation==="begin"){begins.push(payload);return {success:true,sessionId:`s${begins.length}`,stage:"receiving",results:[]};}
+    if(operation==="chunk")return {success:true};
+    if(operation==="commit"){if(++commits===1)throw new Error("Reply lost");return {success:true,stage:"complete",results:[{fileIndex:0,status:"saved",itemId:"id"}]};}
+    if(operation==="status")return {success:false,error:"Session de fichiers inconnue",reason:"unknown-session"};
+    return {success:true};
+  });
+  await ui.addFiles([file("one.txt","abc")]); await ui.save();
+  fireEvent.click(panel.getByRole("button",{name:"Continue import"}));
+  await waitFor(()=>expect(onComplete).toHaveBeenCalledOnce()); expect(begins).toHaveLength(2);
+});
+
+test("a library from before reason codes still restarts an expired session from its English text",async()=>{
+  const begins:unknown[]=[]; let commits=0;
+  const {ui,panel,onComplete}=setup(undefined,async(operation,payload)=>{
+    if(operation==="begin"){begins.push(payload);return {success:true,sessionId:`s${begins.length}`,stage:"receiving",results:[]};}
+    if(operation==="chunk")return {success:true};
+    if(operation==="commit"){if(++commits===1)throw new Error("Reply lost");return {success:true,stage:"complete",results:[{fileIndex:0,status:"saved",itemId:"id"}]};}
+    if(operation==="status")return {success:false,error:"Unknown or expired file session."};
+    return {success:true};
+  });
+  await ui.addFiles([file("one.txt","abc")]); await ui.save();
+  fireEvent.click(panel.getByRole("button",{name:"Continue import"}));
+  await waitFor(()=>expect(onComplete).toHaveBeenCalledOnce()); expect(begins).toHaveLength(2);
+});
+
+test("another status failure keeps the session and shows the error",async()=>{
+  let commits=0;
+  const {ui,panel,request}=setup(undefined,async(operation)=>{
+    if(operation==="begin")return {success:true,sessionId:"s",stage:"receiving",results:[]};
+    if(operation==="chunk")return {success:true};
+    if(operation==="commit"){commits++;throw new Error("Reply lost");}
+    if(operation==="status")return {success:false,error:"Library storage is unavailable."};
+    return {success:true};
+  });
+  await ui.addFiles([file("one.txt","abc")]); await ui.save();
+  fireEvent.click(panel.getByRole("button",{name:"Continue import"}));
+  await waitFor(()=>expect(panel.getByRole("alert")).toHaveTextContent("Library storage is unavailable."));
+  expect(request.mock.calls.filter(([op])=>op==="begin")).toHaveLength(1); expect(commits).toBe(1);
+});
 
 test("partial failures retry only unsaved files and take a newly selected collection",async()=>{
   const manifests:Record<string,unknown>[]=[]; const sessions=new Map<string,Record<string,unknown>>(); let retrying=false;

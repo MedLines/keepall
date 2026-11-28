@@ -4,7 +4,7 @@ import { createLink, deleteItem, listItems, updateLink } from "./items";
 import { getAsset } from "./assets";
 import { createCollection, listCollections } from "./collections";
 import { createTag, listTags } from "./tags";
-import { getExtensionOrganizationOptions, saveExtensionImage, saveExtensionLink } from "./extension-capture";
+import { CaptureLinkChangedError, getExtensionOrganizationOptions, saveExtensionImage, saveExtensionLink } from "./extension-capture";
 
 beforeEach(async () => {
   await deleteKeepallDatabase();
@@ -186,7 +186,7 @@ describe("saveExtensionLink", () => {
       noteContent: "Extension edit",
       noteFormat: "markdown",
       existingLink: options.existingLink,
-    })).rejects.toThrow("changed in Keepall");
+    })).rejects.toThrow(CaptureLinkChangedError);
     expect((await listItems())[0]).toEqual(expect.objectContaining({ noteContent: "Changed in Keepall" }));
   });
 
@@ -216,7 +216,7 @@ describe("saveExtensionLink", () => {
       noteFormat: "plain",
       collectionId: first.id,
       existingLink: options.existingLink,
-    })).rejects.toThrow("changed in Keepall");
+    })).rejects.toThrow(CaptureLinkChangedError);
     expect((await listItems())[0]).toEqual(expect.objectContaining({ collectionIds: [second.id] }));
   });
 
@@ -232,7 +232,7 @@ describe("saveExtensionLink", () => {
       noteContent: "Edited",
       noteFormat: "plain",
       existingLink: options.existingLink,
-    })).rejects.toThrow("changed in Keepall");
+    })).rejects.toThrow(CaptureLinkChangedError);
     expect(await listItems()).toEqual([]);
   });
 

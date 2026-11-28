@@ -140,6 +140,16 @@ describe("useTranslations", () => {
     expect(screen.getByText(pseudoMessage("Switch to dark theme"))).toBeInTheDocument();
   });
 
+  it("leaves the host page's <html lang> alone under an override", () => {
+    // The extension drawer renders on other sites with an override; their lang is not ours to set.
+    document.documentElement.lang = "de";
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "fr");
+    render(<LanguageOverrideContext value="en"><Probe /></LanguageOverrideContext>);
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: LANGUAGE_STORAGE_KEY })); });
+    expect(document.documentElement.lang).toBe("de");
+    expect(screen.getByText("Switch to dark theme")).toBeInTheDocument();
+  });
+
   it("re-renders when the preference changes and keeps the browser's region for formatting", () => {
     stubBrowserLanguages(["en-GB"]);
     render(<Probe />);

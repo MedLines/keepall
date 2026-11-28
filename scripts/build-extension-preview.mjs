@@ -19,6 +19,8 @@ try {
       entry: ["./src/extension/note-preview.js", "./src/extension/drawer-ui.tsx"],
       resolve: { extensions: [".tsx", ".ts", ".js"], alias: { "@": path.join(root, "src") } },
       module: { rules: [{ test: /\.tsx?$/, include: path.join(root, "src"), use: path.join(root, "scripts/extension-swc-loader.cjs") }] },
+      // The drawer has no Next router; keep next/navigation and Next's server code out of the bundle.
+      plugins: [new webpack.NormalModuleReplacementPlugin(/[\\/]route-pathname$/, path.join(root, "src/i18n/route-pathname.extension.ts"))],
       output: { path: temporary, filename: "note-preview.js" },
       optimization: { minimize: false, moduleIds: "deterministic", chunkIds: "deterministic" },
     });

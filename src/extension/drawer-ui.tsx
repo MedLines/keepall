@@ -3,8 +3,10 @@ import { flushSync } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentProps } from "react";
 import { NoteEditorControls } from "@/app/note-editor-controls";
+import { LanguageOverrideContext } from "@/i18n/use-translations";
 import { motionCssVariables } from "@/components/ui/motion-tokens";
 import { captureStyles } from "@/app/capture-styles";
+import { drawerLanguage } from "./drawer-i18n";
 import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon, SearchIcon, UploadIcon, ImageIcon, NoteIcon, PdfIcon, VideoIcon } from "@/app/shell-icons";
 
 const icons = { check: CheckIcon, close: CloseIcon, collection: CollectionIcon, tag: HashIcon, add: PlusIcon, search: SearchIcon, upload: UploadIcon, image: ImageIcon, note: NoteIcon, pdf: PdfIcon, video: VideoIcon };
@@ -19,7 +21,11 @@ export const drawerUi = {
   },
   mountNoteControls(element: HTMLElement, props: ComponentProps<typeof NoteEditorControls>) {
     const root = createRoot(element);
-    const update = (value: ComponentProps<typeof NoteEditorControls>) => flushSync(() => root.render(<NoteEditorControls {...value} />));
+    // The controls' text comes from the web app catalogue in the language Chrome chose for the extension.
+    const language = drawerLanguage();
+    const update = (value: ComponentProps<typeof NoteEditorControls>) => flushSync(() => root.render(
+      <LanguageOverrideContext.Provider value={language}><NoteEditorControls {...value} /></LanguageOverrideContext.Provider>,
+    ));
     update(props);
     return { update, destroy: () => root.unmount() };
   },

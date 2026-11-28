@@ -1,6 +1,11 @@
 if (!globalThis.__keepallPageUi) {
   globalThis.__keepallPageUi = true;
 
+  // Interface text helpers (extension/README.md, "Interface text").
+  const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+  const uiLanguage = chrome.i18n.getUILanguage();
+  const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+
   const host = document.createElement("div");
   host.id = "keepall-capture-ui";
   const shadow = host.attachShadow({ mode: "closed" });
@@ -146,7 +151,7 @@ if (!globalThis.__keepallPageUi) {
     // A separate document keeps site capture listeners out of the editor's key events.
     const modal = document.createElement("dialog");
     modal.className = "editor-surface";
-    modal.setAttribute("aria-label", "Keepall capture");
+    modal.setAttribute("aria-label", msg("pageUiEditorLabel"));
     const updateScale = () => {
       const pageZoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
       modal.style.zoom = String(1 / pageZoom);
@@ -157,7 +162,7 @@ if (!globalThis.__keepallPageUi) {
     window.addEventListener("resize", updateScale);
     const frame = document.createElement("iframe");
     frame.className = "editor-frame";
-    frame.title = "Keepall capture editor";
+    frame.title = msg("pageUiEditorFrameTitle");
     modal.append(frame);
     shadow.append(modal);
     const scrollStyles = [document.documentElement, document.body].filter(Boolean).map((node) => ({
@@ -169,7 +174,7 @@ if (!globalThis.__keepallPageUi) {
     modal.showModal();
     const frameDocument = frame.contentDocument;
     frameDocument.documentElement.dataset.theme = host.dataset.theme;
-    frameDocument.documentElement.lang = "en";
+    frameDocument.documentElement.lang = msg("languageTag");
     frameDocument.documentElement.dir = "ltr";
     frameDocument.body.className = "text-text-primary antialiased";
     for (const [name, value] of Object.entries(globalThis.__keepallDrawerUi.motionCssVariables)) frameDocument.body.style.setProperty(name, value);
@@ -214,7 +219,7 @@ if (!globalThis.__keepallPageUi) {
     const container = document.createElement("div");
     container.style.cssText = `all: initial; position: fixed; top: calc(max(20px, env(safe-area-inset-top)) - ${toastPad.top}px); right: calc(max(20px, env(safe-area-inset-right)) - ${toastPad.x}px); z-index: 2147483647; pointer-events: none; visibility: inherit;`;
     const frame = document.createElement("iframe");
-    frame.title = "Keepall save notice";
+    frame.title = msg("pageUiToastFrameTitle");
     frame.setAttribute("data-keepall-toast-frame", "");
     frame.style.cssText = "all: initial; display: block; width: 0; height: 0; border: 0; background: transparent; pointer-events: auto; visibility: inherit;";
     // A frame whose color scheme differs from its document's gets an opaque backdrop.
@@ -223,7 +228,7 @@ if (!globalThis.__keepallPageUi) {
     parent.append(container);
     const frameDocument = frame.contentDocument;
     const root = frameDocument.documentElement;
-    root.lang = "en";
+    root.lang = msg("languageTag");
     root.dir = "ltr";
     root.dataset.theme = host.dataset.theme;
     const setPageSize = () => {
@@ -448,26 +453,26 @@ if (!globalThis.__keepallPageUi) {
       const buttons = doc.createElement("div");
       buttons.className = "toast-actions";
       buttons.setAttribute("role", "group");
-      buttons.setAttribute("aria-label", "Settings");
+      buttons.setAttribute("aria-label", msg("pageUiSettingsGroup"));
       const button = doc.createElement("button");
       button.type = "button";
       button.className = "toast-action";
       button.dataset.action = "settings";
-      button.title = "Open Keepall settings";
+      button.title = msg("pageUiOpenSettingsTitle");
       button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3175 7.14139L20.8239 6.28479C20.4506 5.63696 20.264 5.31305 19.9464 5.18388C19.6288 5.05472 19.2696 5.15664 18.5513 5.36048L17.3311 5.70418C16.8725 5.80994 16.3913 5.74994 15.9726 5.53479L15.6357 5.34042C15.2766 5.11043 15.0004 4.77133 14.8475 4.37274L14.5136 3.37536C14.294 2.71534 14.1842 2.38533 13.9228 2.19657C13.6615 2.00781 13.3143 2.00781 12.6199 2.00781H11.5051C10.8108 2.00781 10.4636 2.00781 10.2022 2.19657C9.94085 2.38533 9.83106 2.71534 9.61149 3.37536L9.27753 4.37274C9.12465 4.77133 8.84845 5.11043 8.48937 5.34042L8.15249 5.53479C7.73374 5.74994 7.25259 5.80994 6.79398 5.70418L5.57375 5.36048C4.85541 5.15664 4.49625 5.05472 4.17867 5.18388C3.86109 5.31305 3.67445 5.63696 3.30115 6.28479L2.80757 7.14139C2.45766 7.74864 2.2827 8.05227 2.31666 8.37549C2.35061 8.69871 2.58483 8.95918 3.05326 9.48012L4.0843 10.6328C4.3363 10.9518 4.51521 11.5078 4.51521 12.0077C4.51521 12.5078 4.33636 13.0636 4.08433 13.3827L3.05326 14.5354C2.58483 15.0564 2.35062 15.3168 2.31666 15.6401C2.2827 15.9633 2.45766 16.2669 2.80757 16.8741L3.30114 17.7307C3.67443 18.3785 3.86109 18.7025 4.17867 18.8316C4.49625 18.9608 4.85542 18.8589 5.57377 18.655L6.79394 18.3113C7.25263 18.2055 7.73387 18.2656 8.15267 18.4808L8.4895 18.6752C8.84851 18.9052 9.12464 19.2442 9.2775 19.6428L9.61149 20.6403C9.83106 21.3003 9.94085 21.6303 10.2022 21.8191C10.4636 22.0078 10.8108 22.0078 11.5051 22.0078H12.6199C13.3143 22.0078 13.6615 22.0078 13.9228 21.8191C14.1842 21.6303 14.294 21.3003 14.5136 20.6403L14.8476 19.6428C15.0004 19.2442 15.2765 18.9052 15.6356 18.6752L15.9724 18.4808C16.3912 18.2656 16.8724 18.2055 17.3311 18.3113L18.5513 18.655C19.2696 18.8589 19.6288 18.9608 19.9464 18.8316C20.264 18.7025 20.4506 18.3785 20.8239 17.7307L21.3175 16.8741C21.6674 16.2669 21.8423 15.9633 21.8084 15.6401C21.7744 15.3168 21.5402 15.0564 21.0718 14.5354L20.0407 13.3827C19.7887 13.0636 19.6098 12.5078 19.6098 12.0077C19.6098 11.5078 19.7888 10.9518 20.0407 10.6328L21.0718 9.48012C21.5402 8.95918 21.7744 8.69871 21.8084 8.37549C21.8423 8.05227 21.6674 7.74864 21.3175 7.14139Z"/><path d="M15.5195 12C15.5195 13.933 13.9525 15.5 12.0195 15.5C10.0865 15.5 8.51953 13.933 8.51953 12C8.51953 10.067 10.0865 8.5 12.0195 8.5C13.9525 8.5 15.5195 10.067 15.5195 12Z"/></svg>';
-      button.append(doc.createTextNode("Open settings"));
+      button.append(doc.createTextNode(msg("pageUiOpenSettings")));
       button.addEventListener("click", async () => {
         if (busy) return;
         busy = true;
         button.disabled = true;
         try {
           const result = await chrome.runtime.sendMessage({ type: "open-options", section: actions.settings });
-          if (!result?.success) throw new Error(result?.error || "Could not open settings. Try again.");
+          if (!result?.success) throw new Error(result?.error || msg("pageUiOpenSettingsFailed"));
           dismissToast();
           showPendingToast();
         } catch (error) {
           if (!node.isConnected) return;
-          label.textContent = error.message || "Could not open settings. Try again.";
+          label.textContent = error.message || msg("pageUiOpenSettingsFailed");
           announce(container, label.textContent, true);
           busy = false;
           button.disabled = false;
@@ -481,13 +486,13 @@ if (!globalThis.__keepallPageUi) {
       const buttons = doc.createElement("div");
       buttons.className = "toast-actions";
       buttons.setAttribute("role", "group");
-      buttons.setAttribute("aria-label", "Save actions");
+      buttons.setAttribute("aria-label", msg("pageUiSaveActions"));
       function expireUndo() {
         const undo = buttons.querySelector('[data-action="undo"]');
         if (!undo) return;
         const wasFocused = node.getRootNode().activeElement === undo;
         undo.disabled = true;
-        undo.title = "Undo expired. You can remove this item in Keepall.";
+        undo.title = msg("pageUiUndoExpired");
         undo.setAttribute("aria-description", undo.title);
         if (wasFocused && !busy) buttons.querySelector('[data-action="organize"]')?.focus();
       }
@@ -498,7 +503,7 @@ if (!globalThis.__keepallPageUi) {
         const screenshot = buttons.querySelector('[data-action="screenshot"]');
         if (screenshot && screenshotLimitReached) {
           screenshot.disabled = true;
-          screenshot.title = "This link has the most screenshots it can hold.";
+          screenshot.title = msg("pageUiScreenshotLimit");
           screenshot.setAttribute("aria-description", screenshot.title);
         }
       }
@@ -510,10 +515,10 @@ if (!globalThis.__keepallPageUi) {
         try {
           // The worker hides this UI for the capture, then shows it again.
           const result = await chrome.runtime.sendMessage({ type: "capture-feedback-action", action: "screenshot", actionId: actions.id });
-          if (!result?.success) throw new Error(result?.error || "Could not save the screenshot. Try again.");
+          if (!result?.success) throw new Error(result?.error || msg("pageUiScreenshotFailed"));
           if (!node.isConnected) return;
           failed = false;
-          label.textContent = result.count === 1 ? "Screenshot added" : `Screenshot added (${result.count})`;
+          label.textContent = result.count === 1 ? msg("pageUiScreenshotAdded") : msg("pageUiScreenshotAddedCount", result.count?.toLocaleString(uiLocale));
           node.dataset.success = "true";
           announce(container, label.textContent, false);
           setMark(true);
@@ -521,7 +526,7 @@ if (!globalThis.__keepallPageUi) {
         } catch (error) {
           if (!node.isConnected) return;
           failed = true;
-          label.textContent = error.message || "Could not save the screenshot. Try again.";
+          label.textContent = error.message || msg("pageUiScreenshotFailed");
           node.dataset.success = "false";
           announce(container, label.textContent, true);
           setMark(false);
@@ -542,13 +547,13 @@ if (!globalThis.__keepallPageUi) {
         undo: '<path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C8.66873 3 5.76018 4.80989 4.20404 7.5"/><path d="M3 3V4.27816C3 6.47004 3 7.56599 3.70725 8.16512C4.4145 8.76425 5.49553 8.58408 7.6576 8.22373L9 8"/>',
       };
       // Screenshot is icon-only and last, so four actions still fit on one row.
-      for (const [action, text] of [["open", "Open"], ["organize", "Organize"], ...(actions.canUndo ? [["undo", "Undo"]] : []), ...(actions.canScreenshot ? [["screenshot", ""]] : [])]) {
+      for (const [action, text] of [["open", msg("pageUiOpen")], ["organize", msg("pageUiOrganize")], ...(actions.canUndo ? [["undo", msg("pageUiUndo")]] : []), ...(actions.canScreenshot ? [["screenshot", ""]] : [])]) {
         const button = doc.createElement("button");
         button.type = "button";
         button.className = "toast-action";
         button.dataset.action = action;
-        const description = action === "open" ? "Open in Keepall" : action === "screenshot" ? "Add a screenshot of what's on screen" : text;
-        button.setAttribute("aria-label", action === "screenshot" ? "Add screenshot" : description);
+        const description = action === "open" ? msg("pageUiOpenInKeepall") : action === "screenshot" ? msg("pageUiScreenshotDescription") : text;
+        button.setAttribute("aria-label", action === "screenshot" ? msg("pageUiAddScreenshot") : description);
         button.title = description;
         if (action === "organize") {
           button.setAttribute("aria-expanded", "false");
@@ -574,7 +579,7 @@ if (!globalThis.__keepallPageUi) {
                 }
                 try {
                   const result = await chrome.runtime.sendMessage({ type: "capture-feedback-action", action: operation, actionId: actions.id, ...payload });
-                  if (!result?.success) throw new Error(result?.error || "Could not organize this item. Try again.");
+                  if (!result?.success) throw new Error(result?.error || msg("pageUiOrganizeFailed"));
                   return result;
                 } catch (error) {
                   failed = true;
@@ -591,7 +596,7 @@ if (!globalThis.__keepallPageUi) {
               onClose: closeCollections,
               onMoved: (result) => {
                 failed = false;
-                label.textContent = result.changed ? `Moved to ${result.collectionName}` : `Already in ${result.collectionName}`;
+                label.textContent = msg(result.changed ? "pageUiMovedTo" : "pageUiAlreadyIn", result.collectionName);
                 node.dataset.success = "true";
                 announce(container, label.textContent, false);
                 setMark(true);
@@ -615,21 +620,21 @@ if (!globalThis.__keepallPageUi) {
           clearTimeout(toastTimer);
           setActionsDisabled(true);
           if (action === "undo") {
-            label.textContent = "Undoing save…";
+            label.textContent = msg("pageUiUndoing");
             announce(container, label.textContent, false);
           }
           try {
             const result = await chrome.runtime.sendMessage({ type: "capture-feedback-action", action, actionId: actions.id });
-            if (!result?.success) throw new Error(result?.error ?? "Could not complete this action. Try again.");
+            if (!result?.success) throw new Error(result?.error ?? msg("pageUiActionFailed"));
             if (!node.isConnected) return;
             if (action === "undo") {
               failed = false;
-              label.textContent = "Save undone";
+              label.textContent = msg("pageUiSaveUndone");
               node.dataset.success = "true";
               setMark(true);
               buttons.remove();
               node.classList.remove("has-actions");
-              announce(container, "Save undone", false);
+              announce(container, label.textContent, false);
               duration = 4000;
               busy = false;
               if (hadFocus) close.focus();
@@ -639,7 +644,7 @@ if (!globalThis.__keepallPageUi) {
           } catch (error) {
             if (!node.isConnected) return;
             failed = true;
-            label.textContent = error.message || "Could not complete this action. Try again.";
+            label.textContent = error.message || msg("pageUiActionFailed");
             node.dataset.success = "false";
             announce(container, label.textContent, true);
             setMark(false);
@@ -675,7 +680,7 @@ if (!globalThis.__keepallPageUi) {
     const close = doc.createElement("button");
     close.type = "button";
     close.className = "toast-close";
-    close.setAttribute("aria-label", "Dismiss notification");
+    close.setAttribute("aria-label", msg("pageUiDismiss"));
     close.textContent = "×";
     close.addEventListener("click", () => { dismissToast(); showPendingToast(); });
     node.addEventListener("mouseenter", () => clearTimeout(toastTimer));
@@ -698,7 +703,7 @@ if (!globalThis.__keepallPageUi) {
         const hint = doc.createElement("span");
         hint.className = "sr-only";
         hint.id = "keepall-toast-shortcut";
-        hint.textContent = `Press ${focusShortcut} to reach these actions.`;
+        hint.textContent = msg("pageUiShortcutHint", focusShortcut);
         actionRow.setAttribute("aria-describedby", hint.id);
         card.append(hint);
       }
@@ -748,16 +753,16 @@ if (!globalThis.__keepallPageUi) {
 
   const drawerClass = (name) => globalThis.__keepallDrawerUi.className(name);
   let noteEditorSequence = 0;
-  function createNoteEditor({ document, label, content = "", format = "plain", onChange = () => {} }) {
+  function createNoteEditor({ document, label, content = "", format = "plain", maxLength, onChange = () => {} }) {
     const element = document.createElement("div"); element.className = drawerClass("note-editor");
     const head = document.createElement("div"); head.className = drawerClass("note-head");
     const heading = document.createElement("label"); heading.className = drawerClass("field-label"); heading.textContent = label;
     const input = document.createElement("textarea"); input.className = drawerClass("note-input");
     input.id = `keepall-note-${++noteEditorSequence}`; input.value = content;
-    input.maxLength = label === "File contents" ? 10 * 1024 * 1024 : 10000; heading.htmlFor = input.id;
+    input.maxLength = maxLength ?? 10000; heading.htmlFor = input.id;
     const controlsHost = document.createElement("div"); controlsHost.className = "min-w-0 max-w-full";
     const preview = document.createElement("div"); preview.className = drawerClass("note-preview");
-    preview.setAttribute("role", "region"); preview.setAttribute("aria-label", `${label} preview`); preview.tabIndex = 0; preview.hidden = true;
+    preview.setAttribute("role", "region"); preview.setAttribute("aria-label", msg("pageUiNotePreview", label)); preview.tabIndex = 0; preview.hidden = true;
     let showingPreview = false;
     let disabled = false;
     let renderer;
@@ -815,7 +820,7 @@ if (!globalThis.__keepallPageUi) {
     const heading = document.createElement("h2");
     heading.id = "keepall-editor-title";
     heading.className = drawerClass("title");
-    heading.textContent = "Save to Keepall";
+    heading.textContent = msg("pageUiSaveHeading");
     const description = document.createElement("p");
     description.id = "keepall-editor-description";
     description.className = drawerClass("description");
@@ -825,7 +830,7 @@ if (!globalThis.__keepallPageUi) {
     const close = document.createElement("button");
     close.type = "button";
     close.className = drawerClass("close");
-    close.setAttribute("aria-label", "Close drawer");
+    close.setAttribute("aria-label", msg("pageUiCloseDrawer"));
     close.innerHTML = globalThis.__keepallDrawerUi.icon("close", "size-[18px]");
     close.addEventListener("click", dismissEditor);
     header.append(headingBlock, close);
@@ -836,19 +841,19 @@ if (!globalThis.__keepallPageUi) {
     const titleLabel = document.createElement("label");
     titleLabel.className = drawerClass("field");
     const titleName = document.createElement("span");
-    titleName.textContent = "Title";
+    titleName.textContent = msg("pageUiTitleLabel");
     const titleInput = document.createElement("input");
     titleInput.className = drawerClass("text-input");
     titleName.className = drawerClass("field-label");
     titleInput.maxLength = 500;
     titleInput.value = title;
     titleLabel.append(titleName, titleInput);
-    const noteEditor = createNoteEditor({ document, label: "Your note (optional)", onChange() { noteDirty = true; markdownDirty = true; } });
+    const noteEditor = createNoteEditor({ document, label: msg("pageUiNoteLabel"), onChange() { noteDirty = true; markdownDirty = true; } });
     const noteLabel = noteEditor.element;
     const noteInput = noteEditor.input;
-    noteInput.placeholder = "Why are you saving this link?";
+    noteInput.placeholder = msg("pageUiNotePlaceholder");
     const noteHelp = document.createElement("p"); noteHelp.className = drawerClass("note-help"); noteHelp.id = "keepall-note-help";
-    noteHelp.textContent = "This note includes local images. Edit its contents in Keepall."; noteHelp.hidden = true; noteLabel.append(noteHelp);
+    noteHelp.textContent = msg("pageUiNoteHasImages"); noteHelp.hidden = true; noteLabel.append(noteHelp);
     const picker = globalThis.__keepallCreateOrgPicker(shadow, observeScrollEdges, {
       onRetry: () => { void Promise.resolve(chrome.runtime.sendMessage({ type: "retry-editor-organizations", editorId })).catch(() => {}); },
     });
@@ -904,7 +909,7 @@ if (!globalThis.__keepallPageUi) {
         snapshotLoaded = true;
       }
       if (message.type === "organizations" && message.existingLink) {
-        if (!fileCapture?.hasFiles) heading.textContent = "Edit saved link";
+        if (!fileCapture?.hasFiles) heading.textContent = msg("pageUiEditHeading");
         if (!titleDirty) titleInput.value = message.existingLink.title;
         if (!noteDirty || message.existingNoteHasImages) noteEditor.update({ content: message.existingLink.noteContent });
         if (message.existingNoteHasImages) {
@@ -916,11 +921,11 @@ if (!globalThis.__keepallPageUi) {
         noteEditor.update();
       }
       if (refreshingAfterConflict && message.type === "organizations") {
-        if (message.existingLink) errorLine.textContent = "Loaded the latest version from Keepall. Review your changes, then save again.";
+        if (message.existingLink) errorLine.textContent = msg("pageUiConflictLoaded");
         else {
-          heading.textContent = "Save to Keepall";
-          errorLine.textContent = "This link is no longer in Keepall. Saving will add it again.";
-          saveButton.textContent = "Save";
+          heading.textContent = msg("pageUiSaveHeading");
+          errorLine.textContent = msg("pageUiConflictRemoved");
+          saveButton.textContent = msg("pageUiSave");
         }
       }
       picker.load(message);
@@ -929,14 +934,14 @@ if (!globalThis.__keepallPageUi) {
       else if (draft?.selection && picker.loaded) picker.restore(draft.selection);
       if (message.type === "organizations" && picker.loaded) { refreshingAfterConflict = false; keptSelection = undefined; }
       if (draft?.selection && !picker.loaded && !refreshingAfterConflict) {
-        errorLine.textContent = "Could not restore your collection and tags. Close and reopen the drawer to try again.";
-        saveButton.textContent = "Save";
+        errorLine.textContent = msg("pageUiDraftOrganizationFailed");
+        saveButton.textContent = msg("pageUiSave");
         return;
       }
       organizationReady = true;
       bulk.disabled = fileCapture?.locked ?? false;
       saveButton.disabled = fileCapture?.locked ?? false;
-      saveButton.textContent = fileCapture?.hasFiles ? "Save files" : existingLink ? "Save changes" : "Save";
+      saveButton.textContent = msg(fileCapture?.hasFiles ? "pageUiSaveFiles" : existingLink ? "pageUiSaveChanges" : "pageUiSave");
     };
     errorLine = document.createElement("p");
     errorLine.className = drawerClass("error");
@@ -947,11 +952,11 @@ if (!globalThis.__keepallPageUi) {
       notice.className = drawerClass("draft-notice");
       const label = document.createElement("span");
       label.setAttribute("role", "status");
-      label.textContent = "Draft restored";
+      label.textContent = msg("pageUiDraftRestored");
       const discard = document.createElement("button");
       discard.type = "button";
       discard.className = drawerClass("discard-draft");
-      discard.textContent = "Discard draft";
+      discard.textContent = msg("pageUiDiscardDraft");
       discard.addEventListener("click", () => {
         if (dialog?.dataset.state === "saving") return false;
         discarded = true;
@@ -966,29 +971,29 @@ if (!globalThis.__keepallPageUi) {
     saveButton = document.createElement("button");
     saveButton.type = "submit";
     saveButton.className = drawerClass("primary");
-    saveButton.textContent = "Loading…";
+    saveButton.textContent = msg("pageUiLoading");
     saveButton.disabled = true;
     organizationGrace = setTimeout(() => {
       if (organizationReady || dialog?.dataset.state === "saving" || draft?.selection) return;
       organizationReady = true;
       saveButton.disabled = fileCapture?.locked ?? false;
-      saveButton.textContent = fileCapture?.hasFiles ? "Save files" : existingLink ? "Save changes" : "Save";
+      saveButton.textContent = msg(fileCapture?.hasFiles ? "pageUiSaveFiles" : existingLink ? "pageUiSaveChanges" : "pageUiSave");
     }, 3000);
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = drawerClass("secondary");
-    cancel.textContent = "Close";
+    cancel.textContent = msg("pageUiClose");
     cancel.addEventListener("click", dismissEditor);
     const hint = document.createElement("span");
     hint.className = drawerClass("hint");
-    hint.textContent = "Ctrl/⌘ Enter to save";
-    const bulk = document.createElement("button"); bulk.type = "button"; bulk.className = drawerClass("bulk-import"); bulk.textContent = "Bulk import"; bulk.disabled = true;
+    hint.textContent = msg("pageUiSaveShortcut");
+    const bulk = document.createElement("button"); bulk.type = "button"; bulk.className = drawerClass("bulk-import"); bulk.textContent = msg("pageUiBulkImport"); bulk.disabled = true;
     bulk.addEventListener("click", async () => {
       if (bulk.disabled) return;
       rememberDraft?.(); bulk.disabled = true; errorLine.textContent = "";
       try {
         const result = await chrome.runtime.sendMessage({ type: "editor-file-action", editorId, operation: "open-bulk-import", payload: {} });
-        if (!result?.success) throw new Error(result?.error || "Could not open Bulk import. Try again.");
+        if (!result?.success) throw new Error(result?.error || msg("pageUiBulkImportFailed"));
       } catch (error) { errorLine.textContent = error.message; }
       finally { bulk.disabled = false; }
     });
@@ -1014,11 +1019,12 @@ if (!globalThis.__keepallPageUi) {
     const openSaved = document.createElement("button");
     openSaved.type = "button";
     openSaved.className = drawerClass("primary");
-    openSaved.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-3M14 3h7v7M21 3l-9 9"/></svg><span>Open in Keepall</span>';
+    openSaved.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-3M14 3h7v7M21 3l-9 9"/></svg><span></span>';
+    openSaved.lastChild.textContent = msg("pageUiOpenInKeepall");
     const done = document.createElement("button");
     done.type = "button";
     done.className = drawerClass("secondary");
-    done.textContent = "Close";
+    done.textContent = msg("pageUiClose");
     done.addEventListener("click", dismissEditor);
     const completeError = document.createElement("p");
     completeError.className = drawerClass("error");
@@ -1031,10 +1037,10 @@ if (!globalThis.__keepallPageUi) {
       completeError.textContent = "";
       try {
         const result = await chrome.runtime.sendMessage({ type: "capture-feedback-action", action: "open", actionId: savedActionId });
-        if (!result?.success) throw new Error(result?.error || "Could not open Keepall. Try again.");
+        if (!result?.success) throw new Error(result?.error || msg("pageUiOpenKeepallFailed"));
         dismissEditor();
       } catch (error) {
-        completeError.textContent = error.message || "Could not open Keepall. Try again.";
+        completeError.textContent = error.message || msg("pageUiOpenKeepallFailed");
         openSaved.disabled = false;
         done.disabled = false;
         openSaved.focus();
@@ -1058,7 +1064,7 @@ if (!globalThis.__keepallPageUi) {
       if (fileCapture?.hasFiles) { void fileCapture.save(); return; }
       const focusBeforeSave = document.activeElement;
       saveButton.disabled = true;
-      saveButton.textContent = "Saving…";
+      saveButton.textContent = msg("pageUiSaving");
       dialog.dataset.state = "saving";
       titleInput.disabled = true;
       close.disabled = true;
@@ -1070,8 +1076,8 @@ if (!globalThis.__keepallPageUi) {
       errorLine.textContent = "";
       lastFocusBeforeSave = focusBeforeSave;
       const failSave = (text) => onEditorFeedback?.({ editorId, success: false, message: text });
-      const restarted = "Keepall Capture was updated or restarted. Copy your text, reload this page, and try again.";
-      saveWatchdog = setTimeout(() => failSave("Keepall did not answer. Your text is still here. Try again."), 40000);
+      const restarted = msg("pageUiRestarted");
+      saveWatchdog = setTimeout(() => failSave(msg("pageUiNoAnswer")), 40000);
       try {
         Promise.resolve(chrome.runtime.sendMessage({
           type: "save-from-editor",
@@ -1113,7 +1119,7 @@ if (!globalThis.__keepallPageUi) {
       } else {
         dialog.dataset.state = "error";
         saveButton.disabled = false;
-        saveButton.textContent = existingLink ? "Save changes" : "Save";
+        saveButton.textContent = msg(existingLink ? "pageUiSaveChanges" : "pageUiSave");
         titleInput.disabled = false;
         close.disabled = false;
         cancel.disabled = false;
@@ -1122,11 +1128,12 @@ if (!globalThis.__keepallPageUi) {
         fileCapture.setDisabled(false);
         bulk.disabled = false;
         errorLine.textContent = message.message;
-        if (typeof message.message === "string" && message.message.includes("changed in Keepall")) {
+        // Libraries deployed before reason codes send only the English text.
+        if (message.reason === "link-changed" || (!message.reason && String(message.message).includes("changed in Keepall"))) {
           keptSelection = picker.loaded ? picker.selection() : keptSelection;
           snapshotLoaded = false;
           refreshingAfterConflict = true;
-          errorLine.textContent = "This link changed in Keepall. Loading the latest version… Your text is kept.";
+          errorLine.textContent = msg("pageUiConflictLoading");
           void Promise.resolve(chrome.runtime.sendMessage({ type: "retry-editor-organizations", editorId })).catch(() => {});
         }
         const refocus = lastFocusBeforeSave?.isConnected && !lastFocusBeforeSave.disabled ? lastFocusBeforeSave : saveButton;
@@ -1142,10 +1149,10 @@ if (!globalThis.__keepallPageUi) {
         if (!fileCapture) return;
         const mode = fileCapture.hasFiles;
         titleLabel.hidden = mode; noteLabel.hidden = mode;
-        heading.textContent = mode ? "Save files to Keepall" : existingLink ? "Edit saved link" : "Save to Keepall";
-        cancel.textContent = mode && fileCapture.draft().entries.some(entry => entry.saved) ? "Done" : "Close";
+        heading.textContent = msg(mode ? "pageUiSaveFilesHeading" : existingLink ? "pageUiEditHeading" : "pageUiSaveHeading");
+        cancel.textContent = mode && fileCapture.draft().entries.some(entry => entry.saved) ? msg("pageUiDone") : msg("pageUiClose");
         saveButton.hidden = mode && fileCapture.draft().entries.every(entry => entry.saved);
-        saveButton.textContent = mode ? "Save files" : existingLink ? "Save changes" : "Save";
+        saveButton.textContent = msg(mode ? "pageUiSaveFiles" : existingLink ? "pageUiSaveChanges" : "pageUiSave");
     }
     fileCapture = globalThis.__keepallCreateFileCapture({
       document, sourceUrl: url, draft: draft?.files,

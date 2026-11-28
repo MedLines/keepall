@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
+import { chromeI18n } from "./extension-test-i18n";
 
 const workerSource = readFileSync("extension/worker.js", "utf8");
 const ORIGIN = "https://www.keepall.app";
@@ -18,6 +19,7 @@ function worker() {
   let finish!: (value: unknown) => void;
   const reply = new Promise((resolve) => { finish = resolve; });
   const chrome = {
+    i18n: chromeI18n(),
     storage: {
       local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({ origin: ORIGIN })), set: vi.fn(async () => {}), remove: vi.fn(async () => {}) },
       session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) },

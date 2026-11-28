@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 const origin = `http://localhost:${process.env.KEEPALL_E2E_PORT ?? "3100"}`;
 
@@ -61,6 +62,7 @@ async function openDrawerOnShortcutPage(page: Page, options: { fakeClock?: boole
       messages: () => [...messages],
     };
   });
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "page-ui.js"]) {
     await page.addScriptTag({ path: path.resolve("extension", file) });
   }
@@ -371,7 +373,7 @@ test("a changed link reloads in place and keeps what you typed", async ({ page }
   await title.press("Control+Enter");
   await bridge.evaluate((value) => value.send({
     type: "editor-feedback", editorId: "isolation-editor", success: false,
-    message: "This link changed in Keepall. Reopen capture and try again.",
+    message: "This link changed in Keepall. Reopen capture and try again.", reason: "link-changed",
   }));
   await expect(editor.getByRole("alert")).toContainText("Loading the latest version");
   expect(await bridge.evaluate((value) => value.messages())).toContainEqual({ type: "retry-editor-organizations", editorId: "isolation-editor" });

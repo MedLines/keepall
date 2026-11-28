@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Keepall Capture",
+  "name": "__MSG_manifestName__",
   "version": "0.6.1",
-  "description": "Save pages, links, images, and selected text to your local Keepall library.",
+  "description": "__MSG_manifestDescription__",
+  "default_locale": "en",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArF7QtYTn8Tg5BqcDfS1WQ69Gy/lW8QxKmGnzQq1yCLxitWqMJhnUVf3ZRVHGSF24i1Z14mxNNAZmtBg1fQX4mRIuanWPoPd6E9TIGLW4vQR2H8csvU67TvEQ4UcoC09m3mlC4krhNgilyaottXHeU7/at2FvLpVBC/BbX5XS+fIO2Q+GmKYJ3NwQoAEjlSPtMtqMinQSfZXyLPOiY38RQAKPger6Lm6y8DFfT5fdXe812P66OABt2CBxGULu+g3XtDXorXBhkkWfNs0O4HQuIjfcw4R1cmVEGr3KO4mf7yi6oTJys37iCO4kHwopfcxdUugY6PlC8/UY3UM+CPCWVQIDAQAB",
   "permissions": ["activeTab", "scripting", "offscreen", "storage", "alarms", "contextMenus"],
@@ -16,7 +17,7 @@
   "background": { "service_worker": "worker.js" },
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "action": {
-    "default_title": "Save page to Keepall",
+    "default_title": "__MSG_manifestActionTitle__",
     "default_icon": {
       "16": "icon-16.png",
       "32": "icon-32.png"
@@ -31,11 +32,11 @@
   "commands": {
     "open-editor": {
       "suggested_key": "Alt+K",
-      "description": "Open Keepall capture on this page"
+      "description": "__MSG_manifestCommandOpenEditor__"
     },
     "focus-notification": {
       "suggested_key": { "default": "Alt+Shift+K" },
-      "description": "Move to the Keepall save notice"
+      "description": "__MSG_manifestCommandFocusNotification__"
     }
   }
 }
