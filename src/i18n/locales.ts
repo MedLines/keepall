@@ -3,7 +3,7 @@
  * in src/i18n/messages; "en-XA" is the pseudo-locale, built from English, that shows untranslated
  * text and tight layouts during development.
  */
-export const LANGUAGES = ["en", "en-XA"] as const;
+export const LANGUAGES = ["en", "fr", "en-XA"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = "en";
@@ -44,5 +44,7 @@ export function formatLocaleFor(language: Language, browserLanguages: readonly s
 /** Each language's name in that language, for the picker. */
 export function languageName(language: Language): string {
   if (language === PSEUDO_LANGUAGE) return "Pseudo-locale (en-XA)";
-  return new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
+  const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
+  // A picker entry starts with a capital, as a list item does ("Français", not "français").
+  return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
 }

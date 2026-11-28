@@ -3,6 +3,7 @@ import { createTranslator, type NamespaceKeys, type NestedKeyOf } from "use-intl
 import { formatLocaleFor, PSEUDO_LANGUAGE, type Language } from "./locales";
 import { getLanguageSnapshot, getServerLanguageSnapshot, readBrowserLanguages, subscribeToLanguage } from "./locale-preference";
 import { en } from "./messages/en";
+import { fr } from "./messages/fr";
 import { pseudoCatalogue } from "./pseudo";
 
 export type Namespace = NamespaceKeys<typeof en, NestedKeyOf<typeof en>>;
@@ -12,6 +13,8 @@ export type Translations<N extends Namespace> = ReturnType<typeof useTranslation
 
 let pseudo: typeof en | undefined;
 function catalogue(language: Language): typeof en {
+  // Every catalogue matches English key for key (Messages); the cast keeps English's literal types for checking.
+  if (language === "fr") return fr as typeof en;
   if (language !== PSEUDO_LANGUAGE) return en;
   pseudo ??= pseudoCatalogue(en);
   return pseudo;

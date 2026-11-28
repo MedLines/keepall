@@ -46,7 +46,8 @@ describe("pseudo-locale", () => {
 
 describe("locales", () => {
   it("matches the browser's languages by base language, never to the pseudo-locale", () => {
-    expect(matchBrowserLanguage(["fr-FR", "en-GB"])).toBe("en");
+    expect(matchBrowserLanguage(["fr-FR", "en-GB"])).toBe("fr");
+    expect(matchBrowserLanguage(["de-DE", "en-GB"])).toBe("en");
     expect(matchBrowserLanguage(["en-XA"])).toBe("en");
     expect(matchBrowserLanguage(["ja"])).toBe("en");
   });

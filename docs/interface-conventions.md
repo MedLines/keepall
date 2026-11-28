@@ -130,6 +130,8 @@ Text lives in `src/i18n/messages/en.ts`, grouped by component, as ICU messages. 
 
 The pseudo-locale `en-XA` accents every letter, stretches text by about a third and brackets each message. Outside production it appears in Settings → General → Language and in Storybook's Language toolbar: unbracketed English is text that never reached the catalogue, and a clipped bracket is a layout with no room for translation. The Language row stays hidden while only one language ships.
 
+French (`src/i18n/messages/fr.ts` and `fr/*.ts`, mirroring the English files) is the first translation. Typecheck fails when a French file misses or adds a key, so a new English key lands with its French in the same change. `src/i18n/catalogue-parity.test.ts` checks each French message keeps its English arguments, select cases and rich tags. French follows the glossary already in the catalogue (élément, collection, étiquette, « Non classés », corbeille, sauvegarde), uses « vous », sentence case, ’ apostrophes, « guillemets » with no-break spaces, a no-break space before “:” and a narrow one before “;”, “?” and “!”. A message whose wording would agree with a `{placeholder}`’s gender or number is rephrased instead.
+
 # Design-system gate
 
 `pnpm lint` runs `@shadcn/lint` through ESLint and Stylelint on `src/app/styles/`. The policy and its reasons:
