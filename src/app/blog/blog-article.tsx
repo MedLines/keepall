@@ -56,24 +56,25 @@ export function BlogArticle({
   children: ReactNode;
 }) {
   const t = getTranslations(lang, "SiteShell");
+  const tArticle = getTranslations(lang, "SiteBlogArticle");
   return (
     <div className="ka-page kh-page kb-article-page">
       <a href="#website-content" className="ka-skip">{t("skipToContent")}</a>
       <MarketingHeader lang={lang} floating />
       <main className="ka-wrap kh-main">
         <div className="kb-article-grid">
-          <aside className="kb-sidebar" aria-label="Article navigation">
+          <aside className="kb-sidebar" aria-label={tArticle("navigation")}>
             <div className="kb-sidebar-meta">
-              <Link href={sitePath(lang, "/blog")} className="kb-all-articles">← All articles</Link>
+              <Link href={sitePath(lang, "/blog")} className="kb-all-articles">{tArticle("allArticles")}</Link>
               <span className="kb-read-time">{readTime}</span>
             </div>
-            <nav className="kb-desktop-contents" aria-label="In this article">
-              <p className="kb-contents-label">In this article</p>
+            <nav className="kb-desktop-contents" aria-label={tArticle("contents")}>
+              <p className="kb-contents-label">{tArticle("contents")}</p>
               <ContentsLinks contents={contents} />
             </nav>
             <details className="kb-mobile-contents">
-              <summary>In this article</summary>
-              <nav aria-label="In this article">
+              <summary>{tArticle("contents")}</summary>
+              <nav aria-label={tArticle("contents")}>
                 <ContentsLinks contents={contents} />
               </nav>
             </details>
