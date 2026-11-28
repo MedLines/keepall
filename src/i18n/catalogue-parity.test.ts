@@ -10,7 +10,11 @@ function leaves(tree: Tree, prefix = ""): [string, string][] {
     typeof value === "string" ? [[prefix + key, value] as [string, string]] : leaves(value, `${prefix}${key}.`));
 }
 
-/** What a translation must keep from the English message: its arguments, their kinds, select cases and rich tags. */
+/**
+ * What a translation must keep from the English message: its arguments, their kinds, select cases and rich tags.
+ * Plural cases are the language's own (French "one" also covers 0, so a branch naming one specific item uses "=1"),
+ * so `#` and `=N` cases aren't compared.
+ */
 function signature(elements: MessageFormatElement[], out = new Set<string>()): Set<string> {
   for (const element of elements) {
     switch (element.type) {
