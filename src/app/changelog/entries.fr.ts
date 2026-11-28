@@ -9,7 +9,7 @@ export const changelogEntries: ChangelogEntry[] = [
     id: "2026-11-23-agents-save-files-and-markdown",
     date: "2026-11-23",
     title: "Les agents enregistrent des fichiers, et vous voyez tout avant",
-    summary: "Un agent connecté peut enregistrer des images, des vidéos, des PDF et des fichiers Markdown ou texte, et chaque nouvel élément apparaît dans votre examen avant d’être enregistré. Les notes Markdown peuvent surligner du texte dans la couleur d’accent de Keepall.",
+    summary: "Un agent connecté peut enregistrer des images, des vidéos, des PDF et des fichiers Markdown ou texte, et vous examinez chaque nouvel élément avant qu’il soit enregistré. Les notes Markdown peuvent surligner du texte dans la couleur d’accent de Keepall.",
     sections: [
       { label: "New", notes: [
         "Les agents peuvent enregistrer ce que vous pouvez enregistrer vous-même : des images, seules ou en galerie, des vidéos MP4 et WebM, des PDF et des fichiers Markdown ou texte, depuis leur ordinateur ou une adresse web. Les fichiers sont enregistrés comme avec « Ajouter des fichiers », avec les mêmes limites de taille.",
@@ -95,7 +95,7 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Keepall Capture peut enregistrer des fichiers locaux depuis la page où vous êtes. La page Contact accueille vos questions, vos signalements de bugs et vos idées.",
     sections: [
       { label: "New", notes: [
-        "Dans le panneau de Capture, choisissez « Add files » pour les images, les vidéos MP4 ou WebM, les PDF, le texte et le Markdown, ou collez une image. Ces fichiers deviennent des éléments à part entière de la bibliothèque. Des fichiers de types différents sont enregistrés séparément, avec la progression, un nouvel essai et l’annulation. « Bulk import » ouvre la boîte de dialogue d’importation de Keepall et conserve le brouillon du panneau.",
+        "Dans le panneau de Capture, choisissez « Add files » pour les images, les vidéos MP4 ou WebM, les PDF, le texte et le Markdown, ou collez une image. Ces fichiers deviennent des éléments à part entière de la bibliothèque. Des fichiers de types différents sont enregistrés séparément, avec le suivi de la progression et la possibilité de réessayer ou d’annuler. « Bulk import » ouvre la boîte de dialogue d’importation de Keepall et conserve le brouillon du panneau.",
         "Faites un clic droit sur l’icône de l’extension et choisissez « Open Keepall library » pour afficher un onglet de bibliothèque déjà ouvert ou en ouvrir un nouveau.",
         "La page Contact accepte les demandes d’aide, les signalements de bugs et les idées. Un signalement de bug demande votre navigateur, les étapes suivies et ce qui s’est mal passé. Les tickets GitHub restent disponibles si vous préférez un signalement public.",
       ] },
@@ -128,7 +128,7 @@ export const changelogEntries: ChangelogEntry[] = [
       ] },
       { label: "Fixed", notes: [
         "Ouvrez la vue complète d’un lien enregistré depuis le menu de l’élément, en gardant le même élément que dans l’aperçu.",
-        "Les sections des paramètres changent sans clignoter. Passer un PDF de Pages à Continu ne déplace plus la mise en page de la visionneuse.",
+        "Les sections de Paramètres changent sans clignoter. Basculer un PDF entre Pages et Continu ne fait plus bouger la mise en page de la visionneuse.",
         "L’enregistrement d’articles fonctionne via l’app publique, y compris pour les images intégrées prises en charge. Les modifications et les mises à jour de l’aperçu n’écrasent plus les changements les unes des autres.",
       ] },
     ],
@@ -196,10 +196,10 @@ export const changelogEntries: ChangelogEntry[] = [
     sections: [
       { label: "New", notes: [
         "Placez le focus sur un élément de la bibliothèque et utilisez les touches fléchées pour parcourir. Espace ouvre l’aperçu, les flèches continuent de parcourir les résultats et Entrée ouvre l’élément complet. Échap remet le focus sur l’élément que vous consultiez.",
-        "Actualisez manuellement l’aperçu d’un lien quand son titre ou son image mérite un nouvel essai.",
+        "Actualisez manuellement l’aperçu d’un lien quand il faut réessayer de récupérer son titre ou son image.",
       ] },
       { label: "Improved", notes: [
-        "La recherche prend en charge les expressions entre guillemets et le tri « Pertinence ». L’affichage des images propose Ajuster et Défilement, avec un choix d’arrière-plan adapté à chaque image.",
+        "La recherche prend en charge les expressions entre guillemets et le tri « Pertinence ». L’affichage des images propose Ajuster et Défilement, avec un arrière-plan au choix selon l’image.",
       ] },
       { label: "Fixed", notes: [
         "Les aperçus automatiques des liens reprennent après la navigation entre les collections, et les menus des éléments restent stables pendant que vous parcourez la bibliothèque.",
