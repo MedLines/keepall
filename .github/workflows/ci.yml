@@ -10,17 +10,22 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces its older run; runs on main always finish.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     name: CI checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,6 +42,7 @@ jobs:
       - run: pnpm test
       - name: Package checks (relay, mcp)
         run: |
+          pnpm --filter @keepall/relay typecheck
           pnpm --filter @keepall/relay test
           pnpm --filter @keepall/mcp typecheck
           pnpm --filter @keepall/mcp test
