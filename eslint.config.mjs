@@ -67,6 +67,8 @@ const TRANSLATED_FILES = [
   "src/app/article-reader.tsx",
   "src/app/backup-panel.tsx",
   "src/app/backup-status-notice.tsx",
+  "src/app/blog/*.tsx",
+  "src/app/blog/*/page.tsx",
   "src/app/bookmarks-import.tsx",
   "src/app/bulk-file-import.tsx",
   "src/app/capture-file-list.tsx",
