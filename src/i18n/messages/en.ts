@@ -1,5 +1,6 @@
 import { imageMessages } from "./en/images";
 import { notesLinksMessages } from "./en/notes-links";
+import { documentsVideoMessages } from "./en/documents-video";
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
  * write ICU messages (https://formatjs.io/docs/core-concepts/icu-syntax): a whole sentence per key,
@@ -11,6 +12,7 @@ export const en = {
   ...libraryMessages,
   ...imageMessages,
   ...notesLinksMessages,
+  ...documentsVideoMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

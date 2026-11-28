@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { DocumentItem } from "@/domain/document";
+import { useTranslations } from "@/i18n/use-translations";
 import { NoteContent } from "./note-content";
 import { useDocumentText } from "./use-document-text";
 import { PdfViewerControls } from "./pdf-viewer-controls";
@@ -18,12 +19,13 @@ const PREVIEW_CHARACTERS = 200_000;
 const PdfViewer = dynamic(() => import("./pdf-viewer").then(module => module.PdfViewer), { ssr: false, loading: PdfViewerLoading });
 
 export function DocumentText({ text, format }: { text: string; format: DocumentItem["format"] }) {
+  const t = useTranslations("DocumentContent");
   const limited = text.length > PREVIEW_CHARACTERS;
   const preview = limited ? text.slice(0, PREVIEW_CHARACTERS) : text;
   return <>
-    {limited ? <p role="status" className="mb-5 rounded-input border border-border-control bg-bg-control px-4 py-3 text-sm text-text-secondary">Showing the first 200,000 characters. Download the file to read the entire file.</p> : null}
+    {limited ? <p role="status" className="mb-5 rounded-input border border-border-control bg-bg-control px-4 py-3 text-sm text-text-secondary">{t("limited", { count: PREVIEW_CHARACTERS })}</p> : null}
     {preview ? <NoteContent content={preview} format={format === "markdown" ? "markdown" : "plain"} headingStart={2} allowLocalImages={false} />
-      : <p className="text-text-secondary">This file is empty.</p>}
+      : <p className="text-text-secondary">{t("empty")}</p>}
   </>;
 }
 
@@ -32,6 +34,7 @@ export function DocumentContent({ item, initialPreview }: { item: DocumentItem; 
 }
 
 function PdfDocumentContent({ item, preview }: { item: DocumentItem; preview?: string | null }) {
+  const t = useTranslations("DocumentContent");
   const frame = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"preview" | "revealing" | "ready">("preview");
   useEffect(() => {
@@ -67,7 +70,7 @@ function PdfDocumentContent({ item, preview }: { item: DocumentItem; preview?: s
     {phase !== "ready" ? <div className="grid gap-4" data-pdf-opening-preview aria-hidden={phase === "revealing"}>
       <PdfViewerControls />
       {/* eslint-disable-next-line @next/next/no-img-element -- reuse the decoded local first-page thumbnail */}
-      <img src={preview} alt={`First page of ${item.title || item.sourceFileName}`} className="media-outline block h-auto w-full rounded-input bg-white" />
+      <img src={preview} alt={t("firstPage", { title: item.title || item.sourceFileName })} className="media-outline block h-auto w-full rounded-input bg-white" />
     </div> : null}
     <div inert={phase === "preview"} className={phase === "ready" ? "" : `absolute inset-x-0 top-0 ${phase === "preview" ? "invisible" : "pdf-preview-reveal"}`}
       onAnimationEnd={event => {
@@ -77,15 +80,16 @@ function PdfDocumentContent({ item, preview }: { item: DocumentItem; preview?: s
 }
 
 function TextDocumentContent({ item, initialText }: { item: DocumentItem; initialText?: string }) {
+  const t = useTranslations("DocumentContent");
   const { state, retry } = useDocumentText(item);
   if (state.status === "loading" || state.status === "ready") return <LibraryStartupContent loading={state.status === "loading" && initialText === undefined} layout="grid" placeholder={<TextDocumentLoading />}>
     {state.status === "ready" ? <DocumentText text={state.text} format={item.format} /> : initialText !== undefined ? <DocumentText text={initialText} format={item.format} /> : null}
   </LibraryStartupContent>;
   return <div className="grid justify-items-start gap-3">
-    <p role="alert">{state.status === "missing" ? "The saved file is missing. Restore it from a backup." : "Couldn't read this document. Try again or restore a backup."}</p>
+    <p role="alert">{state.status === "missing" ? t("missing") : t("readFailed")}</p>
     <div className="flex flex-wrap gap-2">
-      <Button size="lg" onClick={retry}>Retry document</Button>
-      <Link href="/settings#storage" className={buttonClassName({ size: "lg" })}>Open backups</Link>
+      <Button size="lg" onClick={retry}>{t("retry")}</Button>
+      <Link href="/settings#storage" className={buttonClassName({ size: "lg" })}>{t("openBackups")}</Link>
     </div>
   </div>;
 }

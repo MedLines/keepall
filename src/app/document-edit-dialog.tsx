@@ -3,6 +3,7 @@
 import { ScrollTextarea } from "@/components/ui/scroll-textarea";
 
 import { useState } from "react";
+import { useTranslations } from "@/i18n/use-translations";
 import type { DocumentItem } from "@/domain/document";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -22,19 +23,21 @@ type Props = {
 const BUTTON = buttonClassName({ size: "lg" });
 
 export function DocumentEditDialog(props: Props) {
+  const t = useTranslations("DocumentEditDialog");
   const { state, retry } = useDocumentText(props.item);
   if (state.status === "ready") return <LoadedDocumentEditor key={`${props.item.id}:${props.item.assetId}`} {...props} initialContent={state.text} />;
-  return <ModalDialog open={props.open} busy={props.busy} title="Edit document" size="editor"
-    description="Edit the text saved in Keepall. The file on your device stays unchanged."
-    onOpenChange={props.onOpenChange} footer={<button type="button" className={BUTTON} onClick={() => props.onOpenChange(false)}>Close</button>}>
-    {state.status === "loading" ? <p role="status">Loading saved text…</p> : <div className="grid justify-items-start gap-3">
-      <p role="alert">Couldn&apos;t load the saved text. Try again or restore a backup.</p>
-      <button type="button" className={BUTTON} onClick={retry}>Retry</button>
+  return <ModalDialog open={props.open} busy={props.busy} title={t("title")} size="editor"
+    description={t("description")}
+    onOpenChange={props.onOpenChange} footer={<button type="button" className={BUTTON} onClick={() => props.onOpenChange(false)}>{t("close")}</button>}>
+    {state.status === "loading" ? <p role="status">{t("loading")}</p> : <div className="grid justify-items-start gap-3">
+      <p role="alert">{t("loadFailed")}</p>
+      <button type="button" className={BUTTON} onClick={retry}>{t("retry")}</button>
     </div>}
   </ModalDialog>;
 }
 
 function LoadedDocumentEditor({ item, initialContent, open, busy, error, onOpenChange, onSave }: Props & { initialContent: string }) {
+  const t = useTranslations("DocumentEditDialog");
   const [title, setTitle] = useState(item.title);
   const [content, setContent] = useState(initialContent);
   const [notes, setNotes] = useState(item.noteContent);
@@ -43,28 +46,28 @@ function LoadedDocumentEditor({ item, initialContent, open, busy, error, onOpenC
   const dirty = title !== item.title || content !== initialContent || notes !== item.noteContent || noteFormat !== (item.noteFormat ?? "plain");
   const dismissal = useDirtyDismissal(dirty, () => onOpenChange(false));
   return <>
-    <ModalDialog open={open} busy={busy} title="Edit document" size="editor"
-      description="Edit the text saved in Keepall. The file on your device stays unchanged."
+    <ModalDialog open={open} busy={busy} title={t("title")} size="editor"
+      description={t("description")}
       onOpenChange={onOpenChange} onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
       onSubmit={() => onSave({ title, content, expectedAssetId: item.assetId, noteContent: notes, noteFormat })}
       footer={<>
-        <button type="button" className={BUTTON} disabled={busy} onClick={() => dismissal.requestDismiss({ cancel: () => {} })}>Cancel</button>
-        <button type="submit" className={buttonClassName({ variant: "primary", size: "lg" })} disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+        <button type="button" className={BUTTON} disabled={busy} onClick={() => dismissal.requestDismiss({ cancel: () => {} })}>{t("cancel")}</button>
+        <button type="submit" className={buttonClassName({ variant: "primary", size: "lg" })} disabled={busy}>{busy ? t("saving") : t("save")}</button>
       </>}>
-      <TextField label="Title" value={title} disabled={busy} onChange={(event) => setTitle(event.target.value)} />
+      <TextField label={t("titleLabel")} value={title} disabled={busy} onChange={(event) => setTitle(event.target.value)} />
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="document-edit-content" className="text-sm font-medium">{item.format === "markdown" ? "Markdown content" : "Text content"}</label>
-          <button type="button" className={BUTTON} disabled={busy} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Edit text" : "Preview"}</button>
+          <label htmlFor="document-edit-content" className="text-sm font-medium">{item.format === "markdown" ? t("markdownContent") : t("textContent")}</label>
+          <button type="button" className={BUTTON} disabled={busy} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? t("editText") : t("preview")}</button>
         </div>
-        {preview ? <section aria-label="File preview" className="rounded-input border border-border-control p-4"><DocumentText text={content} format={item.format} /></section>
+        {preview ? <section aria-label={t("filePreview")} className="rounded-input border border-border-control p-4"><DocumentText text={content} format={item.format} /></section>
           : <ScrollTextarea id="document-edit-content" className="ui-field min-h-64 resize-y px-3 py-3 text-sm" value={content} disabled={busy} onChange={(event) => setContent(event.target.value)} />}
       </div>
       <details className="rounded-input border border-border-control p-4" open={Boolean(item.noteContent)}>
-        <summary className="cursor-pointer text-sm font-medium">Personal note (optional)</summary>
+        <summary className="cursor-pointer text-sm font-medium">{t("personalNote")}</summary>
         <div className="mt-4 grid gap-3">
           <NoteFormatControl format={noteFormat} disabled={busy} onChange={setNoteFormat} />
-          <label className="grid gap-2 text-sm font-medium">My note (optional)
+          <label className="grid gap-2 text-sm font-medium">{t("myNote")}
             <ScrollTextarea className="ui-field min-h-24 resize-y px-3 py-2 font-normal" value={notes} disabled={busy} onChange={(event) => setNotes(event.target.value)} />
           </label>
         </div>
