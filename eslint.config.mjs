@@ -77,6 +77,8 @@ const TRANSLATED_FILES = [
   "src/app/capture-org-browser.tsx",
   "src/app/capture-org-panel.tsx",
   "src/app/capture-type-menu.tsx",
+  "src/app/changelog/changelog-page.tsx",
+  "src/app/changelog/page.tsx",
   "src/app/collection-delete-options.tsx",
   "src/app/connect/connect-agent.tsx",
   "src/app/contact/contact-form.tsx",
