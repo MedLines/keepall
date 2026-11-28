@@ -294,6 +294,7 @@ from it as `__MSG_key__`.
     const args = [n.toLocaleString(uiLocale), ...subs].map(String);
     return chrome.i18n.getMessage(`${base}_${new Intl.PluralRules(uiLocale).select(n)}`, args) || msg(`${base}_other`, ...args);
   };
+  const uiDir = uiLocale === uiLanguage ? chrome.i18n.getMessage("@@bidi_dir") || "ltr" : "ltr";
   ```
 
 - **Plurals**: `chrome.i18n` has none. A counted message is a set of keys
@@ -334,6 +335,37 @@ from it as `__MSG_key__`.
   `languageTag`, and leave placeholders' `content` alone. Chrome falls back to
   English key by key. Store listing text is entered separately in the Chrome Web
   Store dashboard.
+
+## Right-to-left
+
+The extension's interface mirrors when Chrome's language reads right to left (Arabic,
+Hebrew, Persian, Urdu) and the extension has a catalogue for it. `uiDir` (the helper
+above) reads Chrome's predefined `@@bidi_dir` message, but stays `ltr` when Chrome
+fell back to the English catalogue, so English text never sits in a mirrored layout.
+`page-ui.js` sets it as `dir` on the drawer's and the notice's frames, and `options.js`
+on `options.html`'s `<html>`. Scripts that have no `chrome.i18n` (the offscreen
+document, `world: "MAIN"` functions) draw no interface.
+
+- **Styles** use logical properties: `margin-inline-start`, `padding-inline`,
+  `inset-inline-end`, `border-inline-end`, `text-align: start`, and Tailwind's
+  `ms-*`, `pe-*`, `start-*`, `text-start` in drawer classes. A physical `left` or
+  `right` stays only where the side is decided elsewhere, with a comment saying so:
+  the notice's frame container (it sits in the page, whose direction is not ours),
+  the drawer's `data-side` rules, the options page's screenshot crops, and pointer
+  geometry.
+- **The notice** sits in the top end corner, under Chrome's toolbar and extension
+  button, which Chrome also mirrors: top right, or top left in a right-to-left
+  language, and it slides in from that edge.
+- **The drawer** opens from the right, or from the left when the page or the
+  interface reads right to left.
+- **Icons** that point somewhere flip with `scaleX(-1)` under `[dir="rtl"]` (or
+  Tailwind's `rtl:-scale-x-100`): the open-in-new arrows and the undo arrow. Checks,
+  crosses, plus signs and the other symbols stay as they are.
+- **Testing**: `chromeI18n({ uiLanguage: "ar", messages: { languageTag: { message: "ar", description: "" } } })`
+  stands in an Arabic catalogue, and `@@bidi_dir` follows `uiLanguage`. To see it in
+  Chrome, load a temporary copy of the extension with `_locales/ar/messages.json` copied from
+  English (`languageTag` set to `ar`) and start Chrome in Arabic (`--lang=ar`;
+  Playwright's `locale: "ar"`).
 
 ## Browser tests
 

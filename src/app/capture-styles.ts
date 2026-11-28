@@ -13,7 +13,7 @@ export const captureStyles = {
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",
   primary: `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_ACTIVE} px-4 disabled:opacity-60`,
   secondary: `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} px-4 disabled:opacity-60`,
-  "bulk-import": `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} mr-auto px-3 text-xs disabled:opacity-60`,
+  "bulk-import": `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} me-auto px-3 text-xs disabled:opacity-60`,
   "file-add": `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} h-8 px-3 text-xs disabled:opacity-60`,
   "footer-hint": "order-first basis-full text-xs text-text-secondary",
   "note-editor": "flex flex-col gap-3",
@@ -63,7 +63,7 @@ export const captureStyles = {
   "org-status": "text-sm text-text-secondary",
   "error": "text-sm text-text-danger",
   "field": "flex flex-col gap-2",
-  "org-create": buttonClassName({ size: "none", className: "min-h-9 max-w-full gap-2 self-start px-3 py-1.5 text-left text-xs font-medium justify-start" }),
+  "org-create": buttonClassName({ size: "none", className: "min-h-9 max-w-full gap-2 self-start px-3 py-1.5 text-start text-xs font-medium justify-start" }),
   "discard-draft": buttonClassName({ size: "none", className: "inline-block px-3 py-1 text-xs" }),
   "browse-close": iconButtonClassName({ size: "md" }),
 } as const;

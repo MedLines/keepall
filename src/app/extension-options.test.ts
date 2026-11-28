@@ -80,3 +80,10 @@ test("status text reads from the catalogue", async () => {
   document.querySelector("#settings")!.dispatchEvent(new document.defaultView!.Event("submit", { cancelable: true }));
   await vi.waitFor(() => expect(text("#status")).toBe("Enter https://www.keepall.app or a local development address with a port."));
 });
+
+test("the page mirrors when Chrome's right-to-left language has a catalogue", () => {
+  const arabic = { languageTag: { message: "ar", description: "test" } };
+  expect(optionsPage(chromeI18n({ uiLanguage: "ar", messages: arabic })).document.documentElement.dir).toBe("rtl");
+  // Without an Arabic catalogue Chrome shows English, which stays left to right.
+  expect(optionsPage(chromeI18n({ uiLanguage: "ar" })).document.documentElement.dir).toBe("ltr");
+});

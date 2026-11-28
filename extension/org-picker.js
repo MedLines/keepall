@@ -193,7 +193,7 @@ if (!globalThis.__keepallCreateOrgPicker) {
       ];
       tags.selected.hidden = selected.length === 0;
       tags.selected.replaceChildren(...selected.map((entry) => {
-        const wrapper = element("span", "selected-tag choice choice-selected pr-0.5");
+        const wrapper = element("span", "selected-tag choice choice-selected pe-0.5");
         wrapper.title = entry.name;
         wrapper.append(icon("check"), element("span", "choice-label", entry.name));
         const remove = button("", "remove-tag", (event) => removeTag(entry.name, entry.id, event.detail === 0));
