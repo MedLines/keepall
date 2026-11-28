@@ -96,17 +96,6 @@ export function effectsByItem(groups: readonly ReviewGroup[]): Map<string, StepE
 }
 
 /** A short label for one effect on one item, for chips. */
-export function effectLabel(effect: StepEffect): string {
-  switch (effect.kind) {
-    case "collection": return effect.to ? `→ ${effect.to}` : "→ Unsorted";
-    case "tag": return `${effect.op === "add" ? "+" : "−"} ${effect.tag}`;
-    case "note": return "Note";
-    case "trash": return "Trash";
-    case "rename": return `${effect.from} → ${effect.to}`;
-    case "create": return "Save as a new item";
-  }
-}
-
 export function reviewSummary(groups: readonly ReviewGroup[]) {
   const items = new Set(groups.flatMap((group) => group.itemIds));
   const count = (kind: StepEffect["kind"]) => groups.filter((group) => group.kind === kind).length;
