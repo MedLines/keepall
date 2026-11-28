@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 const port = process.env.KEEPALL_E2E_PORT ?? "3100";
 const origin = `http://localhost:${port}`;
@@ -1436,6 +1437,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
       lastSave: () => lastSave,
     };
   }, origin);
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "page-ui.js"]) {
     await page.addScriptTag({ content: await readFile(path.resolve("extension", file), "utf8") });
   }

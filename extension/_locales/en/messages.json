@@ -817,5 +817,346 @@
   "offscreenFileActionNotConfirmed": {
     "message": "Keepall did not confirm this file action. Check status, then retransmit the same IDs if the session expired.",
     "description": "Error in the capture drawer's file section when the library did not answer a file action in time."
+  },
+
+  "pageUiEditorLabel": {
+    "message": "Keepall capture",
+    "description": "Screen reader name of the capture drawer's layer over a web page."
+  },
+  "pageUiEditorFrameTitle": {
+    "message": "Keepall capture editor",
+    "description": "Screen reader name of the frame that holds the capture drawer on a web page."
+  },
+  "pageUiToastFrameTitle": {
+    "message": "Keepall save notice",
+    "description": "Screen reader name of the frame that holds the save notice in a web page's corner."
+  },
+  "pageUiSettingsGroup": {
+    "message": "Settings",
+    "description": "Screen reader name of the save notice's button row when its only button opens the extension's settings."
+  },
+  "pageUiOpenSettingsTitle": {
+    "message": "Open Keepall settings",
+    "description": "Tooltip on the save notice's Open settings button (pageUiOpenSettings)."
+  },
+  "pageUiOpenSettings": {
+    "message": "Open settings",
+    "description": "Button in the save notice that opens the extension's settings page. Keep it short."
+  },
+  "pageUiOpenSettingsFailed": {
+    "message": "Could not open settings. Try again.",
+    "description": "Save notice text when the extension's settings page could not be opened."
+  },
+  "pageUiSaveActions": {
+    "message": "Save actions",
+    "description": "Screen reader name of the save notice's row of buttons (Open, Organize, Undo, screenshot)."
+  },
+  "pageUiUndoExpired": {
+    "message": "Undo expired. You can remove this item in Keepall.",
+    "description": "Tooltip on the save notice's Undo button once undo is no longer possible."
+  },
+  "pageUiScreenshotLimit": {
+    "message": "This link has the most screenshots it can hold.",
+    "description": "Tooltip on the save notice's screenshot button once the saved link holds as many screenshots as allowed."
+  },
+  "pageUiScreenshotFailed": {
+    "message": "Could not save the screenshot. Try again.",
+    "description": "Save notice text when adding a screenshot of the page failed."
+  },
+  "pageUiScreenshotAdded": {
+    "message": "Screenshot added",
+    "description": "Save notice text after the first screenshot of the page was added to the saved link."
+  },
+  "pageUiScreenshotAddedCount": {
+    "message": "Screenshot added ($COUNT$)",
+    "description": "Save notice text after another screenshot was added; the count is how many screenshots the saved link now holds (2 or more).",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "pageUiOpen": {
+    "message": "Open",
+    "description": "Save notice button that opens the saved item in Keepall. Keep it short: four buttons share one row."
+  },
+  "pageUiOrganize": {
+    "message": "Organize",
+    "description": "Save notice button that opens a panel for choosing the saved item's collection and tags. Keep it short: four buttons share one row. Also its tooltip."
+  },
+  "pageUiUndo": {
+    "message": "Undo",
+    "description": "Save notice button that removes the item just saved. Keep it short: four buttons share one row. Also its tooltip."
+  },
+  "pageUiOpenInKeepall": {
+    "message": "Open in Keepall",
+    "description": "Tooltip and screen reader name of the save notice's Open button, and the button on the capture drawer's Saved screen that opens the item in Keepall."
+  },
+  "pageUiScreenshotDescription": {
+    "message": "Add a screenshot of what's on screen",
+    "description": "Tooltip on the save notice's icon-only screenshot button."
+  },
+  "pageUiAddScreenshot": {
+    "message": "Add screenshot",
+    "description": "Screen reader name of the save notice's icon-only screenshot button."
+  },
+  "pageUiOrganizeFailed": {
+    "message": "Could not organize this item. Try again.",
+    "description": "Shown when moving or tagging the saved item from the save notice failed and no other reason was given."
+  },
+  "pageUiMovedTo": {
+    "message": "Moved to $NAME$",
+    "description": "Save notice text after the saved item was moved to a collection.",
+    "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
+  },
+  "pageUiAlreadyIn": {
+    "message": "Already in $NAME$",
+    "description": "Save notice text when the chosen collection already holds the saved item.",
+    "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
+  },
+  "pageUiUndoing": {
+    "message": "Undoing save…",
+    "description": "Save notice text while the item just saved is being removed."
+  },
+  "pageUiActionFailed": {
+    "message": "Could not complete this action. Try again.",
+    "description": "Save notice text when one of its buttons (Open, Undo) failed and no other reason was given."
+  },
+  "pageUiSaveUndone": {
+    "message": "Save undone",
+    "description": "Save notice text after the item just saved was removed."
+  },
+  "pageUiDismiss": {
+    "message": "Dismiss notification",
+    "description": "Screen reader name of the save notice's × button."
+  },
+  "pageUiShortcutHint": {
+    "message": "Press $SHORTCUT$ to reach these actions.",
+    "description": "Read by screen readers with the save notice's buttons. The shortcut is the one set at chrome://extensions/shortcuts for manifestCommandFocusNotification.",
+    "placeholders": { "shortcut": { "content": "$1", "example": "Alt+Shift+K" } }
+  },
+  "pageUiNotePreview": {
+    "message": "$LABEL$ preview",
+    "description": "Screen reader name of a note's preview area in the capture drawer. The label is the note field's name, such as pageUiNoteLabel.",
+    "placeholders": { "label": { "content": "$1", "example": "Your note (optional)" } }
+  },
+  "pageUiSaveHeading": {
+    "message": "Save to Keepall",
+    "description": "Heading of the capture drawer when saving a new link."
+  },
+  "pageUiSaveFilesHeading": {
+    "message": "Save files to Keepall",
+    "description": "Heading of the capture drawer when it holds files to save."
+  },
+  "pageUiEditHeading": {
+    "message": "Edit saved link",
+    "description": "Heading of the capture drawer when the link is already in Keepall."
+  },
+  "pageUiCloseDrawer": {
+    "message": "Close drawer",
+    "description": "Screen reader name of the capture drawer's × button."
+  },
+  "pageUiTitleLabel": {
+    "message": "Title",
+    "description": "Label of the capture drawer's title field."
+  },
+  "pageUiNoteLabel": {
+    "message": "Your note (optional)",
+    "description": "Label of the capture drawer's note field."
+  },
+  "pageUiNotePlaceholder": {
+    "message": "Why are you saving this link?",
+    "description": "Placeholder in the capture drawer's empty note field."
+  },
+  "pageUiNoteHasImages": {
+    "message": "This note includes local images. Edit its contents in Keepall.",
+    "description": "Help under the capture drawer's note field when the saved note holds images, so it cannot be edited here."
+  },
+  "pageUiConflictLoaded": {
+    "message": "Loaded the latest version from Keepall. Review your changes, then save again.",
+    "description": "Capture drawer message after the link changed in Keepall during the save and its latest version was loaded."
+  },
+  "pageUiConflictRemoved": {
+    "message": "This link is no longer in Keepall. Saving will add it again.",
+    "description": "Capture drawer message when the link being edited was removed from Keepall during the save."
+  },
+  "pageUiConflictLoading": {
+    "message": "This link changed in Keepall. Loading the latest version… Your text is kept.",
+    "description": "Capture drawer message when the save failed because the link changed in Keepall, while its latest version loads."
+  },
+  "pageUiDraftOrganizationFailed": {
+    "message": "Could not restore your collection and tags. Close and reopen the drawer to try again.",
+    "description": "Capture drawer message when a restored draft's collection and tags could not be applied."
+  },
+  "pageUiSave": {
+    "message": "Save",
+    "description": "Capture drawer's main button for a new link."
+  },
+  "pageUiSaveChanges": {
+    "message": "Save changes",
+    "description": "Capture drawer's main button when the link is already in Keepall."
+  },
+  "pageUiSaveFiles": {
+    "message": "Save files",
+    "description": "Capture drawer's main button when it holds files to save."
+  },
+  "pageUiLoading": {
+    "message": "Loading…",
+    "description": "Capture drawer's main button while collections and tags load."
+  },
+  "pageUiSaving": {
+    "message": "Saving…",
+    "description": "Capture drawer's main button while the save runs."
+  },
+  "pageUiDraftRestored": {
+    "message": "Draft restored",
+    "description": "Notice at the top of the capture drawer when it reopens with text typed earlier."
+  },
+  "pageUiDiscardDraft": {
+    "message": "Discard draft",
+    "description": "Button beside pageUiDraftRestored that throws the earlier text away and closes the drawer."
+  },
+  "pageUiClose": {
+    "message": "Close",
+    "description": "Capture drawer button that closes it without saving, also on its Saved screen."
+  },
+  "pageUiDone": {
+    "message": "Done",
+    "description": "Capture drawer button that closes it once some of its files are saved."
+  },
+  "pageUiSaveShortcut": {
+    "message": "$SHORTCUT$ to save",
+    "description": "Hint in the capture drawer's footer naming the keyboard shortcut that saves.",
+    "placeholders": { "shortcut": { "content": "Ctrl/⌘ Enter" } }
+  },
+  "pageUiBulkImport": {
+    "message": "Bulk import",
+    "description": "Capture drawer button that opens Keepall's Bulk import page. Use the web app's name for that page."
+  },
+  "pageUiBulkImportFailed": {
+    "message": "Could not open Bulk import. Try again.",
+    "description": "Capture drawer message when Keepall's Bulk import page could not be opened. Bulk import as in pageUiBulkImport."
+  },
+  "pageUiOpenKeepallFailed": {
+    "message": "Could not open Keepall. Try again.",
+    "description": "Capture drawer's Saved screen message when the saved item could not be opened in Keepall."
+  },
+  "pageUiRestarted": {
+    "message": "Keepall Capture was updated or restarted. Copy your text, reload this page, and try again.",
+    "description": "Capture drawer message when the save could not reach the extension because it was updated or restarted. Keepall Capture is the extension's name (manifestName)."
+  },
+  "pageUiNoAnswer": {
+    "message": "Keepall did not answer. Your text is still here. Try again.",
+    "description": "Capture drawer message when a save got no answer within 40 seconds."
+  },
+
+  "toastOrganizeLabel": {
+    "message": "Organize item",
+    "description": "Screen reader name of the save notice's Organize panel."
+  },
+  "toastOrganizeHeading": {
+    "message": "Organize",
+    "description": "Heading of the save notice's Organize panel, where the saved item's collection and tags are chosen."
+  },
+  "toastCloseOrganizer": {
+    "message": "Close organizer",
+    "description": "Screen reader name of the Organize panel's × button."
+  },
+  "toastOrganizationType": {
+    "message": "Organization type",
+    "description": "Screen reader name of the Organize panel's Collection/Tags switch."
+  },
+  "toastCollectionKind": {
+    "message": "Collection",
+    "description": "Organize panel switch button that shows collections to move the saved item to."
+  },
+  "toastTagKind": {
+    "message": "Tags",
+    "description": "Organize panel switch button that shows tags to add to the saved item."
+  },
+  "toastFindOrCreateCollection": {
+    "message": "Find or create a collection…",
+    "description": "Placeholder in the Organize panel's search field while it shows collections."
+  },
+  "toastFindOrCreateTag": {
+    "message": "Find or create a tag…",
+    "description": "Placeholder in the Organize panel's search field while it shows tags."
+  },
+  "toastFindCollection": {
+    "message": "Find a collection",
+    "description": "Screen reader name of the Organize panel's search field while it shows collections."
+  },
+  "toastFindTag": {
+    "message": "Find a tag",
+    "description": "Screen reader name of the Organize panel's search field while it shows tags."
+  },
+  "toastClearSearch": {
+    "message": "Clear search",
+    "description": "Screen reader name of the × button in the Organize panel's search field."
+  },
+  "toastCollectionsList": {
+    "message": "Collections",
+    "description": "Screen reader name of the Organize panel's list of collections."
+  },
+  "toastTagsList": {
+    "message": "Tags",
+    "description": "Screen reader name of the Organize panel's list of tags."
+  },
+  "toastLoading": {
+    "message": "Loading collections and tags…",
+    "description": "Organize panel status while the library's collections and tags load."
+  },
+  "toastRetry": {
+    "message": "Retry",
+    "description": "Organize panel button that loads collections and tags again after a failure."
+  },
+  "toastUnsorted": {
+    "message": "Unsorted",
+    "description": "Organize panel choice for keeping the item in no collection. Use the web app's name for items without a collection."
+  },
+  "toastRecent": {
+    "message": "Recent",
+    "description": "Organize panel heading over recently used collections or tags."
+  },
+  "toastAllCollections": {
+    "message": "All collections",
+    "description": "Organize panel heading over the other collections, after toastRecent."
+  },
+  "toastAllTags": {
+    "message": "All tags",
+    "description": "Organize panel heading over the other tags, after toastRecent."
+  },
+  "toastCreate": {
+    "message": "Create “$NAME$”",
+    "description": "Organize panel button that creates a collection or tag with the name typed in the search field. Use your language's quotation marks.",
+    "placeholders": { "name": { "content": "$1", "example": "Side projects" } }
+  },
+  "toastFirstTag": {
+    "message": "Type a name to create your first tag.",
+    "description": "Organize panel status when the library has no tags yet."
+  },
+  "toastNoCollections": {
+    "message": "No collections found",
+    "description": "Organize panel status when no collection matches the search."
+  },
+  "toastCreating": {
+    "message": "Creating…",
+    "description": "Organize panel status while a new collection or tag is created."
+  },
+  "toastUpdatingTags": {
+    "message": "Updating tags…",
+    "description": "Organize panel status while a tag is added to or removed from the saved item."
+  },
+  "toastMoving": {
+    "message": "Moving…",
+    "description": "Organize panel status while the saved item moves to another collection."
+  },
+  "toastOrganizeFailed": {
+    "message": "Could not organize this item. Try again.",
+    "description": "Organize panel error when moving or tagging the saved item failed and no other reason was given."
+  },
+  "toastRefreshFailed": {
+    "message": "Saved. Could not refresh choices. Retry to continue organizing.",
+    "description": "Organize panel error when the move worked but the list of collections and tags could not be reloaded afterwards."
+  },
+  "toastLoadFailed": {
+    "message": "Could not load collections and tags. Try again.",
+    "description": "Organize panel error when the library's collections and tags could not be loaded and no other reason was given."
   }
 }
