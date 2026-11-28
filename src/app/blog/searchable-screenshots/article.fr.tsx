@@ -28,7 +28,7 @@ export const article: BlogArticleContent = {
         <h2>Reconnaître le texte de la capture</h2>
         <ol>
           <li>Ouvrez l’image enregistrée et son menu à trois points.</li>
-          <li>Choisissez « Extraire le texte ». Une barre de progression s’affiche pendant la reconnaissance ; « Annuler » l’interrompt.</li>
+          <li>Choisissez « Extraire le texte ». La progression s’affiche pendant la reconnaissance ; « Annuler » l’interrompt.</li>
           <li>Vérifiez le résultat, que vous pouvez sélectionner, dans la carte « Texte de la capture d’écran » sous l’image.</li>
           <li>Utilisez le bouton de copie si vous avez besoin du texte ailleurs.</li>
         </ol>
@@ -42,7 +42,7 @@ export const article: BlogArticleContent = {
         <p>Revenez à la bibliothèque et recherchez un mot visible dans le texte reconnu. L’exemple ci-dessus contient « FIELD NOTES ». La recherche « field notes » trouve cette image ainsi que les fichiers qui contiennent les mêmes mots.</p>
         <figure className="kb-figure"><Image src={searchImage} sizes="(max-width: 580px) calc(100vw - 40px), 760px" alt="Une recherche de field notes dans Keepall affichant un extrait Image text sur la capture correspondante, à côté de résultats Markdown et PDF" /><figcaption>L’extrait Image text montre une correspondance issue de la reconnaissance, même si la capture s’intitule Sunday studio.</figcaption></figure>
         <p>Utilisez le filtre par type pour limiter les résultats aux images, ou ouvrez la collection où vous avez enregistré la capture. La recherche respecte les filtres de collection, d’étiquette et de type actifs. Vérifiez-les s’il manque un résultat attendu.</p>
-        <p>Consultez <Link href={path("/help/search#words")}>rechercher des mots enregistrés</Link> et <Link href={path("/help/search#scope")}>modifier la portée de la recherche</Link>.</p>
+        <p>Découvrez comment <Link href={path("/help/search#words")}>rechercher des mots enregistrés</Link> et <Link href={path("/help/search#scope")}>modifier la portée de la recherche</Link>.</p>
       </section>
       <section id="palette">
         <h2>Extraire une palette et rechercher par couleur</h2>

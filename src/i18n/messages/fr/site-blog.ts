@@ -33,7 +33,7 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
     researchThumbnail: "Lecture et recherche",
     toolsThumbnail: "Texte et couleur",
     helpTitle: "Vous cherchez une étape précise ?",
-    helpBody: "Les <help>guides d’aide</help> expliquent comment enregistrer, importer, utiliser les collections, rechercher et sauvegarder. Commencez par là pour trouver une commande ou vérifier le fonctionnement d’une fonction.",
+    helpBody: "Les <help>guides d’aide</help> expliquent comment enregistrer, importer, utiliser les collections, rechercher et sauvegarder. Commencez par là pour trouver une commande ou vérifier comment quelque chose fonctionne.",
   },
   SiteBlogArticle: {
     navigation: "Navigation de l’article",

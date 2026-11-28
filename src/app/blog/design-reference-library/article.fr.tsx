@@ -48,7 +48,7 @@ export const article: BlogArticleContent = {
           <Image src={saveItemImage} width={960} height={2200} sizes="(max-width: 480px) calc(100vw - 64px), 400px" alt="Panneau Enregistrer dans Keepall avec un lien sur les grilles CSS, une note personnelle, la collection Design Inspiration et l’étiquette favorites" />
           <figcaption>Enregistrez un lien avec une note personnelle, une collection et une étiquette.</figcaption>
         </figure>
-        <p>Ajoutez une note qui décrit ce que vous avez remarqué. Donnez-lui un titre que vous pourriez rechercher. Pour le modifier plus tard, ouvrez le menu de l’élément, choisissez « Modifier », puis enregistrez vos modifications.</p>
+        <p>Ajoutez une note qui décrit ce que vous avez remarqué. Donnez à l’élément un titre que vous pourriez rechercher. Pour le modifier plus tard, ouvrez le menu de l’élément, choisissez « Modifier », puis enregistrez vos modifications.</p>
         <blockquote className="kb-example">
           <p>« La colonne de texte étroite rend la longue étude de cas facile à lire. Essayer cet espacement pour les pages projet du portfolio. »</p>
         </blockquote>
@@ -74,7 +74,7 @@ export const article: BlogArticleContent = {
           <figcaption>La recherche quiet spaces trouve des notes dans différentes collections. Les mots surlignés montrent pourquoi chaque résultat correspond.</figcaption>
         </figure>
         <p>Choisissez un détail à essayer et notez pourquoi il correspond à votre brief. Testez-le dans votre projet avant de collecter d’autres exemples.</p>
-        <p>Utilisez le filtre par type à côté de la recherche pour affiner le résultat, ou choisissez une collection ou une étiquette dans la barre latérale. Pendant une recherche, ouvrez le menu de tri et choisissez « Pertinence » pour afficher d’abord les correspondances dans les titres. Pour en savoir plus, consultez <Link href={path("/help/search#words")}>recherche et filtres</Link>.</p>
+        <p>Utilisez le filtre par type à côté de la recherche pour affiner le résultat, ou choisissez une collection ou une étiquette dans la barre latérale. Pendant une recherche, ouvrez le menu de tri et choisissez « Pertinence » pour afficher d’abord les correspondances dans les titres. Pour en savoir plus, consultez <Link href={path("/help/search#words")}>le guide de la recherche et des filtres</Link>.</p>
       </section>
       <section id="backup">
         <h2>Garder une copie du travail</h2>

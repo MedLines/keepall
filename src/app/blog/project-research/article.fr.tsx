@@ -35,7 +35,7 @@ export const article: BlogArticleContent = {
           <li>Ouvrez le menu du lien enregistré et choisissez « Ouvrir l’élément complet ».</li>
           <li>Choisissez « Enregistrer pour lire hors ligne » et attendez que l’article enregistré apparaisse.</li>
         </ol>
-        <p>La capture d’article nécessite une connexion à Internet. Elle demande la page publique via le serveur de Keepall et conserve une copie lisible dans votre bibliothèque. Certaines pages exigent une connexion à un compte ou bloquent la capture. En cas d’échec, le lien et votre note restent enregistrés.</p>
+        <p>La capture d’article nécessite une connexion à Internet. Elle récupère la page publique via le serveur de Keepall et conserve une copie lisible dans votre bibliothèque. Certaines pages exigent une connexion à un compte ou bloquent la capture. En cas d’échec, le lien et votre note restent enregistrés.</p>
         <figure className="kb-figure kb-figure-reader"><Image src={articleImage} sizes="(max-width: 580px) calc(100vw - 40px), 620px" alt="Le lecteur d’articles enregistrés de Keepall avec la source, l’auteur, le texte de l’article, une photo intégrée et la commande Mettre à jour l’article enregistré" /><figcaption>Un article enregistré dans la mise en page de lecture de Keepall. « Ouvrir l’original » renvoie au site source.</figcaption></figure>
         <p>Consultez <Link href={path("/help/saved-articles#capture")}>le guide des articles enregistrés</Link> pour la capture et ses limites. Un article enregistré conserve le contenu lisible ; il n’archive ni les outils interactifs du site ni sa mise en page d’origine.</p>
       </section>
@@ -52,7 +52,7 @@ export const article: BlogArticleContent = {
         <h2>Garder vos conclusions à part</h2>
         <p>Utilisez l’action « Modifier » d’un élément pour ajouter une note personnelle. Décrivez en quoi la source change votre plan, par exemple « Vérifier si la lampe de bureau éclaire jusqu’au bord arrière de la table ». Cette note reste séparée du contenu de l’article ou du document.</p>
         <p>Gardez les décisions qui concernent tout le projet dans une note indépendante, dans la même collection. Notez la décision, la source qui l’appuie et toute question encore en suspens. Mettez-la à jour après vos lectures plutôt que d’y copier chaque passage.</p>
-        <p>Consultez <Link href={path("/help/notes#personal-notes")}>les notes personnelles sur les éléments enregistrés</Link> et <Link href={path("/help/notes#write")}>rédiger une note indépendante</Link>.</p>
+        <p>Découvrez <Link href={path("/help/notes#personal-notes")}>les notes personnelles sur les éléments enregistrés</Link> et comment <Link href={path("/help/notes#write")}>rédiger une note indépendante</Link>.</p>
       </section>
       <section id="search">
         <h2>Retrouver un passage et comparer les sources</h2>

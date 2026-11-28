@@ -39,7 +39,7 @@ export const article: BlogArticleContent = {
         </ol>
         <p>Le <Link href={path("/help/import#bookmarks")}>guide d’importation des favoris</Link> détaille ces étapes. Un export de favoris du navigateur et une sauvegarde Keepall sont des fichiers différents. Pour l’export HTML, utilisez l’option d’importation des favoris.</p>
         <figure className="kb-figure kb-figure-compact">
-          <Image src={bookmarkImportImage} width={960} height={1116} sizes="(max-width: 580px) calc(100vw - 64px), 480px" alt="Boîte de dialogue Importer les favoris du navigateur proposant les choix Dossier du navigateur → Non classés uniquement, Garder les collections Keepall et Les dossiers du navigateur l’emportent" />
+          <Image src={bookmarkImportImage} width={960} height={1116} sizes="(max-width: 580px) calc(100vw - 64px), 480px" alt="Boîte de dialogue Importer les favoris du navigateur proposant les choix Dossier du navigateur → « Non classés » uniquement, Garder les collections Keepall et Les dossiers du navigateur l’emportent" />
           <figcaption>L’option par défaut déplace les liens de « Non classés » vers la collection de leur dossier du navigateur. Les liens déjà classés gardent leur collection Keepall.</figcaption>
         </figure>
         <p>Les étiquettes du navigateur sont ajoutées quelle que soit l’option. Les nouveaux liens prennent leur dossier du navigateur comme collection. Le choix ci-dessus concerne les liens existants.</p>
@@ -62,9 +62,9 @@ export const article: BlogArticleContent = {
       <section id="organize">
         <h2>Organiser un groupe utile</h2>
         <p>Choisissez une collection dont vous avez besoin maintenant. Renommez les titres vagues, déplacez les éléments mal rangés et ajoutez des notes aux liens utiles.</p>
-        <p>Utilisez une collection pour un groupe que vous voulez ouvrir d’un coup, et une étiquette pour une idée qui traverse ces groupes. Par exemple, une étiquette « soir de semaine » peut relier des recettes de plusieurs collections. Ajoutez-la seulement là où elle vous aide à choisir quoi cuisiner.</p>
+        <p>Utilisez une collection pour un groupe que vous voulez ouvrir ensemble, et une étiquette pour une idée qui traverse ces groupes. Par exemple, une étiquette « soir de semaine » peut relier des recettes de plusieurs collections. Ajoutez-la seulement là où elle vous aide à choisir quoi cuisiner.</p>
         <p>Les éléments sans collection apparaissent dans « Non classés ». Laissez-les-y jusqu’à ce que vous sachiez où les ranger.</p>
-        <p>Pour les commandes, consultez <Link href={path("/help/collections-and-tags#collections")}>déplacer des éléments dans des collections</Link> et <Link href={path("/help/collections-and-tags#tags")}>ajouter des étiquettes</Link>.</p>
+        <p>Pour les commandes, découvrez comment <Link href={path("/help/collections-and-tags#collections")}>déplacer des éléments dans des collections</Link> et <Link href={path("/help/collections-and-tags#tags")}>ajouter des étiquettes</Link>.</p>
       </section>
       <section id="find">
         <h2>Ajouter des notes faciles à retrouver</h2>
