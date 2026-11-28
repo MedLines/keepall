@@ -39,12 +39,14 @@ import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
   | { status: "ready"; link: LinkItem; tags: Tag[]; collections: Collection[] };
 
 export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+  const t = useTranslations("LinkItemPage");
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -121,7 +123,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Link not found");
       applyLinkUpdate(updated, { tag });
     } catch (error) {
-      setTagError(error instanceof TagValidationError ? error.message : "Couldn't add tag.");
+      setTagError(error instanceof TagValidationError ? error.message : t("addTagFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -136,7 +138,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Link not found");
       applyLinkUpdate(updated);
     } catch {
-      setTagError("Couldn't remove tag.");
+      setTagError(t("removeTagFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -151,7 +153,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Item not found");
       applyLinkUpdate(updated);
     } catch {
-      setCollectionError("Couldn't move to Unsorted.");
+      setCollectionError(t("moveToUnsortedFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -167,7 +169,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type !== "link") throw new Error("Link not found");
       applyLinkUpdate(updated, { collection });
     } catch (error) {
-      setCollectionError(error instanceof CollectionValidationError ? error.message : "Couldn't move link.");
+      setCollectionError(error instanceof CollectionValidationError ? error.message : t("moveFailed"));
     } finally {
       setOrganizeMutation(null);
     }
@@ -184,7 +186,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       if (updated.type === "link") applyLinkUpdate(updated);
       else window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (error) {
-      setEditError(error instanceof LinkValidationError ? error.message : "Couldn't save link details.");
+      setEditError(error instanceof LinkValidationError ? error.message : t("saveFailed"));
     } finally {
       setItemMutation(null);
     }
@@ -199,7 +201,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       router.push(returnHref);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch {
-      setDeleteError("Couldn't move link to Trash.");
+      setDeleteError(t("trashFailed"));
     } finally {
       setItemMutation(null);
     }
@@ -229,26 +231,26 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
               className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-[46rem] px-2 sm:px-7" : ""}`} />
 
             <section aria-labelledby="personal-note-heading" className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-[46rem] px-2 sm:px-7" : ""}`}>
-              <h2 id="personal-note-heading" ref={noteHeadingRef} tabIndex={-1} className="text-xl font-semibold outline-none">My note</h2>
+              <h2 id="personal-note-heading" ref={noteHeadingRef} tabIndex={-1} className="text-xl font-semibold outline-none">{t("myNote")}</h2>
               {link.noteContent?.trim() ? (
                 <article className="mt-6"><NoteContent content={link.noteContent} format={link.noteFormat === "markdown" ? "markdown" : "plain"} headingStart={2} /></article>
               ) : (
-                <p className="mt-5 text-sm text-text-secondary">Use Edit details to add your own thoughts to this link.</p>
+                <p className="mt-5 text-sm text-text-secondary">{t("noNote")}</p>
               )}
             </section>
           </div>
           </ItemPreviewContentTransition>
 
           <ItemLibraryDetails
-            label="Link details"
-            summary={{ label: "Notes", value: link.noteContent?.trim() ? "Added" : "None" }}
+            label={t("details")}
+            summary={{ label: t("notes"), value: link.noteContent?.trim() ? t("notesAdded") : t("notesNone") }}
             collections={itemCollections}
             tags={itemTags}
             createdAt={link.createdAt}
             updatedAt={link.updatedAt}
             className={`${ITEM_DETAILS_POSITION} max-lg:row-start-2`}
             disabled={busy}
-            deleteLabel="Move link to Trash"
+            deleteLabel={t("moveToTrash")}
             onEdit={() => {
               setEditError(null);
               setEditing(true);
@@ -268,7 +270,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       </ScrollPanel>
 
       {editing ? <LinkItemEditDialog item={link} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
-      <ConfirmDialog open={deleteOpen} title="Move this link to Trash?" description={`Move “${itemActionLabel(link)}” to Trash? You can restore it later.`} confirmLabel="Move to Trash" pendingLabel="Moving…" busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
+      <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: itemActionLabel(link) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
         setDeleteOpen(open);
         if (!open) setDeleteError(null);
       }} />
@@ -296,12 +298,13 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
 }
 
 function LinkPageUnavailable({ status, returnHref }: { status: "loading" | "missing" | "error"; returnHref: string }) {
+  const t = useTranslations("LinkItemPage");
   if (status === "loading") return <ItemPageLoading returnHref={returnHref} />;
-  const message = status === "missing" ? "Link not found." : "Couldn't load this link.";
+  const message = status === "missing" ? t("notFound") : t("loadFailed");
   return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
     <div className="text-center">
       <p className="text-text-secondary">{message}</p>
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}>Return to library</Link>
+      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}>{t("returnToLibrary")}</Link>
     </div>
   </main>;
 }

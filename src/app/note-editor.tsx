@@ -9,6 +9,7 @@ import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
 import { useAssetObjectUrl } from "./use-asset-object-url";
 import { buttonClassName } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   itemId: string;
@@ -36,6 +37,7 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
   busy: boolean;
   onRemove: () => void;
 }) {
+  const t = useTranslations("NoteEditorForm");
   const pendingUrl = pendingImageUrls?.get(assetId);
   const savedUrl = useAssetObjectUrl(pendingUrl ? null : assetId);
   const url = pendingUrl ?? savedUrl;
@@ -46,17 +48,17 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
         // eslint-disable-next-line @next/next/no-img-element -- local IndexedDB object URL
         <img src={url} alt="" className="media-outline size-12 shrink-0 rounded-control-xs object-cover" />
       ) : (
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-control-xs border border-border-control bg-bg-control text-xs text-text-secondary">Image</span>
+        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-control-xs border border-border-control bg-bg-control text-xs text-text-secondary">{t("imagePlaceholder")}</span>
       )}
-      <span className="min-w-0 flex-1 text-sm">Image {index + 1}</span>
+      <span className="min-w-0 flex-1 text-sm">{t("image", { number: index + 1 })}</span>
       <button
         type="button"
         className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3 text-sm" })}
-        aria-label={`Remove image ${index + 1}`}
+        aria-label={t("removeImage", { number: index + 1 })}
         disabled={busy}
         onClick={onRemove}
       >
-        Remove
+        {t("remove")}
       </button>
     </li>
   );
@@ -80,6 +82,7 @@ export function NoteEditor({
   onRemoveImage,
   pendingImageUrls,
 }: Props) {
+  const t = useTranslations("NoteEditorForm");
   const [preview, setPreview] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -90,12 +93,12 @@ export function NoteEditor({
   return (
     <div className="mt-3 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="text-sm font-medium" htmlFor={`edit-note-${itemId}`}>Note content</label>
+        <label className="text-sm font-medium" htmlFor={`edit-note-${itemId}`}>{t("content")}</label>
         <NoteEditorControls format={format} preview={preview} disabled={busy} onFormatChange={onFormatChange} onPreviewChange={setPreview} />
       </div>
       {onAddImages ? (
         <div>
-          <p className="mb-2 text-sm text-text-secondary">Place the cursor between paragraphs, then add an image.</p>
+          <p className="mb-2 text-sm text-text-secondary">{t("imageHint")}</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -103,7 +106,7 @@ export function NoteEditor({
             multiple
             disabled={busy}
             className="sr-only"
-            aria-label="Choose note images"
+            aria-label={t("chooseImages")}
             onChange={(event) => {
               const files = Array.from(event.target.files ?? []);
               if (files.length) onAddImages(files, selectionRef.current.start, selectionRef.current.end);
@@ -120,14 +123,14 @@ export function NoteEditor({
               fileInputRef.current?.click();
             }}
           >
-            Add image at cursor
+            {t("addImageAtCursor")}
           </button>
         </div>
       ) : null}
       {imageMarkers.length > 0 ? (
-        <section aria-label="Images in this note" className="border-y border-border-control py-3">
+        <section aria-label={t("images")} className="border-y border-border-control py-3">
           <p role="status" className="mb-2 text-sm font-medium">
-            {imageMarkers.length} {imageMarkers.length === 1 ? "image" : "images"} in this note
+            {t("imageCount", { count: imageMarkers.length })}
           </p>
           <ul>
             {imageMarkers.map((marker, index) => (
@@ -146,7 +149,7 @@ export function NoteEditor({
         </section>
       ) : null}
       {showPreview ? (
-        <ScrollArea role="region" aria-label="Note preview" className="h-64 min-h-40 rounded-input border border-border-control bg-bg-control" viewportClassName="scroll-fade">
+        <ScrollArea role="region" aria-label={t("preview")} className="h-64 min-h-40 rounded-input border border-border-control bg-bg-control" viewportClassName="scroll-fade">
         <div className="p-4">
           <NoteContent content={content} format={format} pendingImageUrls={pendingImageUrls} />
         </div></ScrollArea>
@@ -167,8 +170,8 @@ export function NoteEditor({
       )}
       {error ? <p className="text-sm text-text-danger" role="alert">{error}</p> : null}
       {showActions ? <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" className={buttonClassName()} disabled={busy} onClick={onCancel}>Cancel edit</button>
-        <button type="button" className="ui-primary min-h-10 px-4 text-sm font-medium disabled:opacity-60" disabled={busy} onClick={onSave}>{saving ? "Saving…" : "Save note"}</button>
+        <button type="button" className={buttonClassName()} disabled={busy} onClick={onCancel}>{t("cancel")}</button>
+        <button type="button" className="ui-primary min-h-10 px-4 text-sm font-medium disabled:opacity-60" disabled={busy} onClick={onSave}>{saving ? t("saving") : t("save")}</button>
       </div> : null}
     </div>
   );

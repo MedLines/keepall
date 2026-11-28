@@ -1,9 +1,11 @@
+import { notesLinksMessages } from "./en/notes-links";
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
  * write ICU messages (https://formatjs.io/docs/core-concepts/icu-syntax): a whole sentence per key,
  * with {placeholders} and plurals inside it, never sentences glued together from pieces.
  */
 export const en = {
+  ...notesLinksMessages,
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",

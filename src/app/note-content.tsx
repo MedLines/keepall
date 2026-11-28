@@ -7,6 +7,7 @@ import { rehypeTaskList } from "./rehype-task-list";
 import { remarkHighlight } from "./remark-highlight";
 import { parseNoteImageLine, toggleNoteTaskAt } from "@/domain/note";
 import { LocalAssetImage as LocalNoteImage } from "./local-asset-image";
+import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
   content: string;
@@ -23,9 +24,10 @@ const TaskToggleContext = createContext<{ content: string; onTaskToggle: (conten
 
 // Module-level so a re-render after a save keeps the same <input>, and with it keyboard focus.
 function TaskCheckbox({ node, checked }: InputHTMLAttributes<HTMLInputElement> & ExtraProps) {
+  const t = useTranslations("NoteContent");
   const toggle = useContext(TaskToggleContext);
   const offset = node?.properties.dataTaskOffset;
-  const label = String(node?.properties.ariaLabel ?? "Checklist item");
+  const label = String(node?.properties.ariaLabel ?? t("checklistItem"));
   if (!toggle || typeof offset !== "number") return <input type="checkbox" checked={checked} disabled readOnly aria-label={label} />;
   return <input type="checkbox" checked={Boolean(checked)} aria-label={label} onChange={() => {
     const next = toggleNoteTaskAt(toggle.content, offset);
@@ -62,6 +64,7 @@ function PlainNoteContent({ content, className, pendingImageUrls }: {
 }
 
 export function NoteContent({ content, format, className = "", headingStart = 3, pendingImageUrls, allowLocalImages = true, onTaskToggle }: Props) {
+  const t = useTranslations("NoteContent");
   if (format === "plain") {
     if (!allowLocalImages) return <p className={`whitespace-pre-wrap break-words text-base leading-relaxed ${className}`}>{content}</p>;
     return <PlainNoteContent content={content} className={className} pendingImageUrls={pendingImageUrls} />;
@@ -87,7 +90,7 @@ export function NoteContent({ content, format, className = "", headingStart = 3,
                 : undefined;
               return localId && allowLocalImages
                 ? <LocalNoteImage assetId={localId} alt={alt ?? ""} pendingImageUrls={pendingImageUrls} />
-                : <span className="text-text-secondary">Image: {alt || "no description"}</span>;
+                : <span className="text-text-secondary">{alt ? t("image", { alt }) : t("imageUndescribed")}</span>;
             },
             input: TaskCheckbox,
             h1({ children }) { return headingStart === 2 ? <h2>{children}</h2> : <h3>{children}</h3>; },
