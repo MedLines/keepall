@@ -268,14 +268,16 @@ export function ExtensionBridge() {
     window.addEventListener("message", onMessage);
     const stopAgentHost = hostAgents();
     // The toolbar icon shows how many items wait for review, so suggestions are noticed without Keepall open.
+    let active = true;
     const reportReview = () => void readAgentReviewOffer().then((offer) => {
+      if (!active) return;
       for (const origin of EXTENSION_ORIGINS) reply({ type: "agent-review", items: offer?.items ?? 0, agentName: offer?.agentName ?? null }, origin);
     }, () => {});
     const reviewChannel = new BroadcastChannel(AGENT_CHANGES_CHANNEL);
     reviewChannel.onmessage = reportReview;
     reportReview();
     for (const origin of EXTENSION_ORIGINS) reply({ type: "ready", capabilities: ["file-transfer-v1", "link-screenshot-v1", "agent-host-v1"] }, origin);
-    return () => { window.removeEventListener("message", onMessage); fileTransfer.dispose(); stopAgentHost(); reviewChannel.close(); };
+    return () => { active = false; window.removeEventListener("message", onMessage); fileTransfer.dispose(); stopAgentHost(); reviewChannel.close(); };
   }, []);
 
   return <main className="sr-only">{t("title")}</main>;
