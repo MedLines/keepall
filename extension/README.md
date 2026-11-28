@@ -315,7 +315,9 @@ from it as `__MSG_key__`.
 - **Tests**: scripts under test need `i18n: chromeI18n()` from
   `src/app/extension-test-i18n.ts` in their fake `chrome`. It reads the English
   catalogue and substitutes exactly as Chrome does; pass `{ uiLanguage, messages }`
-  to stand in another language. `src/app/extension-i18n.test.ts` checks that every
+  to stand in another language. A Playwright spec that loads content scripts into a
+  page adds `await page.addScriptTag({ content: chromeI18nScript() })` after defining
+  its fake `chrome`. `src/app/extension-i18n.test.ts` checks that every
   key used exists and every key is used, and runs the helpers above.
   `src/app/extension-options.test.ts` checks that the English in `options.html`
   matches the catalogue and that no string on the page skips it.

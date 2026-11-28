@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 const origin = `http://localhost:${process.env.KEEPALL_E2E_PORT ?? "3100"}`;
 
@@ -61,6 +62,7 @@ async function openDrawerOnShortcutPage(page: Page, options: { fakeClock?: boole
       messages: () => [...messages],
     };
   });
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "page-ui.js"]) {
     await page.addScriptTag({ path: path.resolve("extension", file) });
   }

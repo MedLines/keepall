@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 const collections = { success: true, collections: [{ id: "c1", name: "Reading" }], collectionIds: [], tags: [], tagIds: [], captureId: "x", itemId: "i" };
 const withActions = { id: "action", canUndo: false, canScreenshot: false };
@@ -37,6 +38,7 @@ async function openPage(page: Page, markup: string, afterContent?: () => Promise
     return { send: (message: Record<string, unknown>) => listener(message), keys: () => [...keys], sent: () => [...sent] };
   });
   await page.evaluate((value) => { (globalThis as { __collections?: unknown }).__collections = value; }, collections);
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "toast-collections.js", "page-ui.js"]) {
     await page.addScriptTag({ path: path.resolve("extension", file) });
   }

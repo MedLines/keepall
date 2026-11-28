@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
+import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
 test("extension Organize uses the app icon and still opens its collection and tag picker", async ({ page }, testInfo) => {
   await page.goto("/");
@@ -24,6 +25,7 @@ test("extension Organize uses the app icon and still opens its collection and ta
     } } });
     return { send: (message: Record<string, unknown>) => listener(message) };
   });
+  await page.addScriptTag({ content: chromeI18nScript() });
   for (const file of ["toast-collections.js", "page-ui.js"]) await page.addScriptTag({ path: path.resolve("extension", file) });
   await bridge.evaluate(value => value.send({ type: "toast-feedback", message: "Saved to Keepall", success: true, actions: { id: "saved-note", canUndo: true } }));
   const toast = page.locator("iframe[data-keepall-toast-frame]").contentFrame().locator(".toast");
