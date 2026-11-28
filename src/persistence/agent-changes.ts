@@ -1,6 +1,6 @@
 import {
-  createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, stepText, withCreatedItemId, type AgentWriteTool,
-  type ChangeRequest, type LibraryState, type PlannedStep, type RecordChange, type SeenItems, type StepIssue, type StepSummary, type UndoKept,
+  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, stepText, withCreatedItemId, type AgentWriteTool,
+  type ChangeRequest, type FileSaveFailure, type LibraryState, type PlannedStep, type RecordChange, type SeenItems, type StepIssue, type StepSummary, type UndoKept,
 } from "@/domain/agent-changes";
 import type { Item } from "@/domain/item";
 import { decisionRequests, type ItemDecision } from "@/domain/agent-review";
@@ -12,7 +12,7 @@ import { normalizeItem } from "@/domain/item";
 import { pairingAccess, type AgentPairing } from "./agent-pairings";
 import { getBackupFolderSettings, saveFolderBackup, backupFailureMessage } from "./backup-settings";
 import { getDb } from "./db";
-import { deletePendingFiles, parseFileArgs, pendingBytes, requestFileIds, saveFileItems, storePendingFiles, type FileSaveFailure } from "./agent-files";
+import { deletePendingFiles, parseFileArgs, pendingBytes, requestFileIds, saveFileItems, storePendingFiles } from "./agent-files";
 
 /** Same-origin contexts announce agent changes here: settings refreshes, and open libraries reload. */
 export const AGENT_CHANGES_CHANNEL = "keepall-agent-changes";
@@ -39,22 +39,6 @@ export type SkipReason =
 /** A suggestion that didn't apply. `text` and `reason` are US English for agents; `summary` and `why` are data for people, missing on older results. */
 export type SkippedStep = { text: string; reason: string; summary?: StepSummary; why?: SkipReason };
 export type AgentProposalResult = { applied: string[]; skipped: SkippedStep[]; changeId?: string; backup: BackupOutcome; effects?: number };
-
-/** Why a reviewer's action on agent changes failed. Its message is US English, and safe to show agents. */
-export type AgentChangeErrorCode = "already-reviewed" | "item-gone" | "files-not-saved" | "change-not-found";
-
-export class AgentChangeError extends AgentToolError {
-  constructor(
-    readonly code: AgentChangeErrorCode,
-    message: string,
-    /** The change that wasn't found, for "change-not-found". */
-    readonly changeId?: string,
-    /** The files that didn't save, for "files-not-saved". */
-    readonly failures: readonly FileSaveFailure[] = [],
-  ) {
-    super(message);
-  }
-}
 
 /** Why a suggestion didn't apply, in US English for agents. */
 export function skipReasonText(why: SkipReason): string {
@@ -453,8 +437,8 @@ function savingRequest(request: ChangeRequest, decision: ItemDecision): ChangeRe
 }
 
 /** Undoes one item's decision and puts the item back up for review. */
-export async function reopenAgentItem(proposalId: string, itemId: string, changeId?: string): Promise<{ kept: string[] }> {
-  const undo = changeId ? await undoAgentChange(changeId) : { restored: 0, kept: [] };
+export async function reopenAgentItem(proposalId: string, itemId: string, changeId?: string): Promise<{ kept: string[]; keptNotes: KeptNote[] }> {
+  const undo = changeId ? await undoAgentChange(changeId) : { restored: 0, kept: [], keptNotes: [] };
   const db = getDb();
   await db.transaction("rw", db.agentProposals, db.items, async () => {
     const proposal = await db.agentProposals.get(proposalId);
@@ -466,7 +450,7 @@ export async function reopenAgentItem(proposalId: string, itemId: string, change
     await db.agentProposals.put({ ...proposal, requests, status: "open", decidedAt: undefined, decidedItems: (proposal.decidedItems ?? []).filter((id) => id !== itemId), updatedAt: Date.now() });
   });
   announce({ type: "reopened", proposalId });
-  return { kept: undo.kept };
+  return { kept: undo.kept, keptNotes: undo.keptNotes };
 }
 
 export async function rejectAgentProposal(proposalId: string): Promise<void> {

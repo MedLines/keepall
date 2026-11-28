@@ -3,7 +3,7 @@
  * they can't apply, review groups, change summaries, what Undo kept, and the setup steps for each agent. Agents
  * read their own US English from src/domain; these are the same sentences for people.
  */
-export const agentDomainMessages = {
+export const agentMessages = {
   /** A suggested change, as a list of suggestions or a skipped one shows it. Names keep straight quotes. */
   AgentSteps: {
     untitled: "Untitled",
@@ -19,29 +19,27 @@ export const agentDomainMessages = {
     tagsAdd: "Tags on {items}: add {add}",
     tagsRemove: "Tags on {items}: remove {remove}",
     tagsAddRemove: "Tags on {items}: add {add}; remove {remove}",
+    /** Not reached today: tag_items needs tags to add or remove. Kept so every suggestion has a sentence. */
     tagsNone: "Tags on {items}: ",
     noteMissing: "Add a note to {itemId}",
     noteAdd: "Add a note to \"{title}\": \"{text}\"",
     noteReplace: "Replace the note on \"{title}\": \"{text}\"",
     rename: "Rename collection \"{from}\" to \"{to}\"",
-    /** What a save names, inside the save messages below. */
-    targetLink: "link \"{title}\"",
-    targetNote: "note \"{title}\"",
-    targetFile: "\"{name}\"",
-    targetFiles: "{count, plural, one {# file} other {# files}}",
-    save: "Save {target}",
-    saveTo: "Save {target} to \"{collection}\"",
-    saveToNew: "Save {target} to \"{collection}\" (new collection)",
-    saveTagged: "Save {target} tagged {tags}",
-    saveToTagged: "Save {target} to \"{collection}\", tagged {tags}",
-    saveToNewTagged: "Save {target} to \"{collection}\" (new collection), tagged {tags}",
-    alreadySaved: "\"{title}\" is already saved",
-    alreadySavedChanges: "\"{title}\" is already saved: {changes}",
-    /** What saving a link that's already saved does instead, listed after "is already saved:". */
-    changeMoveTo: "move it to \"{collection}\"",
-    changeMoveToNew: "move it to \"{collection}\" (new collection)",
-    changeMoveTagged: "move it tagged {tags}",
-    changeAddNote: "add the note",
+    /**
+     * Saving something new. `kind` is link, note, file (one file, by name) or files (`count` of them); `title` is the
+     * link's, note's or file's name.
+     */
+    save: "{kind, select, link {Save link \"{title}\"} note {Save note \"{title}\"} file {Save \"{title}\"} other {Save {count, plural, one {# file} other {# files}}}}",
+    saveTo: "{kind, select, link {Save link \"{title}\" to \"{collection}\"} note {Save note \"{title}\" to \"{collection}\"} file {Save \"{title}\" to \"{collection}\"} other {Save {count, plural, one {# file} other {# files}} to \"{collection}\"}}",
+    saveToNew: "{kind, select, link {Save link \"{title}\" to \"{collection}\" (new collection)} note {Save note \"{title}\" to \"{collection}\" (new collection)} file {Save \"{title}\" to \"{collection}\" (new collection)} other {Save {count, plural, one {# file} other {# files}} to \"{collection}\" (new collection)}}",
+    saveTagged: "{kind, select, link {Save link \"{title}\" tagged {tags}} note {Save note \"{title}\" tagged {tags}} file {Save \"{title}\" tagged {tags}} other {Save {count, plural, one {# file} other {# files}} tagged {tags}}}",
+    saveToTagged: "{kind, select, link {Save link \"{title}\" to \"{collection}\", tagged {tags}} note {Save note \"{title}\" to \"{collection}\", tagged {tags}} file {Save \"{title}\" to \"{collection}\", tagged {tags}} other {Save {count, plural, one {# file} other {# files}} to \"{collection}\", tagged {tags}}}",
+    saveToNewTagged: "{kind, select, link {Save link \"{title}\" to \"{collection}\" (new collection), tagged {tags}} note {Save note \"{title}\" to \"{collection}\" (new collection), tagged {tags}} file {Save \"{title}\" to \"{collection}\" (new collection), tagged {tags}} other {Save {count, plural, one {# file} other {# files}} to \"{collection}\" (new collection), tagged {tags}}}",
+    /**
+     * Saving a link that's already saved, and what that does instead: `where` is existing, new (a new collection)
+     * or none; `tagged` and `note` are yes or no.
+     */
+    alreadySaved: "{where, select, existing {{tagged, select, yes {{note, select, yes {\"{title}\" is already saved: move it to \"{collection}\", move it tagged {tags}, add the note} other {\"{title}\" is already saved: move it to \"{collection}\", move it tagged {tags}}}} other {{note, select, yes {\"{title}\" is already saved: move it to \"{collection}\", add the note} other {\"{title}\" is already saved: move it to \"{collection}\"}}}}} new {{tagged, select, yes {{note, select, yes {\"{title}\" is already saved: move it to \"{collection}\" (new collection), move it tagged {tags}, add the note} other {\"{title}\" is already saved: move it to \"{collection}\" (new collection), move it tagged {tags}}}} other {{note, select, yes {\"{title}\" is already saved: move it to \"{collection}\" (new collection), add the note} other {\"{title}\" is already saved: move it to \"{collection}\" (new collection)}}}}} other {{tagged, select, yes {{note, select, yes {\"{title}\" is already saved: move it tagged {tags}, add the note} other {\"{title}\" is already saved: move it tagged {tags}}}} other {{note, select, yes {\"{title}\" is already saved: add the note} other {\"{title}\" is already saved}}}}}}",
     trash: "Move {items} to Trash",
     /** Files that didn't save, by file name. */
     saveNamed: "Save {names}",
@@ -86,7 +84,6 @@ export const agentDomainMessages = {
   },
   /** What an applied change did, in Settings, Agents. */
   AgentDigest: {
-    quoted: "“{text}”",
     listSeparator: ", ",
     namesAndMore: "{names} and {more, number} more",
     /** A tag that no longer exists. */
@@ -141,6 +138,7 @@ export const agentDomainMessages = {
     "already-reviewed": "These suggestions were already reviewed.",
     "item-gone": "This item is no longer in your library.",
     "files-not-saved": "Couldn't save {files}",
+    /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "No change has the ID {changeId}. Call check_changes for recent change IDs.",
     fileFailure: "{name}: {reason}",
     failureSeparator: "; ",

@@ -1,7 +1,7 @@
 // Files agents save. In "suggest" the bytes wait in agentFiles until the user decides; applying saves them through
 // the same functions as Add files, so thumbnails, PDF text, and duplicate detection behave the same.
 import { describeAgentFile, fileGroups, MAX_CALL_BYTES, MAX_FILES_PER_CALL, type AgentFile } from "@/domain/agent-files";
-import { looksLikeMarkdown, type ChangeRequest, type PlannedFileItem, type RecordChange } from "@/domain/agent-changes";
+import { looksLikeMarkdown, type ChangeRequest, type FileSaveFailure, type PlannedFileItem, type RecordChange } from "@/domain/agent-changes";
 import { AgentToolError } from "@/domain/agent-tools";
 import { normalizeCollectionName } from "@/domain/collection";
 import { assertPdfBytes, decodeTextDocument } from "@/domain/document";
@@ -118,13 +118,6 @@ export async function deletePendingFiles(fileIds: readonly string[]) {
   if (fileIds.length) await getDb().agentFiles.bulkDelete([...fileIds]);
 }
 
-/**
- * A file that couldn't be saved. `code` says why: "not-waiting" when its bytes are gone from this browser,
- * "failed" when saving threw (`reason` is that error's message), "unknown" otherwise. `reason` is the English
- * that agents read.
- */
-export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string };
-
 class PendingFileGoneError extends Error {
   constructor() {
     super("The file is no longer waiting in this browser. Ask the agent to save it again.");
@@ -133,7 +126,10 @@ class PendingFileGoneError extends Error {
 
 function saveFailure(name: string, error: unknown): FileSaveFailure {
   if (error instanceof PendingFileGoneError) return { name, code: "not-waiting", reason: error.message };
-  if (error instanceof Error) return { name, code: "failed", reason: error.message };
+  if (error instanceof Error) {
+    const cause = (error as { code?: unknown }).code;
+    return { name, code: "failed", reason: error.message, ...(typeof cause === "string" ? { cause } : {}) };
+  }
   return { name, code: "unknown", reason: "Couldn't save this file." };
 }
 

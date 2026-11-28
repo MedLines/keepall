@@ -118,6 +118,29 @@ export type StepIssue =
   | { kind: "notWebAddress" };
 
 /**
+ * A file that couldn't be saved. `code` says why: "not-waiting" when its bytes are gone from this browser,
+ * "failed" when saving threw (`reason` is that error's message, `cause` its code when it has one), "unknown"
+ * otherwise. `reason` is the English that agents read.
+ */
+export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string; cause?: string };
+
+/** Why a reviewer's action on agent changes failed. Its message is US English, and safe to show agents. */
+export type AgentChangeErrorCode = "already-reviewed" | "item-gone" | "files-not-saved" | "change-not-found";
+
+export class AgentChangeError extends AgentToolError {
+  constructor(
+    readonly code: AgentChangeErrorCode,
+    message: string,
+    /** The change that wasn't found, for "change-not-found". */
+    readonly changeId?: string,
+    /** The files that didn't save, for "files-not-saved". */
+    readonly failures: readonly FileSaveFailure[] = [],
+  ) {
+    super(message);
+  }
+}
+
+/**
  * One suggested change as people and agents read it. "excluded" means the reviewer unticked all of it. `text` and
  * `notes` are the US English of `summary` and `issues`, for agents.
  */

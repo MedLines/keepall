@@ -1,14 +1,14 @@
 import { useMemo } from "react";
-import type { ItemList, Organized, QuotedTitle, SaveTarget, StepIssue, StepSummary } from "@/domain/agent-changes";
+import { AgentChangeError, type FileSaveFailure, type ItemList, type Organized, type QuotedTitle, type SaveTarget, type StepIssue, type StepSummary } from "@/domain/agent-changes";
 import type { DigestLine, ItemChange, NameList, ReviewGroupTitle } from "@/domain/agent-review";
 import { SETUP_PATHS, type SetupAgent } from "@/domain/agent-setup";
-import type { FileSaveFailure } from "@/persistence/agent-files";
-import { AgentChangeError, type KeptNote, type SkippedStep } from "@/persistence/agent-changes";
+import type { KeptNote, SkippedStep } from "@/persistence/agent-changes";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 
 type Steps = Translations<"AgentSteps">;
 type Digest = Translations<"AgentDigest">;
 type Errors = Translations<"AgentChangeErrors">;
+type Common = Translations<"Common">;
 
 function title(t: Steps, value: QuotedTitle) {
   return value ?? t("untitled");
@@ -25,30 +25,33 @@ function itemList(t: Steps, { titles, more }: ItemList) {
   return titles.length ? t("itemsOne", { first }) : t("itemsNone");
 }
 
+/** What a save names, as the save messages' `kind`, `title` and `count`. */
 function saveTarget(t: Steps, target: SaveTarget) {
   switch (target.kind) {
-    case "link": return t("targetLink", { title: target.title });
-    case "note": return t("targetNote", { title: title(t, target.title) });
-    case "file": return t("targetFile", { name: target.name });
-    case "files": return t("targetFiles", { count: target.count });
+    case "link": return { kind: "link", title: target.title, count: 0 };
+    case "note": return { kind: "note", title: title(t, target.title), count: 0 };
+    case "file": return { kind: "file", title: target.name, count: 0 };
+    case "files": return { kind: "files", title: "", count: target.count };
   }
 }
 
-function save(t: Steps, target: string, { collection, tags }: Organized) {
-  if (collection && tags.length) return t(collection.isNew ? "saveToNewTagged" : "saveToTagged", { target, collection: collection.name, tags: quotedList(t, tags) });
-  if (collection) return t(collection.isNew ? "saveToNew" : "saveTo", { target, collection: collection.name });
-  if (tags.length) return t("saveTagged", { target, tags: quotedList(t, tags) });
-  return t("save", { target });
+function save(t: Steps, target: SaveTarget, { collection, tags }: Organized) {
+  const values = saveTarget(t, target);
+  if (collection && tags.length) return t(collection.isNew ? "saveToNewTagged" : "saveToTagged", { ...values, collection: collection.name, tags: quotedList(t, tags) });
+  if (collection) return t(collection.isNew ? "saveToNew" : "saveTo", { ...values, collection: collection.name });
+  if (tags.length) return t("saveTagged", { ...values, tags: quotedList(t, tags) });
+  return t("save", values);
 }
 
-function alreadySaved(t: Steps, summary: Extract<StepSummary, { kind: "alreadySaved" }>) {
-  const { collection, tags } = summary.organized;
-  const changes = [
-    ...(collection ? [t(collection.isNew ? "changeMoveToNew" : "changeMoveTo", { collection: collection.name })] : []),
-    ...(tags.length ? [t("changeMoveTagged", { tags: quotedList(t, tags) })] : []),
-    ...(summary.note ? [t("changeAddNote")] : []),
-  ];
-  return changes.length ? t("alreadySavedChanges", { title: summary.title, changes: changes.join(t("listSeparator")) }) : t("alreadySaved", { title: summary.title });
+function alreadySaved(t: Steps, { title: name, organized: { collection, tags }, note }: Extract<StepSummary, { kind: "alreadySaved" }>) {
+  return t("alreadySaved", {
+    title: name,
+    where: collection ? (collection.isNew ? "new" : "existing") : "none",
+    collection: collection?.name ?? "",
+    tagged: tags.length ? "yes" : "no",
+    tags: quotedList(t, tags),
+    note: note ? "yes" : "no",
+  });
 }
 
 function step(t: Steps, summary: StepSummary): string {
@@ -70,15 +73,15 @@ function step(t: Steps, summary: StepSummary): string {
     case "noteMissing": return t("noteMissing", { itemId: summary.itemId });
     case "note": return t(summary.replace ? "noteReplace" : "noteAdd", { title: title(t, summary.title), text: summary.text });
     case "rename": return t("rename", { from: summary.from, to: summary.to });
-    case "save": return save(t, saveTarget(t, summary.target), summary.organized);
+    case "save": return save(t, summary.target, summary.organized);
     case "alreadySaved": return alreadySaved(t, summary);
     case "trash": return t("trash", { items: itemList(t, summary.items) });
     case "saveNamed": return t("saveNamed", { names: summary.names });
   }
 }
 
-function names(t: Digest, { names: values, more }: NameList) {
-  const shown = values.map((name) => t("quoted", { text: name ?? t("unknownTag") })).join(t("listSeparator"));
+function names(t: Digest, common: Common, { names: values, more }: NameList) {
+  const shown = values.map((name) => common("quoted", { text: name ?? t("unknownTag") })).join(t("listSeparator"));
   return more ? t("namesAndMore", { names: shown, more }) : shown;
 }
 
@@ -102,6 +105,7 @@ export function useAgentText() {
   const digest = useTranslations("AgentDigest");
   const setup = useTranslations("AgentSetup");
   const errors = useTranslations("AgentChangeErrors");
+  const common = useTranslations("Common");
 
   return useMemo(() => {
     const issue = (value: StepIssue): string => {
@@ -158,8 +162,8 @@ export function useAgentText() {
         switch (line.kind) {
           case "moved": return line.to === null ? digest("movedUnknown", { count: line.count }) : digest("moved", { count: line.count, collection: line.to });
           case "unsorted": return digest("unsorted", { count: line.count });
-          case "tagged": return digest("tagged", { count: line.count, tags: names(digest, line.tags) });
-          case "untagged": return digest("untagged", { count: line.count, tags: names(digest, line.tags) });
+          case "tagged": return digest("tagged", { count: line.count, tags: names(digest, common, line.tags) });
+          case "untagged": return digest("untagged", { count: line.count, tags: names(digest, common, line.tags) });
           case "notes": return digest("notes", { count: line.count });
           case "saved": return digest("saved", { count: line.count });
           case "trashed": return digest("trashed", { count: line.count });
@@ -197,7 +201,7 @@ export function useAgentText() {
         }
       },
     };
-  }, [steps, issues, skips, undo, groups, digest, setup, errors]);
+  }, [steps, issues, skips, undo, groups, digest, setup, errors, common]);
 }
 
 export type AgentText = ReturnType<typeof useAgentText>;

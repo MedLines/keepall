@@ -1,10 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { issueText, keptText, stepText, type StepIssue, type StepSummary, type UndoKept } from "@/domain/agent-changes";
+import { AgentChangeError, issueText, keptText, stepText, type FileSaveFailure, type StepIssue, type StepSummary, type UndoKept } from "@/domain/agent-changes";
 import type { DigestLine, ItemChange, ReviewGroupTitle } from "@/domain/agent-review";
 import { SETUP_AGENTS } from "@/domain/agent-setup";
-import type { FileSaveFailure } from "@/persistence/agent-files";
-import { AgentChangeError, skipReasonText, type SkipReason } from "@/persistence/agent-changes";
+import { skipReasonText, type SkipReason } from "@/persistence/agent-changes";
 import { useAgentText } from "./agent-text";
 
 function agentText() {
