@@ -16,6 +16,16 @@ export const AVAILABLE_LANGUAGES: readonly Language[] = process.env.NODE_ENV ===
   ? LANGUAGES.filter((language) => !PSEUDO_LANGUAGES.includes(language))
   : LANGUAGES;
 
+/**
+ * Languages whose translation a fluent speaker has not checked yet. People can still choose them in
+ * the picker and open their website pages, but a browser that prefers one starts in English.
+ * Remove a language from this list once its review is done.
+ */
+export const UNREVIEWED_LANGUAGES: readonly Language[] = ["ar"];
+
+/** The languages a browser's preference can pick on its own: the available ones a fluent speaker has checked. */
+export const BROWSER_MATCHED_LANGUAGES: readonly Language[] = AVAILABLE_LANGUAGES.filter((language) => !UNREVIEWED_LANGUAGES.includes(language));
+
 /** Scripts written right to left, by base language. ar-XB, the right-to-left pseudo-locale, counts as Arabic. */
 export const RTL_LANGUAGES: readonly string[] = ["ar", "he", "fa", "ur"];
 
@@ -33,8 +43,8 @@ export function isLanguage(value: string | null | undefined, available: readonly
 }
 
 
-/** The first available language that matches the browser's preferred languages, or English. */
-export function matchBrowserLanguage(browserLanguages: readonly string[], available: readonly Language[] = AVAILABLE_LANGUAGES): Language {
+/** The first checked language that matches the browser's preferred languages, or English. */
+export function matchBrowserLanguage(browserLanguages: readonly string[], available: readonly Language[] = BROWSER_MATCHED_LANGUAGES): Language {
   for (const tag of browserLanguages) {
     const exact = available.find((language) => language.toLowerCase() === tag.toLowerCase());
     if (exact && !PSEUDO_LANGUAGES.includes(exact)) return exact;
