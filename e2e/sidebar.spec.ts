@@ -185,7 +185,7 @@ test("a long pinned list scrolls inside the sidebar and the palette lists every 
   const palette = page.getByRole("dialog", { name: "Jump to a collection or tag" });
   const paletteSearch = palette.getByRole("combobox", { name: "Search collections and tags" });
   // The pinned list is a ScrollPanel (8152650): its viewport child is the element that scrolls.
-  const sectionRoots = sidebar.locator(".library-sidebar-section-scroll");
+  const sectionRoots = sidebar.locator("[data-sidebar-section-scroll]");
   const sectionScrolls = sectionRoots.locator(':scope > [data-slot="scroll-area-viewport"]');
   const markers = sidebar.locator(".text-collection-marker");
   const markerColors = () => markers.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
@@ -281,7 +281,7 @@ test("a long pinned list scrolls inside the sidebar and the palette lists every 
   for (const edge of ["bottom", "top"] as const) {
     await sidebar.getByRole("button", { name: "All items", exact: true }).click();
     await row.evaluate((element, edge) => {
-      const container = element.closest('.library-sidebar-section-scroll > [data-slot="scroll-area-viewport"]')!;
+      const container = element.closest('[data-sidebar-section-scroll] > [data-slot="scroll-area-viewport"]')!;
       const rect = element.getBoundingClientRect();
       const bounds = container.getBoundingClientRect();
       container.scrollTop += edge === "bottom" ? rect.bottom - bounds.bottom : rect.top - bounds.top;
@@ -289,7 +289,7 @@ test("a long pinned list scrolls inside the sidebar and the palette lists every 
     await row.click();
     await expect(row).toHaveAttribute("aria-current", "page");
     await expect.poll(() => row.evaluate(element => {
-      const container = element.closest('.library-sidebar-section-scroll > [data-slot="scroll-area-viewport"]')!;
+      const container = element.closest('[data-sidebar-section-scroll] > [data-slot="scroll-area-viewport"]')!;
       const rect = element.getBoundingClientRect();
       const bounds = container.getBoundingClientRect();
       const margin = Math.min(container.clientHeight * 0.12, 40);
@@ -301,7 +301,7 @@ test("a long pinned list scrolls inside the sidebar and the palette lists every 
 
   const topActions = sidebar.getByRole("button", { name: "Collection 20 actions" });
   await topActions.evaluate(element => {
-    const container = element.closest('.library-sidebar-section-scroll > [data-slot="scroll-area-viewport"]')!;
+    const container = element.closest('[data-sidebar-section-scroll] > [data-slot="scroll-area-viewport"]')!;
     container.scrollTop += element.getBoundingClientRect().top - container.getBoundingClientRect().top;
   });
   await topActions.click();
@@ -356,7 +356,7 @@ test("pinned collections persist, reorder, and lead compact capture", async ({ p
   const sidebar = page.getByRole("complementary", { name: "Sidebar" });
   const collectionNames = () =>
     sidebar
-      .locator(".library-sidebar-section-scroll")
+      .locator("[data-sidebar-section-scroll]")
       .first()
       .locator('button[aria-label]:not([aria-label$=" actions"])')
       .evaluateAll((buttons) =>
