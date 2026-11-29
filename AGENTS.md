@@ -56,4 +56,4 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
 - **Retired patterns**: a native `title` (use `Tooltip`), a hand-built `<button>` (use `Button` or `IconButton`), `ScrollArea` inside `role="menu"` (use a native `ui-scrollbar` scroller), Tailwind palette colours such as `bg-sky-50` (the palette is closed; use a role).
 - **New UI ships with a story** beside it (`*.stories.tsx`, invented fixtures on `.example` domains).
 - **Judgment calls** (spacing defaults, which of two similar components wins) follow `docs/interface-conventions.md`. When you settle a new one, add it there.
-- **The gate**: a hook lints every file you edit, and `pnpm lint` must pass.
+- **The gate**: a hook lints every file you edit, and `pnpm lint` must pass. Button changes also pass `pnpm test:buttons` (rendered sizes and ink; see "Design tokens and controls" in `docs/interface-conventions.md`).
