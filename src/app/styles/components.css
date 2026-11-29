@@ -23,6 +23,11 @@
   }
   /* Controls take the pill shape below; fields keep a rounded rectangle unless they sit in the top bar. */
   .ui-field { border-radius: var(--radius-control-md); }
+  /* Field heights (fieldClassName sm, md, lg) are the text button heights, so a field lines up with
+     the buttons in its row. */
+  .ui-field-sm { min-height: calc(var(--spacing) * 8); }
+  .ui-field-md { min-height: calc(var(--spacing) * 9); }
+  .ui-field-lg { min-height: calc(var(--spacing) * 11); }
   .ui-control {
     color: var(--color-text-secondary);
     transition: transform var(--motion-quick) ease-out, opacity var(--motion-moderate-enter) ease-out;

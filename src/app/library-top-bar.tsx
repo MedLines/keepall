@@ -136,7 +136,7 @@ export function LibraryTopBar({
               <span className="sr-only">{searchPending ? t("searching") : ""}</span>
             </span>
             <input
-              className="ui-field h-11 w-full ps-10 pe-11 text-sm"
+              className="ui-field ui-field-lg w-full ps-10 pe-11 text-sm"
               aria-keyshortcuts={shortcuts.search.replace(/Key|Digit/g, "").replace("Slash", "/")}
               id="library-search"
               type="search"
