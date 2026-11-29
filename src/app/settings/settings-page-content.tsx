@@ -2,7 +2,7 @@
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import Link from "next/link";
-import { ArrowLeftIcon, LogoIcon } from "../shell-icons";
+import { BackArrowIcon, LogoIcon } from "../shell-icons";
 import { LogoContextMenu } from "../logo-context-menu";
 import { GeneralSettings, InstallationSettings, StorageSettings } from "./settings-sections";
 import { SettingsTabs } from "./settings-tabs";
@@ -32,7 +32,7 @@ export function SettingsPageContent() {
           </LogoContextMenu>
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/" aria-label={t("backToLibrary")} className={buttonClassName({ size: "lg" })}>
-              <ArrowLeftIcon />
+              <BackArrowIcon />
               <span className="max-sm:sr-only">{t("backToLibrary")}</span>
             </Link>
             <SettingsLink href="/about">{t("about")}</SettingsLink>
