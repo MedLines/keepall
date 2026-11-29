@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ForwardArrowIcon } from "../shell-icons";
+import { ArrowRightIcon } from "../shell-icons";
 import { buttonClassName } from "@/components/ui/button";
 import { useSitePath } from "../use-site-path";
 
@@ -19,7 +19,7 @@ export function SettingsLink({ href, children, primary = false }: {
 }) {
   const sitePath = useSitePath();
   const className = buttonClassName({ variant: primary ? "primary" : "secondary", size: "lg", className: `justify-between ${primary ? "" : "text-text-primary"}` });
-  const content = <><span>{children}</span><ForwardArrowIcon /></>;
+  const content = <><span>{children}</span><ArrowRightIcon /></>;
   return href.startsWith("#")
     ? <a href={href} className={className}>{content}</a>
     : <Link href={sitePath(href)} className={className}>{content}</Link>;

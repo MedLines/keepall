@@ -12,7 +12,6 @@ import {
   Moon02Icon as Moon02, Sun03Icon as Sun03, Tag01Icon as Tag01,
   Edit02Icon as Edit02, Delete02Icon as Delete02, PinIcon as Pin,
   ArrowLeft01Icon as ArrowLeft01, ArrowRight01Icon as ArrowRight01,
-  ArrowLeft02Icon as ArrowLeft02, ArrowRight02Icon as ArrowRight02,
   FullScreenIcon as FullScreen, Video01Icon as Video01, PlayIcon as Play, PauseIcon as Pause, EyeIcon as Eye,
   CheckmarkCircle02Icon as CheckmarkCircle02, CircleIcon as Circle, Tick02Icon as Tick02,
   Settings02Icon as Settings02, HelpCircleIcon as HelpCircle,
@@ -40,7 +39,7 @@ type IconProps = {
   strokeWidth?: number;
   /**
    * The glyph points along the reading direction (back, forward, previous, next), so it mirrors in a
-   * right-to-left layout. ArrowLeftIcon, ArrowRightIcon, BackArrowIcon, ForwardArrowIcon, PanelIcon and UndoIcon mirror by default; pass
+   * right-to-left layout. ArrowLeftIcon, ArrowRightIcon, PanelIcon and UndoIcon mirror by default; pass
    * false where a glyph must keep pointing the same physical way.
    */
   directional?: boolean;
@@ -196,19 +195,6 @@ export function UndoIcon(props: IconProps) { return <ShellIcon icon={Undo02} dir
 export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} directional ink="7.5" {...props} />; }
 /** @import import { ArrowRightIcon } from "@/app/shell-icons"; */
 export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} directional ink="7.5" {...props} />; }
-/**
- * Back arrow with a stem, for text buttons and links that go back ("Back to library"). Chevrons stay for
- * icon-only previous/next controls and menu rows; next to a label they read as cramped.
- *
- * @import import { BackArrowIcon } from "@/app/shell-icons";
- */
-export function BackArrowIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft02} directional ink="15.5" {...props} />; }
-/**
- * Forward arrow with a stem, for text buttons and links that lead somewhere ("About", settings rows).
- *
- * @import import { ForwardArrowIcon } from "@/app/shell-icons";
- */
-export function ForwardArrowIcon(props: IconProps) { return <ShellIcon icon={ArrowRight02} directional ink="15.5" {...props} />; }
 /** @import import { FullScreenIcon } from "@/app/shell-icons"; */
 export function FullScreenIcon(props: IconProps) { return <ShellIcon icon={FullScreen} {...props} />; }
 /** @import import { SelectionEmptyIcon } from "@/app/shell-icons"; */
