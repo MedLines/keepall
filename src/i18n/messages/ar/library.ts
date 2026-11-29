@@ -1,7 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { libraryMessages as english } from "../en/library";
 
-/** Arabic text for ../en/library.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/library.ts, key for key. */
 export const libraryMessages: CatalogueOf<typeof english> = {
   LibraryView: {
     loadError: "تعذّر تحميل العناصر. أعد محاولة التحميل.",

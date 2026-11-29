@@ -1,7 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { notesLinksMessages as english } from "../en/notes-links";
 
-/** Arabic text for ../en/notes-links.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/notes-links.ts, key for key. */
 export const notesLinksMessages: CatalogueOf<typeof english> = {
   NoteItemPage: {
     notFound: "لم يُعثر على الملاحظة.",

@@ -261,8 +261,7 @@ Old tab URLs still open the corresponding group.
 
 The extension follows Chrome's interface language through `chrome.i18n`, not the
 web app's Language setting. Its text lives in `_locales/en/messages.json`, with
-French in `_locales/fr/` and Arabic in `_locales/ar/` (an English copy until it is
-translated); `manifest.json` reads its name, description, toolbar title and
+French in `_locales/fr/` and Arabic in `_locales/ar/`; `manifest.json` reads its name, description, toolbar title and
 shortcut names from it as `__MSG_key__`.
 
 - **Keys** are camelCase with the file's prefix: `manifestName`, `optionsHeading`,
@@ -365,8 +364,7 @@ document, `world: "MAIN"` functions) draw no interface.
 - **Testing**: `chromeI18n({ uiLanguage: "ar", messages: { languageTag: { message: "ar", description: "" } } })`
   stands in an Arabic catalogue, and `@@bidi_dir` follows `uiLanguage`. To see it in
   Chrome, load the extension and start Chrome in Arabic (`--lang=ar`; Playwright's
-  `locale: "ar"`): `_locales/ar/messages.json` mirrors the layout, with English text
-  until it is translated.
+  `locale: "ar"`).
 
 ## Browser tests
 

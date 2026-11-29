@@ -16,8 +16,8 @@ import { siteChangelogMessages } from "./ar/site-changelog";
 import { sitePrivacyMessages } from "./ar/site-privacy";
 
 /**
- * Arabic interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. Starts as an
- * English copy for translators to replace. Arabic plurals may add zero, two, few and many cases; keep "other".
+ * Arabic interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions.
+ * Arabic plurals may add zero, two, few and many cases; keep "other".
  */
 
 export const ar: Messages = {

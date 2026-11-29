@@ -1,7 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { imageMessages as english } from "../en/images";
 
-/** Arabic text for ../en/images.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/images.ts, key for key. */
 export const imageMessages: CatalogueOf<typeof english> = {
   ImageItemPage: {
     addImagesInvalid: "{message} لم تُضف أي صور.",

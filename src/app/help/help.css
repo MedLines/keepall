@@ -19,8 +19,8 @@
 .kh-start p { color: var(--kh-muted); line-height: 1.6; font-size: 14px; }
 .kh-card-action { display: flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 13px; }
 .kh-card-action svg, .kh-guide-row > svg, .kh-next-guide > svg { transition: transform 180ms var(--ka-ease); }
+/* The arrows mirror in RTL (rtl:-scale-x-100), and transform applies after scale, so this nudge points forward in both directions. */
 .kh-start-card:hover .kh-card-action svg, .kh-guide-row:hover > svg, .kh-next-guide:hover > svg { transform: translateX(4px); }
-:is(.kh-start-card:hover .kh-card-action, .kh-guide-row:hover, .kh-next-guide:hover):dir(rtl) > svg { transform: translateX(-4px); }
 .kh-extension-preview { height: 240px; overflow: hidden; padding: 28px 36px 0; background: oklch(0.204626531 0 0); }
 .kh-extension-preview img { width: 100%; height: auto; border-radius: 12px 12px 0 0; }
 .kh-list-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 28px; }

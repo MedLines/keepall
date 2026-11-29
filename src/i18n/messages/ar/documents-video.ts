@@ -1,7 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { documentsVideoMessages as english } from "../en/documents-video";
 
-/** Arabic text for ../en/documents-video.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/documents-video.ts, key for key. */
 export const documentsVideoMessages: CatalogueOf<typeof english> = {
   DocumentItemPage: {
     downloadFailed: "تعذّر تنزيل الملف. أعد المحاولة أو استعِد نسخة احتياطية.",
