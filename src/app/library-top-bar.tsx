@@ -201,14 +201,14 @@ export function LibraryTopBar({
               <button type="button" aria-keyshortcuts={shortcuts.preview.replace(/Key|Digit/g, "").replace("Slash", "/")} aria-label={t("preview")} aria-haspopup="dialog"
                 className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
                 disabled={previewDisabled} onClick={onPreview}>
-                <EyeIcon className="size-4" /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
+                <EyeIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
               </button>
             </Tooltip> : null}
             {!trash && !collectionsView && !tagsView && onExport ? <Tooltip content={t("exportTooltip")}>
               <button type="button" aria-label={t("export")} aria-haspopup="dialog"
                 className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
                 disabled={previewDisabled} onClick={onExport}>
-                <DownloadIcon className="size-4" /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
+                <DownloadIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
               </button>
             </Tooltip> : null}
           </div>

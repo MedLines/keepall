@@ -11,14 +11,13 @@ import { cn } from "@/lib/utils";
 export type ButtonVariant = "secondary" | "primary" | "danger" | "danger-ghost";
 
 /**
- * Text button sizes. The size sets everything: height, side padding, the gap and padding beside an
- * icon, type and the 16px icon (components.css .ui-button). Callers only place the button.
- * - sm: 32px, 12px sides, 12px text. Compact rows and inline actions.
- * - md: 40px, 16px sides, 14px text. Dialogs and panels.
- * - lg: 44px, 16px sides, 14px text. Page-level actions and settings rows.
+ * Text button sizes. The size sets everything: height, text-side padding, icon-side padding, the gap
+ * between icon and text, type and icon (components.css .ui-button). Callers only place the button.
+ * - sm: 32px; 12px text side, 10px icon side, 6px gap; 14px text, 16px icon. Compact rows and inline actions.
+ * - md: 36px; 12px text side, 10px icon side, 6px gap; 14px text, 16px icon. Dialogs and panels.
+ * - lg: 44px; 16px text side, 12px icon side, 6px gap; 16px text, 18px icon. Page-level actions and settings rows.
  *
- * The side with an icon, and the gap between icon and text, are 4px less than the text side.
- * All sizes are medium weight.
+ * The gap is a fixed value per size, not derived from the padding. All sizes are medium weight.
  *
  * Deprecated, removed in pass 2 once their call sites move:
  * - toolbar: renders as lg. Use lg.
@@ -27,7 +26,7 @@ export type ButtonVariant = "secondary" | "primary" | "danger" | "danger-ghost";
  */
 export type ButtonSize = "sm" | "md" | "lg" | "toolbar" | "none";
 
-/** Icon button squares: sm 32px with a 16px glyph, md 40px (dialog close) and lg 44px (top bar) with an 18px glyph. */
+/** Icon button squares, the text button heights, all with an 18px glyph: sm 32px, md 36px (dialog close), lg 44px (top bar). */
 export type IconButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -47,8 +46,8 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const ICON_SIZE_CLASSES: Record<IconButtonSize, string> = {
-  sm: "ui-icon-button ui-icon-button-sm size-8",
-  md: "ui-icon-button size-10",
+  sm: "ui-icon-button size-8",
+  md: "ui-icon-button size-9",
   lg: "ui-icon-button size-11",
 };
 

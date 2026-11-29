@@ -21,17 +21,17 @@ export const Primary: Story = { args: { variant: "primary" } };
 export const Danger: Story = { args: { variant: "danger", children: "Delete forever" } };
 export const DangerGhost: Story = { args: { variant: "danger-ghost", children: "Empty Trash" } };
 
-/** 32px, 12px sides, 12px text. */
+/** 32px; 12px text side, 10px icon side, 6px gap; 14px text. */
 export const SizeSmall: Story = { args: { size: "sm" } };
-/** 40px, 16px sides, 14px text. The default. */
+/** 36px; 12px text side, 10px icon side, 6px gap; 14px text. The default. */
 export const SizeMedium: Story = { args: { size: "md" } };
-/** 44px, 16px sides, 14px text. */
+/** 44px; 16px text side, 12px icon side, 6px gap; 16px text. */
 export const SizeLarge: Story = { args: { size: "lg" } };
 
 /**
- * Every size, text only, with a leading icon and with a trailing icon. The side with the icon and
- * the gap beside it are 4px less than the text side; the icon is 16px. The last column is the
- * icon-only square of the same size.
+ * Every size, text only, with a leading icon and with a trailing icon. The side with the icon is
+ * 2px (sm, md) or 4px (lg) less than the text side, and the gap is a fixed 6px; the icon is 16px
+ * (sm, md) or 18px (lg). The last column is the icon-only square of the same size.
  */
 export const Sizes: Story = {
   render: (args) => (
