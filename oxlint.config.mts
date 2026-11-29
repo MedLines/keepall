@@ -66,7 +66,7 @@ const TRANSLATED_FILES = [
   "src/app/extension-privacy/page.tsx",
   "src/app/focused-image-viewer.tsx",
   "src/app/fr/**",
-  "src/app/help/[slug]/page.tsx",
+  "src/app/help/\\[slug\\]/page.tsx",
   "src/app/help/guide-page.tsx",
   "src/app/help/guide-visual.tsx",
   "src/app/help/help-index-page.tsx",

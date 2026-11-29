@@ -17,7 +17,7 @@ const relative = path.relative(root, path.resolve(root, file));
 if (relative.startsWith("..") || relative.includes("node_modules") || !existsSync(path.join(root, relative))) process.exit(0);
 
 let tool;
-if (/\.(ts|tsx)$/.test(relative)) tool = ["oxlint", relative];
+if (/\.(ts|tsx)$/.test(relative)) tool = ["oxlint", "--no-error-on-unmatched-pattern", relative];
 else if (/^src\/app\/styles\/[^/]+\.css$/.test(relative)) tool = ["stylelint", relative];
 else process.exit(0);
 
