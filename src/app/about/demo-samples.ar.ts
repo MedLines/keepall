@@ -1,33 +1,31 @@
 import type { AboutDemoSamples } from "./demo-samples";
 
-/**
- * Arabic samples for ./demo-samples.ts, key for key. Starts as an English copy for translators to replace.
- */
+/** Arabic samples for ./demo-samples.ts, key for key. */
 export const demoSamples: AboutDemoSamples = {
   agentSuggestions: {
-    article: { title: "A little room to think", kind: "Saved article", alt: "Sunlight falling across a chair and books by the window" },
-    notes: { title: "Reading notes", kind: "Image", alt: "Handwritten reading notes" },
-    pdf: { title: "field-notes.pdf", kind: "PDF", alt: "First page of a field notes PDF" },
+    article: { title: "مساحة صغيرة للتفكير", kind: "مقالة محفوظة", alt: "ضوء الشمس يسقط على كرسي وكتب بجانب النافذة" },
+    notes: { title: "ملاحظات قراءة", kind: "صورة", alt: "ملاحظات قراءة مكتوبة بخط اليد" },
+    pdf: { title: "ملاحظات-ميدانية.pdf", kind: "PDF", alt: "الصفحة الأولى من ملف PDF لملاحظات ميدانية" },
   },
   article: {
-    title: "A little room to think",
-    summary: "A book by the window. Time to think.",
-    paragraph: "A book by the window. A quiet afternoon. Sometimes, a little space is all you need.",
+    title: "مساحة صغيرة للتفكير",
+    summary: "كتاب بجانب النافذة. ووقت للتفكير.",
+    paragraph: "كتاب بجانب النافذة. وعصر هادئ. أحيانًا، كل ما تحتاج إليه مساحة صغيرة.",
   },
-  note: "# A slower Sunday\n\nBring a **favorite book**.\n\nLeave the afternoon open.",
-  importFiles: { PDF: "Field notes", MD: "Reading list", JPG: "Coast" },
+  note: "# أحد على مهل\n\nأحضر **كتابك المفضل**.\n\nواترك فترة العصر خالية.",
+  importFiles: { PDF: "ملاحظات ميدانية", MD: "قائمة قراءة", JPG: "الساحل" },
   preview: {
-    image: { title: "Coastal evening", alt: "A quiet coastline at dusk" },
-    note: { title: "a-little-pause.md", content: "# A little pause\n\nA book by the window.\n\nLeave the afternoon open." },
-    books: { description: "A shelf of free ebooks for your next quiet afternoon.", alt: "Books and a chair beside a sunlit window" },
-    architecture: { title: "Lines & light", alt: "An architectural study in light and shadow" },
-    ideas: { description: "Collect references and follow a thread of ideas.", alt: "A canvas of connected ideas" },
+    image: { title: "مساء على الساحل", alt: "ساحل هادئ عند الغسق" },
+    note: { title: "استراحة-قصيرة.md", content: "# استراحة قصيرة\n\nكتاب بجانب النافذة.\n\nواترك فترة العصر خالية." },
+    books: { description: "رف من الكتب الإلكترونية المجانية لعصرك الهادئ القادم.", alt: "كتب وكرسي بجانب نافذة مشمسة" },
+    architecture: { title: "خطوط وضوء", alt: "دراسة معمارية في الضوء والظل" },
+    ideas: { description: "اجمع المراجع وتتبّع خيطًا من الأفكار.", alt: "لوحة من الأفكار المترابطة" },
   },
   search: {
-    query: "project",
-    suggestions: ["layout", "colors", "notes"],
-    project: { title: "Website project", content: "Collect layout references. Compare colors and type. Keep notes beside each reference." },
-    layout: { title: "Layout reference", sourceFileName: "layout-reference.pdf", noteContent: "A reference for the website project.", text: "Use a clear reading order. Give images space, and keep text inside the layout margins." },
-    colors: { title: "Colors to try", sourceFileName: "project-colors.txt", noteContent: "Colors for the website project.", text: "Warm paper, charcoal, and a quiet rose accent. Check text colors on the background where they appear." },
+    query: "مشروع",
+    suggestions: ["تخطيط", "ألوان", "ملاحظات"],
+    project: { title: "مشروع الموقع", content: "اجمع مراجع للتخطيط. قارن الألوان والخطوط. ودوّن ملاحظات بجانب كل مرجع." },
+    layout: { title: "مرجع التخطيط", sourceFileName: "مرجع-التخطيط.pdf", noteContent: "مرجع لمشروع الموقع.", text: "اتبع ترتيب قراءة واضحًا. وامنح الصور مساحة، وأبقِ النص داخل هوامش التخطيط." },
+    colors: { title: "ألوان للتجربة", sourceFileName: "ألوان-المشروع.txt", noteContent: "ألوان لمشروع الموقع.", text: "ورق دافئ، ورمادي فحمي، ولمسة وردية هادئة. وتحقّق من ألوان النص على كل خلفية تظهر عليها." },
   },
 };

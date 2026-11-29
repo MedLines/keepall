@@ -1,23 +1,23 @@
 import type { CatalogueOf } from "../en";
 import type { sitePrivacyMessages as english } from "../en/site-privacy";
 
-/** Arabic text for ../en/site-privacy.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/site-privacy.ts, key for key. */
 export const sitePrivacyMessages: CatalogueOf<typeof english> = {
   SitePrivacy: {
-    metaTitle: "Privacy · Keepall",
-    metaDescription: "How Keepall stores your local library, uses network services, and handles backups and browser storage.",
-    title: "Privacy",
-    eyebrow: "Your data",
-    description: "Your library lives in your browser. Here is what stays on this device, what uses the internet, and how to keep a recovery copy.",
+    metaTitle: "الخصوصية · Keepall",
+    metaDescription: "كيف يخزّن Keepall مكتبتك المحلية، ويستخدم خدمات الشبكة، ويتعامل مع النسخ الاحتياطية وتخزين المتصفح.",
+    title: "الخصوصية",
+    eyebrow: "بياناتك",
+    description: "مكتبتك موجودة في متصفحك. إليك ما يبقى على هذا الجهاز، وما يستخدم الإنترنت، وكيف تحتفظ بنسخة للاسترداد.",
   },
   SiteExtensionPrivacy: {
-    metaTitle: "Keepall Capture privacy · Keepall",
-    metaDescription: "How the Keepall Capture Chrome extension handles saved links, notes, images, and local files.",
-    homeLabel: "Keepall home",
-    backToLibrary: "Back to library",
+    metaTitle: "خصوصية Keepall Capture · Keepall",
+    metaDescription: "كيف تتعامل إضافة Keepall Capture لمتصفح Chrome مع الروابط والملاحظات والصور والملفات المحلية المحفوظة.",
+    homeLabel: "صفحة Keepall الرئيسية",
+    backToLibrary: "العودة إلى المكتبة",
     eyebrow: "Keepall Capture",
-    title: "Privacy",
-    lastUpdated: "Last updated November 21, 2026",
-    intro: "This page covers the Chrome extension. Read <privacy>Keepall's app-wide privacy page</privacy> for browser storage, network requests, and backups.",
+    title: "الخصوصية",
+    lastUpdated: "آخر تحديث: 21 نوفمبر 2026",
+    intro: "تتناول هذه الصفحة إضافة Chrome. اقرأ <privacy>صفحة الخصوصية العامة لتطبيق Keepall</privacy> لمعرفة المزيد عن تخزين المتصفح وطلبات الشبكة والنسخ الاحتياطية.",
   },
 };

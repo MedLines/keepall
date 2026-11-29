@@ -2,74 +2,73 @@ import Link from "next/link";
 import type { SitePath } from "../website-routes";
 
 /**
- * The privacy policy's Arabic text, section for section with ./policy.tsx. Starts as an English copy for
- * translators to replace.
+ * The privacy policy's Arabic text, section for section with ./policy.tsx.
  */
 export function PrivacyPolicyAr({ path }: { path: SitePath }) {
   return (
     <>
-      <time className="kw-date" dateTime="2026-11-21">Last updated November 21, 2026</time>
+      <time className="kw-date" dateTime="2026-11-21">آخر تحديث: 21 نوفمبر 2026</time>
 
       <section id="local-library" aria-labelledby="local-library-title">
-        <h2 id="local-library-title">Where your library lives</h2>
-        <p>Keepall stores your links, notes, saved articles, images, videos, documents, collections, and tags in IndexedDB, your browser&apos;s local database. Search, file imports, and edits run on this device. Some appearance and interface preferences also use local browser storage.</p>
-        <p>You do not need a Keepall account. Keepall does not upload your library to a cloud account or automatically sync it between devices.</p>
-        <p>Each browser profile and device has its own library. Browser storage also belongs to a specific site address, including its protocol, hostname, and port. A different Keepall address can open a separate library. On iPhone and iPad, the Home Screen app has separate storage from Safari. Use a backup to transfer saves between them.</p>
+        <h2 id="local-library-title">أين توجد مكتبتك</h2>
+        <p>يخزّن Keepall روابطك وملاحظاتك ومقالاتك المحفوظة وصورك وفيديوهاتك ومستنداتك ومجموعاتك ووسومك في IndexedDB، وهي قاعدة البيانات المحلية في متصفحك. ويجري البحث واستيراد الملفات والتعديلات على هذا الجهاز. كما تستخدم بعض تفضيلات المظهر والواجهة التخزين المحلي للمتصفح.</p>
+        <p>لا تحتاج إلى حساب في Keepall. ولا يرفع Keepall مكتبتك إلى حساب سحابي، ولا يزامنها تلقائيًا بين الأجهزة.</p>
+        <p>لكل ملف تعريف في المتصفح ولكل جهاز مكتبته الخاصة. كما يرتبط تخزين المتصفح بعنوان موقع محدد، بما في ذلك البروتوكول واسم المضيف والمنفذ. وقد يفتح عنوان مختلف لـKeepall مكتبة منفصلة. وعلى iPhone وiPad، يكون تخزين تطبيق الشاشة الرئيسية منفصلًا عن تخزين Safari. استخدم نسخة احتياطية لنقل المحفوظات بينهما.</p>
       </section>
 
       <section id="network" aria-labelledby="network-title">
-        <h2 id="network-title">Link previews and article capture</h2>
-        <p>While online, Keepall may send a saved link&apos;s URL to its preview service to fetch a title, description, and cover image. The service requests the linked website and may request an image from its host. Downloaded preview images are stored in your local library.</p>
-        <p>Choosing Save for offline or Update saved article sends that link&apos;s URL to Keepall&apos;s server. The server requests the public page and supported article images, then returns a readable copy for local storage. It does not sign in to the website or use your browser&apos;s cookies.</p>
-        <p>These requests share the URL, including any information in its path or query, with Keepall&apos;s service and the requested hosts. Your personal notes, collections, tags, and other library items are not included. A link still saves when its preview is unavailable. Reading a saved article uses the local copy.</p>
+        <h2 id="network-title">معاينات الروابط والتقاط المقالات</h2>
+        <p>عند الاتصال بالإنترنت، قد يرسل Keepall عنوان URL لرابط محفوظ إلى خدمة المعاينة التابعة له لجلب عنوان ووصف وصورة غلاف. وترسل الخدمة طلبًا إلى الموقع المرتبط، وقد تطلب صورة من مضيف تلك الصورة. وتُخزَّن صور المعاينة التي تُنزَّل في مكتبتك المحلية.</p>
+        <p>يؤدي اختيار «الحفظ للقراءة دون اتصال» أو «تحديث المقالة المحفوظة» إلى إرسال عنوان URL لذلك الرابط إلى خادم Keepall. ويطلب الخادم الصفحة العامة وصور المقالة المدعومة، ثم يعيد نسخة مقروءة لتخزينها محليًا. ولا يسجّل الخادم الدخول إلى الموقع، ولا يستخدم ملفات تعريف الارتباط في متصفحك.</p>
+        <p>تشارك هذه الطلبات عنوان URL، بما في ذلك أي معلومات في مساره أو في سلسلة الاستعلام الخاصة به، مع خدمة Keepall ومع المضيفين الذين تُرسَل إليهم الطلبات. ولا تتضمن ملاحظاتك الشخصية ولا مجموعاتك ولا وسومك ولا عناصر مكتبتك الأخرى. ويُحفظ الرابط حتى عندما تكون معاينته غير متاحة. وتعتمد قراءة المقالة المحفوظة على النسخة المحلية.</p>
       </section>
 
       <section id="remote-media" aria-labelledby="remote-media-title">
-        <h2 id="remote-media-title">Website icons and other remote requests</h2>
-        <p>When a link has no locally saved preview image, Keepall may load its website icon from Google&apos;s favicon service. That request includes the saved link&apos;s hostname. If the icon cannot load, Keepall may request the website&apos;s own favicon. Those hosts receive normal browser requests.</p>
-        <p>Opening a source link visits the original website under that website&apos;s privacy practices. Saving a web image with Keepall Capture requests the image&apos;s bytes from its host. Imported files, locally saved media, and saved article images open from browser storage. Markdown images pointing to remote websites do not load inside notes or imported documents.</p>
-        <p>The Chrome extension has its own permissions and temporary capture storage. Read the <Link href={path("/extension-privacy")}>Keepall Capture privacy details</Link> for those actions.</p>
+        <h2 id="remote-media-title">أيقونات المواقع والطلبات البعيدة الأخرى</h2>
+        <p>عندما لا تكون للرابط صورة معاينة محفوظة محليًا، قد يحمّل Keepall أيقونة موقعه من خدمة أيقونات المواقع (favicon) التابعة لـGoogle. ويتضمن هذا الطلب اسم المضيف للرابط المحفوظ. وإذا تعذّر تحميل الأيقونة، قد يطلب Keepall أيقونة favicon الخاصة بالموقع نفسه. ويتلقى هؤلاء المضيفون طلبات متصفح عادية.</p>
+        <p>يؤدي فتح رابط المصدر إلى زيارة الموقع الأصلي، وتخضع هذه الزيارة لممارسات الخصوصية الخاصة بذلك الموقع. ويؤدي حفظ صورة من الويب باستخدام Keepall Capture إلى طلب وحدات البايت الخاصة بالصورة من مضيفها. وتُفتح الملفات المستوردة والوسائط المحفوظة محليًا وصور المقالات المحفوظة من تخزين المتصفح. ولا تُحمَّل صور Markdown التي تشير إلى مواقع بعيدة داخل الملاحظات أو المستندات المستوردة.</p>
+        <p>لإضافة Chrome أذوناتها الخاصة وتخزينها المؤقت الخاص بالالتقاط. اقرأ <Link href={path("/extension-privacy")}>تفاصيل خصوصية Keepall Capture</Link> لمعرفة ما يتعلق بهذه الإجراءات.</p>
       </section>
 
       <section id="agents" aria-labelledby="agents-title">
-        <h2 id="agents-title">AI agents you connect</h2>
-        <p>Agent access is off until you connect an agent in <Link href="/settings#agents-connect-heading">Settings</Link>. A connected agent, such as Claude Code, Codex, or OpenCode, reaches your library through Keepall&apos;s relay, a small service on Cloudflare. While Keepall or its extension is open, your browser keeps a connection to the relay and answers the agent from your local library.</p>
-        <p>Requests and answers are end-to-end encrypted between your browser and the agent&apos;s computer, using a key made when you connect it. The relay forwards encrypted messages and cannot read them. It sees a random channel identifier, message sizes and timing, and the network addresses of both sides, and it keeps no messages. Cloudflare may log requests under its own policies.</p>
-        <p>What an agent reads leaves your browser. The agent program decrypts it on its computer and usually sends it to its AI provider, such as Anthropic or OpenAI, under that provider&apos;s privacy practices. Choose what each agent can do: read only, suggest changes for you to review, or make small changes directly. Keepall records every agent change with a copy of what it replaced so you can undo it. With a backup folder set, approving suggestions saves a backup first. Disconnect an agent in Settings to revoke its key.</p>
+        <h2 id="agents-title">وكلاء الذكاء الاصطناعي الذين توصّلهم</h2>
+        <p>يكون وصول الوكلاء متوقفًا إلى أن توصّل وكيلًا في <Link href="/settings#agents-connect-heading">الإعدادات</Link>. ويصل الوكيل المتصل، مثل Claude Code أو Codex أو OpenCode، إلى مكتبتك عبر خادم الترحيل الخاص بـKeepall، وهو خدمة صغيرة على Cloudflare. وما دام Keepall أو إضافته مفتوحًا، يحافظ متصفحك على اتصال بخادم الترحيل ويجيب الوكيل من مكتبتك المحلية.</p>
+        <p>تُشفَّر الطلبات والإجابات من طرف إلى طرف بين متصفحك وكمبيوتر الوكيل، باستخدام مفتاح يُنشأ عند توصيل الوكيل. ويمرّر خادم الترحيل الرسائل المشفّرة ولا يستطيع قراءتها. ويرى معرّفًا عشوائيًا للقناة، وأحجام الرسائل وتوقيتها، وعناوين الشبكة لكلا الطرفين، ولا يحتفظ بأي رسائل. وقد تسجّل Cloudflare الطلبات وفقًا لسياساتها الخاصة.</p>
+        <p>ما يقرؤه الوكيل يغادر متصفحك. ويفك برنامج الوكيل تشفيره على كمبيوتره، وعادةً ما يرسله إلى مزوّد الذكاء الاصطناعي الذي يستخدمه، مثل Anthropic أو OpenAI، وفقًا لممارسات الخصوصية الخاصة بذلك المزوّد. اختر ما يمكن لكل وكيل فعله: القراءة فقط، أو اقتراح تغييرات لتراجعها، أو إجراء تغييرات صغيرة مباشرة. ويسجّل Keepall كل تغيير يجريه الوكيل مع نسخة مما استبدله حتى تتمكن من التراجع عنه. وعند تعيين مجلد للنسخ الاحتياطي، تؤدي الموافقة على الاقتراحات إلى حفظ نسخة احتياطية أولًا. اقطع اتصال الوكيل في الإعدادات لإبطال مفتاحه.</p>
       </section>
 
       <section id="hosting" aria-labelledby="hosting-title">
-        <h2 id="hosting-title">Hosting and analytics</h2>
-        <p>Keepall is hosted on Vercel. Loading the website and using its preview or article services makes network requests that may produce hosting logs. The app includes Vercel Web Analytics for aggregate visit and page-view information.</p>
-        <p>Keepall does not send your notes, saved files, or library database to analytics, and does not use saved library content for advertising. Network services still receive the requests described above.</p>
+        <h2 id="hosting-title">الاستضافة والتحليلات</h2>
+        <p>يُستضاف Keepall على Vercel. ويؤدي تحميل الموقع واستخدام خدمات المعاينة أو المقالات التابعة له إلى إرسال طلبات عبر الشبكة قد تنتج عنها سجلات استضافة. ويتضمن التطبيق Vercel Web Analytics للحصول على معلومات مجمّعة عن الزيارات ومشاهدات الصفحات.</p>
+        <p>لا يرسل Keepall ملاحظاتك أو ملفاتك المحفوظة أو قاعدة بيانات مكتبتك إلى خدمة التحليلات، ولا يستخدم محتوى المكتبة المحفوظ لأغراض الإعلان. ومع ذلك، تظل خدمات الشبكة تتلقى الطلبات الموضحة أعلاه.</p>
       </section>
 
       <section id="deletion" aria-labelledby="deletion-title">
-        <h2 id="deletion-title">Deletion and browser storage limits</h2>
-        <p>Deleting an item moves it to Trash. Permanently delete it from Trash or empty Trash to remove it from the current library. Copies in existing backups remain until you remove those backup files.</p>
-        <p>Clearing Keepall&apos;s site data removes the local library and its settings. Browsers can also remove storage under their cleanup policies or when device space runs low. Keepall requests persistent storage protection, but your browser decides whether to grant it. Protection does not prevent you from clearing site data.</p>
-        <p>Keepall has no server copy of your library to restore for you. Avoid private browsing for saves you want to keep, and <Link href={path("/help/storage-and-backups")}>keep a separate backup</Link>.</p>
+        <h2 id="deletion-title">الحذف وحدود تخزين المتصفح</h2>
+        <p>يؤدي حذف عنصر إلى نقله إلى سلة المهملات. ولإزالته من المكتبة الحالية، احذفه نهائيًا من سلة المهملات أو أفرغ سلة المهملات. وتبقى نسخه في النسخ الاحتياطية الموجودة مسبقًا إلى أن تزيل ملفات تلك النسخ الاحتياطية.</p>
+        <p>يؤدي مسح بيانات موقع Keepall إلى إزالة المكتبة المحلية وإعداداتها. ويمكن للمتصفحات أيضًا إزالة البيانات المخزّنة وفقًا لسياسات التنظيف الخاصة بها أو عندما تنخفض المساحة المتاحة على الجهاز. ويطلب Keepall حماية التخزين الدائم، لكن متصفحك هو من يقرر منحها أو عدم منحها. ولا تمنعك الحماية من مسح بيانات الموقع.</p>
+        <p>لا يملك Keepall نسخة من مكتبتك على خادم يمكنه استعادتها لك. تجنّب التصفح الخاص للمحفوظات التي تريد الاحتفاظ بها، و<Link href={path("/help/storage-and-backups")}>احتفظ بنسخة احتياطية منفصلة</Link>.</p>
       </section>
 
       <section id="backups" aria-labelledby="backups-title">
-        <h2 id="backups-title">Backups you control</h2>
-        <p>Export backup in <Link href="/settings#backup-heading">Settings</Link> downloads a .keepall.zip containing library data and saved files, including saved articles and items in Trash. Importing it in another browser or device transfers a copy. It does not connect or sync the two libraries.</p>
-        <p>Folder backups are optional and require a browser that supports folder access and your permission to write to a chosen folder. While Keepall is open, changed library data is backed up about every 30 minutes. Inactive tabs, lost permission, or a sleeping device can delay a backup. Keepall retains the latest three verified backups for this library. Turning folder backups off leaves completed files in place.</p>
-        <p>Backups are not password protected or encrypted by Keepall. Anyone with access to a backup file can read its contents. If you choose a folder managed by another storage or sync service, that service may copy the files under its own settings and privacy practices. Keep a copy elsewhere if you need protection against losing this device.</p>
+        <h2 id="backups-title">نسخ احتياطية تتحكم فيها</h2>
+        <p>يؤدي «تصدير نسخة احتياطية» في <Link href="/settings#backup-heading">الإعدادات</Link> إلى تنزيل ملف .keepall.zip يحتوي على بيانات المكتبة والملفات المحفوظة، بما في ذلك المقالات المحفوظة والعناصر الموجودة في سلة المهملات. واستيراده في متصفح آخر أو على جهاز آخر ينقل نسخة. ولا يربط بين المكتبتين ولا يزامنهما.</p>
+        <p>النسخ الاحتياطي إلى مجلد اختياري، ويتطلب متصفحًا يدعم الوصول إلى المجلدات وإذنك بالكتابة في مجلد تختاره. وما دام Keepall مفتوحًا، تُنسخ بيانات المكتبة المتغيرة احتياطيًا كل 30 دقيقة تقريبًا. وقد تؤخر علامات التبويب غير النشطة أو فقدان الإذن أو دخول الجهاز في وضع السكون النسخ الاحتياطي. ويحتفظ Keepall بآخر ثلاث نسخ احتياطية تم التحقق منها لهذه المكتبة. وإيقاف النسخ الاحتياطي إلى مجلد يترك الملفات المكتملة في مكانها.</p>
+        <p>لا يحمي Keepall النسخ الاحتياطية بكلمة مرور ولا يشفّرها. ويمكن لأي شخص لديه وصول إلى ملف نسخة احتياطية قراءة محتوياته. وإذا اخترت مجلدًا تديره خدمة تخزين أو مزامنة أخرى، فقد تنسخ تلك الخدمة الملفات وفقًا لإعداداتها وممارسات الخصوصية الخاصة بها. احتفظ بنسخة في مكان آخر إذا كنت تحتاج إلى الحماية من فقدان هذا الجهاز.</p>
       </section>
 
       <section id="offline" aria-labelledby="offline-title">
-        <h2 id="offline-title">Offline access has limits</h2>
-        <p>Open Keepall online first so the browser can cache the app. When those files and your library remain available, you can browse, search, edit, and read locally saved content offline. A first visit or uncached page needs a connection.</p>
-        <p>Original websites, new previews, article capture and updates, and web image downloads need the internet. Read the <Link href={path("/help/offline")}>offline guide</Link> for preparation and recovery steps.</p>
+        <h2 id="offline-title">للوصول دون اتصال حدود</h2>
+        <p>افتح Keepall أولًا وأنت متصل بالإنترنت حتى يتمكن المتصفح من تخزين التطبيق مؤقتًا. وما دامت تلك الملفات ومكتبتك متاحة، يمكنك تصفّح المحتوى المحفوظ محليًا والبحث فيه وتحريره وقراءته دون اتصال. وتحتاج الزيارة الأولى أو الصفحة غير المخزّنة مؤقتًا إلى اتصال.</p>
+        <p>تحتاج المواقع الأصلية والمعاينات الجديدة والتقاط المقالات وتحديثها وتنزيل الصور من الويب إلى الإنترنت. اقرأ <Link href={path("/help/offline")}>دليل العمل دون اتصال</Link> لمعرفة خطوات التحضير والاسترداد.</p>
       </section>
 
       <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact messages</h2>
-        <p>The <Link href={path("/contact")}>Contact form</Link> lets you write a support request, report a bug, or suggest an improvement. When email delivery is available and you choose Send message, your name, reply email, topic, message, and any bug details you enter go to Keepall&apos;s server, Resend, and the support inbox so we can respond.</p>
-        <p>The form does not attach your library, saved files, or browser data. Keepall stores the submitted fields, submission time, and email-notification status in its support database until manually deleted. Email notifications also remain with the email provider and support inbox under their own retention policies. Leave out sensitive library content and never include a backup file.</p>
-        <p>To limit unwanted submissions, Keepall allows up to three messages per hour per email and network address. The limiter stores secret-key hashes of the email and network address, rather than raw network addresses. Inactive limiter records older than two days are cleaned up when a notification status is saved; cleanup waits if there are no new submissions. Hosting providers may separately log request addresses.</p>
-        <p>If email delivery is unavailable, the form tells you before submission. Copy report puts the text on your clipboard. Opening the GitHub fallback sends the report details to GitHub to prepare an issue and leaves out your name and email. You decide whether to post it publicly. GitHub issues are public.</p>
+        <h2 id="contact-title">رسائل التواصل</h2>
+        <p>يتيح لك <Link href={path("/contact")}>نموذج التواصل</Link> كتابة طلب دعم أو الإبلاغ عن خطأ أو اقتراح تحسين. وعندما يكون إرسال البريد الإلكتروني متاحًا وتختار «إرسال الرسالة»، يُرسَل اسمك وبريدك الإلكتروني للرد والموضوع والرسالة وأي تفاصيل عن الخطأ تُدخلها إلى خادم Keepall وإلى Resend وإلى صندوق بريد الدعم حتى نتمكن من الرد.</p>
+        <p>لا يرفق النموذج مكتبتك أو ملفاتك المحفوظة أو بيانات متصفحك. ويخزّن Keepall الحقول المرسلة ووقت الإرسال وحالة إشعار البريد الإلكتروني في قاعدة بيانات الدعم الخاصة به إلى أن تُحذف يدويًا. كما تبقى إشعارات البريد الإلكتروني لدى مزوّد البريد الإلكتروني وفي صندوق بريد الدعم وفقًا لسياسات الاحتفاظ الخاصة بكل منهما. لا تُضمّن محتوى المكتبة الحساس، ولا ترفق ملف نسخة احتياطية أبدًا.</p>
+        <p>للحد من الرسائل غير المرغوب فيها، يسمح Keepall بثلاث رسائل كحد أقصى في الساعة لكل بريد إلكتروني وعنوان شبكة. وتخزّن آلية تحديد المعدل قيم تجزئة (hash) محسوبة بمفتاح سري للبريد الإلكتروني وعنوان الشبكة، بدلًا من عناوين الشبكة الأصلية. وتُزال سجلات آلية تحديد المعدل غير النشطة التي مضى عليها أكثر من يومين عند حفظ حالة إشعار؛ وتتأخر الإزالة إذا لم تصل رسائل جديدة. وقد يسجّل مزوّدو الاستضافة عناوين الطلبات بشكل منفصل.</p>
+        <p>إذا كان إرسال البريد الإلكتروني غير متاح، يخبرك النموذج بذلك قبل الإرسال. ويضع «نسخ التقرير» النص في الحافظة. ويؤدي فتح البديل عبر GitHub إلى إرسال تفاصيل التقرير إلى GitHub لإعداد مشكلة (issue)، دون تضمين اسمك وبريدك الإلكتروني. وأنت من يقرر نشرها علنًا أو عدم نشرها. ومشكلات GitHub عامة.</p>
       </section>
     </>
   );

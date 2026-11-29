@@ -1,47 +1,47 @@
 import type { CatalogueOf } from "../en";
 import type { siteBlogMessages as english } from "../en/site-blog";
 
-/** Arabic text for ../en/site-blog.ts, key for key. Starts as an English copy for translators to replace. */
+/** Arabic text for ../en/site-blog.ts, key for key. */
 export const siteBlogMessages: CatalogueOf<typeof english> = {
   SiteBlog: {
-    metaTitle: "Blog · Keepall",
-    metaDescription: "Practical Keepall workflows for design references, browser bookmarks, project research, and searchable screenshots.",
+    metaTitle: "المدونة · Keepall",
+    metaDescription: "طرق عملية لاستخدام Keepall مع مراجع التصميم والإشارات المرجعية في المتصفح وأبحاث المشاريع ولقطات الشاشة القابلة للبحث.",
     /** The shorter description shown when the page is shared. */
-    shareDescription: "Practical ways to build a personal library you can use again.",
-    eyebrow: "Blog",
-    title: "Put your saves to use.",
-    description: "Save references, organize bookmarks, read project research, and find screenshots by their text or colors.",
-    postsLabel: "Workflow articles",
+    shareDescription: "طرق عملية لبناء مكتبة شخصية تعود إليها مرة بعد مرة.",
+    eyebrow: "المدونة",
+    title: "استفد من محفوظاتك.",
+    description: "احفظ المراجع، ونظّم الإشارات المرجعية، واقرأ أبحاث مشاريعك، واعثر على لقطات الشاشة بنصوصها أو ألوانها.",
+    postsLabel: "مقالات عن طرق العمل",
     /** Above each article's title: its category and read time, both from the article. */
     postMeta: "{category} · {readTime}",
     posts: {
       "design-reference-library": {
-        summary: "Keep the layout, image, or small detail that caught your attention, along with a note about why it belongs in your project.",
-        read: "Read the design workflow",
+        summary: "احتفظ بالتخطيط أو الصورة أو التفصيل الصغير الذي لفت انتباهك، مع ملاحظة عن سبب انتمائه إلى مشروعك.",
+        read: "قراءة طريقة العمل مع مراجع التصميم",
       },
       "browser-bookmarks": {
-        summary: "Import an HTML export, organize one useful folder, and add notes that help you find old links.",
-        read: "Read the bookmark workflow",
+        summary: "استورد ملف HTML مُصدَّرًا، ونظّم مجلدًا مفيدًا واحدًا، وأضف ملاحظات تساعدك على العثور على الروابط القديمة.",
+        read: "قراءة طريقة العمل مع الإشارات المرجعية",
       },
       "project-research": {
-        summary: "Read saved articles, PDFs, and Markdown in one collection, then record the decisions they help you make.",
-        read: "Read the research workflow",
+        summary: "اقرأ المقالات وملفات PDF وMarkdown المحفوظة في مجموعة واحدة، ثم دوّن القرارات التي تساعدك على اتخاذها.",
+        read: "قراءة طريقة العمل مع أبحاث المشاريع",
       },
       "searchable-screenshots": {
-        summary: "Recognize English text, extract a palette, and search for details you remember from an image.",
-        read: "Read the screenshot workflow",
+        summary: "استخرج النص الإنجليزي ولوحة الألوان، وابحث عن تفاصيل تتذكرها من صورة.",
+        read: "قراءة طريقة العمل مع لقطات الشاشة",
       },
     },
     /** Labels drawn over two article thumbnails. */
-    researchThumbnail: "Reading & research",
-    toolsThumbnail: "Text & color",
-    helpTitle: "Looking for a specific step?",
-    helpBody: "The <help>Help guides</help> cover saving, importing, collections, search, and backups. Start there when you need to find a control or check how something works.",
+    researchThumbnail: "القراءة والبحث",
+    toolsThumbnail: "النص واللون",
+    helpTitle: "تبحث عن خطوة محددة؟",
+    helpBody: "تشرح <help>أدلة المساعدة</help> الحفظ والاستيراد والمجموعات والبحث والنسخ الاحتياطية. ابدأ منها عندما تحتاج إلى العثور على عنصر تحكم أو التحقق من طريقة عمل شيء ما.",
   },
   /** The frame around a blog article: its sidebar and table of contents. */
   SiteBlogArticle: {
-    navigation: "Article navigation",
-    allArticles: "← All articles",
-    contents: "In this article",
+    navigation: "التنقل في المقالة",
+    allArticles: "→ جميع المقالات",
+    contents: "في هذه المقالة",
   },
 };

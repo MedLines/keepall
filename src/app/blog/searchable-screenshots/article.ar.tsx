@@ -5,70 +5,70 @@ import Link from "next/link";
 import type { BlogArticleContent } from "../blog-article";
 
 /**
- * Arabic translation of ./article.tsx, mapped in ../articles.ts. Starts as an English copy for translators
- * to replace.
+ * Arabic translation of ./article.tsx, mapped in ../articles.ts. Names shown in the English screenshots and
+ * search queries stay in Latin script; text recognition reads English only.
  */
 export const article: BlogArticleContent = {
-  title: "Find saved screenshots by their text and colors",
-  description: "Make English screenshot text searchable, extract useful colors, and preview the images you saved in Keepall.",
-  eyebrow: "Screenshot library",
-  readTime: "4 min read",
+  title: "العثور على لقطات الشاشة المحفوظة بنصها وألوانها",
+  description: "اجعل النص الإنجليزي في لقطات الشاشة قابلًا للبحث، واستخرج الألوان المفيدة، وعاين الصور التي حفظتها في Keepall.",
+  eyebrow: "مكتبة لقطات الشاشة",
+  readTime: "4 دقائق للقراءة",
   contents: [
-    { href: "#text", label: "Recognize the screenshot text" },
-    { href: "#find", label: "Search for words in the image" },
-    { href: "#palette", label: "Extract a palette and search by color" },
-    { href: "#preview", label: "Preview the results" },
-    { href: "#backup", label: "Back up the images and results" },
+    { href: "#text", label: "التعرّف على نص لقطة الشاشة" },
+    { href: "#find", label: "البحث عن كلمات في الصورة" },
+    { href: "#palette", label: "استخراج لوحة ألوان والبحث حسب اللون" },
+    { href: "#preview", label: "معاينة النتائج" },
+    { href: "#backup", label: "النسخ الاحتياطي للصور والنتائج" },
   ],
   body: (path) => (
     <>
       <section>
-        <h2>Save screenshots you expect to use again</h2>
-        <p>A screenshot can contain a useful instruction, receipt number, or layout detail. Later, you may remember its words or colors better than its filename. Keepall can recognize English image text and extract a color palette so you can search for those details.</p>
-        <p>Start with a screenshot you need for a current task. Choose Save item, then Add files, or paste the image with Ctrl/⌘ + V. Add a source link if it came from a website, and a short note describing why you saved it. Choose a collection and save.</p>
+        <h2>احفظ لقطات الشاشة التي تتوقع استخدامها مجددًا</h2>
+        <p>قد تحتوي لقطة الشاشة على تعليمات مفيدة أو رقم إيصال أو تفصيل في التخطيط. وقد تتذكر لاحقًا كلماتها أو ألوانها أكثر من اسم ملفها. ويستطيع Keepall التعرّف على النص الإنجليزي في الصور واستخراج لوحة ألوان لتتمكن من البحث عن هذه التفاصيل.</p>
+        <p>ابدأ بلقطة شاشة تحتاج إليها في مهمة حالية. اختر «حفظ عنصر»، ثم «إضافة ملفات»، أو الصق الصورة باستخدام Ctrl/⌘ + V. وأضف رابط المصدر إن كانت من موقع، وملاحظة قصيرة تصف سبب حفظها. ثم اختر مجموعة واحفظ.</p>
       </section>
       <section id="text">
-        <h2>Recognize the screenshot text</h2>
+        <h2>التعرّف على نص لقطة الشاشة</h2>
         <ol>
-          <li>Open the saved image and its three-dot menu.</li>
-          <li>Choose Read text. Progress appears while recognition runs; Cancel stops it.</li>
-          <li>Review the selectable result in the Screenshot text card below the image.</li>
-          <li>Use the copy control if you need the text elsewhere.</li>
+          <li>افتح الصورة المحفوظة وقائمة النقاط الثلاث الخاصة بها.</li>
+          <li>اختر «قراءة النص». يظهر التقدم أثناء التعرّف، ويوقفه «إلغاء».</li>
+          <li>راجع النتيجة القابلة للتحديد في بطاقة «نص لقطة الشاشة» أسفل الصورة.</li>
+          <li>استخدم زر النسخ إذا احتجت إلى النص في مكان آخر.</li>
         </ol>
-        <p>Recognition runs on your device. The engine and English data need a connection to Keepall on first use. Later offline use depends on your browser retaining those files. Text already recognized stays in the local library.</p>
-        <p>Sharper images and closer crops usually produce better results. Check important numbers and wording against the original image. If recognition fails, choose Retry reading text. Use Read text again to refresh an existing result.</p>
-        <figure className="kb-figure kb-figure-reader"><Image src={toolsImage} sizes="(max-width: 580px) calc(100vw - 40px), 620px" alt="Keepall's Palette and Screenshot text cards showing extracted color swatches and recognized English text" /><figcaption>The image tools save a palette and recognized text below the image. Review the text before relying on it.</figcaption></figure>
-        <p>The <Link href={path("/help/images-and-videos#image-text")}>image-text guide</Link> covers the controls and limits. This tool recognizes English image text. It does not recognize scanned PDF pages or transcribe video audio.</p>
+        <p>يعمل التعرّف على جهازك. ويحتاج المحرّك والبيانات الإنجليزية إلى اتصال بـKeepall في أول استخدام. ويعتمد الاستخدام اللاحق دون اتصال على احتفاظ متصفحك بهذه الملفات. أما النص الذي تم التعرّف عليه فيبقى في المكتبة المحلية.</p>
+        <p>تعطي الصور الأوضح والمقصوصة بإحكام حول النص نتائج أفضل عادةً. وقارن الأرقام والعبارات المهمة بالصورة الأصلية. وإذا تعذّر التعرّف، فاختر «إعادة محاولة قراءة النص». واستخدم «قراءة النص مجددًا» لتحديث نتيجة موجودة.</p>
+        <figure className="kb-figure kb-figure-reader"><Image src={toolsImage} sizes="(max-width: 580px) calc(100vw - 40px), 620px" alt="بطاقتا «لوحة الألوان» و«نص لقطة الشاشة» في Keepall تعرضان عيّنات الألوان المستخرجة والنص الإنجليزي المتعرَّف عليه" /><figcaption>تحفظ أدوات الصور لوحة الألوان والنص المتعرَّف عليه أسفل الصورة. راجع النص قبل الاعتماد عليه.</figcaption></figure>
+        <p>يشرح <Link href={path("/help/images-and-videos#image-text")}>دليل نص الصور</Link> عناصر التحكم والحدود. وتتعرّف هذه الأداة على النص الإنجليزي في الصور، لكنها لا تتعرّف على صفحات PDF الممسوحة ضوئيًا ولا تفرّغ صوت الفيديو نصيًا.</p>
       </section>
       <section id="find">
-        <h2>Search for words in the image</h2>
-        <p>Return to the library and search for a word you can see in the recognized text. The example above includes &quot;FIELD NOTES.&quot; Searching &quot;field notes&quot; finds that image alongside files containing the same words.</p>
-        <figure className="kb-figure"><Image src={searchImage} sizes="(max-width: 580px) calc(100vw - 40px), 760px" alt="A Keepall search for field notes showing an Image text excerpt on the matching screenshot beside Markdown and PDF results" /><figcaption>The Image text excerpt shows a match from recognition, even though the screenshot&apos;s title is Sunday studio.</figcaption></figure>
-        <p>Use the type filter to narrow results to images, or open the collection where you saved the screenshot. Search stays within the current collection, tag, and type filters. Check them if you expect a result that is missing.</p>
-        <p>See <Link href={path("/help/search#words")}>searching saved words</Link> and <Link href={path("/help/search#scope")}>changing the search scope</Link>.</p>
+        <h2>البحث عن كلمات في الصورة</h2>
+        <p>عد إلى المكتبة وابحث عن كلمة تراها في النص المتعرَّف عليه. يتضمن المثال أعلاه «FIELD NOTES»، ويعثر البحث عن «field notes» على تلك الصورة إلى جانب الملفات التي تحتوي على الكلمات نفسها.</p>
+        <figure className="kb-figure"><Image src={searchImage} sizes="(max-width: 580px) calc(100vw - 40px), 760px" alt="بحث في Keepall عن field notes يعرض مقتطف «نص الصورة» على لقطة الشاشة المطابقة إلى جانب نتائج Markdown وPDF" /><figcaption>يعرض مقتطف «نص الصورة» مطابقة مصدرها التعرّف على النص، مع أن عنوان لقطة الشاشة هو Sunday studio.</figcaption></figure>
+        <p>استخدم عامل تصفية النوع لحصر النتائج في الصور، أو افتح المجموعة التي حفظت فيها لقطة الشاشة. ويبقى البحث ضمن عوامل تصفية المجموعة والوسم والنوع الحالية، فتحقّق منها إذا كانت هناك نتيجة متوقعة مفقودة.</p>
+        <p>راجع <Link href={path("/help/search#words")}>البحث عن الكلمات المحفوظة</Link> و<Link href={path("/help/search#scope")}>تغيير نطاق البحث</Link>.</p>
       </section>
       <section id="palette">
-        <h2>Extract a palette and search by color</h2>
-        <p>Open the image&apos;s three-dot menu and choose Extract palette. Keepall samples up to six dominant colors locally. Select a swatch in the Palette card to copy its hex code.</p>
-        <p>To find similar colors, right-click a swatch and choose Search library for nearby colors. You can also type a query in library search:</p>
+        <h2>استخراج لوحة ألوان والبحث حسب اللون</h2>
+        <p>افتح قائمة النقاط الثلاث للصورة واختر «استخراج لوحة الألوان». يستخرج Keepall محليًا ما يصل إلى ستة ألوان سائدة. واختر عيّنة لون في بطاقة «لوحة الألوان» لنسخ رمزها السداسي العشري.</p>
+        <p>للعثور على ألوان مشابهة، انقر بزر الماوس الأيمن على عيّنة لون واختر «البحث في المكتبة عن ألوان قريبة». ويمكنك أيضًا كتابة استعلام في بحث المكتبة:</p>
         <ul>
-          <li><code>color:red</code> finds images in a broad red color family.</li>
-          <li><code>color:#B34632</code> finds nearby shades of the reddish color shown in this example&apos;s palette.</li>
-          <li><code>color:red receipt</code> requires both a matching color and the word receipt somewhere in the item.</li>
+          <li>يعثر <code>color:red</code> على الصور ضمن عائلة واسعة من درجات الأحمر.</li>
+          <li>يعثر <code>color:#B34632</code> على درجات قريبة من اللون المائل إلى الحمرة الظاهر في لوحة ألوان هذا المثال.</li>
+          <li>يشترط <code>color:red receipt</code> وجود لون مطابق وكلمة receipt في مكان ما من العنصر.</li>
         </ul>
-        <p>Only images with an extracted palette can match a color query. Extract palettes from the images you want to compare first. See <Link href={path("/help/images-and-videos#palette")}>palette controls</Link> and <Link href={path("/help/search#colors")}>color search</Link>.</p>
+        <p>لا يمكن أن تطابق استعلامات الألوان إلا الصور التي لها لوحة ألوان مستخرجة، لذا استخرج أولًا لوحات ألوان الصور التي تريد مقارنتها. وراجع <Link href={path("/help/images-and-videos#palette")}>عناصر التحكم في لوحة الألوان</Link> و<Link href={path("/help/search#colors")}>البحث بالألوان</Link>.</p>
       </section>
       <section id="preview">
-        <h2>Preview the results</h2>
-        <p>Choose Preview beside the grid and list controls, or choose Preview from a particular item&apos;s menu. Use Back and Next to compare the saved items in the current result order.</p>
-        <p>For a long screenshot, choose Scroll to read it at the available width. Choose Fit to see the whole image. Gallery buttons browse images within one item; Back and Next move between separate saves. Escape closes preview and returns to the library.</p>
-        <p>Use the <Link href={path("/help/preview#content")}>image-preview guide</Link> for the controls. Once you find the screenshot, add any words that would have made the search easier to its personal note.</p>
+        <h2>معاينة النتائج</h2>
+        <p>اختر «معاينة» بجانب عنصري التحكم في الشبكة والقائمة، أو اختر «معاينة» من قائمة عنصر معيّن. واستخدم «رجوع» و«التالي» لمقارنة العناصر المحفوظة حسب ترتيب النتائج الحالي.</p>
+        <p>للقطة شاشة طويلة، اختر «تمرير» لقراءتها بالعرض المتاح، أو اختر «ملاءمة» لرؤية الصورة كاملة. وتتنقل أزرار المعرض بين صور العنصر الواحد، بينما ينقلك «رجوع» و«التالي» بين المحفوظات المنفصلة. ويغلق Esc المعاينة ويعيدك إلى المكتبة.</p>
+        <p>راجع <Link href={path("/help/preview#content")}>دليل معاينة الصور</Link> للتعرّف على عناصر التحكم. وبعد أن تعثر على لقطة الشاشة، أضف إلى ملاحظتها الشخصية أي كلمات كانت ستسهّل البحث عنها.</p>
       </section>
       <section id="backup">
-        <h2>Back up the images and results</h2>
-        <p>Keepall backups include the original saved images, palettes, and recognized text. After adding or analyzing a useful batch, open Settings, choose Storage &amp; backups, then Export backup. Keep the file outside the app.</p>
-        <p>Each gallery image keeps its own analysis. Replacing or removing the original removes its palette and recognized text too. Follow the <Link href={path("/help/storage-and-backups#download")}>backup guide</Link> before clearing browser data or moving your library.</p>
-        <Link href="/" className="ka-button">Open your library</Link>
+        <h2>النسخ الاحتياطي للصور والنتائج</h2>
+        <p>تتضمن نسخ Keepall الاحتياطية الصور الأصلية المحفوظة ولوحات الألوان والنص المتعرَّف عليه. وبعد إضافة دفعة مفيدة أو تحليلها، افتح «الإعدادات»، واختر «التخزين والنسخ الاحتياطية»، ثم «تصدير نسخة احتياطية». واحتفظ بالملف خارج التطبيق.</p>
+        <p>تحتفظ كل صورة في المعرض بتحليلها الخاص، ويؤدي استبدال الصورة الأصلية أو إزالتها إلى إزالة لوحة ألوانها ونصها المتعرَّف عليه أيضًا. واتبع <Link href={path("/help/storage-and-backups#download")}>دليل النسخ الاحتياطي</Link> قبل مسح بيانات المتصفح أو نقل مكتبتك.</p>
+        <Link href="/" className="ka-button">فتح مكتبتك</Link>
       </section>
     </>
   ),

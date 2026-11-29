@@ -8,82 +8,82 @@ import Link from "next/link";
 import type { BlogArticleContent } from "../blog-article";
 
 /**
- * Arabic translation of ./article.tsx, mapped in ../articles.ts. Starts as an English copy for translators
- * to replace.
+ * Arabic translation of ./article.tsx, mapped in ../articles.ts. Names shown in the English screenshots stay in
+ * Latin script.
  */
 export const article: BlogArticleContent = {
-  title: "Build a design reference library for your next project",
-  description: "Save design references with their source and a useful note, then find examples for the decisions in your next project.",
-  eyebrow: "Design references",
-  readTime: "4 min read",
+  title: "بناء مكتبة مراجع تصميم لمشروعك القادم",
+  description: "احفظ مراجع التصميم مع مصدرها وملاحظة مفيدة، ثم اعثر على أمثلة تساعدك في قرارات مشروعك القادم.",
+  eyebrow: "مراجع التصميم",
+  readTime: "4 دقائق للقراءة",
   contents: [
-    { href: "#collection", label: "Give the project a collection" },
-    { href: "#context", label: "Save the source and the reason" },
-    { href: "#tags", label: "Use tags for recurring details" },
-    { href: "#return", label: "Return with a question" },
-    { href: "#backup", label: "Keep a copy of the work" },
+    { href: "#collection", label: "تخصيص مجموعة للمشروع" },
+    { href: "#context", label: "حفظ المصدر والسبب" },
+    { href: "#tags", label: "استخدام الوسوم للتفاصيل المتكررة" },
+    { href: "#return", label: "العودة بسؤال" },
+    { href: "#backup", label: "الاحتفاظ بنسخة من العمل" },
   ],
   body: (path) => (
     <>
       <section>
-        <h2>Start with the decision you need to make</h2>
-        <p>A reference should help you make a decision. Save a page for its readable typography, a screenshot for its navigation, or a photograph for the colors you want to try. Write down the detail that matters.</p>
-        <p>Before collecting, save a note describing the project, such as &quot;A portfolio with readable, well-spaced case studies.&quot; Use that brief to decide which references belong.</p>
+        <h2>ابدأ بالقرار الذي تحتاج إلى اتخاذه</h2>
+        <p>ينبغي أن يساعدك المرجع على اتخاذ قرار. احفظ صفحة لسهولة قراءة خطوطها، أو لقطة شاشة لطريقة التنقل فيها، أو صورة فوتوغرافية للألوان التي تريد تجربتها. ودوّن التفصيل المهم.</p>
+        <p>قبل الجمع، احفظ ملاحظة تصف المشروع، مثل «ملف أعمال بدراسات حالة سهلة القراءة ومتباعدة جيدًا». واستخدم هذا الوصف لتحديد المراجع التي تنتمي إليه.</p>
       </section>
       <section id="collection">
-        <h2>Give the project a collection</h2>
-        <p>In Save item, enter &quot;Portfolio redesign&quot; under Collection, choose Create collection, then save the reference. Choose this collection for later saves or move existing items into it. Choose All collections in the sidebar to browse folder previews.</p>
+        <h2>تخصيص مجموعة للمشروع</h2>
+        <p>في «حفظ عنصر»، أدخل «إعادة تصميم ملف الأعمال» في «المجموعة»، واختر «إنشاء مجموعة»، ثم احفظ المرجع. اختر هذه المجموعة للمحفوظات اللاحقة أو انقل العناصر الموجودة إليها. واختر «كل المجموعات» في الشريط الجانبي لتصفّح معاينات المجلدات.</p>
         <figure className="kb-figure">
-          <Image src={collectionsOverviewImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="Keepall Collections overview with folder previews for Design Inspiration, Quiet spaces, and Weekend projects" />
-          <figcaption>All collections opens the folder overview. Choose a folder to see its saved items.</figcaption>
+          <Image src={collectionsOverviewImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="نظرة عامة على المجموعات في Keepall مع معاينات مجلدات Design Inspiration وQuiet spaces وWeekend projects" />
+          <figcaption>يفتح «كل المجموعات» النظرة العامة على المجلدات. اختر مجلدًا لعرض عناصره المحفوظة.</figcaption>
         </figure>
-        <p>For general research, a broader collection can work. The example below groups layouts, typography, and photographs under &quot;Design Inspiration.&quot; Use a project collection when you need to review a specific set.</p>
+        <p>للبحث العام، قد تفي مجموعة أوسع بالغرض. فالمثال أدناه يجمع التخطيطات والخطوط والصور الفوتوغرافية تحت «Design Inspiration». واستخدم مجموعة خاصة بالمشروع عندما تحتاج إلى مراجعة مراجع بعينها.</p>
         <figure className="kb-figure">
-          <Image src={collectionImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="Keepall's Design Inspiration collection showing saved layout references, typography, and room photographs in a grid" />
-          <figcaption>Design Inspiration selected in Keepall. The grid shows references saved in this collection.</figcaption>
+          <Image src={collectionImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="مجموعة Design Inspiration في Keepall تعرض في شبكة مراجع تخطيط محفوظة وخطوطًا وصورًا فوتوغرافية لغرف" />
+          <figcaption>مجموعة Design Inspiration محددة في Keepall، وتعرض الشبكة المراجع المحفوظة فيها.</figcaption>
         </figure>
-        <p>Leave references in Unsorted until you know where they belong. See <Link href={path("/help/collections-and-tags#collections")}>how collections work</Link>.</p>
+        <p>اترك المراجع في «غير مصنّفة» حتى تعرف مكانها المناسب. وتعرّف على <Link href={path("/help/collections-and-tags#collections")}>طريقة عمل المجموعات</Link>.</p>
       </section>
       <section id="context">
-        <h2>Save the source and the reason</h2>
-        <p>Save a link to revisit a website. Save an image for a specific composition or detail. Choose Save item to paste a link or an image, or choose Add files for image files. Include a source link so you can return to the original.</p>
+        <h2>حفظ المصدر والسبب</h2>
+        <p>احفظ رابطًا لتعود إلى موقع، أو صورة لتركيب أو تفصيل محدد. اختر «حفظ عنصر» للصق رابط أو صورة، أو اختر «إضافة ملفات» لملفات الصور. وأضف رابط المصدر لتتمكن من العودة إلى الأصل.</p>
         <figure className="kb-figure kb-figure-drawer">
-          <Image src={saveItemImage} width={960} height={2200} sizes="(max-width: 480px) calc(100vw - 64px), 400px" alt="Save to Keepall drawer with a CSS grid link, a personal note, Design Inspiration selected as its collection, and the favorites tag" />
-          <figcaption>Save a link with a personal note, collection, and tag.</figcaption>
+          <Image src={saveItemImage} width={960} height={2200} sizes="(max-width: 480px) calc(100vw - 64px), 400px" alt="لوحة «حفظ في Keepall» مع رابط عن CSS grid وملاحظة شخصية ومجموعة Design Inspiration المحددة والوسم favorites" />
+          <figcaption>احفظ رابطًا مع ملاحظة شخصية ومجموعة ووسم.</figcaption>
         </figure>
-        <p>Add a note describing what you noticed. Use a title you would search for. To change it later, open the item&apos;s menu, choose Edit, then save your changes.</p>
+        <p>أضف ملاحظة تصف ما لفت انتباهك، واستخدم عنوانًا قد تبحث عنه. ولتغييره لاحقًا، افتح قائمة العنصر، واختر «تعديل»، ثم احفظ التغييرات.</p>
         <blockquote className="kb-example">
-          <p>&quot;The narrow text column makes the long case study easy to read. Try this spacing for the portfolio&apos;s project pages.&quot;</p>
+          <p>«عمود النص الضيق يجعل دراسة الحالة الطويلة سهلة القراءة. جرّب هذا التباعد في صفحات المشاريع في ملف الأعمال.»</p>
         </blockquote>
-        <p>A short note such as &quot;generous spacing for case study&quot; can be enough. The <Link href={path("/help/getting-started#first-save")}>first-save guide</Link> covers links, and the <Link href={path("/help/images-and-videos#images")}>image guide</Link> explains saving images and their source.</p>
+        <p>وقد تكفي ملاحظة قصيرة مثل «تباعد واسع لدراسة الحالة». يشرح <Link href={path("/help/getting-started#first-save")}>دليل الحفظ الأول</Link> حفظ الروابط، ويشرح <Link href={path("/help/images-and-videos#images")}>دليل الصور</Link> حفظ الصور ومصدرها.</p>
       </section>
       <section id="tags">
-        <h2>Use tags for details that repeat</h2>
-        <p>Use a collection for the project and tags for details that apply across projects, such as &quot;typography&quot; or &quot;navigation.&quot; A reference can have several tags.</p>
-        <p>Choose tags you expect to browse. If every reference has &quot;inspiration,&quot; a more specific tag may help you find the detail you need.</p>
-        <p>In an item&apos;s three-dot menu, choose Tags to add or remove a tag. You can also choose tags in Save item before saving. Select a tag in the sidebar to return to those references.</p>
+        <h2>استخدام الوسوم للتفاصيل المتكررة</h2>
+        <p>استخدم المجموعة للمشروع، والوسوم للتفاصيل التي تتكرر عبر المشاريع، مثل «الخطوط» أو «التنقل». ويمكن أن يحمل المرجع عدة وسوم.</p>
+        <p>اختر وسومًا تتوقع أن تتصفحها. فإذا كان كل مرجع يحمل الوسم «إلهام»، فقد يساعدك وسم أدق على العثور على التفصيل الذي تحتاج إليه.</p>
+        <p>من قائمة النقاط الثلاث للعنصر، اختر «الوسوم» لإضافة وسم أو إزالته. ويمكنك أيضًا اختيار الوسوم في «حفظ عنصر» قبل الحفظ. واختر وسمًا في الشريط الجانبي للعودة إلى مراجعه.</p>
         <figure className="kb-figure">
-          <Image src={tagsImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="The favorites tag selected in Keepall with one matching design reference" />
-          <figcaption>The favorites tag filters the library to one marked reference.</figcaption>
+          <Image src={tagsImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="الوسم favorites محدد في Keepall مع مرجع تصميم واحد مطابق" />
+          <figcaption>يصفّي الوسم favorites المكتبة لتعرض المرجع الوحيد الذي يحمله.</figcaption>
         </figure>
-        <p>The <Link href={path("/help/collections-and-tags#tags")}>tags guide</Link> shows how to add them and filter your library.</p>
+        <p>يوضح <Link href={path("/help/collections-and-tags#tags")}>دليل الوسوم</Link> طريقة إضافتها وتصفية مكتبتك بها.</p>
       </section>
       <section id="return">
-        <h2>Return with a question</h2>
-        <p>Open the project collection with a question, such as how to lay out the first case-study page. Use Grid view to compare images or List view to read titles and notes.</p>
-        <p>Search for words you remember from your notes. Below, &quot;quiet spaces&quot; finds image notes and a standalone note in different collections.</p>
+        <h2>العودة بسؤال</h2>
+        <p>افتح مجموعة المشروع ومعك سؤال، مثل كيفية تخطيط الصفحة الأولى من دراسة الحالة. استخدم «عرض شبكي» لمقارنة الصور، أو «عرض قائمة» لقراءة العناوين والملاحظات.</p>
+        <p>ابحث عن كلمات تتذكرها من ملاحظاتك. في الصورة أدناه، يعثر البحث عن «quiet spaces» على ملاحظات صور وملاحظة مستقلة في مجموعات مختلفة.</p>
         <figure className="kb-figure">
-          <Image src={searchImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="A Keepall search for quiet spaces showing four results with matching words highlighted in image notes and a standalone note" />
-          <figcaption>Searching quiet spaces finds notes in different collections. The highlighted words show why each result matches.</figcaption>
+          <Image src={searchImage} width={2880} height={1720} sizes="(max-width: 824px) calc(100vw - 64px), 760px" alt="بحث في Keepall عن quiet spaces يعرض أربع نتائج مع تمييز الكلمات المطابقة في ملاحظات الصور وفي ملاحظة مستقلة" />
+          <figcaption>يعثر البحث عن quiet spaces على ملاحظات في مجموعات مختلفة، وتوضح الكلمات المميّزة سبب مطابقة كل نتيجة.</figcaption>
         </figure>
-        <p>Choose a detail to try and record why it fits your brief. Test it in your project before collecting more examples.</p>
-        <p>Use the type filter beside search to narrow the result, or choose a collection or tag in the sidebar. Open the sort control and choose Best match while searching to put title matches first. See <Link href={path("/help/search#words")}>search and filters</Link> for the details.</p>
+        <p>اختر تفصيلًا لتجربته وسجّل سبب ملاءمته لوصف مشروعك. ثم اختبره في مشروعك قبل جمع مزيد من الأمثلة.</p>
+        <p>استخدم عامل تصفية النوع بجانب البحث لتضييق النتائج، أو اختر مجموعة أو وسمًا في الشريط الجانبي. وافتح عنصر التحكم في الترتيب واختر «الأكثر صلة» أثناء البحث لتظهر مطابقات العنوان أولًا. وراجع <Link href={path("/help/search#words")}>البحث وعوامل التصفية</Link> لمزيد من التفاصيل.</p>
       </section>
       <section id="backup">
-        <h2>Keep a copy of the work</h2>
-        <p>Your references and notes live in this browser profile on this device. After a useful research session, open Settings, choose Storage &amp; backups, then choose Export backup. Keep the downloaded file outside the app. It includes your library data and saved image files.</p>
-        <p>Follow the <Link href={path("/help/storage-and-backups#download")}>backup guide</Link> before clearing browser data or moving to another browser.</p>
-        <Link href="/" className="ka-button">Open your library</Link>
+        <h2>الاحتفاظ بنسخة من العمل</h2>
+        <p>توجد مراجعك وملاحظاتك في ملف المتصفح الشخصي هذا على هذا الجهاز. وبعد جلسة بحث مفيدة، افتح «الإعدادات»، واختر «التخزين والنسخ الاحتياطية»، ثم اختر «تصدير نسخة احتياطية». احتفظ بالملف الذي نزّلته خارج التطبيق، فهو يتضمن بيانات مكتبتك وملفات الصور المحفوظة.</p>
+        <p>اتبع <Link href={path("/help/storage-and-backups#download")}>دليل النسخ الاحتياطي</Link> قبل مسح بيانات المتصفح أو الانتقال إلى متصفح آخر.</p>
+        <Link href="/" className="ka-button">فتح مكتبتك</Link>
       </section>
     </>
   ),
