@@ -3,6 +3,7 @@
 - Item ID: `ehloefgfecmfjbncknaoleakbnjhkpea`
 - Published version: **0.6.0** (the dashboard showed it published on November 23, 2026)
 - Update: **0.6.1**, the packaged note preview renders ==highlights==. Same permissions, listing, and privacy answers as 0.6.0, so only the package changes.
+- Update: **0.7.0** translates the extension into French, Arabic and Spanish, following Chrome's language (`extension/_locales`), and mirrors its layout for right-to-left languages. It needs no new permissions and keeps the same privacy answers. The English listing is unchanged, and translated listings are added separately in the dashboard.
 - Dashboard: `https://chrome.google.com/u/2/webstore/devconsole/a26d9a34-d805-4344-ac85-6e738455529d` (publisher account `/u/2/`).
 
 Upload to the **existing item**. 0.6.0 adds agent access: once the user connects an AI agent in Keepall Settings, the
