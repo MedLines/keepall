@@ -1,23 +1,23 @@
 import type { CatalogueOf } from "../en";
 import type { sitePrivacyMessages as english } from "../en/site-privacy";
 
-/** Spanish text for ../en/site-privacy.ts, key for key. Starts as an English copy for translators to replace. */
+/** Spanish text for ../en/site-privacy.ts, key for key. */
 export const sitePrivacyMessages: CatalogueOf<typeof english> = {
   SitePrivacy: {
-    metaTitle: "Privacy · Keepall",
-    metaDescription: "How Keepall stores your local library, uses network services, and handles backups and browser storage.",
-    title: "Privacy",
-    eyebrow: "Your data",
-    description: "Your library lives in your browser. Here is what stays on this device, what uses the internet, and how to keep a recovery copy.",
+    metaTitle: "Privacidad · Keepall",
+    metaDescription: "Cómo Keepall guarda su biblioteca local, usa servicios de red y gestiona las copias de seguridad y el almacenamiento del navegador.",
+    title: "Privacidad",
+    eyebrow: "Sus datos",
+    description: "Su biblioteca vive en su navegador. Aquí verá qué se queda en este dispositivo, qué usa internet y cómo conservar una copia de recuperación.",
   },
   SiteExtensionPrivacy: {
-    metaTitle: "Keepall Capture privacy · Keepall",
-    metaDescription: "How the Keepall Capture Chrome extension handles saved links, notes, images, and local files.",
-    homeLabel: "Keepall home",
-    backToLibrary: "Back to library",
+    metaTitle: "Privacidad de Keepall Capture · Keepall",
+    metaDescription: "Cómo la extensión de Chrome Keepall Capture gestiona los enlaces, notas, imágenes y archivos locales que guarda.",
+    homeLabel: "Inicio de Keepall",
+    backToLibrary: "Volver a la biblioteca",
     eyebrow: "Keepall Capture",
-    title: "Privacy",
-    lastUpdated: "Last updated November 21, 2026",
-    intro: "This page covers the Chrome extension. Read <privacy>Keepall's app-wide privacy page</privacy> for browser storage, network requests, and backups.",
+    title: "Privacidad",
+    lastUpdated: "Última actualización: 21 de noviembre de 2026",
+    intro: "Esta página trata sobre la extensión de Chrome. Lea la <privacy>página de privacidad general de Keepall</privacy> para saber sobre el almacenamiento del navegador, las solicitudes de red y las copias de seguridad.",
   },
 };

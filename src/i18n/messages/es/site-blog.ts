@@ -1,47 +1,47 @@
 import type { CatalogueOf } from "../en";
 import type { siteBlogMessages as english } from "../en/site-blog";
 
-/** Spanish text for ../en/site-blog.ts, key for key. Starts as an English copy for translators to replace. */
+/** Spanish text for ../en/site-blog.ts, key for key. */
 export const siteBlogMessages: CatalogueOf<typeof english> = {
   SiteBlog: {
     metaTitle: "Blog · Keepall",
-    metaDescription: "Practical Keepall workflows for design references, browser bookmarks, project research, and searchable screenshots.",
+    metaDescription: "Flujos de trabajo prácticos con Keepall para referencias de diseño, marcadores del navegador, investigación de proyectos y capturas de pantalla con búsqueda.",
     /** The shorter description shown when the page is shared. */
-    shareDescription: "Practical ways to build a personal library you can use again.",
+    shareDescription: "Formas prácticas de crear una biblioteca personal que pueda volver a usar.",
     eyebrow: "Blog",
-    title: "Put your saves to use.",
-    description: "Save references, organize bookmarks, read project research, and find screenshots by their text or colors.",
-    postsLabel: "Workflow articles",
+    title: "Saque partido a lo que guarda.",
+    description: "Guarde referencias, organice marcadores, lea investigaciones de proyectos y encuentre capturas de pantalla por su texto o sus colores.",
+    postsLabel: "Artículos sobre flujos de trabajo",
     /** Above each article's title: its category and read time, both from the article. */
     postMeta: "{category} · {readTime}",
     posts: {
       "design-reference-library": {
-        summary: "Keep the layout, image, or small detail that caught your attention, along with a note about why it belongs in your project.",
-        read: "Read the design workflow",
+        summary: "Conserve el diseño, la imagen o el pequeño detalle que le llamó la atención, junto con una nota sobre por qué encaja en su proyecto.",
+        read: "Leer el flujo de diseño",
       },
       "browser-bookmarks": {
-        summary: "Import an HTML export, organize one useful folder, and add notes that help you find old links.",
-        read: "Read the bookmark workflow",
+        summary: "Importe una exportación HTML, organice una carpeta útil y añada notas que le ayuden a encontrar enlaces antiguos.",
+        read: "Leer el flujo de marcadores",
       },
       "project-research": {
-        summary: "Read saved articles, PDFs, and Markdown in one collection, then record the decisions they help you make.",
-        read: "Read the research workflow",
+        summary: "Lea artículos guardados, PDF y Markdown en una sola colección y luego anote las decisiones que le ayudan a tomar.",
+        read: "Leer el flujo de investigación",
       },
       "searchable-screenshots": {
-        summary: "Recognize English text, extract a palette, and search for details you remember from an image.",
-        read: "Read the screenshot workflow",
+        summary: "Reconozca texto en inglés, extraiga una paleta y busque detalles que recuerde de una imagen.",
+        read: "Leer el flujo de capturas de pantalla",
       },
     },
     /** Labels drawn over two article thumbnails. */
-    researchThumbnail: "Reading & research",
-    toolsThumbnail: "Text & color",
-    helpTitle: "Looking for a specific step?",
-    helpBody: "The <help>Help guides</help> cover saving, importing, collections, search, and backups. Start there when you need to find a control or check how something works.",
+    researchThumbnail: "Lectura e investigación",
+    toolsThumbnail: "Texto y color",
+    helpTitle: "¿Busca un paso concreto?",
+    helpBody: "Las <help>guías de ayuda</help> tratan sobre cómo guardar, importar, usar colecciones, buscar y hacer copias de seguridad. Empiece por ahí cuando necesite encontrar un control o comprobar cómo funciona algo.",
   },
   /** The frame around a blog article: its sidebar and table of contents. */
   SiteBlogArticle: {
-    navigation: "Article navigation",
-    allArticles: "← All articles",
-    contents: "In this article",
+    navigation: "Navegación del artículo",
+    allArticles: "← Todos los artículos",
+    contents: "En este artículo",
   },
 };
