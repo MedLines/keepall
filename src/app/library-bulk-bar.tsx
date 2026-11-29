@@ -8,9 +8,8 @@ import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { OrgNameSuggestion } from "./org-name-suggest";
-import { SHELL_DESTRUCTIVE_BTN, SHELL_TOP_BTN, SHELL_TOP_BTN_IDLE } from "./shell-styles";
 import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "./shell-icons";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { languageDirection } from "@/i18n/locales";
 import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
@@ -59,7 +58,6 @@ export type LibraryBulkBarProps = {
   onBulkClearCollection: () => void;
 };
 
-const BULK_BTN = `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} h-10 shrink-0 px-3 text-xs`;
 
 export type LibraryBulkToolbarProps = Pick<
   LibraryBulkBarProps,
@@ -150,7 +148,7 @@ export function LibraryBulkToolbar({
         <Menu.Trigger
           ref={triggerRef}
           type="button"
-          className={buttonClassName({ size: "none", className: "h-10 min-w-0 shrink-0 gap-1.5 px-2.5 text-xs font-medium tabular-nums text-text-primary sm:px-3 justify-start" })}
+          className={buttonClassName({ size: "sm", className: "min-w-0 shrink-0 tabular-nums" })}
           aria-label={t("selectionActionsCount", { count })}
           disabled={busy || count === 0}
         >
@@ -159,7 +157,7 @@ export function LibraryBulkToolbar({
             <SelectionCheckedIcon className="size-4" />
           </span>
           <span className="hidden sm:inline">{t("selected", { count })}</span>
-          <ChevronDownIcon className="size-4" />
+          <ChevronDownIcon />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner align="start" sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[60] data-[anchor-hidden]:invisible">
@@ -214,35 +212,36 @@ export function LibraryBulkToolbar({
       <div ref={actionsRef} inert={compact} aria-hidden={compact} className={`inline-flex w-max items-center gap-1.5 ${compact ? "pointer-events-none invisible absolute end-0 top-0" : ""}`}>
         <span className="me-1 shrink-0 text-xs tabular-nums text-text-secondary">{hiddenCount > 0 ? t("selectedHidden", { count, hidden: hiddenCount }) : t("selected", { count })}</span>
         {!allVisibleSelected ? (
-          <button className={BULK_BTN} disabled={busy} type="button" onClick={onSelectAllVisible}>
+          <Button size="sm" className="shrink-0" disabled={busy} onClick={onSelectAllVisible}>
             {t("selectAll")}
-          </button>
+          </Button>
         ) : null}
-        <button className={BULK_BTN} disabled={busy} type="button" onClick={() => { document.getElementById("library-search")?.focus(); onClearSelection(); }}>
+        <Button size="sm" className="shrink-0" disabled={busy} onClick={() => { document.getElementById("library-search")?.focus(); onClearSelection(); }}>
           {t("deselectAll")}
-        </button>
-        {hiddenCount > 0 ? <button className={BULK_BTN} disabled={busy} type="button" onClick={() => { document.getElementById("library-search")?.focus(); onClearHidden?.(); }}>
+        </Button>
+        {hiddenCount > 0 ? <Button size="sm" className="shrink-0" disabled={busy} onClick={() => { document.getElementById("library-search")?.focus(); onClearHidden?.(); }}>
           {t("clearHidden")}
-        </button> : null}
+        </Button> : null}
         {onOpenPanel && !onDeletePermanently && !onDelete ? (
-          <button className={BULK_BTN} disabled={busy} type="button" onClick={() => onOpenPanel("organize")}>
-            <LayersIcon className="size-4" />{t("organize")}
-          </button>
+          <Button size="sm" className="shrink-0" disabled={busy} onClick={() => onOpenPanel("organize")}>
+            <LayersIcon />{t("organize")}
+          </Button>
         ) : null}
-        {onExport ? <button className={BULK_BTN} disabled={busy} type="button" onClick={onExport}>
-          <DownloadIcon className="size-4" />{t("export")}
-        </button> : null}
-        {onRestoreSelected && count > 0 ? <button className={BULK_BTN} disabled={busy} type="button" onClick={onRestoreSelected}>
-          <ArrowRightIcon className="size-4" />{t("restoreSelected")}
-        </button> : null}
-        <button
-          className={`${SHELL_TOP_BTN} h-10 shrink-0 px-3 text-xs ${SHELL_DESTRUCTIVE_BTN}`}
+        {onExport ? <Button size="sm" className="shrink-0" disabled={busy} onClick={onExport}>
+          <DownloadIcon />{t("export")}
+        </Button> : null}
+        {onRestoreSelected && count > 0 ? <Button size="sm" className="shrink-0" disabled={busy} onClick={onRestoreSelected}>
+          <ArrowRightIcon />{t("restoreSelected")}
+        </Button> : null}
+        <Button
+          variant="danger-ghost"
+          size="sm"
+          className="shrink-0"
           disabled={busy}
-          type="button"
           onClick={destructiveAction}
         >
-          <DeleteIcon className="size-4" />{destructiveLabel}
-        </button>
+          <DeleteIcon />{destructiveLabel}
+        </Button>
       </div>
     </div>
   );

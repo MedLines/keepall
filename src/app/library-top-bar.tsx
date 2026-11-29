@@ -244,18 +244,18 @@ export function LibraryTopBar({
             <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
           <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
           {hasSearchFilter ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
-              <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
+              <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
             </button>
           ) : null}
           {typeFilterName ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
-              <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
+              <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
             </button>
           ) : null}
           {tagFilterName ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
-              <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
+              <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
             </button>
           ) : null}
           <button type="button" className="px-2.5 py-1.5 text-xs font-medium text-text-primary underline-offset-4 hover:underline" onClick={() => clearWithSearchFocus(onClearFilters)}>{t("clearFilters")}</button>

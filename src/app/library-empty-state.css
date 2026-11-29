@@ -121,13 +121,6 @@
   gap: 0.625rem;
   margin-block-start: 1.25rem;
 }
-.library-empty-action {
-  min-height: 2.5rem;
-  padding: 0.5rem 0.875rem;
-  font-size: var(--text-compact);
-  line-height: 1.5;
-  font-weight: 500;
-}
 
 @media (max-width: 40rem) {
   .library-empty-state { min-block-size: auto; padding: 1.25rem 0.25rem; }
@@ -135,7 +128,6 @@
   .library-empty-folder { zoom: calc(132 / 280); }
   .library-empty-light { inset-inline: -30%; }
   .library-empty-actions { gap: 0.5rem; margin-block-start: 1rem; }
-  .library-empty-action { min-height: 2.75rem; padding-inline: 0.625rem; }
 }
 
 .library-empty-illustration > * { pointer-events: none; }

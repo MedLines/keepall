@@ -361,7 +361,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
       {onClose ? (
         <button
           type="button"
-          className={iconButtonClassName({ size: "md", className: "size-9 shrink" })}
+          className={iconButtonClassName({ size: "md", className: "shrink" })}
           aria-label={t("closeLabel")}
           disabled={busy}
           onClick={onClose}
@@ -374,7 +374,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
 
   const buttonClass =
     variant === "sidebar"
-      ? buttonClassName({ size: "none", className: "inline-block min-h-10 px-3 py-2 text-sm font-medium" })
+      ? buttonClassName({ size: "md" })
       : buttonClassName({ size: "lg" });
 
   const actions = (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { observeBackupFolderSettings, supportsFolderBackups, type BackupFolderSettings } from "@/persistence/backup-settings";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Issue = { key: string; needsAccess: boolean };
@@ -54,9 +54,9 @@ export function BackupStatusNotice() {
     <p role="status" className="min-w-0 flex-1 basis-48 text-text-secondary">
       {issue.needsAccess ? t("paused") : t("failed")}
     </p>
-    <Link href="/settings#backup-heading" className={buttonClassName({ size: "none", className: "min-h-10 px-3 font-medium justify-start" })}>
+    <Link href="/settings#backup-heading" className={buttonClassName({ size: "sm" })}>
       {issue.needsAccess ? t("reconnect") : t("review")}
     </Link>
-    <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-10 px-3" })} onClick={() => setDismissed(issue.key)}>{t("dismiss")}</button>
+    <Button size="sm" onClick={() => setDismissed(issue.key)}>{t("dismiss")}</Button>
   </aside>;
 }

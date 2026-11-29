@@ -29,7 +29,7 @@ import {
   type KeyboardEvent,
   useState,
 } from "react";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemTitles } from "./use-item-titles";
 import { inlineArrowStep } from "@/lib/reading-direction";
@@ -479,13 +479,13 @@ export function LibraryInspect({
                     </div>
                   ) : null}
 
-                  <button type="button" className={buttonClassName({ size: "none", className: "mt-4 min-h-10 gap-2 px-3 text-sm font-medium justify-start" })}
+                  <Button className="mt-4"
                     disabled={mutationBusy} onClick={() => {
                       setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right");
                       setOrganizerOpen(true);
                     }}>
-                    <LayersIcon className="size-4" />{t("organize")}
-                  </button>
+                    <LayersIcon />{t("organize")}
+                  </Button>
                   <ItemOrganizerDrawer
                     key={item.id}
                     open={organizerOpen}
@@ -576,14 +576,13 @@ export function LibraryInspect({
                     >
                       {t("edit")}
                     </button>
-                    <button
-                      type="button"
-                      className={buttonClassName({ size: "none", className: "min-h-10 gap-2 px-3 text-sm font-medium text-text-danger hover:bg-bg-danger focus-visible:bg-bg-danger justify-start" })}
+                    <Button
+                      variant="danger-ghost"
                       disabled={mutationBusy}
                       onClick={onStartDelete}
                     >
-                      <DeleteIcon className="size-4" />{t("moveToTrash")}
-                    </button>
+                      <DeleteIcon />{t("moveToTrash")}
+                    </Button>
                   </div>
                 </>
               ) : null}

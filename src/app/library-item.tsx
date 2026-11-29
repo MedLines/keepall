@@ -45,7 +45,7 @@ import {
   type VideoDetailsDraft,
   type DocumentDetailsDraft,
 } from "./item-edit-dialog";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useItemTitles } from "./use-item-titles";
 
 export type PendingMutation =
@@ -584,8 +584,8 @@ export function LibraryItem({
         {trashActions ? <>
           {(collections.length > 0 || tagNames.length > 0) ? <p className="mt-2 truncate text-xs text-text-secondary">{[...collections, ...tagNames].map((entry) => entry.name).join(" · ")}</p> : null}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={mutationBusy} onClick={trashActions.onRestore} className={buttonClassName({ size: "none", className: "min-h-10 px-3 text-sm disabled:opacity-50" })}>{t("restore")}</button>
-            <button type="button" disabled={mutationBusy} onClick={trashActions.onDelete} className={buttonClassName({ variant: "danger-ghost", size: "none", className: "min-h-10 gap-2 px-3 text-sm disabled:opacity-50" })}><DeleteIcon className="size-4" /><span className="leading-none">{t("deletePermanently")}</span></button>
+            <Button size="sm" disabled={mutationBusy} onClick={trashActions.onRestore}>{t("restore")}</Button>
+            <Button variant="danger-ghost" size="sm" disabled={mutationBusy} onClick={trashActions.onDelete}><DeleteIcon />{t("deletePermanently")}</Button>
           </div>
         </> : null}
       </motion.div>
