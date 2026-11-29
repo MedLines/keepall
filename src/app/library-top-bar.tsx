@@ -119,6 +119,7 @@ export function LibraryTopBar({
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
             <button
               type="button"
+              // eslint-disable-next-line keepall/button-class -- the sidebar toggle leads the page heading and takes its primary text colour
               className={iconButtonClassName({ size: "lg", className: "text-text-primary" })}
               aria-label={panelOpen ? t("collapse") : t("expand")}
               aria-expanded={panelOpen}

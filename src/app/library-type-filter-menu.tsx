@@ -95,6 +95,7 @@ export function LibraryTypeFilterMenu({
           render={<Tooltip.Trigger delay={350} />}
           aria-label={label}
           aria-describedby={tooltipId}
+          // eslint-disable-next-line keepall/button-class -- with two or more types chosen the trigger widens to show each type glyph
           className={iconButtonClassName({ size: "lg", className: `${selected.length > 1 ? "w-auto gap-2 px-3" : ""} ${selected.length ? "ui-selected" : ""}` })}
         >
           {selected.length ? options.filter(option => option.value !== "all" && selected.includes(option.value)).map(option => <Fragment key={option.value}>{option.icon}</Fragment>) : <FilterIcon />}

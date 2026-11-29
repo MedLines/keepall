@@ -14,9 +14,9 @@ function ImageSizing() {
 function Pager({ count = 4 }: { count?: number }) {
   const [index, setIndex] = useState(0);
   return <div className="flex items-center justify-center gap-1.5">
-    <IconButton aria-label="Previous image" disabled={index === 0} onClick={() => setIndex(index - 1)}><ArrowLeftIcon className="size-4" /></IconButton>
+    <IconButton aria-label="Previous image" disabled={index === 0} onClick={() => setIndex(index - 1)}><ArrowLeftIcon /></IconButton>
     <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary"><span className="sr-only">Image </span>{index + 1} of {count}</span>
-    <IconButton aria-label="Next image" disabled={index >= count - 1} onClick={() => setIndex(index + 1)}><ArrowRightIcon className="size-4" /></IconButton>
+    <IconButton aria-label="Next image" disabled={index >= count - 1} onClick={() => setIndex(index + 1)}><ArrowRightIcon /></IconButton>
   </div>;
 }
 

@@ -9,6 +9,7 @@ import { MediaViewerToolbar } from "./media-viewer-toolbar";
 import { iconButtonClassName } from "@/components/ui/button";
 
 // Viewer controls follow --viewer-control-size: 44px (lg) on item pages, 36px (md) in Preview and the About demos.
+// eslint-disable-next-line keepall/button-class -- viewer controls take their square from --viewer-control-size, which each viewer surface sets
 const BUTTON = iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" });
 const ZOOM_LEVELS = ["0.75", "1", "1.5", "2"];
 
@@ -32,12 +33,12 @@ export function PdfViewerControls({ view = "scroll", page = 1, pageText, pageCou
   return <MediaViewerToolbar pdf
     view={<SegmentedControl label={t("view")} value={view} onChange={value => onViewChange?.(value)} disabled={loading} className="w-40" choices={[{ value: "pages", label: t("pages") }, { value: "scroll", label: t("scroll") }]} />}
     navigation={<div className="media-viewer-page-controls flex items-center gap-2">
-      <button type="button" className={BUTTON} aria-label={t("previousPage")} disabled={loading || page === 1} onClick={onPreviousPage}><ArrowLeftIcon className="size-4" /></button>
+      <button type="button" className={BUTTON} aria-label={t("previousPage")} disabled={loading || page === 1} onClick={onPreviousPage}><ArrowLeftIcon /></button>
       <label className="media-viewer-counter flex items-center gap-1.5 text-sm tabular-nums">
         {pageCount === undefined ? t.rich("pageCounterLoading", counterTags) : t.rich("pageCounter", { ...counterTags, pages: pageCount })}
       </label>
       <span className="sr-only" role="status">{loading ? t("preparing") : t("pageStatus", { page, total: pageCount })}</span>
-      <button type="button" className={BUTTON} aria-label={t("nextPage")} disabled={loading || page === pageCount} onClick={onNextPage}><ArrowRightIcon className="size-4" /></button>
+      <button type="button" className={BUTTON} aria-label={t("nextPage")} disabled={loading || page === pageCount} onClick={onNextPage}><ArrowRightIcon /></button>
     </div>}
     zoom={<div className="flex items-center gap-2 text-sm text-text-secondary"><span className="sr-only">{t("zoom")}</span>
       <ShellTopMenu portalContainer={portalContainer} ariaLabel={t("zoomMenu")} value={zoom} onChange={value => onZoomChange?.(value)} disabled={loading} className="h-[var(--viewer-control-size,2.75rem)] text-text-primary"

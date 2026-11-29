@@ -350,18 +350,18 @@ function Preview({ result, recent, renaming, mutationBusy, onOpen, onTogglePin, 
         <Button variant="primary" onClick={onOpen}>{t("open")}</Button>
         {isCollection ? (
           <>
-            <PaneButton icon={<PinIcon className="size-4" />} disabled={mutationBusy} onClick={onTogglePin}>{result.pinned ? t("unpin") : t("pin")}</PaneButton>
-            <PaneButton icon={<EditIcon className="size-4" />} disabled={mutationBusy} onClick={onStartRename}>{t("rename")}</PaneButton>
+            <PaneButton icon={<PinIcon />} disabled={mutationBusy} onClick={onTogglePin}>{result.pinned ? t("unpin") : t("pin")}</PaneButton>
+            <PaneButton icon={<EditIcon />} disabled={mutationBusy} onClick={onStartRename}>{t("rename")}</PaneButton>
           </>
         ) : null}
-        <Button variant="danger-ghost" disabled={mutationBusy} onClick={onDelete}><DeleteIcon className="size-4" /><span className="ms-2">{t("delete")}</span></Button>
+        <Button variant="danger-ghost" disabled={mutationBusy} onClick={onDelete}><DeleteIcon /><span>{t("delete")}</span></Button>
       </div>
     </>
   );
 }
 
 function PaneButton({ icon, children, ...props }: { icon: ReactNode; children: ReactNode; disabled?: boolean; onClick: () => void }) {
-  return <Button {...props}>{icon}<span className="ms-2">{children}</span></Button>;
+  return <Button {...props}>{icon}<span>{children}</span></Button>;
 }
 
 function Key({ children }: { children: ReactNode }) {

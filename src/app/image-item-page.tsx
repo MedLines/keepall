@@ -734,6 +734,7 @@ function ImageWorkspace({
                 {item.assetIds.length > 1 ? (
                   <>
                     <button
+                      // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
                       className={iconButtonClassName({ size: "lg", className: "absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
                       type="button"
                       aria-label={t("previousImage")}
@@ -743,6 +744,7 @@ function ImageWorkspace({
                       <ArrowLeftIcon />
                     </button>
                     <button
+                      // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
                       className={iconButtonClassName({ size: "lg", className: "absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
                       type="button"
                       aria-label={t("nextImage")}

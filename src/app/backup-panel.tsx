@@ -366,7 +366,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
           disabled={busy}
           onClick={onClose}
         >
-          <CloseIcon className="size-4" />
+          <CloseIcon />
         </button>
       ) : null}
     </div>

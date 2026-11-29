@@ -22,6 +22,7 @@ export function CurrentImageMenu({ busy, canRemove, onReplace, onRemove, label: 
   const tools = useImageToolActions();
   return (
     <Menu.Root modal={false} onOpenChange={(open) => { if (open) openingDialog.current = false; }}>
+      {/* eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque surface that no variant has */}
       <Tooltip content={label} describe={false}><Menu.Trigger className={iconButtonClassName({ size: "lg", className: "pointer-events-auto bg-bg-surface" })} aria-label={label} disabled={busy}>
         <MoreIcon />
       </Menu.Trigger></Tooltip>
