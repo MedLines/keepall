@@ -283,11 +283,13 @@ export default defineConfig({
       },
     },
     {
-      // Text buttons: the size sets height, padding, gap and type (components.css .ui-button).
-      files: ["src/**/*.{jsx,tsx}"],
+      // Buttons: the size sets height, padding, gap, type and icon, the variant sets colour (components.css
+      // .ui-button, .ui-icon-button). Callers only place them.
+      files: ["src/**/*.{ts,jsx,tsx}"],
       rules: {
         "keepall/button-text-element": "error",
-        "keepall/button-padding": "error",
+        "keepall/button-class": "error",
+        "keepall/button-icon-size": "error",
       },
     },
     {
@@ -323,9 +325,10 @@ export default defineConfig({
           },
           contracts: [
             {
+              // Text buttons may take a width (w-full, min-w-0 for a truncating label); the size sets the height.
               pattern: "^Button$",
               allow: ["layout"],
-              deny: [...SIZE_DENY, ...PADDING_DENY, "px"],
+              deny: [...SIZE_DENY.filter((name) => !/^(min-|max-)?w-/.test(name)), ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
             {
