@@ -159,7 +159,7 @@ export function ReviewFooter({ busy, canBack, canNext, onBack, onNext, primary, 
   const t = useTranslations("Review");
   return (
     <div aria-busy={busy}>
-      <div className="library-review-controls">
+      <div data-toolbar-row className="library-review-controls">
         <div className="library-review-navigation" role="group" aria-label={t("navigation")}>
           <Button aria-label={t("previousItem")} disabled={busy || !canBack} onClick={onBack}><ArrowLeftIcon />{t("back")}</Button>
           <Tooltip content={t("nextLeaving")} describe={false}><Button aria-label={t("nextItem")} disabled={busy || !canNext} onClick={onNext}>{t("next")}<ArrowRightIcon /></Button></Tooltip>

@@ -114,7 +114,7 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
     <p className="sr-only">{t("unsortedHint")}</p>
   </ScrollPanel> : null;
   const footer = <div aria-busy={busy}>
-    <div className="library-review-controls">
+    <div data-toolbar-row className="library-review-controls">
       <div className="library-review-navigation" role="group" aria-label={t("navigation")}>
         <Button aria-label={t("previousItem")} disabled={busy || neighbor(-1) === null} onClick={() => move(-1)}><ArrowLeftIcon />{t("back")}</Button>
         <Tooltip content={t("nextItem")} describe={false}><Button aria-label={t("nextItem")} disabled={busy || neighbor(1) === null} onClick={() => move(1)}>{t("next")}<ArrowRightIcon /></Button></Tooltip>
