@@ -109,7 +109,7 @@ Top-bar selects use `MenuHoverList` for one moving highlight that follows Base U
 
 Searchable collection and tag menus use natural content height with a viewport cap; scroll only when their results exceed it. Small text inputs, textareas, and native selects use 16px text on touch devices while retaining desktop sizing.
 
-Dialog backdrops blur what's behind them, except dialogs people type in continuously, such as the jump palette: those add `ui-backdrop-plain`. A full-screen blur repaints behind every keystroke and highlight change, which measured about three times slower per arrow-key frame.
+Dialog and drawer backdrops all blur what's behind them, the jump palette included, so every overlay separates from the page the same way. A plain (unblurred) scrim barely separates a dark dialog from a dark page.
 
 ## Scrolling panels
 
