@@ -3,6 +3,7 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { findSearchExcerpt, findQueryTextMatches, findTextMatches, parseSearchTerms, type SearchExcerpt } from "@/domain/search";
 import type { Item } from "@/domain/item";
+import { useTranslations } from "@/i18n/use-translations";
 
 /**
  * Marks the parts of a text that match the current search query.
@@ -47,6 +48,7 @@ export function SearchResult({ item, query = "", tagNames = [], excerpt, childre
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const excerptRef = useRef<HTMLParagraphElement>(null);
+  const t = useTranslations("SearchExcerpt");
   const match = excerpt ?? findSearchExcerpt(item, query, tagNames);
 
   useLayoutEffect(() => {
@@ -54,18 +56,18 @@ export function SearchResult({ item, query = "", tagNames = [], excerpt, childre
     const excerpt = excerptRef.current;
     if (!content || !excerpt) return;
     // Size-dependent presentation only; update before paint without a second React render.
-    const measure = () => { excerpt.hidden = match?.label !== "File contents" && hasVisibleQueryMatches(content, query); };
+    const measure = () => { excerpt.hidden = match?.source !== "file-contents" && hasVisibleQueryMatches(content, query); };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [children, query, match?.text, match?.label]);
+  }, [children, query, match?.text, match?.source]);
 
   return <>
     <div ref={contentRef} className="min-w-0">{children}</div>
     {match ? <p ref={excerptRef} className="search-excerpt mt-2 break-words text-sm leading-6 text-text-secondary wrap-anywhere">
-      <span className="font-medium">{match.label}: </span>
+      <span className="font-medium">{t("prefix", { source: t(`sources.${match.source}`) })}</span>
       <SearchHighlight text={match.text} query={query} />
     </p> : null}
   </>;

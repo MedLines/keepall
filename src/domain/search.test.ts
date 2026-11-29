@@ -21,10 +21,10 @@ test("document search combines original text with title, personal notes and tags
 test("file excerpts find late matches and preserve their case and Unicode offsets", () => {
   const text = "İ" + "x".repeat(30_000) + " Animation examples مرحبا";
   const excerpt = findSearchExcerpt(document, "animation", [], text);
-  expect(excerpt?.label).toBe("File contents");
+  expect(excerpt?.source).toBe("file-contents");
   expect(excerpt?.text).toContain("Animation examples");
   expect(excerpt?.text.length).toBeLessThanOrEqual(162);
-  expect(findSearchExcerpt(document, "review animation", [], text)?.label).toBe("My note");
+  expect(findSearchExcerpt(document, "review animation", [], text)?.source).toBe("my-note");
   expect(findSearchExcerpt(document, "missing", [], text)).toBeUndefined();
 });
 

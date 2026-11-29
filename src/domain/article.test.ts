@@ -19,7 +19,7 @@ test("article text, author and title can be searched and explain results", () =>
   const item = { ...buildLink({ url: article.sourceUrl }), article };
   expect(matchesSearchQuery(item, "narwhal")).toBe(true);
   expect(matchesSearchQuery(item, '"saved reporting" writer')).toBe(true);
-  expect(findSearchExcerpt(item, "narwhal")).toEqual({ label: "Saved article", text: article.text });
+  expect(findSearchExcerpt(item, "narwhal")).toEqual({ source: "saved-article", text: article.text });
   expect(linkListTitle(item)).toBe(article.title);
 });
 
