@@ -45,16 +45,23 @@ const nextConfig: NextConfig = {
     return config;
   },
   async redirects() {
-    // French website pages live under /fr/<page>; /fr itself has no page.
-    return [{ source: "/fr", destination: "/fr/about", permanent: false }];
+    // French and Arabic website pages live under /fr/<page> and /ar/<page>; /fr and /ar themselves have no page.
+    return [
+      { source: "/fr", destination: "/fr/about", permanent: false },
+      { source: "/ar", destination: "/ar/about", permanent: false },
+    ];
   },
   async headers() {
     return [
       {
         // <html lang> is rendered as "en" and set per route by LANGUAGE_INIT_SCRIPT; this header
-        // tells crawlers that do not run scripts what language the French pages are in.
+        // tells crawlers that do not run scripts what language the French and Arabic pages are in.
         source: "/fr/:path*",
         headers: [{ key: "Content-Language", value: "fr" }],
+      },
+      {
+        source: "/ar/:path*",
+        headers: [{ key: "Content-Language", value: "ar" }],
       },
       {
         source: "/:path((?!extension-bridge).*)",

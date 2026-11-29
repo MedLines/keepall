@@ -9,14 +9,18 @@ test("share cards follow the page language", () => {
   expect(openGraph).toMatchObject({
     url: "/fr/help/notes",
     locale: "fr_FR",
-    alternateLocale: ["en_US"],
+    alternateLocale: ["en_US", "ar_AR"],
     images: [{ alt: expect.stringContaining("bibliothèque personnelle") }],
   });
   expect(twitter.images[0].alt).toBe(openGraph.images[0].alt);
   expect(websitePageMetadata("en", "/help/notes", { title: "Notes", description: "Write notes" }).openGraph).toMatchObject({
     url: "/help/notes",
     locale: "en_US",
-    alternateLocale: ["fr_FR"],
+    alternateLocale: ["fr_FR", "ar_AR"],
+  });
+  expect(websitePageMetadata("ar", "/help/notes", { title: "Notes", description: "Write notes" })).toMatchObject({
+    alternates: { canonical: "/ar/help/notes", languages: { en: "/help/notes", fr: "/fr/help/notes", ar: "/ar/help/notes", "x-default": "/help/notes" } },
+    openGraph: { url: "/ar/help/notes", locale: "ar_AR", alternateLocale: ["en_US", "fr_FR"] },
   });
 });
 

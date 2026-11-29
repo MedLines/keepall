@@ -1,6 +1,7 @@
 import type { SiteLanguage } from "../website-routes";
 import { guides as englishGuides, type Guide } from "./guides";
 import { guides as frenchGuides } from "./guides.fr";
+import { guides as arabicGuides } from "./guides.ar";
 
 /**
  * The help guides in each language, typed alike so a translation keeps every guide, section and
@@ -10,6 +11,7 @@ import { guides as frenchGuides } from "./guides.fr";
 const guidesByLanguage: Record<SiteLanguage, Guide[]> = {
   en: englishGuides,
   fr: frenchGuides,
+  ar: arabicGuides,
 };
 
 export function guidesFor(lang: SiteLanguage): Guide[] {

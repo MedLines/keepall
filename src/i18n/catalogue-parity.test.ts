@@ -1,5 +1,6 @@
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import { describe, expect, it } from "vitest";
+import { ar } from "./messages/ar";
 import { en } from "./messages/en";
 import { fr } from "./messages/fr";
 
@@ -12,8 +13,9 @@ function leaves(tree: Tree, prefix = ""): [string, string][] {
 
 /**
  * What a translation must keep from the English message: its arguments, their kinds, select cases and rich tags.
- * Plural cases are the language's own (French "one" also covers 0, so a branch naming one specific item uses "=1"),
- * so `#` and `=N` cases aren't compared.
+ * Plural cases are the language's own (French "one" also covers 0, so a branch naming one specific item uses "=1";
+ * Arabic adds zero, two, few and many), so `#` and plural case names aren't compared. Every plural keeps `other`,
+ * which the parser requires.
  */
 function signature(elements: MessageFormatElement[], out = new Set<string>()): Set<string> {
   for (const element of elements) {
@@ -38,15 +40,32 @@ function signature(elements: MessageFormatElement[], out = new Set<string>()): S
 
 const parseMessage = (message: string) => parse(message, { ignoreTag: false, requiresOtherClause: true });
 const english = new Map(leaves(en));
-const french = leaves(fr);
+const translations = { French: fr, Arabic: ar } satisfies Record<string, Tree>;
 
-describe("French catalogue", () => {
+describe.each(Object.entries(translations))("%s catalogue", (_, catalogue) => {
+  const messages = leaves(catalogue);
+
   it("has every English key and no others", () => {
-    expect(french.map(([key]) => key).sort()).toEqual([...english.keys()].sort());
+    expect(messages.map(([key]) => key).sort()).toEqual([...english.keys()].sort());
   });
 
-  it.each(french)("%s keeps the English arguments, select cases and tags", (key, message) => {
+  it.each(messages)("%s keeps the English arguments, select cases and tags", (key, message) => {
     const source = english.get(key)!;
     expect([...signature(parseMessage(message))].sort()).toEqual([...signature(parseMessage(source))].sort());
+  });
+});
+
+describe("signature", () => {
+  const signatureOf = (message: string) => [...signature(parseMessage(message))].sort();
+
+  it("lets a language add plural categories", () => {
+    expect(signatureOf("{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"))
+      .toEqual(signatureOf("{count, plural, one {# item} other {# items}}"));
+  });
+
+  it("still requires the other case and the same arguments", () => {
+    expect(() => parseMessage("{count, plural, one {عنصر واحد} two {عنصران}}")).toThrow();
+    expect(signatureOf("{count, plural, one {# عنصر} other {# عنصر في {name}}}"))
+      .not.toEqual(signatureOf("{count, plural, one {# item} other {# items}}"));
   });
 });

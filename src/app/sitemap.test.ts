@@ -3,7 +3,7 @@ import { join, relative, sep } from "node:path";
 import { expect, test } from "vitest";
 import sitemap from "./sitemap";
 import { guidesFor } from "./help/content";
-import { WEBSITE_ROUTES } from "./website-routes";
+import { SITE_LANGUAGES, WEBSITE_ROUTES, sitePath } from "./website-routes";
 
 const appDir = join(process.cwd(), "src/app");
 
@@ -16,19 +16,19 @@ function routedWebsitePaths() {
       .flatMap((path) => path === "/help/[slug]" ? guidesFor("en").map(({ slug }) => `/help/${slug}`) : [path]));
 }
 
-test("lists every website page in English and French, with hreflang links", () => {
+test("lists every website page in every language, with hreflang links", () => {
   const entries = sitemap();
   const paths = routedWebsitePaths();
   expect(entries.map(({ url }) => url).sort()).toEqual(
-    paths.flatMap((path) => [`https://www.keepall.app${path}`, `https://www.keepall.app/fr${path}`]).sort(),
+    paths.flatMap((path) => SITE_LANGUAGES.map((lang) => `https://www.keepall.app${sitePath(lang, path)}`)).sort(),
   );
   expect(entries).toContainEqual({
     url: "https://www.keepall.app/fr/help/getting-started",
-    alternates: { languages: { en: "https://www.keepall.app/help/getting-started", fr: "https://www.keepall.app/fr/help/getting-started" } },
+    alternates: { languages: { en: "https://www.keepall.app/help/getting-started", fr: "https://www.keepall.app/fr/help/getting-started", ar: "https://www.keepall.app/ar/help/getting-started" } },
   });
 });
 
 test("leaves app routes out", () => {
   const urls = sitemap().map(({ url }) => new URL(url).pathname);
-  for (const appRoute of ["/", "/settings", "/trash", "/fr"]) expect(urls).not.toContain(appRoute);
+  for (const appRoute of ["/", "/settings", "/trash", "/fr", "/ar"]) expect(urls).not.toContain(appRoute);
 });
