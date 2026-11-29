@@ -38,7 +38,7 @@ export const siteHelpMessages: CatalogueOf<typeof english> = {
     mediaReadText: "Leer texto",
     mediaVideos: "Videos",
     contactPill: "¿Aún necesita ayuda?",
-    contactTitle: "Informe de un problema.",
+    contactTitle: "Infórmenos de un problema.",
     contactBody: "Indique su navegador, los pasos que siguió y lo que ocurrió.",
     contact: "Contacto",
     allGuides: "Todas las guías",

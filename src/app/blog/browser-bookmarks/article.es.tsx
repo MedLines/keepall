@@ -62,7 +62,7 @@ export const article: BlogArticleContent = {
       <section id="organize">
         <h2>Organizar un grupo útil</h2>
         <p>Elija una colección que necesite ahora. Cambie los títulos poco claros, mueva lo que esté mal ubicado y añada notas a los enlaces útiles.</p>
-        <p>Use una colección para el grupo que quiere abrir junto. Use una etiqueta para una idea que atraviesa esos grupos. Por ejemplo, una etiqueta «entre semana» puede conectar recetas de colecciones distintas. Añádala solo donde le ayude a decidir qué cocinar.</p>
+        <p>Use una colección para el grupo de enlaces que quiere abrir en conjunto. Use una etiqueta para una idea que atraviesa esos grupos. Por ejemplo, una etiqueta «entre semana» puede conectar recetas de colecciones distintas. Añádala solo donde le ayude a decidir qué cocinar.</p>
         <p>Los elementos sin colección aparecen en Sin clasificar. Déjelos ahí hasta saber dónde encajan.</p>
         <p>Consulte <Link href={path("/help/collections-and-tags#collections")}>mover lo guardado a colecciones</Link> y <Link href={path("/help/collections-and-tags#tags")}>añadir etiquetas</Link> para conocer los controles.</p>
       </section>

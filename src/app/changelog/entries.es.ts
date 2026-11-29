@@ -110,7 +110,7 @@ export const changelogEntries: ChangelogEntry[] = [
     id: "2026-10-07-read-find-and-review",
     date: "2026-10-07",
     title: "Lea más. Encuentre más. Vacíe Sin clasificar.",
-    summary: "Artículos guardados, colores de las imágenes, texto de las capturas de pantalla y una forma centrada de organizar lo que guardó para más tarde.",
+    summary: "Artículos guardados, colores de las imágenes, texto de las capturas de pantalla y una forma de organizar sin distracciones lo que guardó para más tarde.",
     sections: [
       { label: "New", notes: [
         "Guarde un artículo legible desde los datos de un enlace para leerlo sin conexión. Los títulos, las listas, los enlaces y las imágenes compatibles del artículo se quedan con la copia guardada. Busque en su texto e inclúyalo en la copia de seguridad de su biblioteca.",
@@ -123,7 +123,7 @@ export const changelogEntries: ChangelogEntry[] = [
       { label: "Improved", notes: [
         "Las bibliotecas vacías ofrecen un primer guardado, la importación de marcadores y la restauración de una copia de seguridad. Los estados vacíos de la búsqueda facilitan borrar los filtros y buscar en toda la biblioteca.",
         "Las importaciones de marcadores, archivos y copias de seguridad muestran el progreso. Cancele de forma segura una importación en curso; las importaciones de archivos completadas se conservan, y la restauración de una copia de seguridad protege la biblioteca de una restauración parcial.",
-        "El visor de video tiene controles de reproducción comunes, búsqueda en el video, volumen, velocidad de reproducción y pantalla completa. Las paletas de las imágenes y el texto de las capturas quedan debajo de su imagen y se pueden contraer por separado.",
+        "El visor de video tiene controles de reproducción comunes, desplazamiento por el video, volumen, velocidad de reproducción y pantalla completa. Las paletas de las imágenes y el texto de las capturas quedan debajo de su imagen y se pueden contraer por separado.",
         "Elija Automático o una, dos o tres columnas en la vista de lista. Las filas compactas mantienen las notas, las etiquetas y la colección cerca de cada elemento, con un desplazamiento y un cambio de tamaño de la barra lateral más estables.",
       ] },
       { label: "Fixed", notes: [

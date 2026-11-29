@@ -162,7 +162,7 @@ export const focusedGuides: Guide[] = [
     ], action: { label: "Abrir su biblioteca", href: "/" },
   },
   {
-    slug: "preview", category: "Navegación", title: "Recorrer sin perder el sitio",
+    slug: "preview", category: "Navegación", title: "Recorrer sin perder el hilo",
     summary: "Avance por lo guardado en una vista previa rápida y abra el elemento completo cuando quiera más.", minutes: "3 min de lectura",
     sections: [
       {

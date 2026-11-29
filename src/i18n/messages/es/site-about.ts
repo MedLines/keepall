@@ -101,7 +101,7 @@ export const siteAboutMessages: CatalogueOf<typeof english> = {
     finePrint: "Gratis. No necesita cuenta.",
   },
   AboutLibraryPreview: {
-    library: "La biblioteca real de Keepall con enlaces, notas, imágenes, PDF, Markdown, archivos de texto y un video local de ejemplo",
+    library: "La biblioteca real de Keepall con contenido de ejemplo: enlaces, notas, imágenes, PDF, Markdown, archivos de texto y un video local",
     collection: "Todas las colecciones de Keepall, con vistas previas de las carpetas Design Inspiration, Quiet spaces y Weekend projects",
     search: "Resultados de búsqueda de Keepall con coincidencias resaltadas dentro de archivos guardados y en el texto reconocido de capturas de pantalla",
     tags: "Keepall filtrado por la etiqueta favorites, con un elemento etiquetado en la biblioteca real",
@@ -190,7 +190,7 @@ export const siteAboutMessages: CatalogueOf<typeof english> = {
     imageCount: "{count, plural, one {# imagen} other {# imágenes}}",
     reply: "<sr>Agente: </sr>Las tres comparten luz cálida y tipografía serena. Sugerí una colección nueva, <b>{collection}</b>. Revísala en Keepall.",
     reviewRegion: "Revisión de ejemplo en Keepall",
-    reviewTitle: "Revisión del agente",
+    reviewTitle: "Revisión de agentes",
     sampleLibrary: "Biblioteca de ejemplo",
     collectionName: "Sala de lectura",
     newCollection: "Colección nueva · {count, plural, one {# elemento} other {# elementos}}",
@@ -206,13 +206,13 @@ export const siteAboutMessages: CatalogueOf<typeof english> = {
     features: {
       reading: { title: "Artículos guardados", description: "Una vista de lectura limpia, disponible sin conexión." },
       pdfs: { title: "PDF siempre a mano", description: "Recorra las páginas, acérquese y continúe donde lo dejó." },
-      imageTools: { title: "Paletas y texto en imágenes", description: "Copie los colores de una imagen y el texto en inglés reconocido." },
+      imageTools: { title: "Paletas y texto en imágenes", description: "Copie los colores de una imagen y el texto reconocido en inglés." },
       notes: { title: "Markdown y texto", description: "Escriba notas o edite archivos Markdown y de texto." },
       video: { title: "Video local", description: "Pulse reproducir, incluso sin conexión." },
       preview: { title: "Vista previa", description: "Recorra lo guardado sin salir de su biblioteca." },
       import: { title: "Importar archivos y carpetas", description: "Importe marcadores, archivos compatibles o una carpeta." },
     },
-    footnote: "Cuando Keepall está en caché, el contenido guardado localmente funciona sin conexión. Los sitios web originales y la obtención de contenido nuevo necesitan conexión. <offline>Guía sin conexión</offline>. Las vistas previas, la obtención de artículos y los iconos de los sitios web usan solicitudes de red. Los agentes de IA conectados acceden a su biblioteca a través de un relé cifrado de extremo a extremo. Las visitas usan Vercel Web Analytics. <privacy>Detalles de privacidad</privacy>.",
+    footnote: "Cuando Keepall está en caché, el contenido guardado localmente funciona sin conexión. Los sitios web originales y la obtención de contenido nuevo necesitan conexión. <offline>Guía sin conexión</offline>. Las vistas previas, la obtención de artículos y los iconos de los sitios web usan solicitudes de red. Los agentes de IA conectados acceden a su biblioteca a través de un relé cifrado de extremo a extremo. Las visitas se miden con Vercel Web Analytics. <privacy>Detalles de privacidad</privacy>.",
   },
   AboutFeatureDemos: {
     articleLabel: "Artículo guardado de ejemplo",

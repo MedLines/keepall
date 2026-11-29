@@ -106,7 +106,7 @@ export const guides: Guide[] = [
         title: "Leer y buscar un artículo",
         paragraphs: [
           "La lectura sin conexión necesita la app en caché y los datos guardados en el mismo navegador. La búsqueda encuentra el texto, los títulos y los autores de los artículos.",
-          "Actualizar el artículo guardado reemplaza la copia guardada por una captura nueva. También añade estructura a los guardados antiguos que solo tenían texto.",
+          "Actualizar el artículo guardado reemplaza la copia guardada por una captura nueva. También da estructura a los artículos antiguos que se guardaron solo como texto.",
           "Cambiar la URL de un enlace elimina su artículo anterior. Cambiar su título o su nota personal conserva el artículo. Abrir el original suele necesitar conexión a internet.",
         ],
         steps: [
@@ -120,7 +120,7 @@ export const guides: Guide[] = [
         paragraphs: [
           "Algunos sitios web requieren iniciar sesión, bloquean las solicitudes o cargan el texto mediante scripts. Keepall no inicia sesión ni ejecuta scripts de los sitios web.",
           "Los artículos guardados usan el diseño de lectura de Keepall. Pueden incluir bloques de código, pies de imagen y hasta 16 imágenes guardadas en este dispositivo.",
-          "Si una imagen no se puede descargar, queda un marcador en su lugar. Una portada local existente sigue disponible. La captura excluye los estilos del sitio web, los videos y los elementos interactivos.",
+          "Si una imagen no se puede descargar, queda un espacio reservado en su lugar. Una portada local existente sigue disponible. La captura excluye los estilos del sitio web, los videos y los elementos interactivos.",
           "Una captura fallida conserva el enlace, la nota y cualquier artículo anterior. Las páginas muy grandes pueden superar los límites de captura.",
         ],
         steps: [
@@ -186,7 +186,7 @@ export const guides: Guide[] = [
           "El texto seleccionado se convierte en una nota del enlace de origen. Chrome puede pedir acceso al sitio web antes de descargar una imagen.",
         ],
         steps: [
-          "Para un enlace o una imagen, haga clic derecho en él.",
+          "Para un enlace o una imagen, haga clic derecho encima.",
           "Para texto, seleccione el fragmento antes de hacer clic derecho.",
           "Seleccione Guardar en Keepall.",
           "Espere la confirmación de guardado.",
@@ -199,7 +199,7 @@ export const guides: Guide[] = [
         title: "Añadir datos antes de guardar",
         paragraphs: [
           "El panel de guardado acepta un título, una nota personal, una colección y etiquetas. Las notas pueden usar texto sin formato o Markdown.",
-          "Ver todas busca en la lista completa de colecciones o etiquetas. El panel también puede crear colecciones y etiquetas. Con un enlace existente, Guardar actualiza sus datos.",
+          "Ver todas las colecciones y Ver todas las etiquetas buscan en las listas completas. El panel también puede crear colecciones y etiquetas. Con un enlace existente, Guardar actualiza sus datos.",
           "Al cerrar el panel, su borrador se conserva en esa pestaña. Descartar el borrador lo elimina. Recargar la página o cerrar la pestaña también lo elimina.",
           "Las notas con imágenes locales adjuntas necesitan el editor de Keepall.",
         ],
@@ -372,7 +372,7 @@ export const guides: Guide[] = [
         id: "existing-library",
         title: "Trasladar una biblioteca existente",
         paragraphs: [
-          "Un navegador, perfil, dispositivo o dirección de sitio distintos tienen una biblioteca separada. La app de la pantalla de inicio de iPhone y iPad también tiene un almacenamiento distinto del de Safari.",
+          "Cada navegador, perfil, dispositivo o dirección de sitio tiene su propia biblioteca. La app de la pantalla de inicio de iPhone y iPad también tiene un almacenamiento distinto del de Safari.",
           "La instalación no sincroniza bibliotecas. Importar una copia de seguridad traslada una copia una sola vez.",
         ],
         steps: [
@@ -675,7 +675,7 @@ export const guides: Guide[] = [
         paragraphs: [
           "La importación en lote lee las carpetas anidadas. Varias imágenes se pueden guardar como Un solo elemento de imagen o como Elementos de imagen separados.",
           "Un solo elemento de imagen crea una galería y acepta un pie de imagen. Los documentos, los videos y las mezclas de tipos de archivo siempre se guardan por separado. Los documentos HTML no son compatibles.",
-          "Las carpetas usan su nombre como colección, salvo que ya haya una colección elegida. Sin clasificar quita esa asignación. Añadir archivos puede añadir al panel de importación abierto.",
+          "Las carpetas usan su nombre como colección, salvo que ya haya una colección elegida. Sin clasificar quita esa asignación. Añadir archivos puede sumar archivos al panel de importación abierto.",
           "Cancelar antes de Guardar deja la biblioteca sin cambios. Reintentar los archivos con error conserva los elementos que ya se guardaron.",
         ],
         steps: [
@@ -888,8 +888,8 @@ export const guides: Guide[] = [
           "Keepall muestra un aviso cuando hay una nueva versión de la app lista. Recargar actualiza la app. No hace una copia de seguridad de la biblioteca.",
         ],
         steps: [
-          "Termine sus ediciones.",
-          "Guarde sus ediciones.",
+          "Termine lo que esté editando.",
+          "Guarde los cambios.",
           "Seleccione la acción Recargar en el aviso de actualización.",
         ],
         visual: { kind: "image", src: backupSettingsImage.src, width: 1552, height: 1064, alt: "Configuración de copias de seguridad de Keepall con Exportar copia de seguridad", caption: "Exporte una copia de seguridad mientras su biblioteca esté disponible. Guárdela fuera de la app." },
