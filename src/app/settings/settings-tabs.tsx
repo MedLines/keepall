@@ -38,7 +38,7 @@ function currentHash() {
   return window.location.hash.slice(1);
 }
 
-export function SettingsTabs(content: Record<Section, ReactNode>) {
+export function SettingsTabs({ footer, ...content }: Record<Section, ReactNode> & { footer?: ReactNode }) {
   const hash = useSyncExternalStore(subscribeToSection, currentHash, () => "");
   const section = Object.hasOwn(hashSections, hash) ? hashSections[hash] : "general";
   const mobile = useShellMobile();
@@ -100,8 +100,11 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
       };
       void transition.finished.then(cleanup, cleanup);
     }}
-    className="grid items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6"
+    className="grid items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-x-6 md:gap-y-0"
   >
+    {/* The tab column spans the footer row too: the tabs stick to its top and the Help link to its
+        bottom, so at the end of the page the Help link rests on the footer links' row. */}
+    <div className="contents md:row-span-2 md:flex md:flex-col md:self-stretch">
     <div className="sticky top-0 z-10 border-b border-border-control bg-bg-canvas py-3 md:top-6 md:border-b-0 md:border-e md:py-0 md:pe-4">
       <Tabs.List ref={tabListRef} aria-label={t("tabsLabel")} activateOnFocus className="settings-tab-list relative isolate grid grid-cols-3 gap-1 md:flex md:flex-col">
         {sections.map(({ value, icon: Icon }) => <Tabs.Tab
@@ -119,13 +122,15 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
         </Tabs.Tab>)}
         <Tabs.Indicator renderBeforeHydration className="settings-tab-indicator" />
       </Tabs.List>
-      <div className="fixed bottom-6 hidden w-52 md:block"><HelpLink /></div>
+    </div>
+      <div className="sticky bottom-6 mt-auto hidden border-e border-transparent pe-4 pt-6 md:block"><HelpLink /></div>
     </div>
     <div ref={contentRef} data-testid="settings-content" className="min-w-0">
       {sections.map(({ value }) => <Tabs.Panel key={value} value={value} keepMounted hidden={section !== value} aria-hidden={section !== value || undefined} className="settings-panel space-y-4">
         {content[value]}
       </Tabs.Panel>)}
     </div>
+    {footer}
     <div className="fixed inset-x-6 bottom-6 z-20 md:hidden"><HelpLink /></div>
   </Tabs.Root>;
 }

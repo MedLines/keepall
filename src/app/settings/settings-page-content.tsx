@@ -54,13 +54,12 @@ export function SettingsPageContent() {
             storage={<StorageSettings />}
             installation={<InstallationSettings />}
             agents={<AgentsSettings />}
+            footer={<nav aria-label={t("supportNav")} className="mt-5 flex flex-wrap gap-2 border-t border-border-control pt-5 md:col-start-2 md:mt-8">
+              <SettingsLink href="/contact">{t("contact")}</SettingsLink>
+              <SettingsLink href="/changelog">{t("changelog")}</SettingsLink>
+              <SettingsLink href="/privacy">{t("privacy")}</SettingsLink>
+            </nav>}
           />
-          {/* md:ms-62 starts the links at the content column (14rem tabs + 1.5rem gap), clear of the fixed Help link. */}
-          <nav aria-label={t("supportNav")} className="mt-8 flex flex-wrap gap-2 border-t border-border-control pt-5 md:ms-62">
-            <SettingsLink href="/contact">{t("contact")}</SettingsLink>
-            <SettingsLink href="/changelog">{t("changelog")}</SettingsLink>
-            <SettingsLink href="/privacy">{t("privacy")}</SettingsLink>
-          </nav>
         </div>
       </div>
     </ScrollPanel>
