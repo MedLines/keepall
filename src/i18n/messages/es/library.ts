@@ -75,7 +75,7 @@ export const libraryMessages: CatalogueOf<typeof english> = {
     summary: "<b>{count, plural, one {# elemento} other {# elementos}}</b>: {types}",
     summaryEmpty: "<b>{count, plural, one {# elemento} other {# elementos}}</b>",
     /** {tokens} is already formatted. */
-    tokens: "{count, plural, one {Unos {tokens} token de texto} other {Unos {tokens} tokens de texto}}",
+    tokens: "{count, plural, one {Aproximadamente {tokens} token de texto} other {Aproximadamente {tokens} tokens de texto}}",
     textGaps: "{count, plural, one {# enlace no tiene texto ni imagen guardados.} other {# enlaces no tienen texto ni imagen guardados.}} Los agentes solo verán la URL.",
     largest: "Más grandes: {files}",
     /** One large file in "Largest: …", with its size. */

@@ -379,7 +379,7 @@
     "description": "Heading of the explanation of the all-websites permission."
   },
   "optionsPrivacyBody1": {
-    "message": "Chrome dice \"leer y cambiar tus datos\" porque este permiso da un acceso amplio a los sitios web, incluida la descarga de imágenes. Keepall lo usa para guardar la imagen que usted elige. No lee ni cambia los datos de sus cuentas, no recopila contraseñas ni su historial de navegación, y no sube sus imágenes guardadas a nuestros servidores.",
+    "message": "Chrome dice “leer y cambiar tus datos” porque este permiso da un acceso amplio a los sitios web, incluida la descarga de imágenes. Keepall lo usa para guardar la imagen que usted elige. No lee ni cambia los datos de sus cuentas, no recopila contraseñas ni su historial de navegación, y no sube sus imágenes guardadas a nuestros servidores.",
     "description": "First paragraph under optionsPrivacyHeading. Quote Chrome's own translation of its permission warning."
   },
   "optionsPrivacyBody2": {
@@ -668,7 +668,7 @@
     "description": "Save notification for an image or page that is not a web address."
   },
   "workerImageHostPermission": {
-    "message": "Keepall necesita permiso para $HOST$ para guardar esta imagen. Vuelva a hacer clic derecho en ella y elija Permitir, o permita todos los sitios web en la configuración.",
+    "message": "Keepall necesita permiso de acceso a $HOST$ para guardar esta imagen. Vuelva a hacer clic derecho en ella y elija Permitir, o permita todos los sitios web en la configuración.",
     "description": "Save notification when Chrome's permission prompt for the image's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
     "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
   },
@@ -746,7 +746,7 @@
     "description": "Toolbar button tooltip while a video saves."
   },
   "workerVideoHostPermission": {
-    "message": "Keepall necesita permiso para $HOST$ para guardar este video. Vuelva a hacer clic derecho en él y elija Permitir, o permita todos los sitios web en la configuración.",
+    "message": "Keepall necesita permiso de acceso a $HOST$ para guardar este video. Vuelva a hacer clic derecho en él y elija Permitir, o permita todos los sitios web en la configuración.",
     "description": "Save notification when Chrome's permission prompt for the video's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
     "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
   },
@@ -852,7 +852,7 @@
     "description": "Screen reader name of the save notice's row of buttons (Open, Organize, Undo, screenshot)."
   },
   "pageUiUndoExpired": {
-    "message": "Deshacer caducó. Puede quitar este elemento en Keepall.",
+    "message": "Ya no se puede deshacer. Puede quitar este elemento en Keepall.",
     "description": "Tooltip on the save notice's Undo button once undo is no longer possible."
   },
   "pageUiScreenshotLimit": {
@@ -1421,7 +1421,7 @@
     "description": "Button beside the Tags heading that opens the full list of tags."
   },
   "orgPickerCollectionInput": {
-    "message": "Filtrar o colección nueva",
+    "message": "Filtrar o crear colección",
     "description": "Accessible name of the collection text field."
   },
   "orgPickerTagInput": {

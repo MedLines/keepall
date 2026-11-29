@@ -64,7 +64,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
     itemEdited: "\"{title}\" volvió a cambiar después de la edición del agente, así que se dejó como estaba",
     collectionInUse: "Se conservó la colección nueva \"{name}\" porque tiene elementos",
     collectionRenamed: "La colección \"{name}\" volvió a cambiar de nombre, así que se dejó como estaba",
-    nameTaken: "No se pudo volver a llamar \"{previous}\" a \"{name}\" porque ese nombre ya está en uso",
+    nameTaken: "No se pudo devolver a \"{name}\" su nombre anterior, \"{previous}\", porque ese nombre ya está en uso",
     tagInUse: "Se conservó la etiqueta nueva \"{name}\" porque hay elementos que la usan",
   },
   /** Headings for the review's groups of changes. */
@@ -91,7 +91,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
     movedUnknown: "{count, plural, one {Se movió # elemento} other {Se movieron # elementos}} a “una colección”",
     unsorted: "{count, plural, one {Se movió # elemento} other {Se movieron # elementos}} a Sin clasificar",
     tagged: "{count, plural, one {Se etiquetó # elemento} other {Se etiquetaron # elementos}}: {tags}",
-    untagged: "Se quitó {tags} de {count, plural, one {# elemento} other {# elementos}}",
+    untagged: "Se quitaron etiquetas de {count, plural, one {# elemento} other {# elementos}}: {tags}",
     notes: "Se añadieron notas a {count, plural, one {# elemento} other {# elementos}}",
     saved: "{count, plural, one {Se guardó # elemento nuevo} other {Se guardaron # elementos nuevos}}",
     trashed: "{count, plural, one {Se movió # elemento} other {Se movieron # elementos}} a la papelera",
@@ -136,7 +136,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
   AgentChangeErrors: {
     "already-reviewed": "Estas sugerencias ya se revisaron.",
     "item-gone": "Este elemento ya no está en su biblioteca.",
-    "files-not-saved": "No se pudo guardar {files}",
+    "files-not-saved": "No se pudo guardar: {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "No hay ningún cambio con el ID {changeId}. Llame a check_changes para ver los ID de cambios recientes.",
     fileFailure: "{name}: {reason}",

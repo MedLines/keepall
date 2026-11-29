@@ -113,12 +113,12 @@ export const backupMessages: CatalogueOf<typeof english> = {
   },
   /** Shown under Folder backups in Settings after a backup that saved. */
   BackupFolderNotice: {
-    cleanupWarning: "Copia de seguridad guardada, pero no se pudieron quitar las copias anteriores. Vuelva a usar Hacer copia ahora más tarde.",
+    cleanupWarning: "Copia de seguridad guardada, pero no se pudieron quitar las copias anteriores. Más tarde, vuelva a usar Hacer copia ahora.",
   },
   /** Shown before a file or image folder import that may fill browser storage. */
   StorageQuotaWarning: {
     "large-without-estimate": "Esta importación es grande ({size, number, ::unit/megabyte unit-width-narrow} o más). IndexedDB podría quedarse sin espacio en algunos navegadores.",
-    "nearly-full": "El almacenamiento quedaría lleno en torno al {percent, number, ::group-off} % después de esta importación. Considere exportar una copia de seguridad antes.",
+    "nearly-full": "El almacenamiento quedaría lleno en torno al {percent, number, ::group-off} % después de esta importación. Le recomendamos exportar antes una copia de seguridad.",
     large: "Esta importación es grande. Quizá le convenga hacer una copia de seguridad antes de continuar.",
   },
 };

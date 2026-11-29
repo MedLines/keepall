@@ -82,7 +82,7 @@ export const itemDomainMessages: CatalogueOf<typeof english> = {
       "extract-failed": "No se pudo extraer texto legible de esta página. Abra el original o vuelva a intentarlo más tarde.",
       "empty-response": "La página no devolvió texto de artículo.",
       "page-too-large": "Esta página es demasiado grande para capturarla.",
-      "not-html": "Guardar artículos funciona con páginas HTML. Importe este archivo como documento.",
+      "not-html": "Guardar el artículo solo funciona con páginas HTML. Importe este archivo como documento.",
       "site-unavailable": "El sitio web no pudo proporcionar este artículo. Puede que requiera iniciar sesión o que no esté disponible temporalmente.",
       "redirect-missing": "La página redirigió sin indicar un destino.",
       "too-many-redirects": "El sitio web redirigió demasiadas veces. Abra la página original.",
@@ -150,9 +150,9 @@ export const itemDomainMessages: CatalogueOf<typeof english> = {
     /** The result followed by why files were skipped, for the status line. */
     statusWithDetail: "{status} ({detail})",
     /** The skipped reasons form a list; each entry is one count and the separator joins them. */
-    oversize: "de más de 20 MiB: {count, number}",
-    unsupported: "de tipo no compatible: {count, number}",
-    empty: "vacías: {count, number}",
+    oversize: "más de 20 MiB: {count, number}",
+    unsupported: "tipo no compatible: {count, number}",
+    empty: "sin contenido: {count, number}",
     unreadable: "ilegibles: {count, number}",
     detailSeparator: "; ",
   },
