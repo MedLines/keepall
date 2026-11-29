@@ -84,7 +84,7 @@ See the [extension README](extension/README.md) for capture behavior, permission
 | `pnpm dev` | Start Next.js with Turbopack |
 | `pnpm build` | Build the production app and service worker with webpack |
 | `pnpm start` | Serve the production build |
-| `pnpm lint` | Run ESLint |
+| `pnpm lint` | Run Oxlint and Stylelint |
 | `pnpm typecheck` | Check TypeScript without emitting files |
 | `pnpm test` | Run Vitest tests |
 | `pnpm test:watch` | Run Vitest in watch mode |

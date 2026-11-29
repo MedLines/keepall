@@ -158,12 +158,12 @@ Arabic text falls back from Inter to "Keepall Arabic" (`src/app/styles/arabic-fo
 
 # Design-system gate
 
-`pnpm lint` runs `@shadcn/lint` through ESLint and Stylelint on `src/app/styles/`. The policy and its reasons:
+`pnpm lint` runs Oxlint (`oxlint.config.mts`), with `@shadcn/lint` and Keepall's own rules in `lint/` as JS plugins, and Stylelint on `src/app/styles/`. Oxlint reads `eslint-disable` comments as well as its own `oxlint-disable` ones, and reports a disable comment that no longer silences anything. The policy and its reasons:
 
 - Raw colours, unknown classes and inline styles are errors. Keepall's own CSS classes count as known (the config reads them from `src/**/*.css`), as do a few hook classes that tests or the extension select by name.
 - Arbitrary values are errors except layout geometry (calc/min/viewport sizes, grid tracks, z layers), `rounded-[inherit]` and `transition-[…]` property lists. Prefer the Tailwind scale or a CSS variable shorthand such as `h-(--item-viewer-height)` over an arbitrary `var()` value in square brackets.
 - An inline `style` may carry runtime values: custom properties, transform, width, height, aspect ratio and grid tracks are allowed outright; anything else needs an `eslint-disable-next-line shadcn/no-inline-styles -- <reason>`.
 - Restyling a design-system component is a warning. `Button` and `IconButton` own their size and shape: callers place them with margin; only `Button size="toolbar"` takes `px-*` from the caller. `ScrollArea`, `ScrollPanel` and `ScrollTextarea` accept layout, spacing and shape, plus `ui-field` and `scroll-fade`.
-- Files in `TRANSLATED_FILES` (`eslint.config.mjs`) may not write text straight into JSX or into text attributes such as `aria-label` and `placeholder`. Add a file to the list when its strings move to the catalogue, so it cannot slip back.
+- Files in `TRANSLATED_FILES` (`oxlint.config.mts`) may not write text straight into JSX or into text attributes such as `aria-label` and `placeholder`. Add a file to the list when its strings move to the catalogue, so it cannot slip back.
 - In `src/app/styles/`, only `tokens.css` may write literal colours; mask properties are exempt because black and transparent there set alpha.
 
