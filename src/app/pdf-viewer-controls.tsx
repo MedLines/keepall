@@ -6,9 +6,10 @@ import { ArrowLeftIcon, ArrowRightIcon } from "./shell-icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ShellTopMenu } from "./shell-top-menu";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
-import { buttonClassName } from "@/components/ui/button";
+import { iconButtonClassName } from "@/components/ui/button";
 
-const BUTTON = buttonClassName({ size: "none", className: "size-[var(--viewer-control-size,2.75rem)] shrink-0 disabled:opacity-40" });
+// Viewer controls follow --viewer-control-size: 44px (lg) on item pages, 36px (md) in Preview and the About demos.
+const BUTTON = iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" });
 const ZOOM_LEVELS = ["0.75", "1", "1.5", "2"];
 
 export function PdfViewerControls({ view = "scroll", page = 1, pageText, pageCount, zoom = "fit", onViewChange, onZoomChange, onPreviousPage, onNextPage, onPageFocus, onPageDraftChange, onPageCommit, portalContainer }: {
@@ -39,7 +40,7 @@ export function PdfViewerControls({ view = "scroll", page = 1, pageText, pageCou
       <button type="button" className={BUTTON} aria-label={t("nextPage")} disabled={loading || page === pageCount} onClick={onNextPage}><ArrowRightIcon className="size-4" /></button>
     </div>}
     zoom={<div className="flex items-center gap-2 text-sm text-text-secondary"><span className="sr-only">{t("zoom")}</span>
-      <ShellTopMenu portalContainer={portalContainer} ariaLabel={t("zoomMenu")} value={zoom} onChange={value => onZoomChange?.(value)} disabled={loading} className="h-[var(--viewer-control-size,2.75rem)] gap-3 text-text-primary"
+      <ShellTopMenu portalContainer={portalContainer} ariaLabel={t("zoomMenu")} value={zoom} onChange={value => onZoomChange?.(value)} disabled={loading} className="h-[var(--viewer-control-size,2.75rem)] text-text-primary"
         options={[{ value: "fit", label: t("fitWidth") }, ...ZOOM_LEVELS.map(value => ({ value, label: t("zoomPercent", { zoom: Number(value) }) }))]} />
     </div>}
   />;

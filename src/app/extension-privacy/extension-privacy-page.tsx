@@ -34,9 +34,9 @@ export function ExtensionPrivacyPage({ lang }: { lang: SiteLanguage }) {
         </header>
 
         <article className="mx-auto mt-12 w-full max-w-3xl pb-16 sm:mt-16">
-          <Link href="/" className={buttonClassName({ size: "none", className: "min-h-10 gap-2 px-3 text-sm font-medium justify-start" })}>
-            <ArrowLeftIcon className="size-4" />
-            {t("backToLibrary")}
+          <Link href="/" className={buttonClassName({ size: "lg" })}>
+            <ArrowLeftIcon />
+            <span>{t("backToLibrary")}</span>
           </Link>
           <p className="mt-7 text-xs font-medium uppercase tracking-eyebrow text-text-secondary">{t("eyebrow")}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-heading sm:text-4xl">{t("title")}</h1>
