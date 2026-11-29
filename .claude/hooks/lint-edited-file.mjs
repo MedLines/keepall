@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 // PostToolUse hook: lint only the file Claude just edited and feed problems back.
+// The file is linted by the checkout that owns it (the nearest folder with a .git file or
+// directory, so a worktree under .claude/worktrees lints with its own config and node_modules).
+// No owning checkout, or one without the linter installed: exit 0.
 // .ts/.tsx -> Oxlint (oxlint.config.mts); src/app/styles/*.css -> Stylelint.
 // Errors: exit 2, which returns stderr to Claude and blocks until fixed.
 // Oxlint warnings only (unused code, restyling a design-system component): exit 0 with the
@@ -10,11 +13,17 @@ import path from "node:path";
 
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 const file = input.tool_input?.file_path ?? input.tool_response?.filePath;
-const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 if (!file) process.exit(0);
+const absolute = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd(), file);
+if (!existsSync(absolute)) process.exit(0);
 
-const relative = path.relative(root, path.resolve(root, file));
-if (relative.startsWith("..") || relative.includes("node_modules") || !existsSync(path.join(root, relative))) process.exit(0);
+let root = path.dirname(absolute);
+while (!existsSync(path.join(root, ".git"))) {
+  if (root === path.dirname(root)) process.exit(0);
+  root = path.dirname(root);
+}
+const relative = path.relative(root, absolute);
+if (relative.split(path.sep).includes("node_modules")) process.exit(0);
 
 let tool;
 if (/\.(ts|tsx)$/.test(relative)) tool = ["oxlint", "--no-error-on-unmatched-pattern", relative];
