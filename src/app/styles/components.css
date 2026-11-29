@@ -50,8 +50,28 @@
   .ui-button-md { --button-height: calc(var(--spacing) * 10); }
   .ui-button-lg { --button-height: calc(var(--spacing) * 11); }
   .ui-button > svg { width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4); }
+  /* The padding and gap above assume a usual Hugeicons glyph, whose ink reaches 1.25 of its 24 viewBox
+     units from each side (21.5 wide). A narrower glyph leaves more empty box beside its ink, which reads
+     as extra padding and gap. shell-icons marks those glyphs once with their ink width (data-glyph-ink),
+     and a negative margin on each side pulls the box in by the difference, so their ink sits where a
+     wide glyph's would. Horizontal ink, stroke included, from the path bounds:
+     7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 (x 5–19).
+     The margin rounds to whole pixels (-5, -3, -2px at 16px): Chrome paints an svg on whole pixels, so a
+     fractional margin would move its ink by up to half a pixel depending on where the button sits. */
+  .ui-button > svg[data-glyph-ink] { margin-inline: round(calc((var(--glyph-ink) - 21.5) / 48 * var(--spacing) * 4), 1px); }
+  .ui-button > svg[data-glyph-ink="7.5"] { --glyph-ink: 7.5; }
+  .ui-button > svg[data-glyph-ink="13.5"] { --glyph-ink: 13.5; }
+  .ui-button > svg[data-glyph-ink="15.5"] { --glyph-ink: 15.5; }
+  /* Centre the label on cap height to baseline, not on its line box, which also reserves descender
+     space and so sets a label without descenders high. Firefox ignores text-box and keeps the line box.
+     A clipping label (truncate) keeps its line box, or the trim would cut its ascenders and descenders. */
+  .ui-button > :not(svg, .truncate, [class*="overflow-"], [class*="line-clamp-"]) { text-box: trim-both cap alphabetic; }
   .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }
   .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }
+  /* A label that shows only from a toolbar width (hidden @min-[54rem]/toolbar:inline) counts once it shows. */
+  @container toolbar (width >= 54rem) {
+    .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline) { padding-inline-start: var(--button-icon-px); }
+  }
   /* A label that hides below the sm breakpoint (max-sm:sr-only) leaves an icon-only square there. */
   @media (width < 40rem) {
     .ui-button:has(> svg:first-child + .max-sm\:sr-only:last-child) {

@@ -52,11 +52,18 @@ const MIRROR_IN_RTL = "rtl:-scale-x-100";
 export function ColumnsIcon(props: IconProps) { return <ShellIcon icon={LayoutThreeColumn} {...props} />; }
 
 /**
+ * Horizontal ink width, in the glyph's 24-unit viewBox (stroke included), of glyphs much narrower than
+ * the usual Hugeicons glyph, which reaches 1.25 from each side (21.5 wide). components.css reads it to
+ * cancel the extra empty space beside the ink inside a text button.
+ */
+type GlyphInk = "7.5" | "13.5" | "15.5";
+
+/**
  * All shell icons render a Hugeicons glyph at 18px, stroke 1.5, aria-hidden; size them with className.
  * `directional` glyphs mirror in right-to-left layouts.
  */
-function ShellIcon({ icon, className = "", fill = "none", strokeWidth = 1.5, directional = false }: IconProps & { icon: IconSvgElement }) {
-  return <HugeiconsIcon icon={icon} size={18} strokeWidth={strokeWidth} fill={fill} className={`shrink-0 ${directional ? `${MIRROR_IN_RTL} ` : ""}${className}`} aria-hidden="true" />;
+function ShellIcon({ icon, className = "", fill = "none", strokeWidth = 1.5, directional = false, ink }: IconProps & { icon: IconSvgElement; ink?: GlyphInk }) {
+  return <HugeiconsIcon icon={icon} size={18} strokeWidth={strokeWidth} fill={fill} className={`shrink-0 ${directional ? `${MIRROR_IN_RTL} ` : ""}${className}`} data-glyph-ink={ink} aria-hidden="true" />;
 }
 
 /**
@@ -135,7 +142,7 @@ export function LayersIcon(props: IconProps) { return <ShellIcon icon={Layers01}
 /** @import import { FilterIcon } from "@/app/shell-icons"; */
 export function FilterIcon(props: IconProps) { return <ShellIcon icon={Filter} {...props} />; }
 /** @import import { ChevronDownIcon } from "@/app/shell-icons"; */
-export function ChevronDownIcon(props: IconProps) { return <ShellIcon icon={ArrowDown01} {...props} />; }
+export function ChevronDownIcon(props: IconProps) { return <ShellIcon icon={ArrowDown01} ink="13.5" {...props} />; }
 /** @import import { CheckIcon } from "@/app/shell-icons"; */
 export function CheckIcon(props: IconProps) { return <ShellIcon icon={Tick02} {...props} />; }
 /** @import import { SortDescIcon } from "@/app/shell-icons"; */
@@ -145,7 +152,7 @@ export function SortAscIcon({ className = "", ...props }: IconProps) { return <S
 /** @import import { RelevanceIcon } from "@/app/shell-icons"; */
 export function RelevanceIcon(props: IconProps) { return <ShellIcon icon={Target02} {...props} />; }
 /** @import import { PlusIcon } from "@/app/shell-icons"; */
-export function PlusIcon(props: IconProps) { return <ShellIcon icon={Add01} {...props} />; }
+export function PlusIcon(props: IconProps) { return <ShellIcon icon={Add01} ink="15.5" {...props} />; }
 /** @import import { InboxIcon } from "@/app/shell-icons"; */
 export function InboxIcon(props: IconProps) { return <ShellIcon icon={Inbox} {...props} />; }
 /** @import import { HashIcon } from "@/app/shell-icons"; */
@@ -185,9 +192,9 @@ export function AgentIcon(props: IconProps) { return <ShellIcon icon={Bot} {...p
 /** @import import { UndoIcon } from "@/app/shell-icons"; */
 export function UndoIcon(props: IconProps) { return <ShellIcon icon={Undo02} directional {...props} />; }
 /** @import import { ArrowLeftIcon } from "@/app/shell-icons"; */
-export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} directional {...props} />; }
+export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} directional ink="7.5" {...props} />; }
 /** @import import { ArrowRightIcon } from "@/app/shell-icons"; */
-export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} directional {...props} />; }
+export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} directional ink="7.5" {...props} />; }
 /** @import import { FullScreenIcon } from "@/app/shell-icons"; */
 export function FullScreenIcon(props: IconProps) { return <ShellIcon icon={FullScreen} {...props} />; }
 /** @import import { SelectionEmptyIcon } from "@/app/shell-icons"; */
