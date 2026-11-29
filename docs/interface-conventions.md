@@ -138,7 +138,7 @@ French (`src/i18n/messages/fr.ts` and `fr/*.ts`, mirroring the English files) is
 
 Arabic (`src/i18n/messages/ar.ts` and `ar/*.ts`) is the second translation, typed and checked the same way. Arabic has six plural categories (zero, one, two, few, many, other): an Arabic plural may add any of them beside English's `one` and `other`, and the parity test allows extra categories as long as `other` and the English arguments stay.
 
-Spanish (`src/i18n/messages/es.ts` and `es/*.ts`, neutral international Spanish) is the third translation, typed and checked the same way. It started as an English copy that translators replace in place, so untranslated text shows in English; its website content modules (`*.es.ts`, `*.es.tsx`) and `extension/_locales/es/messages.json` started the same way.
+Spanish (`src/i18n/messages/es.ts` and `es/*.ts`, neutral international Spanish) is the third translation, typed and checked the same way. It uses the formal “usted”, infinitives for button and menu labels, and the glossary already in the catalogue (elemento, colección, etiqueta, Sin clasificar, papelera, copia de seguridad, Configuración). Its website content modules (`*.es.ts`, `*.es.tsx`) and `extension/_locales/es/messages.json` follow the same terms.
 
 A machine translation stays in `UNREVIEWED_LANGUAGES` (`src/i18n/locales.ts`) until a fluent speaker has checked it. People can choose it in the picker and open its website pages, but a browser that prefers it starts in English. Arabic and Spanish are on that list. Remove a language once its review is done.
 
