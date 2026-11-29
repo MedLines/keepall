@@ -1,5 +1,8 @@
 // Interface text lives in _locales/<lang>/messages.json; see "Interface text" in README.md.
 const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+const uiLanguage = chrome.i18n.getUILanguage();
+const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+const uiDir = uiLocale === uiLanguage ? chrome.i18n.getMessage("@@bidi_dir") || "ltr" : "ltr";
 
 // options.html keeps its English in the markup; these attributes name the message that replaces it.
 function richText(text) {
@@ -14,6 +17,7 @@ function richText(text) {
   });
 }
 document.documentElement.lang = msg("languageTag");
+document.documentElement.dir = uiDir;
 for (const element of document.querySelectorAll("[data-i18n]")) element.textContent = msg(element.dataset.i18n);
 for (const element of document.querySelectorAll("[data-i18n-html]")) element.replaceChildren(...richText(msg(element.dataset.i18nHtml)));
 for (const attribute of ["title", "aria-label", "alt"]) {

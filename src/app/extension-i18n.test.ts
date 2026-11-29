@@ -59,9 +59,10 @@ const items: ExtensionCatalogue = {
   testItems_other: { message: "$1 items in $2", description: "test" },
 };
 function run(options: Parameters<typeof chromeI18n>[0]) {
-  return runInNewContext(`${helpers}\n({ msg, msgCount })`, { chrome: { i18n: chromeI18n(options) }, Intl }) as {
+  return runInNewContext(`${helpers}\n({ msg, msgCount, uiDir })`, { chrome: { i18n: chromeI18n(options) }, Intl }) as {
     msg: (key: string, ...subs: unknown[]) => string;
     msgCount: (base: string, n: number, ...subs: unknown[]) => string;
+    uiDir: string;
   };
 }
 
@@ -82,4 +83,13 @@ test("README helpers pick plural forms with the catalogue's language", () => {
   expect(fr.msgCount("testItems", 0, "Boîte")).toBe("0 élément dans Boîte");
   // French says "many" for a million; with no _many key it falls back to _other.
   expect(fr.msgCount("testItems", 1_000_000, "Boîte")).toBe(`${(1_000_000).toLocaleString("fr-CA")} éléments dans Boîte`);
+});
+
+test("README helpers mirror only when Chrome's right-to-left language has a catalogue", () => {
+  expect(run({}).uiDir).toBe("ltr");
+  expect(run({ uiLanguage: "fr", messages: { languageTag: { message: "fr", description: "test" } } }).uiDir).toBe("ltr");
+  // Chrome says rtl for Arabic, but with no Arabic catalogue the text is English and stays left to right.
+  expect(run({ uiLanguage: "ar" }).uiDir).toBe("ltr");
+  expect(run({ uiLanguage: "ar", messages: { languageTag: { message: "ar", description: "test" } } }).uiDir).toBe("rtl");
+  expect(run({ uiLanguage: "he", messages: { languageTag: { message: "he", description: "test" } } }).uiDir).toBe("rtl");
 });

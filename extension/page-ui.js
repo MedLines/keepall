@@ -5,6 +5,7 @@ if (!globalThis.__keepallPageUi) {
   const msg = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
   const uiLanguage = chrome.i18n.getUILanguage();
   const uiLocale = uiLanguage.split("-")[0] === msg("languageTag") ? uiLanguage : msg("languageTag");
+  const uiDir = uiLocale === uiLanguage ? chrome.i18n.getMessage("@@bidi_dir") || "ltr" : "ltr";
 
   const host = document.createElement("div");
   host.id = "keepall-capture-ui";
@@ -54,9 +55,12 @@ if (!globalThis.__keepallPageUi) {
     .editor-surface[open] { inset: 0; width: 100vw; max-width: none; max-height: 100dvh; height: 100dvh; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; animation: none; }
     .editor-surface::backdrop { background: transparent; backdrop-filter: none; animation: none; }
     .editor-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
-    .toast { font-family: "Keepall Inter", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; letter-spacing: normal; text-transform: none; text-align: left; --toast-offset: max(20px, env(safe-area-inset-right)); position: fixed; z-index: 2147483647; right: var(--toast-offset); top: max(20px, env(safe-area-inset-top)); display: grid; width: max-content; max-width: min(320px, calc(100vw - 40px)); border-radius: 28px; color: var(--primary); font-size: 14px; font-weight: 500; line-height: 1.4; opacity: 0; transform: translateX(calc(100% + var(--toast-offset))); transition: transform 260ms cubic-bezier(.32, .72, 0, 1), opacity 180ms cubic-bezier(.32, .72, 0, 1); }
+    .toast { font-family: "Keepall Inter", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; letter-spacing: normal; text-transform: none; text-align: start; --toast-offset: max(20px, env(safe-area-inset-right)); --toast-enter-x: calc(100% + var(--toast-offset)); position: fixed; z-index: 2147483647; inset-inline-end: var(--toast-offset); top: max(20px, env(safe-area-inset-top)); display: grid; width: max-content; max-width: min(320px, calc(100vw - 40px)); border-radius: 28px; color: var(--primary); font-size: 14px; font-weight: 500; line-height: 1.4; opacity: 0; transform: translateX(var(--toast-enter-x)); transition: transform 260ms cubic-bezier(.32, .72, 0, 1), opacity 180ms cubic-bezier(.32, .72, 0, 1); }
     .toast-card { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 32px; corner-shape: superellipse(1.5); background: var(--toast); box-shadow: 0 12px 36px oklch(0 0 0 / 0.141176471), 0 2px 8px oklch(0 0 0 / 0.070588235); }
     .toast.is-visible { opacity: 1; transform: translateX(0); }
+    /* The notice sits at the top end corner, beside Chrome's toolbar, and slides in from that edge; Chrome mirrors its toolbar in right-to-left languages. */
+    [dir="rtl"] .toast { --toast-offset: max(20px, env(safe-area-inset-left)); --toast-enter-x: calc(-100% - var(--toast-offset)); }
+    [dir="rtl"] :is(.toast-action[data-action="open"], .toast-action[data-action="undo"]) svg { transform: scaleX(-1); }
     .toast.has-actions { width: min(320px, calc(100vw - 40px)); }
     dialog .toast { position: absolute; top: 88px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -75,23 +79,23 @@ if (!globalThis.__keepallPageUi) {
     .toast-action:active { transform: scale(.96); }
     @media (prefers-reduced-motion: reduce) { .toast-action { transition: none; } .toast-action:active { transform: none; } }
     .toast-collections { width: 100%; min-width: 0; height: min(320px, calc(100dvh - 144px)); display: flex; flex-direction: column; overflow: hidden; margin-top: 8px; padding: 8px; background: var(--toast); border: 1px solid var(--border); border-radius: 24px; corner-shape: superellipse(1.5); box-shadow: 0 8px 24px oklch(0 0 0 / 0.078431373); animation: collection-enter 160ms cubic-bezier(.2, 0, 0, 1); }
-    .toast-collections-header { display: flex; align-items: center; justify-content: space-between; padding-left: 6px; font-size: 12px; font-weight: 600; }
+    .toast-collections-header { display: flex; align-items: center; justify-content: space-between; padding-inline-start: 6px; font-size: 12px; font-weight: 600; }
     .toast-collections-controls { flex: none; min-width: 0; overflow-y: hidden; scrollbar-width: thin; scrollbar-gutter: stable; }
     .toast-organize-types { display: flex; flex: none; gap: 4px; margin: 4px 0; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--control); }
     .toast-organize-types button { flex: 1; min-height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--secondary); font-size: 12px; }
     .toast-organize-types button:hover { background: var(--raised); }
     .toast-organize-types button[aria-pressed="true"] { background: var(--selected); color: var(--primary); }
     .toast-collections-search-wrap { position: relative; display: flex; align-items: center; height: 44px; margin: 4px 0 6px; }
-    .toast-collections-search { display: block; flex: none; width: 100%; min-width: 0; min-height: 40px; padding: 8px 44px 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--control); color: var(--primary); font-size: 12px; }
+    .toast-collections-search { display: block; flex: none; width: 100%; min-width: 0; min-height: 40px; padding-block: 8px; padding-inline: 10px 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--control); color: var(--primary); font-size: 12px; }
     .toast-collections-search::-webkit-search-cancel-button { display: none; }
-    .toast-search-clear { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--secondary); }
+    .toast-search-clear { position: absolute; inset-inline-end: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--secondary); }
     .toast-search-clear[hidden] { display: none; }
     .toast-search-clear > span { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; }
     .toast-search-clear svg { width: 16px; height: 16px; }
     .toast-search-clear:hover:not(:disabled) > span { background: var(--raised); color: var(--primary); }
     .toast-collections-search::placeholder { color: var(--secondary); }
     .toast-collections-list { display: grid; align-content: start; flex: 1; gap: 2px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; scrollbar-gutter: stable; }
-    .toast-collection { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: var(--primary); text-align: left; font-size: 12px; }
+    .toast-collection { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: var(--primary); text-align: start; font-size: 12px; }
     .toast-collection-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .toast-collection-check { flex: none; width: 14px; }
     .toast-collection:hover { background: var(--raised); }
@@ -175,7 +179,7 @@ if (!globalThis.__keepallPageUi) {
     const frameDocument = frame.contentDocument;
     frameDocument.documentElement.dataset.theme = host.dataset.theme;
     frameDocument.documentElement.lang = msg("languageTag");
-    frameDocument.documentElement.dir = "ltr";
+    frameDocument.documentElement.dir = uiDir;
     frameDocument.body.className = "text-text-primary antialiased";
     for (const [name, value] of Object.entries(globalThis.__keepallDrawerUi.motionCssVariables)) frameDocument.body.style.setProperty(name, value);
     const appStyle = frameDocument.createElement("style");
@@ -217,7 +221,9 @@ if (!globalThis.__keepallPageUi) {
 
   function createToastSurface(parent) {
     const container = document.createElement("div");
-    container.style.cssText = `all: initial; position: fixed; top: calc(max(20px, env(safe-area-inset-top)) - ${toastPad.top}px); right: calc(max(20px, env(safe-area-inset-right)) - ${toastPad.x}px); z-index: 2147483647; pointer-events: none; visibility: inherit;`;
+    // Physical, because the container sits in the page, whose direction is not ours: the notice's end corner.
+    const edge = uiDir === "rtl" ? "left" : "right";
+    container.style.cssText = `all: initial; position: fixed; top: calc(max(20px, env(safe-area-inset-top)) - ${toastPad.top}px); ${edge}: calc(max(20px, env(safe-area-inset-${edge})) - ${toastPad.x}px); z-index: 2147483647; pointer-events: none; visibility: inherit;`;
     const frame = document.createElement("iframe");
     frame.title = msg("pageUiToastFrameTitle");
     frame.setAttribute("data-keepall-toast-frame", "");
@@ -229,7 +235,7 @@ if (!globalThis.__keepallPageUi) {
     const frameDocument = frame.contentDocument;
     const root = frameDocument.documentElement;
     root.lang = msg("languageTag");
-    root.dir = "ltr";
+    root.dir = uiDir;
     root.dataset.theme = host.dataset.theme;
     const setPageSize = () => {
       // The notice's width and organizer height follow the page's viewport, not the small frame.
@@ -249,7 +255,7 @@ if (!globalThis.__keepallPageUi) {
       .replaceAll("100dvh", "var(--page-dvh)") + `
     html, body { margin: 0; background: transparent; overflow: hidden; }
     body { padding: ${toastPad.top}px ${toastPad.x}px ${toastPad.bottom}px; }
-    .toast { position: relative; right: auto; top: auto; margin-left: auto; }
+    .toast { position: relative; inset-inline-end: auto; top: auto; margin-inline-start: auto; }
   `;
     frameDocument.head.append(fontStyle, toastStyle);
     const fit = () => {
@@ -809,7 +815,9 @@ if (!globalThis.__keepallPageUi) {
     currentEditorId = editorId;
     dialog = document.createElement("dialog");
     dialog.className = drawerClass("keepall-drawer ui-native-dialog ui-drawer-popup flex flex-col overflow-hidden border-l border-border-control bg-bg-canvas text-text-primary shadow-menu outline-none");
-    const rtl = getComputedStyle(globalThis.document.documentElement).direction === "rtl";
+    // The drawer and its border take a physical side (drawer.css): the left when either the page or our
+    // interface reads right to left, so a mirrored drawer opens from the left like the app's.
+    const rtl = uiDir === "rtl" || getComputedStyle(globalThis.document.documentElement).direction === "rtl";
     dialog.dataset.side = rtl ? "left" : "right";
     dialog.setAttribute("aria-labelledby", "keepall-editor-title");
     dialog.setAttribute("aria-describedby", "keepall-editor-description");
@@ -1019,7 +1027,7 @@ if (!globalThis.__keepallPageUi) {
     const openSaved = document.createElement("button");
     openSaved.type = "button";
     openSaved.className = drawerClass("primary");
-    openSaved.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-3M14 3h7v7M21 3l-9 9"/></svg><span></span>';
+    openSaved.innerHTML = '<svg class="rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-3M14 3h7v7M21 3l-9 9"/></svg><span></span>';
     openSaved.lastChild.textContent = msg("pageUiOpenInKeepall");
     const done = document.createElement("button");
     done.type = "button";

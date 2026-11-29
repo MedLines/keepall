@@ -5,7 +5,7 @@ import { chromeI18nScript } from "../src/app/extension-test-i18n";
 const collections = { success: true, collections: [{ id: "c1", name: "Reading" }], collectionIds: [], tags: [], tagIds: [], captureId: "x", itemId: "i" };
 const withActions = { id: "action", canUndo: false, canScreenshot: false };
 
-async function openPage(page: Page, markup: string, afterContent?: () => Promise<void>) {
+async function openPage(page: Page, markup: string, afterContent?: () => Promise<void>, i18n?: Parameters<typeof chromeI18nScript>[0]) {
   await page.setViewportSize({ width: 800, height: 600 });
   await page.setContent(`<!doctype html><body style="margin:0;background:#c8d8f0">${markup}</body>`);
   await afterContent?.();
@@ -38,7 +38,7 @@ async function openPage(page: Page, markup: string, afterContent?: () => Promise
     return { send: (message: Record<string, unknown>) => listener(message), keys: () => [...keys], sent: () => [...sent] };
   });
   await page.evaluate((value) => { (globalThis as { __collections?: unknown }).__collections = value; }, collections);
-  await page.addScriptTag({ content: chromeI18nScript() });
+  await page.addScriptTag({ content: chromeI18nScript(i18n) });
   for (const file of ["drawer-styles.js", "note-preview.js", "file-capture.js", "org-picker.js", "toast-collections.js", "page-ui.js"]) {
     await page.addScriptTag({ path: path.resolve("extension", file) });
   }
@@ -194,4 +194,26 @@ test("the frame's transparent padding passes clicks through to the page", async 
   await expect(frame.getByRole("dialog", { name: "Organize item" })).toHaveCount(0);
   await frame.getByRole("button", { name: "Dismiss notification" }).click();
   await expect(page.locator("iframe[data-keepall-toast-frame]")).toHaveCount(0, { timeout: 2000 });
+});
+
+test("the notice, its organizer and the drawer mirror in a right-to-left language", async ({ page }) => {
+  const arabic = { uiLanguage: "ar", messages: { languageTag: { message: "ar", description: "test" } } };
+  const { bridge, frame } = await openPage(page, "", undefined, arabic);
+  await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions }), withActions);
+  await expect(frame.locator("html")).toHaveAttribute("dir", "rtl");
+  // The notice takes the top left corner, beside Chrome's mirrored toolbar.
+  const notice = frame.locator(".toast");
+  await expect(notice).toHaveClass(/is-visible/);
+  await expect.poll(async () => (await notice.boundingBox())!.x).toBeLessThan(40);
+  await frame.getByRole("button", { name: "Organize", exact: true }).click();
+  const search = frame.getByRole("searchbox");
+  await search.fill("Re");
+  const clear = (await frame.getByRole("button", { name: "Clear search" }).boundingBox())!;
+  const field = (await search.boundingBox())!;
+  expect(clear.x).toBeLessThan(field.x + field.width / 2);
+  await page.keyboard.press("Escape");
+  await bridge.evaluate((value) => value.send({ type: "editor", url: "https://example.com/article", title: "Article", editorId: "rtl-editor", origin: "http://localhost:3100" }));
+  const editor = page.locator("#keepall-capture-ui").frameLocator("iframe");
+  await expect(editor.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(editor.locator(".keepall-drawer")).toHaveAttribute("data-side", "left");
 });
