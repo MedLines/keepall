@@ -28,11 +28,11 @@ export function ThemeControl({ compact = false }: { compact?: boolean }) {
         type="button"
         aria-label={t("label")}
         aria-pressed={dark}
-        className={compact ? iconButtonClassName({ size: "lg", className: "theme-control gap-2" }) : buttonClassName({ size: "toolbar", className: "theme-control button-px-2" })}
+        className={compact ? iconButtonClassName({ size: "lg", className: "theme-control gap-2" }) : buttonClassName({ size: "lg", className: "theme-control" })}
         onClick={() => setThemePreference(dark ? "light" : "dark")}
       >
         {dark ? <LightThemeIcon /> : <DarkThemeIcon />}
-        <span className={compact ? "sr-only" : "text-sm"}>{t(dark ? "dark" : "light")}</span>
+        <span className={compact ? "sr-only" : undefined}>{t(dark ? "dark" : "light")}</span>
       </button>
     </Tooltip>
   );

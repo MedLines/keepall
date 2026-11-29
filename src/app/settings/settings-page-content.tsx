@@ -31,9 +31,9 @@ export function SettingsPageContent() {
             </Link>
           </LogoContextMenu>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/" aria-label={t("backToLibrary")} className={buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium justify-start" })}>
-              <ArrowLeftIcon className="size-4" />
-              <span className="hidden sm:inline">{t("backToLibrary")}</span>
+            <Link href="/" aria-label={t("backToLibrary")} className={buttonClassName({ size: "lg" })}>
+              <ArrowLeftIcon />
+              <span className="max-sm:sr-only">{t("backToLibrary")}</span>
             </Link>
             <SettingsLink href="/about">{t("about")}</SettingsLink>
           </div>

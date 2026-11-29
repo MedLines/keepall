@@ -133,9 +133,9 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
 function HelpLink() {
   const t = useTranslations("SettingsPage");
   const sitePath = useSitePath();
-  return <Link href={sitePath("/help")} className={buttonClassName({ size: "none", className: "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-sm font-medium justify-start" })}>
-    <HelpIcon className="size-4" />
+  return <Link href={sitePath("/help")} className={buttonClassName({ size: "lg", className: "flex w-full justify-start" })}>
+    <HelpIcon />
     <span>{t("helpAndGuides")}</span>
-    <ArrowRightIcon className="ms-auto size-4" />
+    <ArrowRightIcon className="ms-auto" />
   </Link>;
 }

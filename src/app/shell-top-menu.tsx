@@ -71,7 +71,7 @@ export function ShellTopMenu<T extends string>({
   const common = useTranslations("Common");
   const field = variant === "field";
   const triggerClassName = variant === "control"
-    ? buttonClassName({ size: "toolbar", className: `button-px-2 ${className}` })
+    ? buttonClassName({ size: "lg", className })
     : `${iconOnly ? iconButtonClassName({ size: "lg", className: emphasized ? "ui-selected" : "" }) : `${SHELL_TOP_BTN} ${emphasized ? SHELL_TOP_BTN_ACTIVE : SHELL_TOP_BTN_IDLE}`} ${className}`;
   const activeOption =
     options.find((option) => option.value === value) ?? options[0];
