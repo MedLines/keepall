@@ -145,6 +145,7 @@ const TRANSLATED_FILES = [
   "src/app/document-icon.tsx",
   "src/app/document-item-page.tsx",
   "src/app/document-loading-content.tsx",
+  "src/app/es/**",
   "src/app/extension-bridge/extension-bridge.tsx",
   "src/app/extension-privacy/content.ts",
   "src/app/extension-privacy/extension-privacy-page.tsx",

@@ -1,24 +1,24 @@
 /** The production origin: metadataBase for page metadata, and the host of the sitemap's URLs. */
 export const WEBSITE_ORIGIN = "https://www.keepall.app";
 
-/** The website's pages at their English URLs. Each also exists in French under /fr and in Arabic under /ar (see sitePath). */
+/** The website's pages at their English URLs. Each also exists in French under /fr, in Arabic under /ar and in Spanish under /es (see sitePath). */
 export const WEBSITE_ROUTES = ["/about", "/help", "/contact", "/changelog", "/privacy", "/extension-privacy", "/blog"] as const;
 
 /** Languages of the website pages. English keeps today's URLs; every other language adds its own prefix. */
-export const SITE_LANGUAGES = ["en", "fr", "ar"] as const;
+export const SITE_LANGUAGES = ["en", "fr", "ar", "es"] as const;
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
 export const DEFAULT_SITE_LANGUAGE: SiteLanguage = "en";
 
 /** Each language's own name, for the language switch. Autonyms are not translated. */
-export const SITE_LANGUAGE_NAMES: Record<SiteLanguage, string> = { en: "English", fr: "Français", ar: "العربية" };
+export const SITE_LANGUAGE_NAMES: Record<SiteLanguage, string> = { en: "English", fr: "Français", ar: "العربية", es: "Español" };
 
-/** URL prefixes of the languages that have one ("/fr", "/ar"); English has none. */
+/** URL prefixes of the languages that have one ("/fr", "/ar", "/es"); English has none. */
 export const SITE_LANGUAGE_PREFIXES = SITE_LANGUAGES.filter((lang) => lang !== DEFAULT_SITE_LANGUAGE).map((lang) => `/${lang}`);
 
 const isEnglishWebsitePath = (pathname: string) =>
   WEBSITE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
-/** The website language for an interface language: French for "fr", Arabic for "ar", English for the rest (en-XA and ar-XB included). */
+/** The website language for an interface language: French for "fr", Arabic for "ar", Spanish for "es", English for the rest (en-XA and ar-XB included). */
 export function siteLanguageFor(language: string): SiteLanguage {
   return (SITE_LANGUAGES as readonly string[]).includes(language) ? language as SiteLanguage : DEFAULT_SITE_LANGUAGE;
 }

@@ -261,8 +261,9 @@ Old tab URLs still open the corresponding group.
 
 The extension follows Chrome's interface language through `chrome.i18n`, not the
 web app's Language setting. Its text lives in `_locales/en/messages.json`, with
-French in `_locales/fr/` and Arabic in `_locales/ar/`; `manifest.json` reads its name, description, toolbar title and
-shortcut names from it as `__MSG_key__`.
+French in `_locales/fr/`, Arabic in `_locales/ar/` and Spanish in `_locales/es/`
+(an English copy until it is translated); `manifest.json` reads its name,
+description, toolbar title and shortcut names from it as `__MSG_key__`.
 
 - **Keys** are camelCase with the file's prefix: `manifestName`, `optionsHeading`,
   `workerSavedLink`, `pageUiOrganize`, `drawerTitle` (`src/extension/drawer-ui.tsx`).

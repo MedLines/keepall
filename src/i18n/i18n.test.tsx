@@ -101,9 +101,12 @@ describe("locales", () => {
   });
 
   it("starts a browser that prefers an unreviewed language in English", () => {
-    expect(UNREVIEWED_LANGUAGES).toContain("ar");
+    expect(UNREVIEWED_LANGUAGES).toEqual(expect.arrayContaining(["ar", "es"]));
     expect(matchBrowserLanguage(["ar-EG", "fr-FR"])).toBe("fr");
+    expect(matchBrowserLanguage(["es-MX", "fr-FR"])).toBe("fr");
     expect(matchBrowserLanguage(["ar"])).toBe("en");
+    expect(matchBrowserLanguage(["es-ES", "es"])).toBe("en");
+    expect(matchBrowserLanguage(["es-419"], ["en", "es"])).toBe("es");
   });
 
   it("matches the browser's languages by base language, never to the pseudo-locale", () => {
@@ -153,6 +156,14 @@ describe("language init script", () => {
     window.eval(LANGUAGE_INIT_SCRIPT);
     expect(document.documentElement.lang).toBe("ar");
     expect(document.documentElement.dir).toBe("rtl");
+    stubBrowserLanguages(["es-ES"]);
+    localStorage.clear();
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe("en");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "es");
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe("es");
+    expect(document.documentElement.dir).toBe("ltr");
   });
 
   it("survives a browser that reports no language", () => {
@@ -176,6 +187,9 @@ describe("language init script", () => {
     ["/ar/about", "fr", "ar", "rtl"],
     ["/about", "ar", "en", "ltr"],
     ["/settings", "ar", "ar", "rtl"],
+    ["/es/about", "ar", "es", "ltr"],
+    ["/about", "es", "en", "ltr"],
+    ["/settings", "es", "es", "ltr"],
   ])("on %s with %s saved, sets %s (%s)", (pathname, saved, expected, dir) => {
     visit(pathname);
     localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);

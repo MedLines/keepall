@@ -10,7 +10,7 @@ const shape = (lang: SiteLanguage) => changelogEntriesFor(lang).map((entry) => (
   guides: entry.guides?.map((guide) => guide.href),
 }));
 
-test.each(["fr", "ar"] as const)("the %s changelog has every English entry, note, and guide link", (lang) => {
+test.each(["fr", "ar", "es"] as const)("the %s changelog has every English entry, note, and guide link", (lang) => {
   expect(shape(lang)).toEqual(shape("en"));
 });
 
