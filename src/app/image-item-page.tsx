@@ -44,7 +44,7 @@ import { ItemPageHeader } from "./item-page-header";
 import { ItemMediaFrame } from "./item-media-frame";
 import { FocusedImageViewer, MediaViewerTrigger } from "./focused-image-viewer";
 import { ItemPageLoading } from "./library-loading-content";
-import { ITEM_DETAILS_POSITION, ITEM_MEDIA_HEIGHT, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL, ITEM_DETAILS_CONTROL } from "./item-page-styles";
+import { ITEM_DETAILS_POSITION, ITEM_MEDIA_HEIGHT, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -64,7 +64,7 @@ type LoadState =
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
@@ -77,8 +77,6 @@ type Props = {
   initialSnapshot?: ItemNavigationSnapshot;
 };
 
-const CONTROL =
-  buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:cursor-default disabled:opacity-40" });
 const MAX_VISIBLE_GALLERY_PREVIEWS = 15;
 type GalleryMode = "slides" | "scroll";
 
@@ -546,7 +544,7 @@ function ItemPageMessage({
         {title ? <h1 className="text-2xl font-semibold" dir="auto">{title}</h1> : null}
         <p className={title ? "mt-3 text-sm text-text-secondary" : "text-sm text-text-secondary"}>{message}</p>
         {returnHref ? (
-          <Link className={`${CONTROL} mt-6`} href={returnHref}>
+          <Link className={buttonClassName({ size: "lg", className: "mt-6" })} href={returnHref}>
             {t("returnToLibrary")}
           </Link>
         ) : null}
@@ -736,7 +734,7 @@ function ImageWorkspace({
                 {item.assetIds.length > 1 ? (
                   <>
                     <button
-                      className={`${CONTROL} absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
+                      className={iconButtonClassName({ size: "lg", className: "absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
                       type="button"
                       aria-label={t("previousImage")}
                       disabled={currentSlide === 0}
@@ -745,7 +743,7 @@ function ImageWorkspace({
                       <ArrowLeftIcon />
                     </button>
                     <button
-                      className={`${CONTROL} absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
+                      className={iconButtonClassName({ size: "lg", className: "absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
                       type="button"
                       aria-label={t("nextImage")}
                       disabled={currentSlide === item.assetIds.length - 1}
@@ -817,10 +815,10 @@ function ImageWorkspace({
               onEdit={onEdit}
               onDelete={onDelete}
               mediaAction={
-                <button className={ITEM_DETAILS_CONTROL} type="button" aria-label={galleryMutation === "add" ? t("addingImages") : t("addImages")} disabled={galleryMutation !== null} onClick={() => addInputRef.current?.click()}>
-                  <PlusIcon className="size-4" />
+                <Button className="min-w-0" aria-label={galleryMutation === "add" ? t("addingImages") : t("addImages")} disabled={galleryMutation !== null} onClick={() => addInputRef.current?.click()}>
+                  <PlusIcon />
                   <span>{galleryMutation === "add" ? t("adding") : t("addImages")}</span>
-                </button>
+                </Button>
               }
             />
           </div>

@@ -13,7 +13,7 @@ type Props = {
   titleAsHeading?: boolean;
 };
 
-const CONTROL = buttonClassName({ size: "none", className: "min-h-11 shrink-0 px-3 text-sm font-medium" });
+const CONTROL = buttonClassName({ size: "lg", className: "shrink-0" });
 
 export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = false }: Props) {
   const t = useTranslations("ItemPageHeader");
@@ -22,19 +22,18 @@ export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = 
   return (
     <header className="z-10 shrink-0 border-b border-border-control bg-bg-canvas">
       <div className="mx-auto flex min-h-16 w-full max-w-[100rem] items-center gap-3 px-3 sm:px-5">
-        <Link className={`${CONTROL} gap-1.5 sm:ps-2`} href={returnHref} aria-label={t("backToLibrary")}>
-          {/* The chevron's ink fills ~4.5px of its 18px box; trim the dead space so the icon side reads slightly tighter than the label side. */}
-          <ArrowLeftIcon className="-mx-1" />
-          <span className="hidden sm:inline">{t("library")}</span>
+        <Link className={CONTROL} href={returnHref} aria-label={t("backToLibrary")}>
+          <ArrowLeftIcon />
+          <span className="max-sm:sr-only">{t("library")}</span>
         </Link>
         <Title className="min-w-0 flex-1 truncate text-base font-semibold text-text-primary sm:text-lg" title={title} dir="auto">
           {title}
         </Title>
         <div className="ms-auto flex shrink-0 items-center gap-2">
           {sourceUrl ? (
-            <a className={`${CONTROL} gap-1.5 xl:ps-2`} href={sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={t("sourceLink")}>
+            <a className={CONTROL} href={sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={t("sourceLink")}>
               <LinkIcon />
-              <span className="hidden xl:inline">{t("sourceLink")}</span>
+              <span className="max-xl:sr-only">{t("sourceLink")}</span>
             </a>
           ) : null}
           <ThemeControl compact />

@@ -29,7 +29,7 @@ import { VideoPlayer } from "./video-player";
 import { ITEM_DETAILS_CONTROL, ITEM_DETAILS_POSITION, ITEM_MEDIA_HEIGHT, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";
 
@@ -50,7 +50,7 @@ function VideoPlayback({ title, poster, media, onRetry, onError }: { title: stri
         {media.status === "loading" ? <span>{t("loadingVideo")}</span> : <>
           <p role="alert" className="text-sm">{media.status === "missing" ? t("fileMissing") : media.status === "unsupported" ? t("unsupported") : t("videoLoadFailed")}</p>
           {media.status === "missing" ? <Link href="/settings#backup-heading" className="text-sm underline underline-offset-2">{t("checkBackups")}</Link> : null}
-          <button type="button" className={buttonClassName({ size: "none", className: "inline-block mx-auto min-h-10 px-3 text-sm text-text-primary" })} onClick={onRetry}>{t("retryVideo")}</button>
+          <Button className="mx-auto" onClick={onRetry}>{t("retryVideo")}</Button>
         </>}
       </div>}
   </ItemMediaFrame>;
@@ -108,7 +108,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   if (currentState.status !== "ready") {
     return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5 text-text-secondary">
       {currentState.status === "missing" ? t("notFound") : t("loadFailed")}
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "inline mt-4 min-h-10 px-4" })}>{t("returnToLibrary")}</Link>
+      <Link href={returnHref} className={buttonClassName({ size: "lg", className: "mt-4" })}>{t("returnToLibrary")}</Link>
     </main>;
   }
 
@@ -167,8 +167,8 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
           onOrganize={() => { setActionError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }}
           onDelete={() => { setActionError(null); setDeleteOpen(true); }}
           controls={currentMedia.status === "ready" || currentMedia.status === "unsupported"
-            ? <a className={ITEM_DETAILS_CONTROL} href={currentMedia.url} download={item.sourceFileName}><DownloadIcon className="size-4" />{t("download")}</a>
-            : <button type="button" className={ITEM_DETAILS_CONTROL} disabled><DownloadIcon className="size-4" />{t("download")}</button>}
+            ? <a className={ITEM_DETAILS_CONTROL} href={currentMedia.url} download={item.sourceFileName}><DownloadIcon /><span>{t("download")}</span></a>
+            : <Button className="min-w-0" disabled><DownloadIcon />{t("download")}</Button>}
         />
       </div>
     </ScrollPanel>

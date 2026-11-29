@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { useLayoutEffect, useRef, useState } from "react";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, iconButtonClassName } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
@@ -11,8 +11,6 @@ import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "./shel
 import { useTranslations } from "@/i18n/use-translations";
 import { inlineArrowStep } from "@/lib/reading-direction";
 
-const CONTROL =
-  buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:cursor-default disabled:opacity-40" });
 
 /** The clickable stage image inside ItemMediaFrame; opens FocusedImageViewer. */
 export function MediaViewerTrigger({ item, assetId, label, onOpen }: {
@@ -182,13 +180,13 @@ export function FocusedImageViewer({
             >
               <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
-            <Dialog.Close className={`${CONTROL} fixed end-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} aria-label={t("close")}>
+            <Dialog.Close className={iconButtonClassName({ size: "lg", className: "fixed end-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" })} aria-label={t("close")}>
               <CloseIcon />
             </Dialog.Close>
             {zoom ? (
-              <button className={`${CONTROL} fixed start-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} type="button" onClick={() => setZoom(null)}>
+              <Button size="lg" className="fixed start-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" onClick={() => setZoom(null)}>
                 {t("zoomOut")}
-              </button>
+              </Button>
             ) : null}
             {slideCount > 1 ? (
               <>

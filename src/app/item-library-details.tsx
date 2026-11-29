@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CollectionIcon, HashIcon, ArrowRightIcon, DeleteIcon, EditIcon, LayersIcon } from "./shell-icons";
-import { ITEM_DETAILS_CONTROL } from "./item-page-styles";
 import { useFormatLocale, useTranslations } from "@/i18n/use-translations";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   label: string;
@@ -74,24 +74,24 @@ export function ItemLibraryDetails({
             )) : <p className="flex min-h-8 items-center py-1 text-xs text-text-secondary">{t("noTags")}</p>}
           </div>
         </div>
-        <button className={`${ITEM_DETAILS_CONTROL} mt-3 w-full`} type="button" disabled={disabled} onClick={onOrganize}>
-          <LayersIcon className="size-4" />{t("organize")}
-        </button>
+        <Button className="mt-3 w-full min-w-0" disabled={disabled} onClick={onOrganize}>
+          <LayersIcon />{t("organize")}
+        </Button>
       </div>
       <div className="mb-3 mt-4 grid shrink-0 gap-2 border-t border-border-control pt-3">
         {controls}
         <div className={`grid gap-2 ${mediaAction ? "grid-cols-2" : ""}`} role="group" aria-label={mediaAction ? t("imageActions") : t("itemActions")}>
           {mediaAction}
-          <button className={ITEM_DETAILS_CONTROL} type="button" aria-label={editLabel ?? t("editDetails")} disabled={disabled || editDisabled} onClick={onEdit}>
-            <EditIcon className="size-4" />{t("editDetails")}
-          </button>
+          <Button className="min-w-0" aria-label={editLabel ?? t("editDetails")} disabled={disabled || editDisabled} onClick={onEdit}>
+            <EditIcon />{t("editDetails")}
+          </Button>
         </div>
       </div>
       {children}
       <div className="mt-auto grid shrink-0 gap-2 border-t border-border-control pt-3">
-        <button className={`${ITEM_DETAILS_CONTROL} whitespace-nowrap text-text-danger hover:bg-bg-danger focus-visible:bg-bg-danger`} type="button" aria-label={deleteLabel ?? t("moveItemToTrash")} disabled={disabled} onClick={onDelete}>
-          <DeleteIcon className="size-4" />{t("moveToTrash")}
-        </button>
+        <Button variant="danger-ghost" className="min-w-0 whitespace-nowrap" aria-label={deleteLabel ?? t("moveItemToTrash")} disabled={disabled} onClick={onDelete}>
+          <DeleteIcon />{t("moveToTrash")}
+        </Button>
       </div>
     </aside>
   );

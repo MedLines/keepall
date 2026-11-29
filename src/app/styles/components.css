@@ -94,9 +94,16 @@
       padding-inline: var(--button-icon-px) var(--button-px);
     }
   }
-  /* A label that hides below the sm breakpoint (max-sm:sr-only) leaves an icon-only square there. */
+  /* A label that hides below the sm or xl breakpoint (max-sm:sr-only, max-xl:sr-only) leaves an
+     icon-only square there. */
   @media (width < 40rem) {
     .ui-button:has(> svg:first-child + .max-sm\:sr-only:last-child) {
+      width: var(--button-height);
+      padding-inline: 0;
+    }
+  }
+  @media (width < 80rem) {
+    .ui-button:has(> svg:first-child + .max-xl\:sr-only:last-child) {
       width: var(--button-height);
       padding-inline: 0;
     }

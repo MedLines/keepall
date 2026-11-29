@@ -22,7 +22,7 @@ import { ItemLibraryDetails } from "./item-library-details";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemPageLoading } from "./library-loading-content";
-import { ITEM_DETAILS_CONTROL, ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
+import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { NoteContent } from "./note-content";
 import { DownloadIcon } from "./shell-icons";
@@ -101,7 +101,7 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
   if (state.itemId !== itemId || state.status === "loading") return <ItemPageLoading returnHref={returnHref} />;
   if (state.status !== "ready") return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
     <div className="text-center"><p className="text-text-secondary">{state.status === "missing" ? t("notFound") : t("loadFailed")}</p>
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-11 px-4 justify-start" })}>{t("returnToLibrary")}</Link>
+      <Link href={returnHref} className={buttonClassName({ size: "lg", className: "mt-5" })}>{t("returnToLibrary")}</Link>
     </div>
   </main>;
 
@@ -127,7 +127,7 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
           className={ITEM_DETAILS_POSITION} disabled={busy} editDisabled={editing} editLabel={t("edit")} deleteLabel={t("moveToTrash")}
           onEdit={() => { setError(null); setEditing(true); }} onOrganize={() => { setError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }} onDelete={() => { setError(null); setDeleteOpen(true); }}
           controls={<>
-            <button type="button" className={ITEM_DETAILS_CONTROL} disabled={busy} onClick={() => downloadOriginal(item)}><DownloadIcon />{operation === "download" ? t("downloading") : t("download")}</button>
+            <Button className="min-w-0" disabled={busy} onClick={() => downloadOriginal(item)}><DownloadIcon />{operation === "download" ? t("downloading") : t("download")}</Button>
             {error && !editing && !organizerOpen && !deleteOpen ? <p role="alert" className="text-sm text-text-danger">{error.message}</p> : null}
           </>}
         />

@@ -12,7 +12,7 @@ type Props = {
 export function ItemDetailLink({ href, children, external = false, wide = false }: Props) {
   const hitAreaClass = `group outline-none ${wide ? "flex w-full" : "inline-flex"}`;
   const face = (
-    <span className={buttonClassName({ size: "none", className: `pointer-events-none px-3 text-sm group-hover:bg-bg-raised group-hover:text-text-primary group-focus-visible:outline-1 group-focus-visible:outline-offset-2 group-focus-visible:outline-border-focus ${wide ? "min-h-11 w-full justify-center font-medium" : "min-h-9 justify-start"}` })}>
+    <span className={buttonClassName({ className: `pointer-events-none group-hover:bg-bg-raised group-hover:text-text-primary group-focus-visible:outline-1 group-focus-visible:outline-offset-2 group-focus-visible:outline-border-focus ${wide ? "w-full" : "justify-start"}` })}>
       {children}
     </span>
   );

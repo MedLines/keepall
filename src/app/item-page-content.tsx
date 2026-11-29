@@ -67,14 +67,14 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
     <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
       <div className="text-center">
         <p role={type === "error" ? "alert" : "status"} className="text-text-secondary">{message}</p>
-        {type === "error" ? <button type="button" className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })} onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>{t("retry")}</button> : null}
+        {type === "error" ? <button type="button" className={buttonClassName({ size: "lg", className: "mt-5" })} onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>{t("retry")}</button> : null}
         <Link
           href={returnHref}
-          className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}
+          className={buttonClassName({ size: "lg", className: "mt-5" })}
         >
           {t("returnToLibrary")}
         </Link>
-        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "none", className: "ms-2 min-h-10 px-4 justify-start" })}>{t("openTrash")}</Link> : null}
+        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "lg", className: "ms-2" })}>{t("openTrash")}</Link> : null}
       </div>
     </main>
   );
