@@ -34,7 +34,7 @@ function highlightPreview({ query }: { query: string }) {
 export function LibraryTextPreview({ text, markdown = false, query = "" }: { text: string; markdown?: boolean; query?: string }) {
   const sample = text.slice(0, 1400);
   const frontmatter = markdown ? sample.match(/^---\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)(?:\r?\n|$)/) : null;
-  return <div className="library-text-preview" aria-hidden="true">
+  return <div className="library-text-preview" aria-hidden="true" dir="auto">
     {frontmatter ? <p className="library-preview-frontmatter"><SearchHighlight text={frontmatter[1]} query={query} /></p> : null}
     {markdown ? <Markdown skipHtml remarkPlugins={[remarkGfm, remarkHighlight]} rehypePlugins={query.trim() ? [[highlightPreview, { query }]] : []} urlTransform={() => ""}
       components={{

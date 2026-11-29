@@ -58,6 +58,7 @@
 .kd-swatches .ui-control { height: 48px; min-width: 0; width: 100%; border: 0; border-radius: 14px; corner-shape: round; overflow: hidden; }
 .kd-swatches button span.font-mono { font-size: 9px; }
 .kd-swatches button:is(:hover, :focus-visible, :has([data-copied="true"])) span.font-mono { opacity: 0; }
+/* Physical left/right below centre their boxes, the same in either direction. */
 .kd-swatches button > span:last-child { right: calc(50% - 8px); }
 .kd-video { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 .kd-video-player { width: 100%; height: 100%; --radius-card: 12px; --spacing-card-inset: 0px; }

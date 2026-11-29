@@ -68,6 +68,8 @@ import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
+import { inlineArrowStep } from "@/lib/reading-direction";
+import { isolate } from "@/i18n/bidi";
 
 type Props = {
   itemId: string;
@@ -161,7 +163,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       ) return;
 
       event.preventDefault();
-      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const direction = inlineArrowStep(event.key);
       setSlide((current) => clampImageSlideIndex(assetIds, current + direction));
     }
 
@@ -498,7 +500,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       <ConfirmDialog
         open={removeImageOpen}
         title={t("removeImageTitle")}
-        description={t("removeImageDescription", { index: clampImageSlideIndex(loadState.item.assetIds, slide) + 1, title: titles.actionLabel(loadState.item) })}
+        description={t("removeImageDescription", { index: clampImageSlideIndex(loadState.item.assetIds, slide) + 1, title: isolate(titles.actionLabel(loadState.item)) })}
         confirmLabel={t("removeImageConfirm")}
         pendingLabel={t("removing")}
         busy={galleryMutation === "remove"}
@@ -513,7 +515,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       <ConfirmDialog
         open={deleteOpen}
         title={t("trashTitle")}
-        description={t("trashDescription", { title: titles.actionLabel(loadState.item) })}
+        description={t("trashDescription", { title: isolate(titles.actionLabel(loadState.item)) })}
         confirmLabel={t("trashConfirm")}
         pendingLabel={t("moving")}
         busy={actionMutation === "delete"}
@@ -541,7 +543,7 @@ function ItemPageMessage({
   return (
     <main className="grid min-h-dvh place-items-center bg-bg-shell p-5">
       <section className="library-panel w-full max-w-lg bg-bg-surface p-8 text-center shadow-panel">
-        {title ? <h1 className="text-2xl font-semibold">{title}</h1> : null}
+        {title ? <h1 className="text-2xl font-semibold" dir="auto">{title}</h1> : null}
         <p className={title ? "mt-3 text-sm text-text-secondary" : "text-sm text-text-secondary"}>{message}</p>
         {returnHref ? (
           <Link className={`${CONTROL} mt-6`} href={returnHref}>
@@ -734,7 +736,7 @@ function ImageWorkspace({
                 {item.assetIds.length > 1 ? (
                   <>
                     <button
-                      className={`${CONTROL} absolute left-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
+                      className={`${CONTROL} absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
                       type="button"
                       aria-label={t("previousImage")}
                       disabled={currentSlide === 0}
@@ -743,7 +745,7 @@ function ImageWorkspace({
                       <ArrowLeftIcon />
                     </button>
                     <button
-                      className={`${CONTROL} absolute right-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
+                      className={`${CONTROL} absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm`}
                       type="button"
                       aria-label={t("nextImage")}
                       disabled={currentSlide === item.assetIds.length - 1}

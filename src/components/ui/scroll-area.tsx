@@ -143,8 +143,8 @@ const ScrollBar = forwardRef<
         "data-[hovering]:duration-160 data-[scrolling]:duration-160",
         "data-[hovering]:opacity-100 data-[scrolling]:opacity-100",
         "data-[hovering]:delay-0 data-[scrolling]:delay-0",
-        orientation === "vertical" && "top-0 right-0 h-full w-2.5",
-        orientation === "horizontal" && "bottom-0 left-0 h-2.5 w-full flex-col",
+        orientation === "vertical" && "top-0 end-0 h-full w-2.5",
+        orientation === "horizontal" && "bottom-0 start-0 h-2.5 w-full flex-col",
         className
       )}
       {...props}
@@ -160,7 +160,7 @@ const ScrollBar = forwardRef<
           // -translate nudges the thumb 2px off the container edge; the track
           // (and its 10px hit target) stays flush so edge-throws still land.
           orientation === "vertical" &&
-            "mx-auto my-1 w-1 -translate-x-0.5 h-(--scroll-area-thumb-height) group-hover/scrollbar:w-1.5",
+            "mx-auto my-1 w-1 -translate-x-0.5 rtl:translate-x-0.5 h-(--scroll-area-thumb-height) group-hover/scrollbar:w-1.5",
           orientation === "horizontal" &&
             "my-auto mx-1 h-1 -translate-y-0.5 w-(--scroll-area-thumb-width) group-hover/scrollbar:h-1.5"
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
+import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 import { ContextMenu } from "@base-ui/react/context-menu";
@@ -217,7 +218,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
                     if (checked) onSelect(tag.name); else onRemove?.(tag.id);
                   }}
                 >
-                  <span className="min-w-0 flex-1 truncate">{tag.name}</span>
+                  <span className="min-w-0 flex-1 truncate" dir="auto">{tag.name}</span>
                   <SelectionMark checked={selectedIds.includes(tag.id)} />
                 </Menu.CheckboxItem>
               )) : (
@@ -238,7 +239,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
                   ) : null}
                   {matches.map((entry) => (
                     <Menu.RadioItem key={entry.id} value={entry.id} className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false}>
-                      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                      <span className="min-w-0 flex-1 truncate" dir="auto">{entry.name}</span>
                       <SelectionMark checked={selectedIds.includes(entry.id)} />
                     </Menu.RadioItem>
                   ))}
@@ -246,7 +247,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
               )}
               {canCreate ? (
                 <Menu.Item className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false} onClick={() => { if (!busy) onSelect(name); }}>
-                  <PlusIcon /><span className="min-w-0 truncate">{t("createNamed", { name })}</span>
+                  <PlusIcon /><span className="min-w-0 truncate"><IsolatedText message={t("createNamed", { name: USER_TEXT })} text={name} /></span>
                 </Menu.Item>
               ) : null}
               {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">{t("firstTagHint")}</p> : null}
@@ -262,7 +263,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
     <Menu.Trigger render={trigger} />{popup}
   </Menu.Root> : <Menu.SubmenuRoot onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
     <Menu.SubmenuTrigger className={MENU_ITEM}>
-      {isTags ? <HashIcon /> : <CollectionIcon />}{label}<ArrowRightIcon className="ms-auto size-4 rtl:rotate-180" />
+      {isTags ? <HashIcon /> : <CollectionIcon />}{label}<ArrowRightIcon className="ms-auto size-4" />
     </Menu.SubmenuTrigger>{popup}
   </Menu.SubmenuRoot>;
 }

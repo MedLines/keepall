@@ -158,7 +158,7 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --color-black: oklch(0 0 0);
   --color-white: oklch(1 0 0);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Keepall Arabic", ui-sans-serif, system-ui, sans-serif;
   --color-bg-shell: var(--theme-bg-shell);
   --color-bg-canvas: var(--theme-bg-canvas);
   --color-bg-surface: var(--theme-bg-surface);

@@ -130,7 +130,7 @@ export function PdfScroll({ document, sizes, zoom, view, startPage, onPageChange
   // Pages overrides transforms without erasing the virtualizer's cached inline positions.
   return <div ref={frame} aria-label={view === "scroll" ? t("continuous") : undefined} className="min-w-0">
     <div ref={view === "scroll" ? virtualizer.containerRef : undefined} className="relative w-full" style={{ height: view === "pages" ? "auto" : undefined }}>
-      {pages.map(row => <div key={row.key} data-index={row.index} ref={view === "scroll" ? virtualizer.measureElement : undefined} className={view === "scroll" ? "absolute left-0 top-0 w-full" : "relative w-full transform-none!"}>
+      {pages.map(row => <div key={row.key} data-index={row.index} ref={view === "scroll" ? virtualizer.measureElement : undefined} className={view === "scroll" ? "absolute start-0 top-0 w-full" : "relative w-full transform-none!"}>
         <PdfPage document={document} number={row.index + 1} zoom={zoom} viewportSize={viewportSize(row.index)} />
       </div>)}
     </div>

@@ -31,7 +31,7 @@
 
 .swatchFeedback {
   position: absolute;
-  right: 8px;
+  inset-inline-end: 8px;
   top: 50%;
   transform: translateY(-50%);
   opacity: 0;

@@ -1,8 +1,11 @@
 "use client";
 
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { syncDocumentLanguage } from "./locale-preference";
+import { languageDirection } from "./locales";
+import { useLanguage } from "./use-translations";
 
 /**
  * Keeps <html lang> on the current route's language across client-side navigations, for example
@@ -13,4 +16,12 @@ export function DocumentLanguageSync() {
   // A layout effect, so the app re-renders in its own language before the new route paints.
   useLayoutEffect(() => syncDocumentLanguage(pathname), [pathname]);
   return null;
+}
+
+/**
+ * Tells Base UI the interface's direction, so its keyboard navigation (tabs, menus, sliders), scroll
+ * areas and logical popup sides (`side="inline-end"`) follow <html dir>. Rendered once, in the root layout.
+ */
+export function LanguageDirectionProvider({ children }: { children: ReactNode }) {
+  return <DirectionProvider direction={languageDirection(useLanguage())}>{children}</DirectionProvider>;
 }

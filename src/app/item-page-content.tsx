@@ -74,7 +74,7 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
         >
           {t("returnToLibrary")}
         </Link>
-        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "none", className: "ml-2 min-h-10 px-4 justify-start" })}>{t("openTrash")}</Link> : null}
+        {type === "missing" ? <Link href="/trash" className={buttonClassName({ size: "none", className: "ms-2 min-h-10 px-4 justify-start" })}>{t("openTrash")}</Link> : null}
       </div>
     </main>
   );

@@ -41,6 +41,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
+import { isolate } from "@/i18n/bidi";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
@@ -222,7 +223,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
               {linkCoverAssetId(link) ? <LibraryItemMedia item={link} variant="card" className="max-h-96 w-full" /> : null}
               <div className="px-5 pb-6 pt-5 sm:px-7">
                 <div className="flex min-w-0 items-center gap-2 text-sm text-text-secondary"><LinkIcon className="size-4" />{linkCardHost(link)}</div>
-                <h1 className="mt-3 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
+                <h1 className="mt-3 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl" dir="auto">{title}</h1>
                 {link.previewDescription ? <p className="mt-3 text-sm leading-relaxed text-text-secondary">{link.previewDescription}</p> : null}
                 <a href={link.url} target="_blank" rel="noopener noreferrer" className="mt-4 block break-all text-sm text-text-secondary underline underline-offset-2 hover:text-text-primary">{link.url}</a>
               </div>
@@ -273,7 +274,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       </ScrollPanel>
 
       {editing ? <LinkItemEditDialog item={link} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
-      <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: titles.actionLabel(link) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
+      <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: isolate(titles.actionLabel(link)) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
         setDeleteOpen(open);
         if (!open) setDeleteError(null);
       }} />

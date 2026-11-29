@@ -56,22 +56,22 @@ function PlainNoteContent({ content, className, pendingImageUrls }: {
   }
   if (textLines.length) segments.push({ text: textLines.join("\n").trimStart() });
   if (!segments.some((segment) => segment.image)) {
-    return <p className={`whitespace-pre-wrap break-words text-base leading-relaxed ${className}`}>{content}</p>;
+    return <p className={`note-plain whitespace-pre-wrap break-words text-base leading-relaxed ${className}`} dir="auto">{content}</p>;
   }
   return <div className={className}>{segments.map((segment, index) => segment.image
     ? <LocalNoteImage key={index} {...segment.image} pendingImageUrls={pendingImageUrls} />
-    : <p key={index} className="whitespace-pre-wrap break-words text-base leading-relaxed">{segment.text}</p>)}</div>;
+    : <p key={index} className="note-plain whitespace-pre-wrap break-words text-base leading-relaxed" dir="auto">{segment.text}</p>)}</div>;
 }
 
 export function NoteContent({ content, format, className = "", headingStart = 3, pendingImageUrls, allowLocalImages = true, onTaskToggle }: Props) {
   const t = useTranslations("NoteContent");
   if (format === "plain") {
-    if (!allowLocalImages) return <p className={`whitespace-pre-wrap break-words text-base leading-relaxed ${className}`}>{content}</p>;
+    if (!allowLocalImages) return <p className={`note-plain whitespace-pre-wrap break-words text-base leading-relaxed ${className}`} dir="auto">{content}</p>;
     return <PlainNoteContent content={content} className={className} pendingImageUrls={pendingImageUrls} />;
   }
 
   return (
-    <div className={`note-markdown min-w-0 break-words ${className}`}>
+    <div className={`note-markdown min-w-0 break-words ${className}`} dir="auto">
       <TaskToggleContext.Provider value={onTaskToggle ? { content, onTaskToggle } : null}>
         <Markdown
           skipHtml={!allowLocalImages}

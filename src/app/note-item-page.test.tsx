@@ -5,6 +5,7 @@ import { createCollection, listCollections } from "@/persistence/collections";
 import { clearCollectionOnItem, assignCollectionToItem, assignTagToItem, deleteItem, getItem, saveNoteWithImages, unassignTagFromItem } from "@/persistence/items";
 import { createTag, listTags } from "@/persistence/tags";
 import { NoteItemPage } from "./note-item-page";
+import { isolate } from "@/i18n/bidi";
 
 const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
 
@@ -63,7 +64,7 @@ describe("NoteItemPage", () => {
     render(<NoteItemPage itemId="long-note" returnHref="/" />);
     await screen.findByRole("button", { name: "Organize" });
     fireEvent.click(screen.getByRole("button", { name: "Move note to Trash" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Move “Component Playground” to Trash?");
+    expect(screen.getByRole("dialog")).toHaveTextContent(`Move “${isolate("Component Playground")}” to Trash?`);
     expect(screen.getByRole("dialog")).not.toHaveTextContent("A long article");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     fireEvent.click(screen.getByRole("button", { name: "Organize" }));

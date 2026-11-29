@@ -6,7 +6,7 @@ const TONE = {
 };
 
 /** Icon + label row used by most menus. */
-const ROW = "items-center gap-2 text-left outline-none";
+const ROW = "items-center gap-2 text-start outline-none";
 
 type MenuItemStyle = {
   /** default: text-primary with a bg-active highlight. danger: text-danger with a bg-danger highlight. */

@@ -65,6 +65,7 @@ export function SegmentedControl<Value extends string>({
   });
   const group = <div role="group" aria-label={label} data-selected={value === choices[1].value ? "end" : "start"} {...groupProps}
     className={cn("icon-segmented-switch relative isolate flex shrink-0 bg-bg-raised p-0.5", TRACK[variant], className)}>
+    {/* eslint-disable-next-line rtl/no-physical-direction -- the thumb sits at the left; components.css moves it with translateX, flipped under :dir(rtl). */}
     <span aria-hidden="true" className={cn("icon-segmented-thumb ui-selected pointer-events-none absolute left-0.5 top-0.5", THUMB[variant], thumbClassName)} />
     {options}
   </div>;

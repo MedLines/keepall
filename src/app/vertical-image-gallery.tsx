@@ -66,7 +66,7 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
     <figure className="mx-auto w-full max-w-full">
       <ImageToolsPanel item={item} assetId={assetId} slide={index} disabled={toolsDisabled}>
       <div ref={ref} style={{ width: dimensions?.width, aspectRatio: dimensions ? dimensions.width / dimensions.height : 4 / 3 }} className="relative mx-auto max-w-full bg-bg-image-viewer">
-        <div className="absolute right-3 top-3 z-10">
+        <div className="absolute end-3 top-3 z-10">
           <CurrentImageMenu label={t("imageActions", { index: index + 1 })} busy={busy} canRemove={item.assetIds.length > 1} onReplace={onReplace} onRemove={onRemove} />
         </div>
         <button

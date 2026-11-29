@@ -1083,7 +1083,7 @@ export function CaptureHost() {
                     <button
                       type="button"
                       aria-label={t("removeImage", { number: index + 1 })}
-                      className={iconButtonClassName({ size: "md", className: "absolute right-0.5 top-0.5 size-6 rounded-full shadow-sm shrink" })}
+                      className={iconButtonClassName({ size: "md", className: "absolute end-0.5 top-0.5 size-6 rounded-full shadow-sm shrink" })}
                       disabled={composeLocked}
                       onClick={() => removeImageDraft(draft)}
                     >
@@ -1248,13 +1248,13 @@ export function CaptureHost() {
             <button className={IMAGE_ACTION_BTN} type="button" disabled={composeLocked} onClick={() => { setVideoDraft(null); if (documentDraft) { dispatch({ type: "input", text: videoNoteDraft }); setVideoNoteDraft(""); } }}>{t("removeVideo")}</button>
           ) : null}
           {!savingImage && !videoDraft && !documentDraft && !hasFileBatch ? (
-            state.input.trim() ? <div className="ml-auto flex items-center gap-2">
+            state.input.trim() ? <div className="ms-auto flex items-center gap-2">
               <p className="text-xs text-text-secondary">{t(`savingAs.${kind}`)}</p>
               {classified === "link" ? <CaptureTypeMenu value={kind} disabled={composeLocked}
                 onChange={(next) => dispatch({ type: "override", kind: next === "link" ? null : "note" })} /> : null}
             </div> : null
           ) : (
-            <p className="ml-auto text-xs text-text-secondary">
+            <p className="ms-auto text-xs text-text-secondary">
               {hasFileBatch ? t("eachFileSeparately") : imageLayoutRequired && imageLayout !== "gallery" ? imageLayout === "separate" ? t("separateImageItems") : t("chooseImageLayout") : videoDraft ? t("savingAsVideo") : documentDraft && !savingImage ? t("savingAs.note") : imageDrafts.length > 1
                 ? t("oneItemSeveralPhotos")
                 : t("savingAsImage")}
@@ -1385,13 +1385,13 @@ export function CaptureHost() {
                 setFileQuotaWarning(quotaWarning);
                 void stageFiles(files, true);
               }}
-              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-left" })}
+              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-start" })}
               disabled={composeLocked}
               defaultCollectionName={draftCollectionName ?? collectionInput.trim()}
               onBusyChange={setFolderImportBusy}
             />
             <BookmarksImport
-              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-left" })}
+              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-start" })}
               label={t("importBookmarks")}
               description={t("importBookmarksDescription")}
               disabled={composeLocked}

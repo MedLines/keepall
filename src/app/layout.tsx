@@ -9,7 +9,7 @@ import { PwaProvider } from "./pwa-provider";
 import { ItemNavigationHistory } from "./item-route-viewer";
 import { THEME_INIT_SCRIPT } from "./theme-preference";
 import { LANGUAGE_INIT_SCRIPT } from "@/i18n/locale-preference";
-import { DocumentLanguageSync } from "@/i18n/site-language";
+import { DocumentLanguageSync, LanguageDirectionProvider } from "@/i18n/site-language";
 import { SHELL_INIT_SCRIPT } from "./shell-styles";
 import { WEBSITE_ORIGIN } from "./website-routes";
 import { MotionProvider } from "@/components/ui/motion-provider";
@@ -52,8 +52,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
   return (
-    // LANGUAGE_INIT_SCRIPT sets lang per route: a website page keeps its URL's language (/fr/… is "fr").
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    // LANGUAGE_INIT_SCRIPT sets lang and dir per route: a website page keeps its URL's language (/fr/… is "fr").
+    <html lang="en" dir="ltr" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_INIT_SCRIPT }} />
@@ -62,18 +62,20 @@ export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
       {/* eslint-disable-next-line shadcn/no-inline-styles -- uiMotion tiers exposed as --motion-* custom properties. */}
       <body className="bg-bg-canvas text-text-primary antialiased" style={motionCssVariables}>
         <MotionProvider>
-          <PwaProvider>
-            <ItemNavigationHistory />
-            <DocumentLanguageSync />
-            <div id="route-content" className="contents">{children}</div>
-            {viewer}
-            <CaptureHost />
-            <AutomaticBackupRunner />
-            <AgentHostRunner />
-          </PwaProvider>
-          {process.env.NODE_ENV === "development" ? <DevToolsEntry /> : null}
-          <Toaster />
-          <Analytics />
+          <LanguageDirectionProvider>
+            <PwaProvider>
+              <ItemNavigationHistory />
+              <DocumentLanguageSync />
+              <div id="route-content" className="contents">{children}</div>
+              {viewer}
+              <CaptureHost />
+              <AutomaticBackupRunner />
+              <AgentHostRunner />
+            </PwaProvider>
+            {process.env.NODE_ENV === "development" ? <DevToolsEntry /> : null}
+            <Toaster />
+            <Analytics />
+          </LanguageDirectionProvider>
         </MotionProvider>
       </body>
     </html>

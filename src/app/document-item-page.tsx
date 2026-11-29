@@ -29,6 +29,7 @@ import { DownloadIcon } from "./shell-icons";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemViewTransition } from "./item-view-transition";
 import { Button, buttonClassName } from "@/components/ui/button";
+import { isolate } from "@/i18n/bidi";
 
 type State = { itemId: string } & (
   | { status: "loading" | "missing" | "error" }
@@ -143,7 +144,7 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
       onMoveToCollection={(name) => organize("collection", async () => assignCollectionToItem(item.id, (await createCollection({ name })).id))}
       onMoveToUnsorted={() => organize("collection", () => clearCollectionOnItem(item.id))}
     />
-    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: item.title })}
+    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: isolate(item.title) })}
       confirmLabel={t("deleteConfirm")} pendingLabel={t("deletePending")} busy={busy} error={error?.message ?? null}
       onConfirm={() => void mutate("delete", async () => { await deleteItem(item.id); window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); router.push(returnHref); })}
     />

@@ -2,6 +2,7 @@
 
 import { captureStyles } from "./capture-styles";
 import { useTranslations } from "@/i18n/use-translations";
+import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 
 import { type ReactNode, type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -232,7 +233,8 @@ function CreateButton({
   if (!query || matchesExisting) {
     return null;
   }
-  const named = t(kind === "collection" ? "createNamedCollection" : "createNamedTag", { name: query });
+  const namedKey = kind === "collection" ? "createNamedCollection" : "createNamedTag";
+  const named = t(namedKey, { name: query });
   return (
     <button
       type="button"
@@ -243,7 +245,7 @@ function CreateButton({
       onClick={onCreate}
     >
       <PlusIcon className={`${inline ? "size-3.5" : "size-4"} shrink-0`} />
-      <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : named}</span>
+      <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : <IsolatedText message={t(namedKey, { name: USER_TEXT })} text={query} />}</span>
     </button>
   );
 }
@@ -381,18 +383,18 @@ function SelectedTag({ name, disabled, selection, onAdd, onRemove }: {
   const partial = selection?.partialTagNames.includes(name) ?? false;
   const t = useTranslations("Organizer");
   return (
-    <li className={`${PICK_CHIP} ${PICK_CHIP_SELECTED} pr-0.5`}>
+    <li className={`${PICK_CHIP} ${PICK_CHIP_SELECTED} pe-0.5`}>
       {partial ? (
         <button type="button" className="inline-flex min-h-6 min-w-0 items-center gap-1 text-start disabled:opacity-60"
           aria-label={t("applyTagToAll", { name })} aria-pressed="mixed" disabled={disabled} onClick={onAdd}>
           <PlusIcon className="size-3.5 shrink-0" />
-          <span className="max-w-40 truncate">{name}</span>
+          <span className="max-w-40 truncate" dir="auto">{name}</span>
           <span className="text-text-secondary">{t("someItems")}</span>
         </button>
       ) : (
         <>
           <CheckIcon className="size-3.25" />
-          <span className="max-w-40 truncate">{name}</span>
+          <span className="max-w-40 truncate" dir="auto">{name}</span>
         </>
       )}
       <button className={captureStyles["remove-tag"]}

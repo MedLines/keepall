@@ -140,7 +140,7 @@ function AnalysisProgress({ job, onCancel }: { job: Job; onCancel: () => void })
       <div className="min-w-0 flex-1 space-y-2">
         <p role="status" className="flex items-center justify-between gap-2 text-xs text-text-secondary"><span>{job.status}</span><span className="tabular-nums">{t("progress", { progress: percent / 100 })}</span></p>
         <div role="progressbar" aria-label={job.status} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="h-1 overflow-hidden rounded-full bg-bg-control">
-          <div className="h-full origin-left rounded-full bg-text-secondary" style={{ transform: `scaleX(${job.progress})` }} />
+          <div className="h-full origin-left rtl:origin-right rounded-full bg-text-secondary" style={{ transform: `scaleX(${job.progress})` }} />
         </div>
       </div>
       <button type="button" className={ITEM_DETAILS_CONTROL} onClick={onCancel}><CloseIcon className="size-3.5" />{t("cancel")}</button>

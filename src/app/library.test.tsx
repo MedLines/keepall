@@ -36,6 +36,7 @@ import {
 } from "./library-drag";
 import type { Item } from "@/domain/item";
 import type { ReactNode } from "react";
+import { isolate } from "@/i18n/bidi";
 
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -408,7 +409,7 @@ describe("Library", () => {
     mockNavigation.replace.mockClear();
     render(<Library />);
 
-    await screen.findByRole("heading", { name: "No results for “no-match”" });
+    await screen.findByRole("heading", { name: `No results for “${isolate("no-match")}”` });
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("button", { name: "Remove search filter: no-match" })).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: "Remove type filter: Notes" })).toBeInTheDocument();
@@ -448,7 +449,7 @@ describe("Library", () => {
     mockNavigation.replace("/?collection=c1&q=persisted&type=image&sort=oldest&layout=list");
     mockNavigation.push.mockClear();
     render(<Library />);
-    expect(await screen.findByRole("heading", { name: "No results for “persisted”" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: `No results for “${isolate("persisted")}”` })).toBeVisible();
     expect(screen.getByText("Searching Reading · image items")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Search entire library" }));
     await waitFor(() => {
@@ -568,7 +569,7 @@ describe("Library", () => {
 
     const undo = await screen.findByRole("button", { name: /^Undo moving/ });
     expect(undo.closest("[data-library-toolbar-row]")).not.toBeNull();
-    expect(within(screen.getByRole("main")).queryByText(/Moved “A persisted note” to Trash\./)).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByText(`Moved “${isolate("A persisted note")}” to Trash.`, { exact: false })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss Trash notice" }));
     expect(screen.queryByRole("button", { name: /^Undo moving/ })).not.toBeInTheDocument();

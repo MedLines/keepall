@@ -102,7 +102,7 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
     }}
     className="grid items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6"
   >
-    <div className="sticky top-0 z-10 border-b border-border-control bg-bg-canvas py-3 md:top-6 md:border-b-0 md:border-r md:py-0 md:pr-4">
+    <div className="sticky top-0 z-10 border-b border-border-control bg-bg-canvas py-3 md:top-6 md:border-b-0 md:border-e md:py-0 md:pe-4">
       <Tabs.List ref={tabListRef} aria-label={t("tabsLabel")} activateOnFocus className="settings-tab-list relative isolate grid grid-cols-3 gap-1 md:flex md:flex-col">
         {sections.map(({ value, icon: Icon }) => <Tabs.Tab
           key={value}
@@ -112,7 +112,7 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
             requestRef.current += 1;
             transitionRef.current.skipTransition();
           }}
-          className="settings-tab relative z-10 flex min-h-11 items-center justify-center gap-2 border border-transparent px-2 py-2 text-center text-xs font-medium text-text-secondary hover:text-text-primary data-[active]:text-text-primary sm:text-sm md:justify-start md:px-3 md:text-left"
+          className="settings-tab relative z-10 flex min-h-11 items-center justify-center gap-2 border border-transparent px-2 py-2 text-center text-xs font-medium text-text-secondary hover:text-text-primary data-[active]:text-text-primary sm:text-sm md:justify-start md:px-3 md:text-start"
         >
           <Icon className="hidden size-4 shrink-0 md:block" />
           <span className="md:whitespace-nowrap">{t(`tabs.${value}`)}</span>
@@ -136,6 +136,6 @@ function HelpLink() {
   return <Link href={sitePath("/help")} className={buttonClassName({ size: "none", className: "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-sm font-medium justify-start" })}>
     <HelpIcon className="size-4" />
     <span>{t("helpAndGuides")}</span>
-    <ArrowRightIcon className="ml-auto size-4" />
+    <ArrowRightIcon className="ms-auto size-4" />
   </Link>;
 }

@@ -41,6 +41,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
+import { isolate } from "@/i18n/bidi";
 
 type LoadState =
   | { status: "loading" | "missing" | "error" }
@@ -366,7 +367,7 @@ export function NoteItemPage({
       <ConfirmDialog
         open={deleteOpen}
         title={t("trashTitle")}
-        description={t("trashDescription", { label: titles.actionLabel(note) })}
+        description={t("trashDescription", { label: isolate(titles.actionLabel(note)) })}
         confirmLabel={t("trashConfirm")}
         pendingLabel={t("trashPending")}
         busy={deleting}

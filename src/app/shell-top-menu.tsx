@@ -91,7 +91,7 @@ export function ShellTopMenu<T extends string>({
           : { render: <Tooltip.Trigger delay={350} />, "aria-describedby": tooltipId })}
         className={
           field
-            ? `flex w-full min-w-0 items-center justify-between gap-2 text-left ${className}`
+            ? `flex w-full min-w-0 items-center justify-between gap-2 text-start ${className}`
             : triggerClassName
         }
         aria-label={field ? undefined : common("labelValue", { label: ariaLabel, value: activeOption?.label ?? "" })}
@@ -127,7 +127,7 @@ export function ShellTopMenu<T extends string>({
                     {option.icon}
                     <Select.ItemText className="flex-1 whitespace-nowrap">{option.label}</Select.ItemText>
                     {option.count !== undefined ? (
-                      <span className="pl-2 text-xs tabular-nums text-text-secondary">
+                      <span className="ps-2 text-xs tabular-nums text-text-secondary">
                         {option.count}
                       </span>
                     ) : null}

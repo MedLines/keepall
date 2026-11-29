@@ -17,6 +17,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const PseudoLocale: Story = { globals: { language: "en-XA" } };
+/** The right-to-left pseudo-locale: the row and its menu mirror. */
+export const RightToLeftPseudoLocale: Story = { globals: { language: "ar-XB" } };
 export const Open: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("combobox"));

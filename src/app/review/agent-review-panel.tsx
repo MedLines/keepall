@@ -62,7 +62,7 @@ function Thumbnail({ item, compact = false }: { item: Item; compact?: boolean })
   if (item.type === "note") {
     if (compact) return <span className="flex size-full items-center justify-center"><NoteIcon className="size-5 text-text-secondary" /></span>;
     return (
-      <span className="library-reading-inset media-squircle-inset flex size-full flex-col text-left">
+      <span className="library-reading-inset media-squircle-inset flex size-full flex-col text-start">
         <span aria-hidden="true" className="block h-8 shrink-0" />
         <LibraryTextPreview text={item.content} markdown={item.format === "markdown"} />
         <ItemTypeBadge item={item} />
@@ -95,7 +95,7 @@ function Tile({ item, itemId, keys, excluded, onToggle, saved, review, focus }: 
       <div className={cn("library-card group relative flex flex-col rounded-card p-2", !included && "opacity-(--opacity-disabled)")}>
         <LibrarySelectionControl label={t("include", { name })} className={TILE_CONTROL} visible selected={included} disabled={false} onToggle={() => onToggle(keys, !included)} />
         {saved ? (
-          <button type="button" className="library-card-open control-shape-none block text-left" aria-label={t("review", { name })} aria-keyshortcuts="Space"
+          <button type="button" className="library-card-open control-shape-none block text-start" aria-label={t("review", { name })} aria-keyshortcuts="Space"
             onClick={(event) => review(itemId, event.currentTarget)} onFocus={(event) => focus(itemId, event.currentTarget)}>{media}</button>
         ) : media}
         <p className="mt-2 truncate px-2 text-xs text-text-card-meta">{name}</p>

@@ -10,6 +10,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "./use-site-path";
+import { isolate } from "@/i18n/bidi";
 
 export type LibraryEmptyStateKind = "library" | "collection" | "unsorted" | "trash" | "filtered" | "first-save";
 
@@ -41,7 +42,7 @@ export function LibraryEmptyState({ kind, message, query, scope, onClearFilters,
   const firstSave = kind === "first-save";
   const canSave = firstSave || kind === "library" || kind === "collection" || kind === "unsorted";
   const description = t(firstSave ? "firstSave" : kind);
-  const title = firstSave ? t("firstSaveTitle") : query?.trim() ? t("noResults", { query: query.trim() }) : message;
+  const title = firstSave ? t("firstSaveTitle") : query?.trim() ? t("noResults", { query: isolate(query.trim()) }) : message;
   return (
     <section className="library-empty-state">
       {canSave ? (

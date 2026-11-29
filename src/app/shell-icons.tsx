@@ -33,14 +33,30 @@ const MarkdownFile: IconSvgElement = [Txt01[0], ["path", {
   stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "1.5", key: "md",
 }]];
 
-type IconProps = { className?: string; fill?: "none" | "currentColor"; strokeWidth?: number };
+type IconProps = {
+  className?: string;
+  fill?: "none" | "currentColor";
+  strokeWidth?: number;
+  /**
+   * The glyph points along the reading direction (back, forward, previous, next), so it mirrors in a
+   * right-to-left layout. ArrowLeftIcon, ArrowRightIcon, PanelIcon and UndoIcon mirror by default; pass
+   * false where a glyph must keep pointing the same physical way.
+   */
+  directional?: boolean;
+};
+
+/** Mirrors a glyph under <html dir="rtl">. A scale, not a rotation, so the glyph keeps its top and bottom. */
+const MIRROR_IN_RTL = "rtl:-scale-x-100";
 
 /** @import import { ColumnsIcon } from "@/app/shell-icons"; */
 export function ColumnsIcon(props: IconProps) { return <ShellIcon icon={LayoutThreeColumn} {...props} />; }
 
-/** All shell icons render a Hugeicons glyph at 18px, stroke 1.5, aria-hidden; size them with className. */
-function ShellIcon({ icon, className = "", fill = "none", strokeWidth = 1.5 }: IconProps & { icon: IconSvgElement }) {
-  return <HugeiconsIcon icon={icon} size={18} strokeWidth={strokeWidth} fill={fill} className={`shrink-0 ${className}`} aria-hidden="true" />;
+/**
+ * All shell icons render a Hugeicons glyph at 18px, stroke 1.5, aria-hidden; size them with className.
+ * `directional` glyphs mirror in right-to-left layouts.
+ */
+function ShellIcon({ icon, className = "", fill = "none", strokeWidth = 1.5, directional = false }: IconProps & { icon: IconSvgElement }) {
+  return <HugeiconsIcon icon={icon} size={18} strokeWidth={strokeWidth} fill={fill} className={`shrink-0 ${directional ? `${MIRROR_IN_RTL} ` : ""}${className}`} aria-hidden="true" />;
 }
 
 /**
@@ -109,7 +125,7 @@ export function CloseIcon(props: IconProps) { return <ShellIcon icon={Cancel01} 
 /** @import import { SearchIcon } from "@/app/shell-icons"; */
 export function SearchIcon(props: IconProps) { return <ShellIcon icon={Search01} {...props} />; }
 /** @import import { PanelIcon } from "@/app/shell-icons"; */
-export function PanelIcon(props: IconProps) { return <ShellIcon icon={SidebarLeft01} {...props} />; }
+export function PanelIcon(props: IconProps) { return <ShellIcon icon={SidebarLeft01} directional {...props} />; }
 /** @import import { GridIcon } from "@/app/shell-icons"; */
 export function GridIcon(props: IconProps) { return <ShellIcon icon={GridView} {...props} />; }
 /** @import import { ListIcon } from "@/app/shell-icons"; */
@@ -167,11 +183,11 @@ export function PinIcon(props: IconProps) { return <ShellIcon icon={Pin} {...pro
 /** Connected AI agents. @import import { AgentIcon } from "@/app/shell-icons"; */
 export function AgentIcon(props: IconProps) { return <ShellIcon icon={Bot} {...props} />; }
 /** @import import { UndoIcon } from "@/app/shell-icons"; */
-export function UndoIcon(props: IconProps) { return <ShellIcon icon={Undo02} {...props} />; }
+export function UndoIcon(props: IconProps) { return <ShellIcon icon={Undo02} directional {...props} />; }
 /** @import import { ArrowLeftIcon } from "@/app/shell-icons"; */
-export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} {...props} />; }
+export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} directional {...props} />; }
 /** @import import { ArrowRightIcon } from "@/app/shell-icons"; */
-export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} {...props} />; }
+export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} directional {...props} />; }
 /** @import import { FullScreenIcon } from "@/app/shell-icons"; */
 export function FullScreenIcon(props: IconProps) { return <ShellIcon icon={FullScreen} {...props} />; }
 /** @import import { SelectionEmptyIcon } from "@/app/shell-icons"; */
@@ -185,7 +201,8 @@ export function DarkThemeIcon(props: IconProps) { return <ShellIcon icon={Moon02
 
 /** @import import { SidebarChevronIcon } from "@/app/shell-icons"; */
 export function SidebarChevronIcon({ expanded, className = "" }: IconProps & { expanded: boolean }) {
-  return <ShellIcon icon={ArrowDown01} className={`${className} ${expanded ? "rotate-90" : "-rotate-90"}`} />;
+  // Points toward where the sidebar goes: the inline start to collapse, the inline end to expand.
+  return <ShellIcon icon={ArrowDown01} className={`${className} ${expanded ? "rotate-90 rtl:-rotate-90" : "-rotate-90 rtl:rotate-90"}`} />;
 }
 
 /** @import import { PlainTextIcon } from "@/app/shell-icons"; */

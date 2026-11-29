@@ -53,7 +53,8 @@ export function SideDrawer({
         <Drawer.Backdrop className="ui-backdrop ui-drawer-backdrop fixed inset-0 z-[70]" />
         <Drawer.Viewport
           className={`fixed inset-0 z-[70] flex overflow-hidden ${
-            fromRight ? "justify-end" : "justify-start"
+            // `side` is physical, but flex alignment follows the direction: end is the left in right to left.
+            fromRight ? "justify-end rtl:justify-start" : "justify-start rtl:justify-end"
           }`}
         >
           <Drawer.Popup
@@ -61,7 +62,9 @@ export function SideDrawer({
             data-side={side}
             className={`ui-drawer-popup flex h-dvh ${widthClassName} flex-col overflow-hidden border-border-control bg-bg-canvas text-text-primary shadow-menu outline-none ${
               fromRight
+                // eslint-disable-next-line rtl/no-physical-direction -- `side` is physical: callers pass "left" in right-to-left layouts.
                 ? "border-l"
+                // eslint-disable-next-line rtl/no-physical-direction -- `side` is physical, as above.
                 : "border-r"
             }`}
           >

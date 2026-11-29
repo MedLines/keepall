@@ -27,7 +27,7 @@ export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = 
           <ArrowLeftIcon className="-mx-1" />
           <span className="hidden sm:inline">{t("library")}</span>
         </Link>
-        <Title className="min-w-0 flex-1 truncate text-base font-semibold text-text-primary sm:text-lg" title={title}>
+        <Title className="min-w-0 flex-1 truncate text-base font-semibold text-text-primary sm:text-lg" title={title} dir="auto">
           {title}
         </Title>
         <div className="ms-auto flex shrink-0 items-center gap-2">

@@ -243,7 +243,7 @@ export function BookmarksImport({ buttonClassName, label, description, disabled 
       {operation === "read-bookmarks" ? <button className={`${dialogButtonClass} mt-2`} type="button" disabled={cancelling}
         onClick={cancelRunningImport}>{cancelling ? t("cancelling") : t("cancelReading")}</button> : null}
       {lastBookmarksSummary && lastBookmarksSummary.skippedRows.length > 0 ? (
-        <button className="mt-2 text-left text-sm font-medium text-text-primary underline" type="button" onClick={onDownloadSkippedLog}>
+        <button className="mt-2 text-start text-sm font-medium text-text-primary underline" type="button" onClick={onDownloadSkippedLog}>
           {t("downloadSkipped")}
         </button>
       ) : null}

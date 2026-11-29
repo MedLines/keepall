@@ -14,7 +14,7 @@
 .kb-figure { margin-block: 28px; }
 .kb-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--kh-line); border-radius: 14px; }
 .kb-figure figcaption { margin-top: 12px; color: var(--kh-muted); font-size: 13px; line-height: 1.6; }
-.kb-example { margin-block: 20px; padding: 16px 20px; border-left: 2px solid var(--kh-accent); background: var(--kh-surface); }
+.kb-example { margin-block: 20px; padding: 16px 20px; border-inline-start: 2px solid var(--kh-accent); background: var(--kh-surface); }
 .kb-example p { color: var(--ka-text); font-size: 16px; line-height: 1.65; }
 @media (max-width: 680px) {
   .kw-body .kb-post-list .kb-post-link { grid-template-columns: minmax(0, 1fr); gap: 24px; }

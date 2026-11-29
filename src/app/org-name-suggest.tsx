@@ -95,6 +95,7 @@ export function OrgNameSuggest({
     const height = Math.max(0, Math.min(preferredHeight, openBelow ? spaceBelow : spaceAbove));
 
     setSuggestionPosition({
+      // Physical: measured viewport geometry; the list spans the input's full width in either direction.
       left: rect.left,
       top: openBelow ? rect.bottom + margin : rect.top - margin - height,
       width: rect.width,
@@ -206,7 +207,7 @@ export function OrgNameSuggest({
                 {filtered.map((entry) => (
                   <li key={entry.id} role="presentation">
                     <button
-                      className="ui-menu-item block w-full text-left text-sm text-text-primary"
+                      className="ui-menu-item block w-full text-start text-sm text-text-primary"
                       type="button"
                       role="option"
                       aria-selected={entry.name === value}

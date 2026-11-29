@@ -31,6 +31,7 @@ import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
 import { buttonClassName } from "@/components/ui/button";
 import { useItemTitles } from "./use-item-titles";
+import { isolate } from "@/i18n/bidi";
 
 type VideoState =
   | { itemId: string; status: "loading" | "missing" | "error" }
@@ -67,6 +68,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   const [editing, setEditing] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [organizerOpen, setOrganizerOpen] = useState(false);
+  const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -162,7 +164,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
           editDisabled={editing}
           deleteLabel={t("moveToTrash")}
           onEdit={() => { setEditError(null); setEditing(true); }}
-          onOrganize={() => { setActionError(null); setOrganizerOpen(true); }}
+          onOrganize={() => { setActionError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }}
           onDelete={() => { setActionError(null); setDeleteOpen(true); }}
           controls={currentMedia.status === "ready" || currentMedia.status === "unsupported"
             ? <a className={ITEM_DETAILS_CONTROL} href={currentMedia.url} download={item.sourceFileName}><DownloadIcon className="size-4" />{t("download")}</a>
@@ -171,7 +173,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
       </div>
     </ScrollPanel>
     {editing ? <VideoItemEditDialog item={item} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
-    <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side="right" itemTitle={titles.actionLabel(item)}
+    <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side={organizerSide} itemTitle={titles.actionLabel(item)}
       tags={tags} collections={collections} tagSuggestions={currentState.tags.map((tag) => ({ id: tag.id, name: tag.name }))}
       collectionSuggestions={currentState.collections.map((collection) => ({ id: collection.id, name: collection.name }))}
       disabled={busy} pendingTag={busy} pendingCollection={busy} tagError={actionError} collectionError={actionError}
@@ -194,7 +196,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
         if (next.type === "video") applyUpdate(next, { collection });
       })}
     />
-    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: titles.actionLabel(item) })}
+    <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t("deleteTitle")} description={t("deleteDescription", { title: isolate(titles.actionLabel(item)) })}
       confirmLabel={t("deleteConfirm")} pendingLabel={t("deletePending")} busy={busy} error={actionError} onConfirm={() => {
         setBusy(true); setActionError(null);
         void deleteItem(itemId).then(() => { window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); router.push(returnHref); })

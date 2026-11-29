@@ -44,7 +44,7 @@ function TagPopover({ id, tags, onBrowseTag, onRemoveTag }: {
       <ul aria-label={t("tags")} className="flex min-w-0 flex-col gap-1">
         {tags.map(tag => {
           return <li key={tag.id} className="library-tag-row flex min-w-0 items-center hover:bg-bg-active focus-within:bg-bg-active">
-            <button type="button" className="ui-menu-item min-w-0 flex-1 truncate text-start text-sm text-text-primary hover:bg-transparent" onClick={() => onBrowseTag(tag.id)}>{tag.name}</button>
+            <button type="button" className="ui-menu-item min-w-0 flex-1 truncate text-start text-sm text-text-primary hover:bg-transparent" onClick={() => onBrowseTag(tag.id)}><span dir="auto">{tag.name}</span></button>
             <button type="button" aria-label={t("removeTag", { name: tag.name })} className="library-tag-remove flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger focus-visible:bg-bg-danger focus-visible:text-text-danger" onClick={() => onRemoveTag(tag.id)}><CloseIcon className="size-4" /></button>
           </li>;
         })}
@@ -82,10 +82,10 @@ export function LibraryCardContent({ item, onOpen, openHref, pinned = false, que
     <div className="library-card-copy">
       {title || pinned ? <TitleRow className={`library-card-title ${item.type === "link" && !hasLinkImage ? "library-card-title-fallback" : ""}`}>
         {pinned ? <CardPin /> : null}
-        {item.type === "link" ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="library-card-title-action library-card-hit-area"><span><SearchHighlight text={title} query={query} /></span></a>
-          : readOnly ? <span className="min-w-0 flex-1 truncate"><SearchHighlight text={title} query={query} /></span> : title ? <button type="button" onClick={onOpen} className="library-card-title-action library-card-hit-area"><span><SearchHighlight text={title} query={query} /></span></button> : null}
+        {item.type === "link" ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="library-card-title-action library-card-hit-area"><span dir="auto"><SearchHighlight text={title} query={query} /></span></a>
+          : readOnly ? <span className="min-w-0 flex-1 truncate" dir="auto"><SearchHighlight text={title} query={query} /></span> : title ? <button type="button" onClick={onOpen} className="library-card-title-action library-card-hit-area"><span dir="auto"><SearchHighlight text={title} query={query} /></span></button> : null}
       </TitleRow> : null}
-      {item.type === "link" && item.previewDescription ? <p className={`library-card-description ${hasLinkImage ? "line-clamp-1" : "line-clamp-2"}`}><SearchHighlight text={item.previewDescription} query={query} /></p> : null}
+      {item.type === "link" && item.previewDescription ? <p className={`library-card-description ${hasLinkImage ? "line-clamp-1" : "line-clamp-2"}`} dir="auto"><SearchHighlight text={item.previewDescription} query={query} /></p> : null}
       {item.type === "link" ? <CardSource url={item.url} query={query} /> : item.type === "image" && item.sourceUrl ? <CardSource url={item.sourceUrl} query={query} /> : null}
       {item.type === "link" ? <CardNote content={item.noteContent ?? ""} format={item.noteFormat} title={titles.listTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} />
         : item.type === "image" ? <CardNote content={item.caption} format={item.captionFormat} title={titles.listTitle(item)} openHref={openHref} onOpen={onOpen} readOnly={readOnly} query={query} /> : null}
@@ -141,7 +141,7 @@ export function LibraryCardMetadata({ collections, tags, onBrowseCollection, onB
             <Tooltip content={collection.name} delay={100} side="top">
               <button type="button" className="library-card-metadata-pill max-w-full rounded-full" aria-label={collection.name} onClick={() => onBrowseCollection(collection.id)}>
                 <CollectionIcon className="size-4 shrink-0" />
-                <span className="truncate">{collection.name}</span>
+                <span className="truncate" dir="auto">{collection.name}</span>
               </button>
             </Tooltip>
           </li>)}

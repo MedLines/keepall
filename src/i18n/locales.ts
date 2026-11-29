@@ -1,30 +1,43 @@
 /**
  * Languages Keepall's interface can show. A language is the BCP 47 tag of one message catalogue
- * in src/i18n/messages; "en-XA" is the pseudo-locale, built from English, that shows untranslated
- * text and tight layouts during development.
+ * in src/i18n/messages. The pseudo-locales are built from English for development: "en-XA" shows
+ * untranslated text and tight layouts, "ar-XB" lays the interface out right to left.
  */
-export const LANGUAGES = ["en", "fr", "en-XA"] as const;
+export const LANGUAGES = ["en", "fr", "en-XA", "ar-XB"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = "en";
 export const PSEUDO_LANGUAGE: Language = "en-XA";
+export const RTL_PSEUDO_LANGUAGE: Language = "ar-XB";
+const PSEUDO_LANGUAGES: readonly string[] = [PSEUDO_LANGUAGE, RTL_PSEUDO_LANGUAGE];
 
-/** What the language picker offers: the pseudo-locale only outside production builds. */
+/** What the language picker offers: the pseudo-locales only outside production builds. */
 export const AVAILABLE_LANGUAGES: readonly Language[] = process.env.NODE_ENV === "production"
-  ? LANGUAGES.filter((language) => language !== PSEUDO_LANGUAGE)
+  ? LANGUAGES.filter((language) => !PSEUDO_LANGUAGES.includes(language))
   : LANGUAGES;
+
+/** Scripts written right to left, by base language. ar-XB, the right-to-left pseudo-locale, counts as Arabic. */
+export const RTL_LANGUAGES: readonly string[] = ["ar", "he", "fa", "ur"];
+
+/** The direction for <html dir> and anything else laid out in a language: "rtl" for Arabic, Hebrew, Persian and Urdu. */
+export function languageDirection(language: string): "ltr" | "rtl" {
+  return RTL_LANGUAGES.includes(baseLanguage(language)) ? "rtl" : "ltr";
+}
+
+function baseLanguage(tag: string): string {
+  return tag.split("-")[0].toLowerCase();
+}
 
 export function isLanguage(value: string | null | undefined, available: readonly Language[] = AVAILABLE_LANGUAGES): value is Language {
   return (available as readonly string[]).includes(value ?? "");
 }
 
-const baseLanguage = (tag: string) => tag.split("-")[0].toLowerCase();
 
 /** The first available language that matches the browser's preferred languages, or English. */
 export function matchBrowserLanguage(browserLanguages: readonly string[], available: readonly Language[] = AVAILABLE_LANGUAGES): Language {
   for (const tag of browserLanguages) {
     const exact = available.find((language) => language.toLowerCase() === tag.toLowerCase());
-    if (exact && exact !== PSEUDO_LANGUAGE) return exact;
+    if (exact && !PSEUDO_LANGUAGES.includes(exact)) return exact;
     const base = available.find((language) => language === baseLanguage(tag));
     if (base) return base;
   }
@@ -43,7 +56,7 @@ export function formatLocaleFor(language: Language, browserLanguages: readonly s
 
 /** Each language's name in that language, for the picker. */
 export function languageName(language: Language): string {
-  if (language === PSEUDO_LANGUAGE) return "Pseudo-locale (en-XA)";
+  if (PSEUDO_LANGUAGES.includes(language)) return `Pseudo-locale (${language})`;
   const name = new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
   // A picker entry starts with a capital, as a list item does ("Français", not "français").
   return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
