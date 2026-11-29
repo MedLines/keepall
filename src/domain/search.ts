@@ -13,13 +13,38 @@ export function parseSearchTerms(query: string): string[] {
 }
 
 export type SearchRange = { start: number; end: number };
+/**
+ * Where a search match was found, as a code the interface translates (SearchExcerpt.sources in
+ * src/i18n/messages). SEARCH_SOURCE_LABELS holds the US English names that agents read.
+ */
+export type SearchSource = "note" | "caption" | "image-text" | "source" | "my-note" | "file-contents" | "filename" | "saved-article" | "article-title" | "author" | "article-site" | "article-source" | "preview-title" | "preview" | "tag" | "title";
+
+export const SEARCH_SOURCE_LABELS: Record<SearchSource, string> = {
+  "note": "Note",
+  "caption": "Caption",
+  "image-text": "Image text",
+  "source": "Source",
+  "my-note": "My note",
+  "file-contents": "File contents",
+  "filename": "Filename",
+  "saved-article": "Saved article",
+  "article-title": "Article title",
+  "author": "Author",
+  "article-site": "Article site",
+  "article-source": "Article source",
+  "preview-title": "Preview title",
+  "preview": "Preview",
+  "tag": "Tag",
+  "title": "Title",
+};
+
 type SearchField = {
   field: "title" | "content" | "noteContent" | "caption" | "previewTitle" | "previewDescription" | "url" | "sourceUrl" | "sourceFileName" | "tag";
-  label: string;
+  source: SearchSource;
   text: string;
 };
 export type SearchMatch = SearchField & { ranges: SearchRange[] };
-export type SearchExcerpt = { label: string; text: string };
+export type SearchExcerpt = { source: SearchSource; text: string };
 export type DocumentSearchMatch = { score: number; excerpt?: SearchExcerpt };
 
 const SEARCH_FIELD_WEIGHTS: Record<SearchField["field"], number> = {
@@ -40,42 +65,42 @@ function searchableFields(item: Item, tagNames: readonly string[], documentText 
   let fields: SearchField[];
   switch (item.type) {
     case "note":
-      fields = [{ field: "content", label: "Note", text: item.content }];
+      fields = [{ field: "content", source: "note", text: item.content }];
       break;
     case "image":
       fields = [
-        { field: "caption", label: "Caption", text: item.caption },
-        { field: "content", label: "Image text", text: item.analysis?.map(entry => entry.ocr?.text ?? "").join("\n") ?? "" },
-        { field: "sourceUrl", label: "Source", text: item.sourceUrl },
+        { field: "caption", source: "caption", text: item.caption },
+        { field: "content", source: "image-text", text: item.analysis?.map(entry => entry.ocr?.text ?? "").join("\n") ?? "" },
+        { field: "sourceUrl", source: "source", text: item.sourceUrl },
       ];
       break;
     case "document":
       fields = [
-        { field: "noteContent", label: "My note", text: item.noteContent },
-        { field: "content", label: "File contents", text: documentText },
-        { field: "sourceFileName", label: "Filename", text: item.sourceFileName },
+        { field: "noteContent", source: "my-note", text: item.noteContent },
+        { field: "content", source: "file-contents", text: documentText },
+        { field: "sourceFileName", source: "filename", text: item.sourceFileName },
       ];
       break;
     case "video":
       fields = [
-        { field: "noteContent", label: "My note", text: item.noteContent ?? "" },
-        { field: "sourceFileName", label: "Filename", text: item.sourceFileName },
+        { field: "noteContent", source: "my-note", text: item.noteContent ?? "" },
+        { field: "sourceFileName", source: "filename", text: item.sourceFileName },
       ];
       break;
     case "link":
       fields = [
-        { field: "noteContent", label: "My note", text: item.noteContent ?? "" },
-        { field: "content", label: "Saved article", text: item.article?.text ?? "" },
-        { field: "title", label: "Article title", text: item.article?.title ?? "" },
-        { field: "content", label: "Author", text: item.article?.author ?? "" },
-        { field: "content", label: "Article site", text: item.article?.siteName ?? "" },
-        { field: "sourceUrl", label: "Article source", text: item.article?.sourceUrl ?? "" },
-        { field: "previewTitle", label: "Preview title", text: item.previewTitle },
-        { field: "previewDescription", label: "Preview", text: item.previewDescription },
-        { field: "url", label: "Source", text: item.url },
+        { field: "noteContent", source: "my-note", text: item.noteContent ?? "" },
+        { field: "content", source: "saved-article", text: item.article?.text ?? "" },
+        { field: "title", source: "article-title", text: item.article?.title ?? "" },
+        { field: "content", source: "author", text: item.article?.author ?? "" },
+        { field: "content", source: "article-site", text: item.article?.siteName ?? "" },
+        { field: "sourceUrl", source: "article-source", text: item.article?.sourceUrl ?? "" },
+        { field: "previewTitle", source: "preview-title", text: item.previewTitle },
+        { field: "previewDescription", source: "preview", text: item.previewDescription },
+        { field: "url", source: "source", text: item.url },
       ];
   }
-  return [...fields, ...tagNames.map(text => ({ field: "tag" as const, label: "Tag", text })), { field: "title", label: "Title", text: item.title }];
+  return [...fields, ...tagNames.map(text => ({ field: "tag" as const, source: "tag" as const, text })), { field: "title", source: "title", text: item.title }];
 }
 
 /** Literal, non-overlapping matches with offsets into the original text. */
@@ -143,7 +168,7 @@ export function createSearchExcerpt(text: string, query: string): string {
 export function findSearchExcerpt(item: Item, query: string, tagNames: readonly string[] = [], documentText = ""): SearchExcerpt | undefined {
   for (const field of searchableFields(item, tagNames, documentText)) {
     const text = createSearchExcerpt(field.text, query);
-    if (text) return { label: field.label, text };
+    if (text) return { source: field.source, text };
   }
 }
 

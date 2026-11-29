@@ -229,6 +229,7 @@ const TRANSLATED_FILES = [
   "src/app/pwa-update-banner.tsx",
   "src/app/review/agent-review-panel.tsx",
   "src/app/review/agent-review.tsx",
+  "src/app/search-highlight.tsx",
   "src/app/settings/agents-panel.tsx",
   "src/app/settings/agents-settings.tsx",
   "src/app/settings/backup-folder-controls.tsx",

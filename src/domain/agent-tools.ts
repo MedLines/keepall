@@ -1,7 +1,7 @@
 import type { Collection } from "./collection";
 import { itemListTitle, type Item } from "./item";
 import { linkCoverAssetId, linkScreenshots } from "./link-screenshot";
-import { findSearchExcerpt, parseSearchTerms, searchRelevanceScore } from "./search";
+import { findSearchExcerpt, parseSearchTerms, SEARCH_SOURCE_LABELS, searchRelevanceScore } from "./search";
 import type { Tag } from "./tag";
 
 export const AGENT_ITEM_TYPES = ["link", "note", "image", "video", "document"] as const;
@@ -204,7 +204,7 @@ export function searchItemsForAgent(items: readonly Item[], tags: readonly Tag[]
     total: matches.length,
     items: matches.slice(0, args.limit).map(({ item, tagNames }): AgentSearchResult => {
       const excerpt = terms.length ? findSearchExcerpt(item, args.query, tagNames) : undefined;
-      return { ...summary(item, names, appOrigin), ...(excerpt ? { excerpt: `${excerpt.label}: ${excerpt.text}` } : {}) };
+      return { ...summary(item, names, appOrigin), ...(excerpt ? { excerpt: `${SEARCH_SOURCE_LABELS[excerpt.source]}: ${excerpt.text}` } : {}) };
     }),
   };
 }

@@ -16,7 +16,7 @@ class TestWorker {
   terminate = vi.fn();
   constructor() { workers.push(this); }
   reply(request: DocumentSearchRequest, unavailable = 0) {
-    this.onmessage?.(new MessageEvent<DocumentSearchResponse>("message", { data: { id: request.id, query: request.query, matches: [[item.id, { score: 4, excerpt: { label: "File contents", text: request.query } }]], unavailable } }));
+    this.onmessage?.(new MessageEvent<DocumentSearchResponse>("message", { data: { id: request.id, query: request.query, matches: [[item.id, { score: 4, excerpt: { source: "file-contents", text: request.query } }]], unavailable } }));
   }
 }
 

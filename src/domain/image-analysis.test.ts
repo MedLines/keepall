@@ -41,7 +41,7 @@ describe("image analysis", () => {
     expect(matchesSearchQuery(image, "color:red invoice")).toBe(true);
     expect(matchesSearchQuery(image, "color:blue invoice")).toBe(false);
     expect(matchesSearchQuery(image, "color:unknown")).toBe(false);
-    expect(findSearchExcerpt(image, "invoice")?.label).toBe("Image text");
+    expect(findSearchExcerpt(image, "invoice")?.source).toBe("image-text");
   });
   it("rejects orphaned or oversized backup metadata", () => {
     expect(() => validateImageAnalysis([{ assetId: "lost", palette: ["#FFFFFF"] }], ["a"])).toThrow();

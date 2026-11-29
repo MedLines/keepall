@@ -11,7 +11,7 @@ test("searches entire originals, combines fields and caches repeated queries wit
   const search = createDocumentSearcher(async id => { reads++; return getDb().documentAssets.get(id); });
   const entries = [{ item, tagNames: ["Inspiration"] }];
   const result = await search({ id: 1, query: 'design "animation examples" inspiration', entries });
-  expect(result?.matches).toEqual([[item.id, expect.objectContaining({ score: 16, excerpt: { label: "File contents", text: expect.stringContaining("Animation examples") } })]]);
+  expect(result?.matches).toEqual([[item.id, expect.objectContaining({ score: 16, excerpt: { source: "file-contents", text: expect.stringContaining("Animation examples") } })]]);
   expect((await search({ id: 2, query: "مرحبا CAFÉ", entries }))?.matches).toHaveLength(1);
   expect((await search({ id: 3, query: "animation missing", entries }))?.matches).toEqual([]);
   expect(reads).toBe(1);
@@ -53,7 +53,7 @@ test("PDF text is searchable on later pages and rebuilds a missing text cache wi
   const entries = [{ item, tagNames: [] }];
   const revision = await getDb().backupState.get("library");
   expect((await createDocumentSearcher()({ id: 1, query: "CAFÉ unicorn", entries }))?.matches).toEqual([
-    [item.id, expect.objectContaining({ excerpt: { label: "File contents", text: expect.stringContaining("Unicorn animation café") } })],
+    [item.id, expect.objectContaining({ excerpt: { source: "file-contents", text: expect.stringContaining("Unicorn animation café") } })],
   ]);
   const original = (await getDb().documentAssets.get(item.assetId))!;
   const search = createDocumentSearcher(async () => ({ ...original, pdfText: undefined }));

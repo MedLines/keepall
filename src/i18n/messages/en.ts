@@ -1110,6 +1110,29 @@ export const en = {
     setUpAnother: "Set up another agent",
     keyWarning: "This contains a key to your library. Don't share it. {agent} appears under Connected agents, where Disconnect revokes it.",
   },
+  SearchExcerpt: {
+    /** Where a search result matched, before its excerpt: SearchSource codes from src/domain/search.ts. */
+    sources: {
+      "note": "Note",
+      "caption": "Caption",
+      "image-text": "Image text",
+      "source": "Source",
+      "my-note": "My note",
+      "file-contents": "File contents",
+      "filename": "Filename",
+      "saved-article": "Saved article",
+      "article-title": "Article title",
+      "author": "Author",
+      "article-site": "Article site",
+      "article-source": "Article source",
+      "preview-title": "Preview title",
+      "preview": "Preview",
+      "tag": "Tag",
+      "title": "Title",
+    },
+    /** The excerpt's label; the highlighted text follows it. */
+    prefix: "{source}: ",
+  },
   AgentsSettings: {
     actionFailed: "That didn't work. Try again.",
     setupError: "Couldn't create the setup. Try again.",
