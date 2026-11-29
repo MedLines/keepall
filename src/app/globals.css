@@ -1,8 +1,4 @@
 @import "tailwindcss";
-/* Docs, design-system records and agent files quote class names as examples; keep them out of the class scan. */
-@source not "../../docs";
-@source not "../../design-system";
-@source not "../../.claude";
 @import "./scroll-fade.css";
 @import "./public-site.css";
 
@@ -14,3 +10,9 @@
 @import "./styles/library-content.css";
 @import "./styles/overlays.css";
 @import "./styles/transitions.css";
+
+/* Docs, design-system records and agent files quote class names as examples; keep them out of the class scan.
+   After every @import: CSS ignores an @import that follows any other rule, which dropped these files in Storybook. */
+@source not "../../docs";
+@source not "../../design-system";
+@source not "../../.claude";
