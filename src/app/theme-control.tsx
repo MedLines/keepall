@@ -28,7 +28,7 @@ export function ThemeControl({ compact = false }: { compact?: boolean }) {
         type="button"
         aria-label={t("label")}
         aria-pressed={dark}
-        className={compact ? iconButtonClassName({ size: "lg", className: "theme-control gap-2" }) : buttonClassName({ size: "lg", className: "theme-control" })}
+        className={compact ? iconButtonClassName({ size: "lg", className: "theme-control" }) : buttonClassName({ size: "lg", className: "theme-control" })}
         onClick={() => setThemePreference(dark ? "light" : "dark")}
       >
         {dark ? <LightThemeIcon /> : <DarkThemeIcon />}

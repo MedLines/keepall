@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 import { Select } from "@base-ui/react/select";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { TooltipContent } from "@/components/ui/tooltip";
@@ -17,7 +17,7 @@ import {
   VideoIcon,
   CheckIcon,
 } from "./shell-icons";
-import { buttonClassName } from "@/components/ui/button";
+import { iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 import { useLibraryTypeLabel } from "./use-library-type-label";
@@ -95,11 +95,9 @@ export function LibraryTypeFilterMenu({
           render={<Tooltip.Trigger delay={350} />}
           aria-label={label}
           aria-describedby={tooltipId}
-          className={buttonClassName({ size: "toolbar", className: `min-w-11 button-px-3 ${selected.length ? "ui-selected" : ""}` })}
+          className={iconButtonClassName({ size: "lg", className: `${selected.length > 1 ? "w-auto gap-2 px-3" : ""} ${selected.length ? "ui-selected" : ""}` })}
         >
-          <span aria-hidden="true" className="inline-flex items-center gap-2">
-            {selected.length ? options.filter(option => option.value !== "all" && selected.includes(option.value)).map(option => <span key={option.value} className="inline-flex shrink-0">{option.icon}</span>) : <FilterIcon />}
-          </span>
+          {selected.length ? options.filter(option => option.value !== "all" && selected.includes(option.value)).map(option => <Fragment key={option.value}>{option.icon}</Fragment>) : <FilterIcon />}
           <span className="sr-only">{valueLabel}</span>
         </Select.Trigger>
         <Select.Portal>

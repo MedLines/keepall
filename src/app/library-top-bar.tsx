@@ -119,7 +119,7 @@ export function LibraryTopBar({
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
             <button
               type="button"
-              className={iconButtonClassName({ className: "text-text-primary" })}
+              className={iconButtonClassName({ size: "lg", className: "text-text-primary" })}
               aria-label={panelOpen ? t("collapse") : t("expand")}
               aria-expanded={panelOpen}
               aria-controls="library-sidebar"
@@ -136,7 +136,7 @@ export function LibraryTopBar({
               <span className="sr-only">{searchPending ? t("searching") : ""}</span>
             </span>
             <input
-              className="ui-field h-10 w-full ps-10 pe-11 text-sm"
+              className="ui-field h-11 w-full ps-10 pe-11 text-sm"
               aria-keyshortcuts={shortcuts.search.replace(/Key|Digit/g, "").replace("Slash", "/")}
               id="library-search"
               type="search"
@@ -199,14 +199,14 @@ export function LibraryTopBar({
             /> : null}
             {!trash && !collectionsView && !tagsView && onPreview ? <Tooltip content={withShortcut(t("previewTooltip"), shortcuts.preview)}>
               <button type="button" aria-keyshortcuts={shortcuts.preview.replace(/Key|Digit/g, "").replace("Slash", "/")} aria-label={t("preview")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
+                className={buttonClassName({ size: "lg", className: "shrink-0" })}
                 disabled={previewDisabled} onClick={onPreview}>
                 <EyeIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
               </button>
             </Tooltip> : null}
             {!trash && !collectionsView && !tagsView && onExport ? <Tooltip content={t("exportTooltip")}>
               <button type="button" aria-label={t("export")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
+                className={buttonClassName({ size: "lg", className: "shrink-0" })}
                 disabled={previewDisabled} onClick={onExport}>
                 <DownloadIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
               </button>
@@ -215,11 +215,11 @@ export function LibraryTopBar({
         </div>
         <div className="flex w-full shrink-0 items-center justify-end gap-3 @min-[44rem]/toolbar:w-auto">
           <ThemeControl compact />
-          {trash ? <button type="button" disabled={trashEmptyDisabled} onClick={onEmptyTrash} className={buttonClassName({ variant: "danger-ghost", size: "toolbar" })}><DeleteIcon className="size-4" /><span className="leading-none">{t("emptyTrash")}</span></button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
+          {trash ? <button type="button" disabled={trashEmptyDisabled} onClick={onEmptyTrash} className={buttonClassName({ variant: "danger-ghost", size: "lg", className: "shrink-0" })}><DeleteIcon /><span>{t("emptyTrash")}</span></button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
             <button
               type="button"
               aria-keyshortcuts={shortcuts.capture.replace(/Key|Digit/g, "").replace("Slash", "/")}
-              className={buttonClassName({ variant: "primary", size: "toolbar", className: "font-medium" })}
+              className={buttonClassName({ variant: "primary", size: "lg", className: "shrink-0" })}
               onClick={() => openCaptureDialog()}
             >
               <PlusIcon />

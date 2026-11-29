@@ -77,9 +77,17 @@
   .ui-button > :not(svg, .truncate, [class*="overflow-"], [class*="line-clamp-"]) { text-box: trim-both cap alphabetic; }
   .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }
   .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }
-  /* A label that shows only from a toolbar width (hidden @min-[54rem]/toolbar:inline) counts once it shows. */
+  /* A label that shows only from a toolbar width (hidden @min-[54rem]/toolbar:inline) leaves an
+     icon-only square below that width, and counts as a label once it shows. */
+  .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline:last-child) {
+    width: var(--button-height);
+    padding-inline: 0;
+  }
   @container toolbar (width >= 54rem) {
-    .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline) { padding-inline-start: var(--button-icon-px); }
+    .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline:last-child) {
+      width: auto;
+      padding-inline: var(--button-icon-px) var(--button-px);
+    }
   }
   /* A label that hides below the sm breakpoint (max-sm:sr-only) leaves an icon-only square there. */
   @media (width < 40rem) {
