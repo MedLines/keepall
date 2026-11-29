@@ -95,7 +95,8 @@ describe("locales", () => {
   });
 
   it("never matches the browser's languages to the right-to-left pseudo-locale", () => {
-    expect(matchBrowserLanguage(["ar-XB", "ar"])).toBe("en");
+    expect(matchBrowserLanguage(["ar-XB", "en"])).toBe("ar");
+    expect(matchBrowserLanguage(["ar-EG", "en"])).toBe("ar");
   });
 
   it("matches the browser's languages by base language, never to the pseudo-locale", () => {
@@ -153,6 +154,9 @@ describe("language init script", () => {
     ["/fr/settings", "en-XA", "en-XA", "ltr"],
     ["/settings", "fr", "fr", "ltr"],
     ["/settings", "ar-XB", "ar-XB", "rtl"],
+    ["/ar/about", "fr", "ar", "rtl"],
+    ["/about", "ar", "en", "ltr"],
+    ["/settings", "ar", "ar", "rtl"],
   ])("on %s with %s saved, sets %s (%s)", (pathname, saved, expected, dir) => {
     visit(pathname);
     localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);

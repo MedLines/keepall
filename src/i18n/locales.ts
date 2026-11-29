@@ -3,7 +3,7 @@
  * in src/i18n/messages. The pseudo-locales are built from English for development: "en-XA" shows
  * untranslated text and tight layouts, "ar-XB" lays the interface out right to left.
  */
-export const LANGUAGES = ["en", "fr", "en-XA", "ar-XB"] as const;
+export const LANGUAGES = ["en", "fr", "ar", "en-XA", "ar-XB"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = "en";

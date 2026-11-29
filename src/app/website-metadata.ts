@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DEFAULT_SITE_LANGUAGE, SITE_LANGUAGES, sitePath, type SiteLanguage } from "./website-routes";
 
 /** Open Graph locale of each website language. */
-export const OPEN_GRAPH_LOCALES: Record<SiteLanguage, string> = { en: "en_US", fr: "fr_FR" };
+export const OPEN_GRAPH_LOCALES: Record<SiteLanguage, string> = { en: "en_US", fr: "fr_FR", ar: "ar_AR" };
 
 /**
  * `alternates` for a website page: its canonical URL in `lang`, plus hreflang links to every language

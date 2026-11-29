@@ -1,0 +1,96 @@
+import type { CatalogueOf } from "../en";
+import type { siteHelpMessages as english } from "../en/site-help";
+
+/** Arabic text for ../en/site-help.ts, key for key. */
+export const siteHelpMessages: CatalogueOf<typeof english> = {
+  SiteHelp: {
+    metaTitle: "المساعدة · Keepall",
+    metaDescription: "أدلة للحفظ، وقراءة المستندات والمقالات، وكتابة الملاحظات، والبحث، والنسخ الاحتياطي، واستخدام مكتبة Keepall مع وكلاء الذكاء الاصطناعي.",
+    /** A guide's page title. {title} is the guide's title. */
+    guideMetaTitle: "{title} · مساعدة Keepall",
+    pill: "مساعدة Keepall",
+    title: "احفظ واقرأ<br></br><accent>واعثر على عناصرك.</accent>",
+    intro: "اختر دليلًا عن الملفات أو البحث أو الملاحظات أو النسخ الاحتياطية.",
+    quickStart: "بداية سريعة",
+    installEyebrow: "على كمبيوترك أو هاتفك",
+    installTitle: "تثبيت Keepall",
+    installBody: "افتح مكتبتك من أيقونة التطبيق الخاصة بها.",
+    installAction: "قراءة دليل التثبيت",
+    chromeImageAlt: "عرض توضيحي حقيقي لـKeepall Capture يُظهر نصًا محددًا على موقع ويب",
+    chromeEyebrow: "لمتصفح Chrome على كمبيوترك",
+    chromeTitle: "الحفظ من Chrome",
+    chromeBody: "احفظ الصفحات والصور والنصوص المحددة باستخدام Keepall Capture.",
+    chromeAction: "إعداد Keepall Capture",
+    guidesTitle: "أدلة المساعدة",
+    guidesCount: "{count, plural, zero {لا أدلة} one {دليل واحد} two {دليلان} few {# أدلة} many {# دليلًا} other {# دليل}} · تعليمات خطوة بخطوة",
+    topics: "موضوعات الأدلة",
+    /** Guide groups on /help, keyed by the group's id in help/guides.ts. */
+    groups: {
+      "start-saving": "بدء الحفظ",
+      "read-and-explore": "القراءة والاستكشاف",
+      "organize-and-find": "التنظيم والعثور على العناصر",
+      "keep-library-safe": "حماية مكتبتك",
+      "use-with-ai": "الاستخدام مع وكلاء الذكاء الاصطناعي",
+    },
+    mediaTopics: "موضوعات الصور والفيديوهات",
+    mediaEyebrow: "العمل مع الوسائط",
+    mediaPalette: "لوحة الألوان",
+    mediaReadText: "قراءة النص",
+    mediaVideos: "الفيديوهات",
+    contactPill: "لا تزال بحاجة إلى مساعدة؟",
+    contactTitle: "أبلغ عن مشكلة.",
+    contactBody: "اذكر متصفحك، والخطوات التي اتبعتها، وما حدث.",
+    contact: "التواصل",
+    allGuides: "جميع الأدلة",
+    onThisPage: "في هذه الصفحة",
+    inThisGuide: "في هذا الدليل",
+    browseAllGuides: "تصفّح جميع الأدلة",
+    nextGuide: "الدليل التالي",
+  },
+  /** The illustrations inside the help guides (help/guide-visual.tsx). */
+  SiteHelpVisual: {
+    /** The illustrated install prompt, which mimics each browser's own wording. */
+    install: {
+      computer: {
+        prompt: "تثبيت Keepall",
+        button: "تثبيت",
+        firstStep: "ابحث عن أيقونة التثبيت",
+        secondStep: "أكّد التثبيت",
+        caption: "رسم توضيحي للتثبيت. أيقونة التثبيت في Chrome موجودة في نهاية شريط العناوين. ويتوفر خيار «تثبيت الصفحة كتطبيق» أيضًا في القائمة. يختلف المظهر حسب إصدار المتصفح.",
+      },
+      android: {
+        prompt: "تثبيت وإنشاء اختصار",
+        button: "تثبيت",
+        firstStep: "افتح قائمة Chrome",
+        secondStep: "أكّد التثبيت",
+        caption: "رسم توضيحي للتثبيت. تحتوي قائمة Chrome على «تثبيت وإنشاء اختصار». وتستخدم بعض الإصدارات «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق». يختلف المظهر حسب إصدار المتصفح.",
+      },
+      iphone: {
+        prompt: "إضافة إلى الشاشة الرئيسية",
+        button: "إضافة",
+        firstStep: "افتح قائمة «مشاركة» في Safari",
+        secondStep: "إضافة إلى الشاشة الرئيسية",
+        caption: "رسم توضيحي للتثبيت. تحتوي قائمة «مشاركة» في Safari على «إضافة إلى الشاشة الرئيسية». وتوفر بعض الإصدارات أيضًا «فتح كتطبيق ويب». يختلف المظهر حسب إصدار المتصفح.",
+      },
+    },
+    /** After a guide video's caption. */
+    recorded: "مسجّل في Keepall. دون صوت.",
+    transferFrom: "مكتبتك الحالية",
+    transferExport: "الإعدادات ← تصدير نسخة احتياطية",
+    transferKeep: "احتفظ بنسخة منفصلة",
+    transferTo: "جهازك الآخر",
+    transferImport: "الإعدادات ← استيراد نسخة احتياطية",
+    transferCaption: "استيراد نسخة احتياطية ينقل نسخة من المكتبة مرة واحدة. لا تتزامن المكتبات تلقائيًا.",
+    offlineTitle: "متاح دون اتصال",
+    offlineNotes: "الملاحظات المحفوظة",
+    offlineArticles: "المقالات المحفوظة",
+    offlineDocuments: "المستندات المحفوظة",
+    offlineImages: "ملفات الصور المحفوظة",
+    offlineVideos: "ملفات الفيديو المحفوظة",
+    internetTitle: "ما يتطلب الإنترنت",
+    internetWebsites: "فتح المواقع الأصلية",
+    internetPreviews: "طلب معاينات جديدة للروابط",
+    internetImages: "تنزيل الصور من الويب",
+    offlineCaption: "يتطلب الوصول دون اتصال وجود التطبيق المخزّن مؤقتًا والبيانات المحلية في المتصفح نفسه.",
+  },
+};

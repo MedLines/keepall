@@ -115,6 +115,7 @@ const NO_PHYSICAL_DIRECTION = {
 const TRANSLATED_FILES = [
   "src/app/about/**",
   "src/app/agent-changes-review.tsx",
+  "src/app/ar/**",
   "src/app/article-content.tsx",
   "src/app/article-reader.tsx",
   "src/app/backup-panel.tsx",

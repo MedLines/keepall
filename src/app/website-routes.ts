@@ -1,24 +1,24 @@
 /** The production origin: metadataBase for page metadata, and the host of the sitemap's URLs. */
 export const WEBSITE_ORIGIN = "https://www.keepall.app";
 
-/** The website's pages at their English URLs. Each also exists in French under /fr (see sitePath). */
+/** The website's pages at their English URLs. Each also exists in French under /fr and in Arabic under /ar (see sitePath). */
 export const WEBSITE_ROUTES = ["/about", "/help", "/contact", "/changelog", "/privacy", "/extension-privacy", "/blog"] as const;
 
 /** Languages of the website pages. English keeps today's URLs; every other language adds its own prefix. */
-export const SITE_LANGUAGES = ["en", "fr"] as const;
+export const SITE_LANGUAGES = ["en", "fr", "ar"] as const;
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
 export const DEFAULT_SITE_LANGUAGE: SiteLanguage = "en";
 
 /** Each language's own name, for the language switch. Autonyms are not translated. */
-export const SITE_LANGUAGE_NAMES: Record<SiteLanguage, string> = { en: "English", fr: "Français" };
+export const SITE_LANGUAGE_NAMES: Record<SiteLanguage, string> = { en: "English", fr: "Français", ar: "العربية" };
 
-/** URL prefixes of the languages that have one ("/fr"); English has none. */
+/** URL prefixes of the languages that have one ("/fr", "/ar"); English has none. */
 export const SITE_LANGUAGE_PREFIXES = SITE_LANGUAGES.filter((lang) => lang !== DEFAULT_SITE_LANGUAGE).map((lang) => `/${lang}`);
 
 const isEnglishWebsitePath = (pathname: string) =>
   WEBSITE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
-/** The website language for an interface language: French for "fr", English for the rest (en-XA included). */
+/** The website language for an interface language: French for "fr", Arabic for "ar", English for the rest (en-XA and ar-XB included). */
 export function siteLanguageFor(language: string): SiteLanguage {
   return (SITE_LANGUAGES as readonly string[]).includes(language) ? language as SiteLanguage : DEFAULT_SITE_LANGUAGE;
 }

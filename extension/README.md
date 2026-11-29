@@ -260,9 +260,9 @@ Old tab URLs still open the corresponding group.
 ## Interface text
 
 The extension follows Chrome's interface language through `chrome.i18n`, not the
-web app's Language setting. Its text lives in `_locales/en/messages.json`;
-`manifest.json` reads its name, description, toolbar title and shortcut names
-from it as `__MSG_key__`.
+web app's Language setting. Its text lives in `_locales/en/messages.json`, with
+French in `_locales/fr/` and Arabic in `_locales/ar/`; `manifest.json` reads its name, description, toolbar title and
+shortcut names from it as `__MSG_key__`.
 
 - **Keys** are camelCase with the file's prefix: `manifestName`, `optionsHeading`,
   `workerSavedLink`, `pageUiOrganize`, `drawerTitle` (`src/extension/drawer-ui.tsx`).
@@ -299,7 +299,7 @@ from it as `__MSG_key__`.
 
 - **Plurals**: `chrome.i18n` has none. A counted message is a set of keys
   `<base>_one` and `<base>_other` (add `_zero`, `_two`, `_few` or `_many` where the
-  language uses them), and `msgCount(base, n)` picks one with `Intl.PluralRules`,
+  language uses them; Arabic uses all six), and `msgCount(base, n)` picks one with `Intl.PluralRules`,
   falling back to `_other`. The formatted count is always `$1`; other substitutions
   follow it. Plural rules and numbers use the catalogue's language, keeping the
   browser's region when it matches, because Chrome falls back to English for a
@@ -363,9 +363,8 @@ document, `world: "MAIN"` functions) draw no interface.
   crosses, plus signs and the other symbols stay as they are.
 - **Testing**: `chromeI18n({ uiLanguage: "ar", messages: { languageTag: { message: "ar", description: "" } } })`
   stands in an Arabic catalogue, and `@@bidi_dir` follows `uiLanguage`. To see it in
-  Chrome, load a temporary copy of the extension with `_locales/ar/messages.json` copied from
-  English (`languageTag` set to `ar`) and start Chrome in Arabic (`--lang=ar`;
-  Playwright's `locale: "ar"`).
+  Chrome, load the extension and start Chrome in Arabic (`--lang=ar`; Playwright's
+  `locale: "ar"`).
 
 ## Browser tests
 

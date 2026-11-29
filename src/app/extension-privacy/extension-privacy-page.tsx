@@ -28,7 +28,9 @@ export function ExtensionPrivacyPage({ lang }: { lang: SiteLanguage }) {
             <LogoIcon className="size-8" />
             <span className="text-lg font-medium">keepall</span>
           </Link>
-          <SiteLanguageLinks lang={lang} path="/extension-privacy" className="ms-auto flex min-h-11 items-center px-2 text-sm font-medium text-text-secondary hover:text-text-primary" />
+          <div className="ms-auto flex">
+            <SiteLanguageLinks lang={lang} path="/extension-privacy" className="flex min-h-11 items-center px-2 text-sm font-medium text-text-secondary hover:text-text-primary" />
+          </div>
         </header>
 
         <article className="mx-auto mt-12 w-full max-w-3xl pb-16 sm:mt-16">

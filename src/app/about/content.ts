@@ -2,6 +2,7 @@ import { useLanguage } from "@/i18n/use-translations";
 import { siteLanguageFor, type SiteLanguage } from "../website-routes";
 import { demoSamples as englishSamples, type AboutDemoSamples } from "./demo-samples";
 import { demoSamples as frenchSamples } from "./demo-samples.fr";
+import { demoSamples as arabicSamples } from "./demo-samples.ar";
 
 export type { AboutDemoSamples } from "./demo-samples";
 
@@ -9,6 +10,7 @@ export type { AboutDemoSamples } from "./demo-samples";
 const samplesByLanguage: Record<SiteLanguage, AboutDemoSamples> = {
   en: englishSamples,
   fr: frenchSamples,
+  ar: arabicSamples,
 };
 
 /** The sample library for a client demo, in the page's language. */
