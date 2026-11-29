@@ -56,7 +56,7 @@ export function ColumnsIcon(props: IconProps) { return <ShellIcon icon={LayoutTh
  * the usual Hugeicons glyph, which reaches 1.25 from each side (21.5 wide). components.css reads it to
  * cancel the extra empty space beside the ink inside a text button.
  */
-type GlyphInk = "7.5" | "13.5" | "15.5";
+type GlyphInk = "7.5" | "13.5" | "15.5" | "17" | "17.5" | "19.5";
 
 /**
  * All shell icons render a Hugeicons glyph at 18px, stroke 1.5, aria-hidden; size them with className.
@@ -88,7 +88,7 @@ export function LibraryIcon(props: IconProps) { return <ShellIcon icon={AllBookm
 /** @import import { CollectionIcon } from "@/app/shell-icons"; */
 export function CollectionIcon(props: IconProps) { return <ShellIcon icon={Folder01} {...props} />; }
 /** @import import { LinkIcon } from "@/app/shell-icons"; */
-export function LinkIcon(props: IconProps) { return <ShellIcon icon={Link04} {...props} />; }
+export function LinkIcon(props: IconProps) { return <ShellIcon icon={Link04} ink="17.5" {...props} />; }
 /** @import import { NoteIcon } from "@/app/shell-icons"; */
 export function NoteIcon(props: IconProps) { return <ShellIcon icon={Note01} {...props} />; }
 /** @import import { PdfIcon } from "@/app/shell-icons"; */
@@ -144,11 +144,12 @@ export function FilterIcon(props: IconProps) { return <ShellIcon icon={Filter} {
 /** @import import { ChevronDownIcon } from "@/app/shell-icons"; */
 export function ChevronDownIcon(props: IconProps) { return <ShellIcon icon={ArrowDown01} ink="13.5" {...props} />; }
 /** @import import { CheckIcon } from "@/app/shell-icons"; */
-export function CheckIcon(props: IconProps) { return <ShellIcon icon={Tick02} {...props} />; }
+// Tick02 spans x 5–19, so its ink is 14 plus the stroke: 15.5 at the usual 1.5, 17 at the bold 3 of confirm buttons.
+export function CheckIcon(props: IconProps) { return <ShellIcon icon={Tick02} ink={props.strokeWidth === 3 ? "17" : "15.5"} {...props} />; }
 /** @import import { SortDescIcon } from "@/app/shell-icons"; */
-export function SortDescIcon(props: IconProps) { return <ShellIcon icon={Sorting01} {...props} />; }
+export function SortDescIcon(props: IconProps) { return <ShellIcon icon={Sorting01} ink="19.5" {...props} />; }
 /** @import import { SortAscIcon } from "@/app/shell-icons"; */
-export function SortAscIcon({ className = "", ...props }: IconProps) { return <ShellIcon icon={Sorting01} {...props} className={`-scale-y-100 ${className}`} />; }
+export function SortAscIcon({ className = "", ...props }: IconProps) { return <ShellIcon icon={Sorting01} ink="19.5" {...props} className={`-scale-y-100 ${className}`} />; }
 /** @import import { RelevanceIcon } from "@/app/shell-icons"; */
 export function RelevanceIcon(props: IconProps) { return <ShellIcon icon={Target02} {...props} />; }
 /** @import import { PlusIcon } from "@/app/shell-icons"; */

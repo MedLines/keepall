@@ -68,7 +68,8 @@
      as extra padding and gap. shell-icons marks those glyphs once with their ink width (data-glyph-ink),
      and a negative margin on each side pulls the box in by the difference, so their ink sits where a
      wide glyph's would. Horizontal ink, stroke included, from the path bounds:
-     7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 (x 5–19).
+     7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 and Tick02 (x 5–19),
+     17 = Tick02 at stroke 3, 17.5 = Link04 (x 4–20), 19.5 = Sorting01 (x 3–21). e2e/button-spec.spec.ts measures the result on pixels.
      The margin scales with --button-icon and rounds to whole pixels (-5, -3, -2px at 16px and 18px):
      Chrome paints an svg on whole pixels, so a fractional margin would move its ink by up to half a
      pixel depending on where the button sits. */
@@ -76,6 +77,9 @@
   .ui-button > svg[data-glyph-ink="7.5"] { --glyph-ink: 7.5; }
   .ui-button > svg[data-glyph-ink="13.5"] { --glyph-ink: 13.5; }
   .ui-button > svg[data-glyph-ink="15.5"] { --glyph-ink: 15.5; }
+  .ui-button > svg[data-glyph-ink="17"] { --glyph-ink: 17; }
+  .ui-button > svg[data-glyph-ink="17.5"] { --glyph-ink: 17.5; }
+  .ui-button > svg[data-glyph-ink="19.5"] { --glyph-ink: 19.5; }
   /* Centre the label on cap height to baseline, not on its line box, which also reserves descender
      space and so sets a label without descenders high. Firefox ignores text-box and keeps the line box.
      A clipping label (truncate) keeps its line box, or the trim would cut its ascenders and descenders. */
