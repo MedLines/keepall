@@ -76,7 +76,7 @@ export const es: Messages = {
     searchTrash: "Buscar en la papelera…",
     searchIn: "Buscar en {name}…",
     searchUnsorted: "Buscar en Sin clasificar…",
-    searchLibrary: "Buscar en su biblioteca…",
+    searchLibrary: "Buscar…",
   },
   LibraryTopBar: {
     collapseSidebar: "Contraer la barra lateral",
@@ -89,7 +89,7 @@ export const es: Messages = {
     searchCollections: "Buscar colecciones…",
     searchTags: "Buscar etiquetas…",
     searchTrash: "Buscar en la papelera…",
-    searchLibrary: "Buscar en su biblioteca…",
+    searchLibrary: "Buscar…",
     clearSearch: "Borrar la búsqueda",
     sort: "Ordenar la biblioteca",
     newest: "Más recientes primero",
