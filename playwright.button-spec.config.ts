@@ -12,8 +12,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  // GitHub runners have 4 cores; the default (half) would leave the check at two workers.
-  workers: process.env.CI ? 4 : undefined,
+  // GitHub runners have 4 cores; the default (half) would leave the check at two workers. Locally the
+  // default (half the threads) overloads the machine and story groups time out, so cap it.
+  workers: process.env.CI ? 4 : 6,
+  // A test covers every story of one component, plus a 2x screenshot per button for the ink check.
+  timeout: 90_000,
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: { baseURL: `http://localhost:${port}`, ...devices["Desktop Chrome"] },
   webServer: [
