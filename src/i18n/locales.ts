@@ -3,7 +3,7 @@
  * in src/i18n/messages. The pseudo-locales are built from English for development: "en-XA" shows
  * untranslated text and tight layouts, "ar-XB" lays the interface out right to left.
  */
-export const LANGUAGES = ["en", "fr", "ar", "en-XA", "ar-XB"] as const;
+export const LANGUAGES = ["en", "fr", "ar", "es", "en-XA", "ar-XB"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = "en";
@@ -21,7 +21,7 @@ export const AVAILABLE_LANGUAGES: readonly Language[] = process.env.NODE_ENV ===
  * the picker and open their website pages, but a browser that prefers one starts in English.
  * Remove a language from this list once its review is done.
  */
-export const UNREVIEWED_LANGUAGES: readonly Language[] = ["ar"];
+export const UNREVIEWED_LANGUAGES: readonly Language[] = ["ar", "es"];
 
 /** The languages a browser's preference can pick on its own: the available ones a fluent speaker has checked. */
 export const BROWSER_MATCHED_LANGUAGES: readonly Language[] = AVAILABLE_LANGUAGES.filter((language) => !UNREVIEWED_LANGUAGES.includes(language));

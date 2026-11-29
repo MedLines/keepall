@@ -6,11 +6,12 @@ test.each([
   "/privacy", "/extension-privacy", "/blog", "/blog/design-references",
   "/fr/about", "/fr/help", "/fr/help/storage-and-backups", "/fr/blog/design-references",
   "/ar/about", "/ar/help/storage-and-backups",
+  "/es/about", "/es/help/storage-and-backups",
 ])("%s uses the scrollable website layout", (pathname) => {
   expect(isWebsitePathname(pathname)).toBe(true);
 });
 
-test.each(["/", "/settings", "/items/one", "/blogger", "/helpful", "/contact-card", "/fr", "/fr/settings", "/fr/helpful", "/french/about", "/ar", "/ar/settings"])(
+test.each(["/", "/settings", "/items/one", "/blogger", "/helpful", "/contact-card", "/fr", "/fr/settings", "/fr/helpful", "/french/about", "/ar", "/ar/settings", "/es", "/es/settings"])(
   "%s keeps the app layout", (pathname) => {
     expect(isWebsitePathname(pathname)).toBe(false);
   },
@@ -21,6 +22,7 @@ describe("site languages", () => {
     expect(siteLanguageOf("/help/notes")).toBe("en");
     expect(siteLanguageOf("/fr/help/notes")).toBe("fr");
     expect(siteLanguageOf("/ar/help/notes")).toBe("ar");
+    expect(siteLanguageOf("/es/help/notes")).toBe("es");
     expect(siteLanguageOf("/settings")).toBeNull();
   });
 
@@ -35,6 +37,7 @@ describe("site languages", () => {
   test("interface languages without a website translation read the English site", () => {
     expect(siteLanguageFor("fr")).toBe("fr");
     expect(siteLanguageFor("ar")).toBe("ar");
+    expect(siteLanguageFor("es")).toBe("es");
     expect(siteLanguageFor("ar-XB")).toBe("en");
     expect(siteLanguageFor("en-XA")).toBe("en");
   });

@@ -24,11 +24,11 @@ test("lists every website page in every language, with hreflang links", () => {
   );
   expect(entries).toContainEqual({
     url: "https://www.keepall.app/fr/help/getting-started",
-    alternates: { languages: { en: "https://www.keepall.app/help/getting-started", fr: "https://www.keepall.app/fr/help/getting-started", ar: "https://www.keepall.app/ar/help/getting-started" } },
+    alternates: { languages: { en: "https://www.keepall.app/help/getting-started", fr: "https://www.keepall.app/fr/help/getting-started", ar: "https://www.keepall.app/ar/help/getting-started", es: "https://www.keepall.app/es/help/getting-started" } },
   });
 });
 
 test("leaves app routes out", () => {
   const urls = sitemap().map(({ url }) => new URL(url).pathname);
-  for (const appRoute of ["/", "/settings", "/trash", "/fr", "/ar"]) expect(urls).not.toContain(appRoute);
+  for (const appRoute of ["/", "/settings", "/trash", "/fr", "/ar", "/es"]) expect(urls).not.toContain(appRoute);
 });

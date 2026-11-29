@@ -2,6 +2,7 @@ import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messagefor
 import { describe, expect, it } from "vitest";
 import { ar } from "./messages/ar";
 import { en } from "./messages/en";
+import { es } from "./messages/es";
 import { fr } from "./messages/fr";
 
 type Tree = { readonly [key: string]: string | Tree };
@@ -40,7 +41,7 @@ function signature(elements: MessageFormatElement[], out = new Set<string>()): S
 
 const parseMessage = (message: string) => parse(message, { ignoreTag: false, requiresOtherClause: true });
 const english = new Map(leaves(en));
-const translations = { French: fr, Arabic: ar } satisfies Record<string, Tree>;
+const translations = { French: fr, Arabic: ar, Spanish: es } satisfies Record<string, Tree>;
 
 describe.each(Object.entries(translations))("%s catalogue", (_, catalogue) => {
   const messages = leaves(catalogue);

@@ -1,0 +1,96 @@
+import type { CatalogueOf } from "../en";
+import type { siteHelpMessages as english } from "../en/site-help";
+
+/** Spanish text for ../en/site-help.ts, key for key. */
+export const siteHelpMessages: CatalogueOf<typeof english> = {
+  SiteHelp: {
+    metaTitle: "Ayuda · Keepall",
+    metaDescription: "Guías para guardar, leer documentos y artículos, escribir notas, buscar, hacer copias de seguridad y usar su biblioteca de Keepall con agentes de IA.",
+    /** A guide's page title. {title} is the guide's title. */
+    guideMetaTitle: "{title} · Ayuda de Keepall",
+    pill: "Ayuda de Keepall",
+    title: "Guarde, lea<br></br><accent>y encuentre sus elementos.</accent>",
+    intro: "Elija una guía sobre archivos, búsqueda, notas o copias de seguridad.",
+    quickStart: "Inicio rápido",
+    installEyebrow: "En su computadora o teléfono",
+    installTitle: "Instalar Keepall",
+    installBody: "Abra su biblioteca desde su propio icono de app.",
+    installAction: "Leer la guía de instalación",
+    chromeImageAlt: "Una demostración real de Keepall Capture con texto seleccionado en un sitio web",
+    chromeEyebrow: "Para Chrome en su computadora",
+    chromeTitle: "Guardar desde Chrome",
+    chromeBody: "Guarde páginas, imágenes y texto seleccionado con Keepall Capture.",
+    chromeAction: "Configurar Keepall Capture",
+    guidesTitle: "Guías de ayuda",
+    guidesCount: "{count, plural, one {# guía} other {# guías}} · Instrucciones paso a paso",
+    topics: "Temas de las guías",
+    /** Guide groups on /help, keyed by the group's id in help/guides.ts. */
+    groups: {
+      "start-saving": "Empezar a guardar",
+      "read-and-explore": "Leer y explorar",
+      "organize-and-find": "Organizar y encontrar",
+      "keep-library-safe": "Proteger su biblioteca",
+      "use-with-ai": "Usar con agentes de IA",
+    },
+    mediaTopics: "Temas de imagen y video",
+    mediaEyebrow: "Trabajar con medios",
+    mediaPalette: "Paleta",
+    mediaReadText: "Leer texto",
+    mediaVideos: "Videos",
+    contactPill: "¿Aún necesita ayuda?",
+    contactTitle: "Infórmenos de un problema.",
+    contactBody: "Indique su navegador, los pasos que siguió y lo que ocurrió.",
+    contact: "Contacto",
+    allGuides: "Todas las guías",
+    onThisPage: "En esta página",
+    inThisGuide: "En esta guía",
+    browseAllGuides: "Ver todas las guías",
+    nextGuide: "Guía siguiente",
+  },
+  /** The illustrations inside the help guides (help/guide-visual.tsx). */
+  SiteHelpVisual: {
+    /** The illustrated install prompt, which mimics each browser's own wording. */
+    install: {
+      computer: {
+        prompt: "Instalar Keepall",
+        button: "Instalar",
+        firstStep: "Busque el icono de instalación",
+        secondStep: "Confirme la instalación",
+        caption: "Ilustración de la instalación. El icono de instalación de Chrome está a la derecha de la barra de direcciones. Instalar página como aplicación también está en el menú. El aspecto depende de la versión del navegador.",
+      },
+      android: {
+        prompt: "Instalar y crear acceso directo",
+        button: "Instalar",
+        firstStep: "Abra el menú de Chrome",
+        secondStep: "Confirme la instalación",
+        caption: "Ilustración de la instalación. El menú de Chrome tiene Instalar y crear acceso directo. Algunas versiones usan Añadir a pantalla de inicio o Instalar aplicación. El aspecto depende de la versión del navegador.",
+      },
+      iphone: {
+        prompt: "Añadir a pantalla de inicio",
+        button: "Añadir",
+        firstStep: "Abra el menú Compartir de Safari",
+        secondStep: "Añadir a pantalla de inicio",
+        caption: "Ilustración de la instalación. El menú Compartir de Safari tiene Añadir a pantalla de inicio. Algunas versiones también ofrecen Abrir como app web. El aspecto depende de la versión del navegador.",
+      },
+    },
+    /** After a guide video's caption. */
+    recorded: "Grabado en Keepall. Sin audio.",
+    transferFrom: "Su biblioteca actual",
+    transferExport: "Configuración → Exportar copia de seguridad",
+    transferKeep: "Conserve una copia aparte",
+    transferTo: "Su otro dispositivo",
+    transferImport: "Configuración → Importar copia de seguridad",
+    transferCaption: "Importar una copia de seguridad transfiere una copia de la biblioteca una sola vez. Las bibliotecas no se sincronizan automáticamente.",
+    offlineTitle: "Disponible sin conexión",
+    offlineNotes: "Notas guardadas",
+    offlineArticles: "Artículos guardados",
+    offlineDocuments: "Documentos guardados",
+    offlineImages: "Archivos de imagen guardados",
+    offlineVideos: "Archivos de video guardados",
+    internetTitle: "Necesita internet",
+    internetWebsites: "Abrir los sitios web originales",
+    internetPreviews: "Pedir vistas previas de enlaces nuevas",
+    internetImages: "Descargar imágenes de la web",
+    offlineCaption: "El acceso sin conexión necesita la app guardada en caché y los datos locales en el mismo navegador.",
+  },
+};

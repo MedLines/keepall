@@ -27,7 +27,7 @@ const monthsYear = 2026;
 const kindKeys = { New: "new", Improved: "improved", Fixed: "fixed" } as const satisfies Record<ChangelogEntry["sections"][number]["label"], string>;
 
 /** Dates in the page's language; English keeps US month-day order. */
-const dateLocales: Record<SiteLanguage, string> = { en: "en-US", fr: "fr-FR", ar: "ar" };
+const dateLocales: Record<SiteLanguage, string> = { en: "en-US", fr: "fr-FR", ar: "ar", es: "es" };
 
 export function ChangelogPage({ lang }: { lang: SiteLanguage }) {
   const t = getTranslations(lang, "SiteChangelog");
