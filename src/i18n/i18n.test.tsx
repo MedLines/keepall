@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageSetting } from "@/app/language-setting";
 import { useSitePath } from "@/app/use-site-path";
 import { ThemeControl } from "@/app/theme-control";
-import { formatLocaleFor, languageDirection, matchBrowserLanguage } from "./locales";
+import { formatLocaleFor, languageDirection, matchBrowserLanguage, UNREVIEWED_LANGUAGES } from "./locales";
 import { LANGUAGE_INIT_SCRIPT, LANGUAGE_STORAGE_KEY, setLanguagePreference, syncDocumentLanguage } from "./locale-preference";
 import { en } from "./messages/en";
 import { fr } from "./messages/fr";
@@ -95,8 +95,15 @@ describe("locales", () => {
   });
 
   it("never matches the browser's languages to the right-to-left pseudo-locale", () => {
-    expect(matchBrowserLanguage(["ar-XB", "en"])).toBe("ar");
-    expect(matchBrowserLanguage(["ar-EG", "en"])).toBe("ar");
+    const withArabic = ["en", "ar", "ar-XB"] as const;
+    expect(matchBrowserLanguage(["ar-XB", "en"], withArabic)).toBe("ar");
+    expect(matchBrowserLanguage(["ar-EG", "en"], withArabic)).toBe("ar");
+  });
+
+  it("starts a browser that prefers an unreviewed language in English", () => {
+    expect(UNREVIEWED_LANGUAGES).toContain("ar");
+    expect(matchBrowserLanguage(["ar-EG", "fr-FR"])).toBe("fr");
+    expect(matchBrowserLanguage(["ar"])).toBe("en");
   });
 
   it("matches the browser's languages by base language, never to the pseudo-locale", () => {
@@ -134,6 +141,18 @@ describe("language init script", () => {
     document.documentElement.lang = "";
     window.eval(LANGUAGE_INIT_SCRIPT);
     expect(document.documentElement.lang).toBe(matchBrowserLanguage(["fr-FR", "en-GB"]));
+  });
+
+  it("keeps an unreviewed language for a browser that only prefers it, but honours it once chosen", () => {
+    stubBrowserLanguages(["ar-EG"]);
+    document.documentElement.lang = "";
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dir).toBe("ltr");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar");
+    window.eval(LANGUAGE_INIT_SCRIPT);
+    expect(document.documentElement.lang).toBe("ar");
+    expect(document.documentElement.dir).toBe("rtl");
   });
 
   it("survives a browser that reports no language", () => {
