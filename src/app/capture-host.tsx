@@ -1110,7 +1110,7 @@ export function CaptureHost() {
               <p className="mt-1 text-xs text-text-secondary">{t("noImagesAdded")}</p>
             </div>
             <button
-              className={buttonClassName({ size: "none", className: "inline-block shrink-0 px-2 py-1 text-xs" })}
+              className={buttonClassName({ size: "sm", className: "shrink-0" })}
               type="button"
               onClick={() => {
                 imageUploadErrorRef.current = null;

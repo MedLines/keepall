@@ -1,4 +1,3 @@
-import { buttonClassName } from "@/components/ui/button";
 const SHELL_PANEL_KEY = "keepall-shell-panel-open";
 export const SIDEBAR_WIDTH_KEY = "keepall-shell-sidebar-width";
 export const SIDEBAR_DEFAULT_WIDTH = 256;
@@ -45,18 +44,6 @@ export const SHELL_NAV_ITEM_ACTIVE =
 
 export const SHELL_NAV_ITEM_IDLE =
   "hover:bg-bg-raised";
-
-export const SHELL_TOP_BTN =
-  buttonClassName({ size: "none", className: "h-10 gap-1.5 px-3 text-sm font-medium justify-start" });
-
-export const SHELL_DESTRUCTIVE_BTN =
-  "text-text-danger hover:bg-bg-danger focus-visible:bg-bg-danger";
-
-export const SHELL_TOP_BTN_ACTIVE =
-  "ui-primary";
-
-export const SHELL_TOP_BTN_IDLE =
-  "text-text-secondary";
 
 /** Sidebar sits behind the inset content panel. */
 export const SHELL_ASIDE =

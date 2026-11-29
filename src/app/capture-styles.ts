@@ -1,5 +1,4 @@
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
-import { SHELL_TOP_BTN, SHELL_TOP_BTN_ACTIVE, SHELL_TOP_BTN_IDLE } from "./shell-styles";
 
 /** Shared by the app and the isolated extension drawer. */
 export const captureStyles = {
@@ -11,10 +10,10 @@ export const captureStyles = {
   form: "flex min-h-0 flex-1 flex-col overflow-hidden",
   body: "flex flex-col gap-4 px-6 pb-5 pt-3",
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",
-  primary: `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_ACTIVE} px-4 disabled:opacity-60`,
-  secondary: `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} px-4 disabled:opacity-60`,
-  "bulk-import": `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} me-auto px-3 text-xs disabled:opacity-60`,
-  "file-add": `${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} h-8 px-3 text-xs disabled:opacity-60`,
+  primary: buttonClassName({ variant: "primary" }),
+  secondary: buttonClassName(),
+  "bulk-import": buttonClassName({ className: "me-auto" }),
+  "file-add": buttonClassName({ size: "sm" }),
   "footer-hint": "order-first basis-full text-xs text-text-secondary",
   "note-editor": "flex flex-col gap-3",
   "note-head": "flex flex-wrap items-center justify-between gap-2",
@@ -63,7 +62,7 @@ export const captureStyles = {
   "org-status": "text-sm text-text-secondary",
   "error": "text-sm text-text-danger",
   "field": "flex flex-col gap-2",
-  "org-create": buttonClassName({ size: "none", className: "min-h-9 max-w-full gap-2 self-start px-3 py-1.5 text-start text-xs font-medium justify-start" }),
-  "discard-draft": buttonClassName({ size: "none", className: "inline-block px-3 py-1 text-xs" }),
+  "org-create": buttonClassName({ size: "sm", className: "max-w-full self-start justify-start text-start" }),
+  "discard-draft": buttonClassName({ size: "sm" }),
   "browse-close": iconButtonClassName({ size: "md" }),
 } as const;
