@@ -11,18 +11,23 @@ import { cn } from "@/lib/utils";
 export type ButtonVariant = "secondary" | "primary" | "danger" | "danger-ghost";
 
 /**
- * Text button sizes:
- * - md: 40px, dialogs and panels.
- * - lg: 44px, page-level actions.
- * - toolbar: 44px library top bar.
- * - none: no size classes; the caller sets height, padding and type. For one-off controls only.
+ * Text button sizes. The size sets everything: height, side padding, the gap and padding beside an
+ * icon, type and the 16px icon (components.css .ui-button). Callers only place the button.
+ * - sm: 32px, 12px sides, 12px text. Compact rows and inline actions.
+ * - md: 40px, 16px sides, 14px text. Dialogs and panels.
+ * - lg: 44px, 16px sides, 14px text. Page-level actions and settings rows.
  *
- * md, lg and toolbar add .ui-button: side padding comes from --button-px (16px; change it with
- * button-px-*, never px-*), and the side with an icon gets three quarters of it.
+ * The side with an icon, and the gap between icon and text, are 4px less than the text side.
+ * All sizes are medium weight.
+ *
+ * Deprecated, removed in pass 2 once their call sites move:
+ * - toolbar: renders as lg. Use lg.
+ * - none: no size classes; the caller sets height, padding and type. Use sm, md or lg.
+ * - the button-px-* utility: the size sets the side padding.
  */
-export type ButtonSize = "md" | "lg" | "toolbar" | "none";
+export type ButtonSize = "sm" | "md" | "lg" | "toolbar" | "none";
 
-/** Icon button squares: sm 32px, md 40px (dialog close), lg 44px (top bar). */
+/** Icon button squares: sm 32px with a 16px glyph, md 40px (dialog close) and lg 44px (top bar) with an 18px glyph. */
 export type IconButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -33,16 +38,18 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: "ui-button min-h-10 text-sm font-medium",
-  lg: "ui-button min-h-11 text-sm font-medium",
-  toolbar: "ui-button h-11 shrink-0 gap-2 text-sm",
+  sm: "ui-button ui-button-sm",
+  md: "ui-button ui-button-md",
+  lg: "ui-button ui-button-lg",
+  // Top-bar buttons sit in a row that must not squeeze them.
+  toolbar: "ui-button ui-button-lg shrink-0",
   none: "",
 };
 
 const ICON_SIZE_CLASSES: Record<IconButtonSize, string> = {
-  sm: "size-8",
-  md: "size-10",
-  lg: "size-11",
+  sm: "ui-icon-button ui-icon-button-sm size-8",
+  md: "ui-icon-button size-10",
+  lg: "ui-icon-button size-11",
 };
 
 const DISABLED = "disabled:opacity-(--opacity-disabled)";

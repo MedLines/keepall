@@ -8,15 +8,15 @@ import { Button, buttonClassName } from "./button";
 const componentsCss = readFileSync(path.join(process.cwd(), "src/app/styles/components.css"), "utf8");
 
 describe("icon-side button padding", () => {
-  it("gives md, lg and toolbar buttons the .ui-button padding rule, and leaves caller-sized buttons alone", () => {
-    for (const size of ["md", "lg", "toolbar"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
+  it("gives sm, md, lg and toolbar buttons the .ui-button padding rule, and leaves caller-sized buttons alone", () => {
+    for (const size of ["sm", "md", "lg", "toolbar"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
     expect(buttonClassName({ size: "none" }).split(" ")).not.toContain("ui-button");
   });
 
-  it("trims the side with an icon to three quarters of --button-px", () => {
-    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*padding-inline: var\(--button-px\);/);
-    expect(componentsCss).toContain(".ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: calc(var(--button-px) * 0.75); }");
-    expect(componentsCss).toContain(".ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: calc(var(--button-px) * 0.75); }");
+  it("trims the side with an icon, and the gap beside it, to one spacing step less than --button-px", () => {
+    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*--button-icon-px: calc\(var\(--button-px\) - var\(--spacing\)\);[^}]*padding-inline: var\(--button-px\);\s*column-gap: var\(--button-icon-px\);/);
+    expect(componentsCss).toContain(".ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }");
+    expect(componentsCss).toContain(".ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }");
     expect(componentsCss).toMatch(/@utility button-px-\* \{\s*--button-px: --spacing\(--value\(integer\)\);/);
   });
 

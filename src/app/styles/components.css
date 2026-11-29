@@ -27,15 +27,41 @@
     color: var(--color-text-secondary);
     transition: transform var(--motion-quick) ease-out, opacity var(--motion-moderate-enter) ease-out;
   }
-  /* Text buttons (buttonClassName md, lg, toolbar) take their side padding from --button-px; set it
-     with button-px-*. The side with an icon gets three quarters of it, so the icon sits optically
-     centred against the text. Text beside an icon must be an element; Button wraps bare strings. */
+  /* Text buttons (buttonClassName sm, md, lg). Each size sets one side padding, --button-px (change it
+     with button-px-*, never px-*). The side with an icon and the gap between icon and text are both
+     --button-icon-px, one spacing step (4px) less, so the two can't drift apart. The size also sets
+     the height, type and the 16px icon. Text beside an icon must be an element; Button wraps bare strings. */
   .ui-button {
     --button-px: calc(var(--spacing) * 4);
+    --button-icon-px: calc(var(--button-px) - var(--spacing));
+    min-height: var(--button-height, calc(var(--spacing) * 10));
     padding-inline: var(--button-px);
+    column-gap: var(--button-icon-px);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
   }
-  .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: calc(var(--button-px) * 0.75); }
-  .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: calc(var(--button-px) * 0.75); }
+  .ui-button-sm {
+    --button-height: calc(var(--spacing) * 8);
+    --button-px: calc(var(--spacing) * 3);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .ui-button-md { --button-height: calc(var(--spacing) * 10); }
+  .ui-button-lg { --button-height: calc(var(--spacing) * 11); }
+  .ui-button > svg { width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4); }
+  .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }
+  .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }
+  /* A label that hides below the sm breakpoint (max-sm:sr-only) leaves an icon-only square there. */
+  @media (width < 40rem) {
+    .ui-button:has(> svg:first-child + .max-sm\:sr-only:last-child) {
+      width: var(--button-height);
+      padding-inline: 0;
+    }
+  }
+  /* Icon-only buttons (iconButtonClassName): the square comes from size-*, the glyph from here. */
+  .ui-icon-button > svg { width: calc(var(--spacing) * 4.5); height: calc(var(--spacing) * 4.5); }
+  .ui-icon-button-sm > svg { width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4); }
   .ui-control:not(.ui-primary):hover:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { background: var(--color-bg-raised); color: var(--color-text-primary); }
   .ui-control:active:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { transform: scale(0.96); }
   .ui-primary {
@@ -263,7 +289,8 @@
   }
 }
 
-/* Side padding for text buttons (.ui-button). Use it instead of px-*, so the icon-side rule above applies. */
+/* Side padding for text buttons (.ui-button). Deprecated: the size sets it; pass 2 removes this utility.
+   Use it instead of px-*, so the icon-side rule above applies. */
 @utility button-px-* {
   --button-px: --spacing(--value(integer));
 }
