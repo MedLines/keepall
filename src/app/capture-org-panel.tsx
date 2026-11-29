@@ -2,6 +2,7 @@
 
 import { captureStyles } from "./capture-styles";
 import { useTranslations } from "@/i18n/use-translations";
+import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 
 import { type ReactNode, type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -232,7 +233,8 @@ function CreateButton({
   if (!query || matchesExisting) {
     return null;
   }
-  const named = t(kind === "collection" ? "createNamedCollection" : "createNamedTag", { name: query });
+  const namedKey = kind === "collection" ? "createNamedCollection" : "createNamedTag";
+  const named = t(namedKey, { name: query });
   return (
     <button
       type="button"
@@ -243,7 +245,7 @@ function CreateButton({
       onClick={onCreate}
     >
       <PlusIcon className={`${inline ? "size-3.5" : "size-4"} shrink-0`} />
-      <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : named}</span>
+      <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : <IsolatedText message={t(namedKey, { name: USER_TEXT })} text={query} />}</span>
     </button>
   );
 }

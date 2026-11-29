@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
+import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { useState } from "react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SHELL_TOP_BTN, SHELL_TOP_BTN_ACTIVE, SHELL_TOP_BTN_IDLE } from "./shell-styles";
@@ -71,13 +72,13 @@ function LinkConflictChoices({
               </legend>
               <RadioCard className="text-text-primary" name="capture-conflict-collection" checked={collectionChoice === "keep"} disabled={busy} onChange={() => setCollectionChoice("keep")}>
                 <span>
-                  {t("keepIn", { name: conflict.existingCollectionName ?? "" })}
+                  <IsolatedText message={t("keepIn", { name: USER_TEXT })} text={conflict.existingCollectionName ?? ""} />
                 </span>
               </RadioCard>
               <RadioCard className="text-text-primary" name="capture-conflict-collection" checked={collectionChoice === "move"} disabled={busy} onChange={() => setCollectionChoice("move")}>
                 <span>
                   {conflict.nextCollectionName
-                    ? t("moveToNamed", { name: conflict.nextCollectionName })
+                    ? <IsolatedText message={t("moveToNamed", { name: USER_TEXT })} text={conflict.nextCollectionName} />
                     : t("moveToUnsorted")}
                 </span>
               </RadioCard>

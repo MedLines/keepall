@@ -54,8 +54,10 @@ export function getServerLanguageSnapshot(): Language {
 }
 
 export function subscribeToLanguage(onChange: () => void): () => void {
-  // Also restores the attributes after a development Strict Mode remount.
-  applyDocumentLanguage(documentLanguageFor(location.pathname));
+  // Also restores the attributes after a development Strict Mode remount. Only when the language is
+  // wrong: every component that subscribes runs this, and a dir set on purpose for the same language stays.
+  const language = documentLanguageFor(location.pathname);
+  if (document.documentElement.lang !== language) applyDocumentLanguage(language);
   function onStorage(event: StorageEvent) {
     if (event.key !== null && event.key !== LANGUAGE_STORAGE_KEY) return;
     applyDocumentLanguage(documentLanguageFor(location.pathname));

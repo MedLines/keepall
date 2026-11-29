@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
+import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 import { ContextMenu } from "@base-ui/react/context-menu";
@@ -238,7 +239,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
                   ) : null}
                   {matches.map((entry) => (
                     <Menu.RadioItem key={entry.id} value={entry.id} className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false}>
-                      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                      <span className="min-w-0 flex-1 truncate" dir="auto">{entry.name}</span>
                       <SelectionMark checked={selectedIds.includes(entry.id)} />
                     </Menu.RadioItem>
                   ))}
@@ -246,7 +247,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
               )}
               {canCreate ? (
                 <Menu.Item className={ORGANIZATION_ITEM} aria-disabled={busy || undefined} closeOnClick={false} onClick={() => { if (!busy) onSelect(name); }}>
-                  <PlusIcon /><span className="min-w-0 truncate">{t("createNamed", { name })}</span>
+                  <PlusIcon /><span className="min-w-0 truncate"><IsolatedText message={t("createNamed", { name: USER_TEXT })} text={name} /></span>
                 </Menu.Item>
               ) : null}
               {isTags && !matches.length && !canCreate ? <p className="px-3 py-3 text-sm text-text-secondary">{t("firstTagHint")}</p> : null}

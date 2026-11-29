@@ -12,6 +12,7 @@ import { fr } from "./messages/fr";
 import { getTranslations } from "./server";
 import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
 import { LanguageDirectionProvider } from "./site-language";
+import { IsolatedText, USER_TEXT } from "./isolated-text";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
 
 const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
@@ -74,6 +75,16 @@ describe("right-to-left pseudo-locale", () => {
     const t = createTranslator({ locale: "ar-XB", messages, namespace: "Library" });
     expect(t("count", { count: 1 })).toContain("⟦");
     expect(t("count", { count: 3 })).toMatch(/^\u200F⟦.+ items⟧\u200F$/);
+  });
+});
+
+describe("IsolatedText", () => {
+  it("puts the user text in a <bdi> and leaves the sentence's text and accessible name unmarked", () => {
+    const t = createTranslator({ locale: "en", messages: en, namespace: "ItemMenu" });
+    render(<button type="button"><IsolatedText message={t("createNamed", { name: USER_TEXT })} text="مشاريع" /></button>);
+    const button = screen.getByRole("button", { name: "Create “مشاريع”" });
+    expect(button.textContent).toBe("Create “مشاريع”");
+    expect(button.querySelector("bdi")).toHaveTextContent("مشاريع");
   });
 });
 
