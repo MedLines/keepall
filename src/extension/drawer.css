@@ -11,7 +11,7 @@ html, body { margin: 0; background: transparent; }
 .keepall-drawer { outline: none; }
 .browse { color: inherit; inset: 0; margin: auto; max-height: min(80dvh,36rem); max-width: min(28rem,calc(100vw - 2rem)); }
 .browse-search-wrap { @apply relative shrink-0 px-5 py-4; }
-.browse-search-wrap > .org-icon { @apply pointer-events-none absolute left-[2.125rem] top-1/2 -translate-y-1/2 text-text-secondary; }
+.browse-search-wrap > .org-icon { @apply pointer-events-none absolute start-[2.125rem] top-1/2 -translate-y-1/2 text-text-secondary; }
 .browse-results { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3; }
 .browse-results > button + button { margin-top: .25rem; }
 .org-icon { display: inline-flex; flex: none; }
@@ -32,4 +32,5 @@ html, body { margin: 0; background: transparent; }
 .file-staging > :is(.file-details, .file-progress, .error):empty,
 .file-actions:not(:has(> :not([hidden]))) { display: none; }
 
+/* Physical: page-ui.js picks the drawer's screen side (data-side) from the page's and the interface's direction. */
 .keepall-drawer[data-side="left"] { inset: 0 auto 0 0; border-left-width: 0; border-right-width: 1px; }
