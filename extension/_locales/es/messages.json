@@ -9,44 +9,44 @@
     "description": "Extension name in Chrome's extension list and the Chrome Web Store. At most 75 characters. Keepall is a product name."
   },
   "manifestDescription": {
-    "message": "Save pages, links, images, and selected text to your local Keepall library.",
+    "message": "Guarde páginas, enlaces, imágenes y texto seleccionado en su biblioteca local de Keepall.",
     "description": "Extension summary in Chrome's extension list and the Chrome Web Store. At most 132 characters."
   },
   "manifestActionTitle": {
-    "message": "Save page to Keepall",
+    "message": "Guardar la página en Keepall",
     "description": "Tooltip on the extension's toolbar button."
   },
   "manifestCommandOpenEditor": {
-    "message": "Open Keepall capture on this page",
+    "message": "Abrir la captura de Keepall en esta página",
     "description": "Keyboard shortcut name at chrome://extensions/shortcuts. The settings page's shortcut hint (optionsShortcutHint) quotes it."
   },
   "manifestCommandFocusNotification": {
-    "message": "Move to the Keepall save notice",
+    "message": "Ir al aviso de guardado de Keepall",
     "description": "Keyboard shortcut name at chrome://extensions/shortcuts. The settings page's shortcut hint (optionsShortcutHint) quotes it."
   },
 
   "optionsPageTitle": {
-    "message": "Capture settings · Keepall",
+    "message": "Configuración de captura · Keepall",
     "description": "Browser tab title of the extension's settings page."
   },
   "optionsOpenLibrary": {
-    "message": "Open library",
+    "message": "Abrir la biblioteca",
     "description": "Settings page header link that opens the Keepall library."
   },
   "optionsOpensInNewTab": {
-    "message": " (opens in a new tab)",
+    "message": " (se abre en una pestaña nueva)",
     "description": "Read by screen readers after optionsOpenLibrary. Keep the leading space."
   },
   "optionsHeading": {
-    "message": "Capture settings",
+    "message": "Configuración de captura",
     "description": "Settings page heading, also the accessible name of its tab list."
   },
   "optionsIntro": {
-    "message": "Make Keepall Capture work your way.",
+    "message": "Adapte Keepall Capture a su manera de trabajar.",
     "description": "Settings page subtitle under the heading."
   },
   "optionsSettingsNavigation": {
-    "message": "Settings navigation",
+    "message": "Navegación de la configuración",
     "description": "Accessible name of the settings page's side navigation."
   },
   "optionsTabGeneral": {
@@ -54,1196 +54,1196 @@
     "description": "Settings tab: library address and appearance."
   },
   "optionsTabSaving": {
-    "message": "Saving",
+    "message": "Guardado",
     "description": "Settings tab: keyboard shortcut, link saving and selected text."
   },
   "optionsTabImages": {
-    "message": "Image access",
+    "message": "Acceso a imágenes",
     "description": "Settings tab: image saving and website permissions."
   },
 
   "optionsLibraryHeading": {
-    "message": "Library address",
+    "message": "Dirección de la biblioteca",
     "description": "Settings section heading (General tab)."
   },
   "optionsLibraryDescription": {
-    "message": "Keepall Capture saves to your library at keepall.app. Check the connection if saving fails.",
+    "message": "Keepall Capture guarda en su biblioteca de keepall.app. Compruebe la conexión si el guardado falla.",
     "description": "Text under optionsLibraryHeading."
   },
   "optionsSavesGoTo": {
-    "message": "Saves go to",
+    "message": "Se guarda en",
     "description": "Small label above the library the extension saves to, such as keepall.app."
   },
   "optionsLibraryLoading": {
-    "message": "Loading library…",
+    "message": "Cargando la biblioteca…",
     "description": "Shown under optionsSavesGoTo until the saved library address loads."
   },
   "optionsLocalLibraryDestination": {
-    "message": "Local library · $ORIGIN$",
+    "message": "Biblioteca local · $ORIGIN$",
     "description": "Shown under optionsSavesGoTo when saving to a development library.",
     "placeholders": { "origin": { "content": "$1", "example": "http://localhost:3001" } }
   },
   "optionsConnectionNotChecked": {
-    "message": "Not checked yet",
+    "message": "Aún sin comprobar",
     "description": "Connection status before the connection to the library has been checked."
   },
   "optionsConnectionChecking": {
-    "message": "Checking your library…",
+    "message": "Comprobando su biblioteca…",
     "description": "Connection status while the check runs."
   },
   "optionsConnectionConnected": {
-    "message": "Connected to your library.",
+    "message": "Conectado a su biblioteca.",
     "description": "Connection status after a successful check."
   },
   "optionsConnectionNoAccess": {
-    "message": "Library access is missing. Choose Restore library access below.",
+    "message": "Falta el acceso a la biblioteca. Elija Restaurar el acceso a la biblioteca, más abajo.",
     "description": "Connection status when Chrome no longer lets the extension reach the library. Name the button as in optionsRestoreLibraryAccess."
   },
   "optionsConnectionUnreachable": {
-    "message": "Could not reach Keepall. Open your library, then try again.",
+    "message": "No se pudo conectar con Keepall. Abra su biblioteca y vuelva a intentarlo.",
     "description": "Connection status when keepall.app did not answer."
   },
   "optionsConnectionLocalUnreachable": {
-    "message": "Could not reach your local library. Check that it is running, then try again.",
+    "message": "No se pudo conectar con su biblioteca local. Compruebe que esté en marcha y vuelva a intentarlo.",
     "description": "Connection status when a development library did not answer."
   },
   "optionsConnectionFailed": {
-    "message": "Could not check the connection. Try again.",
+    "message": "No se pudo comprobar la conexión. Vuelva a intentarlo.",
     "description": "Connection status when the check itself failed."
   },
   "optionsConnectionCheck": {
-    "message": "Check connection",
+    "message": "Comprobar la conexión",
     "description": "Button that checks the connection to the library."
   },
   "optionsConnectionCheckAgain": {
-    "message": "Check again",
+    "message": "Volver a comprobar",
     "description": "optionsConnectionCheck's text after a successful check."
   },
   "optionsConnectionTryAgain": {
-    "message": "Try again",
+    "message": "Reintentar",
     "description": "optionsConnectionCheck's text after a failed check."
   },
   "optionsRestoreLibraryAccess": {
-    "message": "Restore library access",
+    "message": "Restaurar el acceso a la biblioteca",
     "description": "Button that asks Chrome to give the extension access to the library again."
   },
   "optionsLibraryAccessLost": {
-    "message": "The extension has lost access to your library. Restore it before saving.",
+    "message": "La extensión perdió el acceso a su biblioteca. Restáurelo antes de guardar.",
     "description": "Shown beside optionsRestoreLibraryAccess when access is missing."
   },
   "optionsLibraryAccessDenied": {
-    "message": "Allow library access to connect Keepall.",
+    "message": "Permita el acceso a la biblioteca para conectar Keepall.",
     "description": "Shown when the person declined Chrome's library access prompt."
   },
   "optionsLibraryAccessRestoreFailed": {
-    "message": "Could not restore library access.",
+    "message": "No se pudo restaurar el acceso a la biblioteca.",
     "description": "Shown when restoring library access failed for another reason."
   },
   "optionsLibraryAccessCheckFailed": {
-    "message": "Could not check library access. Try restoring it.",
+    "message": "No se pudo comprobar el acceso a la biblioteca. Pruebe a restaurarlo.",
     "description": "Shown when the page could not read the extension's library access."
   },
   "optionsLocalLibrarySummary": {
-    "message": "Use a local library (for development)",
+    "message": "Usar una biblioteca local (para desarrollo)",
     "description": "Expandable section for developers who run Keepall on their own computer."
   },
   "optionsLibraryAddressLabel": {
-    "message": "Library address",
+    "message": "Dirección de la biblioteca",
     "description": "Label of the field for a development library's address."
   },
   "optionsOriginHint": {
-    "message": "For local testing, enter the address shown by <code>pnpm dev</code>, such as <code>http://localhost:3001</code>.",
+    "message": "Para pruebas locales, escriba la dirección que muestra <code>pnpm dev</code>, por ejemplo <code>http://localhost:3001</code>.",
     "description": "Hint under optionsLibraryAddressLabel. Keep the <code> tags and the text inside them unchanged."
   },
   "optionsSaveAddress": {
-    "message": "Save address",
+    "message": "Guardar la dirección",
     "description": "Button that saves the development library address."
   },
   "optionsAddressSaved": {
-    "message": "Address saved.",
+    "message": "Dirección guardada.",
     "description": "Shown after optionsSaveAddress succeeds."
   },
   "optionsOriginInvalid": {
-    "message": "Enter $PRODUCTION$ or a local development address with a port.",
+    "message": "Escriba $PRODUCTION$ o una dirección de desarrollo local con puerto.",
     "description": "Error when the typed library address is not allowed.",
     "placeholders": { "production": { "content": "https://www.keepall.app" } }
   },
 
   "optionsAppearanceHeading": {
-    "message": "Appearance",
+    "message": "Apariencia",
     "description": "Settings section heading (General tab)."
   },
   "optionsAppearanceDescription": {
-    "message": "Choose how the extension's drawer, notifications, and settings look. System follows your device's appearance.",
+    "message": "Elija el aspecto del panel, los avisos y la configuración de la extensión. Sistema sigue la apariencia de su dispositivo.",
     "description": "Text under optionsAppearanceHeading. System is optionsThemeSystem."
   },
   "optionsThemeChoices": {
-    "message": "Extension theme",
+    "message": "Tema de la extensión",
     "description": "Accessible name of the group of theme choices."
   },
   "optionsThemeSystem": {
-    "message": "System",
+    "message": "Sistema",
     "description": "Theme choice that follows the device's light or dark appearance."
   },
   "optionsThemeLight": {
-    "message": "Light",
+    "message": "Claro",
     "description": "Theme choice."
   },
   "optionsThemeDark": {
-    "message": "Dark",
+    "message": "Oscuro",
     "description": "Theme choice."
   },
   "optionsThemeSaved": {
-    "message": "Appearance saved.",
+    "message": "Apariencia guardada.",
     "description": "Shown after a theme choice is saved."
   },
   "optionsThemeSaveFailed": {
-    "message": "Could not save your appearance. Try again.",
+    "message": "No se pudo guardar la apariencia. Vuelva a intentarlo.",
     "description": "Shown when a theme choice could not be saved."
   },
   "optionsThemeLoadFailed": {
-    "message": "Could not load your appearance preference. Choose it again below.",
+    "message": "No se pudo cargar su preferencia de apariencia. Vuelva a elegirla abajo.",
     "description": "Shown when the saved theme could not be read."
   },
 
   "optionsShortcutHeading": {
-    "message": "Keyboard shortcut",
+    "message": "Atajo de teclado",
     "description": "Settings section heading (Saving tab)."
   },
   "optionsShortcutDescription": {
-    "message": "Open the capture drawer on the page you're viewing to add a note, collection, or tags before saving.",
+    "message": "Abra el panel de captura en la página que está viendo para añadir una nota, una colección o etiquetas antes de guardar.",
     "description": "Text under optionsShortcutHeading."
   },
   "optionsShortcutOpenCapture": {
-    "message": "Open capture on this page",
+    "message": "Abrir la captura en esta página",
     "description": "Small label above the current shortcut for opening the capture drawer."
   },
   "optionsShortcutFocusNotice": {
-    "message": "Move to the save notice",
+    "message": "Ir al aviso de guardado",
     "description": "Small label above the current shortcut for moving keyboard focus to the save notification."
   },
   "optionsShortcutChecking": {
-    "message": "Checking shortcut…",
+    "message": "Comprobando el atajo…",
     "description": "Shown in place of a shortcut while Chrome is asked for it."
   },
   "optionsShortcutNone": {
-    "message": "No shortcut set",
+    "message": "Sin atajo",
     "description": "Shown in place of a shortcut when none is assigned."
   },
   "optionsShortcutUnavailable": {
-    "message": "Could not check your shortcut",
+    "message": "No se pudo comprobar su atajo",
     "description": "Shown in place of a shortcut when Chrome could not be asked for it."
   },
   "optionsShortcutChange": {
-    "message": "Change shortcut",
+    "message": "Cambiar el atajo",
     "description": "Button that opens Chrome's keyboard shortcut settings."
   },
   "optionsShortcutHint": {
-    "message": "In Chrome, find <strong>Keepall Capture</strong> and edit <strong>Open Keepall capture on this page</strong> or <strong>Move to the Keepall save notice</strong>. Return here to see your updated shortcut.",
+    "message": "En Chrome, busque <strong>Keepall Capture</strong> y edite <strong>Abrir la captura de Keepall en esta página</strong> o <strong>Ir al aviso de guardado de Keepall</strong>. Vuelva aquí para ver su atajo actualizado.",
     "description": "Hint under the shortcuts. Inside the <strong> tags, use your translations of manifestName, manifestCommandOpenEditor and manifestCommandFocusNotification, which is what Chrome shows."
   },
   "optionsShortcutOpenFailed": {
-    "message": "Open $URL$ in Chrome, then find Keepall Capture.",
+    "message": "Abra $URL$ en Chrome y busque Keepall Capture.",
     "description": "Shown when Chrome's shortcut settings could not be opened automatically.",
     "placeholders": { "url": { "content": "chrome://extensions/shortcuts" } }
   },
 
   "optionsLinkSavingHeading": {
-    "message": "Link saving",
+    "message": "Guardar enlaces",
     "description": "Settings section heading (Saving tab)."
   },
   "optionsLinkSavingDescription": {
-    "message": "Right-click a link on a website and choose <strong>Save to Keepall</strong>. The link goes straight to <strong>Unsorted</strong>, without opening it first. Already-saved links keep their current collection.",
+    "message": "Haga clic derecho en un enlace de un sitio web y elija <strong>Guardar en Keepall</strong>. El enlace va directamente a <strong>Sin clasificar</strong>, sin abrirlo primero. Los enlaces ya guardados conservan su colección actual.",
     "description": "Text under optionsLinkSavingHeading. Save to Keepall is the extension's right-click menu item; Unsorted is the library's collection for new items. Keep the <strong> tags."
   },
   "optionsLinkSavingPermissions": {
-    "message": "Saving links does not need the extra website permissions used for image downloads.",
+    "message": "Guardar enlaces no necesita los permisos adicionales de sitios web que se usan para descargar imágenes.",
     "description": "Text under optionsLinkSavingDescription."
   },
   "optionsLinkSavingImages": {
-    "message": "The same menu action works for images: right-click an image to save the image itself, or right-click a text link to save its destination.",
+    "message": "La misma acción del menú funciona con imágenes: haga clic derecho en una imagen para guardar la propia imagen, o en un enlace de texto para guardar su destino.",
     "description": "Hint at the end of the link saving section."
   },
   "optionsTextSavingHeading": {
-    "message": "Selected text",
+    "message": "Texto seleccionado",
     "description": "Settings section heading (Saving tab)."
   },
   "optionsTextSavingDescription": {
-    "message": "Highlight text on a page, right-click, and choose <strong>Save to Keepall</strong>. The text is saved as a note alongside the page's link, so you can return to its source.",
+    "message": "Resalte texto en una página, haga clic derecho y elija <strong>Guardar en Keepall</strong>. El texto se guarda como nota junto al enlace de la página, así puede volver a su origen.",
     "description": "Text under optionsTextSavingHeading. Save to Keepall is the extension's right-click menu item. Keep the <strong> tags."
   },
   "optionsTextSavingExisting": {
-    "message": "If the page is already in your library, the text is added below its existing note. Your collection, tags, and earlier writing stay in place. Saving the same passage again won't add another copy.",
+    "message": "Si la página ya está en su biblioteca, el texto se añade debajo de su nota actual. Su colección, sus etiquetas y lo que escribió antes no cambian. Guardar el mismo fragmento otra vez no añade una copia más.",
     "description": "Hint at the end of the selected text section."
   },
 
   "optionsImageSavingHeading": {
-    "message": "Image saving",
+    "message": "Guardar imágenes",
     "description": "Settings section heading (Image access tab)."
   },
   "optionsImageStepMenuHeading": {
-    "message": "1. Right-click an image",
+    "message": "1. Haga clic derecho en una imagen",
     "description": "First step of the illustrated image saving guide."
   },
   "optionsImageStepMenuBody": {
-    "message": "Choose <strong>Save to Keepall</strong> from the menu. New images go straight to <strong>Unsorted</strong> in your Keepall library, ready for you to organize later.",
+    "message": "Elija <strong>Guardar en Keepall</strong> en el menú. Las imágenes nuevas van directamente a <strong>Sin clasificar</strong> en su biblioteca de Keepall, listas para organizarlas más tarde.",
     "description": "Text of the first image saving step. Save to Keepall is the extension's right-click menu item; Unsorted is the library's collection for new items. Keep the <strong> tags."
   },
   "optionsImageStepMenuScreenshotAlt": {
-    "message": "Chrome's image right-click menu includes Save to Keepall.",
+    "message": "El menú contextual de imágenes de Chrome incluye Guardar en Keepall.",
     "description": "Alt text of a screenshot of Chrome's right-click menu on an image."
   },
   "optionsImageStepMenuCaption": {
-    "message": "The menu now reads <strong>Save to Keepall</strong>. On X, Keepall uses the image's tweet link as its source when available, so you can return to the post later.",
+    "message": "El menú ahora dice <strong>Guardar en Keepall</strong>. En X, Keepall usa como origen el enlace de la publicación de la imagen cuando está disponible, así puede volver a ella más tarde.",
     "description": "Caption of the right-click menu screenshot. X is the social network. Keep the <strong> tags."
   },
   "optionsImageStepPermissionHeading": {
-    "message": "2. Allow access to that website",
+    "message": "2. Permita el acceso a ese sitio web",
     "description": "Second step of the illustrated image saving guide."
   },
   "optionsImageStepPermissionBody": {
-    "message": "The first time you save an image from a new website, Chrome asks for permission. Choose <strong>Allow</strong> to save the image. Chrome remembers your choice, so future saves from that same website won't need another permission prompt.",
+    "message": "La primera vez que guarda una imagen de un sitio web nuevo, Chrome pide permiso. Elija <strong>Permitir</strong> para guardar la imagen. Chrome recuerda su elección, así que los siguientes guardados desde ese mismo sitio web no volverán a pedir permiso.",
     "description": "Text of the second image saving step. Allow is the button in Chrome's permission prompt: use Chrome's own translation. Keep the <strong> tags."
   },
   "optionsImageStepPermissionScreenshotAlt": {
-    "message": "Chrome asks to read and change data on pbs.twimg.com, with Allow and Deny buttons.",
+    "message": "Chrome pide leer y cambiar datos en pbs.twimg.com, con los botones Permitir y Denegar.",
     "description": "Alt text of a screenshot of Chrome's permission prompt for one website."
   },
   "optionsImageStepPermissionCaption": {
-    "message": "For an image on X, you may see <code>pbs.twimg.com</code>, where X stores its images. Allow it once, then save more images from there without being asked again.",
+    "message": "Con una imagen de X, puede que vea <code>pbs.twimg.com</code>, donde X guarda sus imágenes. Permítalo una vez y después guarde más imágenes de ahí sin que se lo vuelva a pedir.",
     "description": "Caption of the one-website permission screenshot. Keep the <code> tags and pbs.twimg.com unchanged."
   },
   "optionsPerSiteHeading": {
-    "message": "Allow each website as you need it",
+    "message": "Permita cada sitio web cuando lo necesite",
     "description": "Heading of the recommended image access choice."
   },
   "optionsRecommended": {
-    "message": "Recommended",
+    "message": "Recomendado",
     "description": "Badge beside optionsPerSiteHeading."
   },
   "optionsPerSiteBody": {
-    "message": "This keeps access limited to the websites you choose. You only approve each one once; after that, right-click saving from it is frictionless.",
+    "message": "Así el acceso se limita a los sitios web que usted elija. Solo aprueba cada uno una vez; después, guardar con clic derecho desde ese sitio es inmediato.",
     "description": "Text under optionsPerSiteHeading."
   },
   "optionsImageAccessChecking": {
-    "message": "Checking your choice…",
+    "message": "Comprobando su elección…",
     "description": "Shown under optionsPerSiteBody while the page reads Chrome's permissions."
   },
   "optionsImageAccessDefault": {
-    "message": "Your current choice. No setup needed.",
+    "message": "Su elección actual. No hace falta configurar nada.",
     "description": "Shown under optionsPerSiteBody when the extension does not have access to all websites."
   },
   "optionsImageAccessManageBelow": {
-    "message": "Manage website access in Chrome below.",
+    "message": "Gestione el acceso a los sitios web en Chrome, más abajo.",
     "description": "Shown under optionsPerSiteBody when the extension has access to all websites."
   },
   "optionsImageAccessCheckFailed": {
-    "message": "Could not check your current choice.",
+    "message": "No se pudo comprobar su elección actual.",
     "description": "Shown under optionsPerSiteBody when Chrome's permissions could not be read."
   },
 
   "optionsPermissionsHeading": {
-    "message": "Website permissions",
+    "message": "Permisos de sitios web",
     "description": "Settings section heading (Image access tab)."
   },
   "optionsPermissionsDescription": {
-    "message": "Allow individual websites as you save images, or choose broader access below.",
+    "message": "Permita sitios web uno a uno al guardar imágenes, o elija abajo un acceso más amplio.",
     "description": "Text under optionsPermissionsHeading."
   },
   "optionsAllSitesHeading": {
-    "message": "Want frictionless saving on every website?",
+    "message": "¿Quiere guardar sin interrupciones en todos los sitios web?",
     "description": "Heading of the optional access-to-all-websites choice."
   },
   "optionsImageAccessOptional": {
-    "message": "Optional",
+    "message": "Opcional",
     "description": "Badge beside optionsAllSitesHeading while access to all websites is off."
   },
   "optionsImageAccessEnabled": {
-    "message": "Enabled",
+    "message": "Activado",
     "description": "Badge beside optionsAllSitesHeading once access to all websites is on."
   },
   "optionsAllSitesBody": {
-    "message": "You can give Keepall access to all websites in one go. Accept this permission once, then right-click and save images from any website without another website permission prompt.",
+    "message": "Puede dar a Keepall acceso a todos los sitios web de una vez. Acepte este permiso una sola vez y luego guarde imágenes con clic derecho desde cualquier sitio web sin más solicitudes de permiso.",
     "description": "Text under optionsAllSitesHeading."
   },
   "optionsAllSitesScreenshotAlt": {
-    "message": "Chrome asks to read and change all your data on all websites, with Allow and Deny buttons.",
+    "message": "Chrome pide leer y cambiar todos sus datos en todos los sitios web, con los botones Permitir y Denegar.",
     "description": "Alt text of a screenshot of Chrome's permission prompt for all websites."
   },
   "optionsAllSitesCaption": {
-    "message": "Chrome will show this broader permission request. You can choose Allow or Deny.",
+    "message": "Chrome mostrará esta solicitud de permiso más amplia. Puede elegir Permitir o Denegar.",
     "description": "Caption of the all-websites permission screenshot. Allow and Deny are Chrome's buttons: use Chrome's own translations."
   },
   "optionsPrivacyHeading": {
-    "message": "What this means for your privacy",
+    "message": "Qué significa esto para su privacidad",
     "description": "Heading of the explanation of the all-websites permission."
   },
   "optionsPrivacyBody1": {
-    "message": "Chrome says \"read and change your data\" because this permission allows broad website access, including downloading images. Keepall uses it to save the image you choose. It does not read or change your account data, collect passwords or browsing history, or upload your saved images to our servers.",
+    "message": "Chrome dice \"leer y cambiar tus datos\" porque este permiso da un acceso amplio a los sitios web, incluida la descarga de imágenes. Keepall lo usa para guardar la imagen que usted elige. No lee ni cambia los datos de sus cuentas, no recopila contraseñas ni su historial de navegación, y no sube sus imágenes guardadas a nuestros servidores.",
     "description": "First paragraph under optionsPrivacyHeading. Quote Chrome's own translation of its permission warning."
   },
   "optionsPrivacyBody2": {
-    "message": "Your selected image and its source link are saved locally in Keepall, on your device. New images go to <strong>Unsorted</strong>.",
+    "message": "La imagen que elige y su enlace de origen se guardan localmente en Keepall, en su dispositivo. Las imágenes nuevas van a <strong>Sin clasificar</strong>.",
     "description": "Second paragraph under optionsPrivacyHeading. Unsorted is the library's collection for new items. Keep the <strong> tags."
   },
   "optionsPrivacyBody3": {
-    "message": "You can change website access in Chrome's extension settings. Your saved items stay in your library.",
+    "message": "Puede cambiar el acceso a los sitios web en la configuración de extensiones de Chrome. Lo que guardó se queda en su biblioteca.",
     "description": "Third paragraph under optionsPrivacyHeading."
   },
   "optionsAllSitesEnable": {
-    "message": "Allow access to all websites",
+    "message": "Permitir el acceso a todos los sitios web",
     "description": "Button that asks Chrome for access to all websites."
   },
   "optionsAllSitesEnabled": {
-    "message": "Access to all websites enabled",
+    "message": "Acceso a todos los sitios web activado",
     "description": "optionsAllSitesEnable's text, disabled, once access is granted."
   },
   "optionsAllSitesGranted": {
-    "message": "You can now save images without repeated website permission requests.",
+    "message": "Ahora puede guardar imágenes sin solicitudes de permiso repetidas.",
     "description": "Shown after the person allowed access to all websites."
   },
   "optionsAllSitesNotGranted": {
-    "message": "Access was not granted. You can still allow individual websites when saving images.",
+    "message": "No se concedió el acceso. Aún puede permitir sitios web uno a uno al guardar imágenes.",
     "description": "Shown after the person declined access to all websites."
   },
   "optionsAllSitesFailed": {
-    "message": "Could not enable image access. Try again.",
+    "message": "No se pudo activar el acceso a imágenes. Vuelva a intentarlo.",
     "description": "Shown when asking for access to all websites failed."
   },
   "optionsPermissionsReadFailed": {
-    "message": "Could not read Chrome's permissions. Reload this page to try again.",
+    "message": "No se pudieron leer los permisos de Chrome. Recargue esta página para reintentar.",
     "description": "Shown when the page could not read Chrome's permissions on load."
   },
   "optionsPermissionsReload": {
-    "message": "Reload this page to check your current permissions.",
+    "message": "Recargue esta página para comprobar sus permisos actuales.",
     "description": "Shown when the page could not refresh Chrome's permissions."
   },
   "optionsManageAccess": {
-    "message": "Manage access in Chrome",
+    "message": "Gestionar el acceso en Chrome",
     "description": "Button that opens the extension's page in Chrome's settings."
   },
   "optionsManageAccessFallback": {
-    "message": "Open $URL$, find Keepall Capture, and choose Details.",
+    "message": "Abra $URL$, busque Keepall Capture y elija Detalles.",
     "description": "Shown when Chrome's extension page could not be opened automatically. Details is the button on chrome://extensions: use Chrome's own translation.",
     "placeholders": { "url": { "content": "chrome://extensions" } }
   },
   "optionsManageHeading": {
-    "message": "Change or remove website access",
+    "message": "Cambiar o quitar el acceso a sitios web",
     "description": "Heading of the steps for changing website access in Chrome."
   },
   "optionsManageStep1": {
-    "message": "Open <strong>Manage access in Chrome</strong> above. Chrome opens Keepall Capture's extension details.",
+    "message": "Abra <strong>Gestionar el acceso en Chrome</strong>, más arriba. Chrome abre los detalles de la extensión Keepall Capture.",
     "description": "Step 1 of optionsManageHeading. Inside <strong>, use your translation of optionsManageAccess."
   },
   "optionsManageStep2": {
-    "message": "Under <strong>Site access</strong>, choose <strong>On specific sites</strong> instead of <strong>On all sites</strong>.",
+    "message": "En <strong>Acceso al sitio</strong>, elija <strong>En sitios específicos</strong> en lugar de <strong>En todos los sitios</strong>.",
     "description": "Step 2 of optionsManageHeading. The <strong> texts are Chrome's own labels on its extension details page: use Chrome's translations."
   },
   "optionsManageStep3": {
-    "message": "Keep <strong>https://www.keepall.app</strong> in the allowed sites so the extension can save to your library. For local testing, keep your localhost library address allowed too.",
+    "message": "Mantenga <strong>https://www.keepall.app</strong> entre los sitios permitidos para que la extensión pueda guardar en su biblioteca. Para pruebas locales, mantenga permitida también la dirección de su biblioteca en localhost.",
     "description": "Step 3 of optionsManageHeading. Keep the address unchanged."
   },
   "optionsManageStep4": {
-    "message": "Remove any other website from <strong>Allowed sites</strong> using its menu. You can add websites here when you want to allow them again.",
+    "message": "Quite cualquier otro sitio web de <strong>Sitios permitidos</strong> con su menú. Puede añadir sitios web aquí cuando quiera volver a permitirlos.",
     "description": "Step 4 of optionsManageHeading. Allowed sites is Chrome's own label: use Chrome's translation."
   },
   "optionsManageNote": {
-    "message": "These controls change Chrome's website permissions. They do not delete saved items or disable saving links. Choosing to save an image or allowing a website again can grant access for that save; removing access does not guarantee Chrome will repeat an earlier permission prompt.",
+    "message": "Estos controles cambian los permisos de sitios web de Chrome. No eliminan elementos guardados ni desactivan el guardado de enlaces. Elegir guardar una imagen o volver a permitir un sitio web puede conceder acceso para ese guardado; quitar el acceso no garantiza que Chrome vuelva a mostrar una solicitud de permiso anterior.",
     "description": "Paragraph after the steps of optionsManageHeading."
   },
   "optionsChromeGuideLink": {
-    "message": "Chrome's guide to managing website access",
+    "message": "Guía de Chrome para gestionar el acceso a sitios web",
     "description": "Link to Google's Chrome help article."
   },
   "optionsPrivacyPolicyLink": {
-    "message": "Read Keepall Capture's privacy policy",
+    "message": "Leer la política de privacidad de Keepall Capture",
     "description": "Link at the end of the Image access tab."
   },
   "workerMenuSave": {
-    "message": "Save to Keepall",
+    "message": "Guardar en Keepall",
     "description": "Right-click menu item on an image, link or selected text."
   },
   "workerMenuSaveVideo": {
-    "message": "Save video to Keepall",
+    "message": "Guardar el video en Keepall",
     "description": "Right-click menu item on a video."
   },
   "workerMenuSavePageWithScreenshot": {
-    "message": "Save page with screenshot",
+    "message": "Guardar la página con una captura de pantalla",
     "description": "Right-click menu item on a page: saves the page's link with a screenshot of what is visible."
   },
   "workerMenuOpenLibrary": {
-    "message": "Open Keepall library",
+    "message": "Abrir la biblioteca de Keepall",
     "description": "Menu item when right-clicking the extension's toolbar button."
   },
   "workerMenuReviewAgentChanges": {
-    "message": "Review agent changes",
+    "message": "Revisar los cambios de los agentes",
     "description": "Menu item when right-clicking the extension's toolbar button, shown while an AI agent's suggested changes wait for review."
   },
   "workerMenuReviewAgentChangesCount": {
-    "message": "Review agent changes ($COUNT$)",
+    "message": "Revisar los cambios de los agentes ($COUNT$)",
     "description": "Same menu item as workerMenuReviewAgentChanges, with the number of items waiting for review.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "workerAgentReviewTitle_one": {
-    "message": "Save page to Keepall. $AGENT$ suggested changes to $COUNT$ item.",
+    "message": "Guardar la página en Keepall. $AGENT$ sugirió cambios en $COUNT$ elemento.",
     "description": "Tooltip on the extension's toolbar button while an AI agent's suggested changes wait for review. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "1" }, "agent": { "content": "$2", "example": "Claude" } }
   },
   "workerAgentReviewTitle_other": {
-    "message": "Save page to Keepall. $AGENT$ suggested changes to $COUNT$ items.",
+    "message": "Guardar la página en Keepall. $AGENT$ sugirió cambios en $COUNT$ elementos.",
     "description": "Tooltip on the extension's toolbar button while an AI agent's suggested changes wait for review: the plural form of workerAgentReviewTitle_one. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "agent": { "content": "$2", "example": "Claude" } }
   },
   "workerAgentReviewTitleUnnamed_one": {
-    "message": "Save page to Keepall. An agent suggested changes to $COUNT$ item.",
+    "message": "Guardar la página en Keepall. Un agente sugirió cambios en $COUNT$ elemento.",
     "description": "Tooltip on the extension's toolbar button while suggested changes from an AI agent that did not give its name wait for review: workerAgentReviewTitle_one without a name. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "workerAgentReviewTitleUnnamed_other": {
-    "message": "Save page to Keepall. An agent suggested changes to $COUNT$ items.",
+    "message": "Guardar la página en Keepall. Un agente sugirió cambios en $COUNT$ elementos.",
     "description": "Tooltip on the extension's toolbar button while suggested changes from an AI agent that did not give its name wait for review: the plural form of workerAgentReviewTitleUnnamed_one. Start with your translation of manifestActionTitle.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "workerOpenLibraryFailed": {
-    "message": "Could not open your Keepall library. Try again.",
+    "message": "No se pudo abrir su biblioteca de Keepall. Vuelva a intentarlo.",
     "description": "Toolbar button tooltip after Open Keepall library failed."
   },
   "workerLostLibraryAccess": {
-    "message": "Keepall Capture lost access to your library. Open settings and choose Restore library access.",
+    "message": "Keepall Capture perdió el acceso a su biblioteca. Abra la configuración y elija Restaurar el acceso a la biblioteca.",
     "description": "Error in the save notification when Chrome no longer lets the extension reach the library. Restore library access is a button on the settings page: use your translation of it."
   },
   "workerScreenshotSavedPagesOnly": {
-    "message": "Screenshots can be added to saved pages only.",
+    "message": "Solo se pueden añadir capturas de pantalla a páginas guardadas.",
     "description": "Error in the save notification when its screenshot action is used on something other than a saved page."
   },
   "workerScreenshotPageChanged": {
-    "message": "This page changed. Save it again to add screenshots.",
+    "message": "Esta página cambió. Vuelva a guardarla para añadir capturas de pantalla.",
     "description": "Error in the save notification when the tab moved to another page before the screenshot."
   },
   "workerScreenshotSwitchBack": {
-    "message": "Switch back to this tab to capture it.",
+    "message": "Vuelva a esta pestaña para capturarla.",
     "description": "Error in the save notification when the tab is in the background, so Chrome cannot capture it."
   },
   "workerScreenshotCantCapture": {
-    "message": "Can't capture this page.",
+    "message": "No se puede capturar esta página.",
     "description": "Error in the save notification when Chrome refused to capture the page."
   },
   "workerScreenshotNotConfirmed": {
-    "message": "Keepall did not confirm the screenshot. Try again.",
+    "message": "Keepall no confirmó la captura de pantalla. Vuelva a intentarlo.",
     "description": "Error in the save notification when the library did not confirm a screenshot."
   },
   "workerNotificationExpired": {
-    "message": "This notification has expired. Open Keepall to find your item.",
+    "message": "Este aviso caducó. Abra Keepall para encontrar su elemento.",
     "description": "Error in the save notification when its action is used after it expired."
   },
   "workerCannotUndo": {
-    "message": "This save cannot be undone from this notification.",
+    "message": "Este guardado no se puede deshacer desde este aviso.",
     "description": "Error in the save notification when Undo is no longer available."
   },
   "workerUndoNotConfirmed": {
-    "message": "Keepall did not confirm Undo. Try again.",
+    "message": "Keepall no confirmó Deshacer. Vuelva a intentarlo.",
     "description": "Error in the save notification when the library did not confirm Undo. Undo is the notification's button: use your translation of it."
   },
   "workerChooseCollection": {
-    "message": "Choose a collection and try again.",
+    "message": "Elija una colección y vuelva a intentarlo.",
     "description": "Error in the save notification's organizer when the chosen collection is not valid."
   },
   "workerChooseTag": {
-    "message": "Choose a tag and try again.",
+    "message": "Elija una etiqueta y vuelva a intentarlo.",
     "description": "Error in the save notification's organizer when the chosen tag is not valid."
   },
   "workerActionNotConfirmed": {
-    "message": "Keepall did not confirm this action. Try again.",
+    "message": "Keepall no confirmó esta acción. Vuelva a intentarlo.",
     "description": "Error in the save notification's organizer when the library did not confirm a collection or tag change."
   },
   "workerPageCannotBeSaved": {
-    "message": "This page cannot be saved to Keepall.",
+    "message": "Esta página no se puede guardar en Keepall.",
     "description": "Toolbar button tooltip or save notification on a page that is not a website, such as a browser page."
   },
   "workerSavingPage": {
-    "message": "Saving to Keepall…",
+    "message": "Guardando en Keepall…",
     "description": "Toolbar button tooltip while a page saves."
   },
   "workerUpToDate": {
-    "message": "Keepall is up to date",
+    "message": "Keepall está al día",
     "description": "Save notification when saving changed nothing."
   },
   "workerSaved": {
-    "message": "Saved to Keepall",
+    "message": "Guardado en Keepall",
     "description": "Save notification after saving from the capture drawer."
   },
   "workerLinkSaved": {
-    "message": "Link saved to Keepall",
+    "message": "Enlace guardado en Keepall",
     "description": "Save notification after saving a page or link."
   },
   "workerMovedTo": {
-    "message": "Moved to $COLLECTION$",
+    "message": "Movido a $COLLECTION$",
     "description": "Save notification after a saved link moved to another collection.",
     "placeholders": { "collection": { "content": "$1", "example": "Reading list" } }
   },
   "workerChangesSaved": {
-    "message": "Your changes were saved",
+    "message": "Se guardaron sus cambios",
     "description": "Save notification after updating a link that was already saved."
   },
   "workerLinkAlreadySaved": {
-    "message": "This link was already saved",
+    "message": "Este enlace ya estaba guardado",
     "description": "Save notification when the link was saved before."
   },
   "workerSaveFailed": {
-    "message": "Could not save to Keepall",
+    "message": "No se pudo guardar en Keepall",
     "description": "Save notification when a page save failed for an unknown reason."
   },
   "workerUpdateForScreenshots": {
-    "message": "Update Keepall to save screenshots.",
+    "message": "Actualice Keepall para guardar capturas de pantalla.",
     "description": "Reason after workerScreenshotFailed when the library app is too old for screenshots."
   },
   "workerPageAndScreenshotSaved": {
-    "message": "Page and screenshot saved",
+    "message": "Página y captura de pantalla guardadas",
     "description": "Save notification after Save page with screenshot."
   },
   "workerScreenshotAdded": {
-    "message": "Screenshot added ($COUNT$)",
+    "message": "Captura de pantalla añadida ($COUNT$)",
     "description": "Save notification after adding another screenshot to a saved page, with how many it now has.",
     "placeholders": { "count": { "content": "$1", "example": "2" } }
   },
   "workerScreenshotFailed": {
-    "message": "$SAVED$. Screenshot failed: $REASON$",
+    "message": "$SAVED$. Falló la captura de pantalla: $REASON$",
     "description": "Save notification when the page saved but its screenshot did not. SAVED is a save notification such as workerLinkSaved, REASON is an error sentence.",
     "placeholders": { "saved": { "content": "$1", "example": "Link saved to Keepall" }, "reason": { "content": "$2", "example": "Can't capture this page." } }
   },
   "workerTryAgain": {
-    "message": "Try again.",
+    "message": "Vuelva a intentarlo.",
     "description": "Reason after workerScreenshotFailed when there is no better one."
   },
   "workerSelectionTooLong": {
-    "message": "This selection is too long. Select less text and try again.",
+    "message": "Esta selección es demasiado larga. Seleccione menos texto y vuelva a intentarlo.",
     "description": "Save notification when the selected text is over 10,000 characters."
   },
   "workerSavingText": {
-    "message": "Saving text to Keepall…",
+    "message": "Guardando el texto en Keepall…",
     "description": "Toolbar button tooltip while selected text saves."
   },
   "workerTextNotConfirmed": {
-    "message": "Keepall did not confirm the text save. Try again.",
+    "message": "Keepall no confirmó el guardado del texto. Vuelva a intentarlo.",
     "description": "Save notification when the library did not confirm a text save."
   },
   "workerTextAlreadySaved": {
-    "message": "This text was already saved",
+    "message": "Este texto ya estaba guardado",
     "description": "Save notification when the selected text was saved before."
   },
   "workerTextAddedToLink": {
-    "message": "Text added to your saved link",
+    "message": "Texto añadido a su enlace guardado",
     "description": "Save notification when the selected text was added to the page's saved link."
   },
   "workerTextSaved": {
-    "message": "Text saved to Keepall",
+    "message": "Texto guardado en Keepall",
     "description": "Save notification after saving selected text."
   },
   "workerTextSaveFailed": {
-    "message": "Could not save this text to Keepall.",
+    "message": "No se pudo guardar este texto en Keepall.",
     "description": "Save notification when a text save failed for an unknown reason."
   },
   "workerLinkCannotBeSaved": {
-    "message": "This link cannot be saved to Keepall.",
+    "message": "Este enlace no se puede guardar en Keepall.",
     "description": "Save notification for a right-clicked link that is not a web address."
   },
   "workerImageDownloadFailed": {
-    "message": "Could not download this image.",
+    "message": "No se pudo descargar esta imagen.",
     "description": "Save notification when the image could not be downloaded."
   },
   "workerImageFormat": {
-    "message": "Use a PNG, JPEG, GIF, WebP, or AVIF image.",
+    "message": "Use una imagen PNG, JPEG, GIF, WebP o AVIF.",
     "description": "Save notification for an image in another format. Keep the format names."
   },
   "workerImageTooLarge": {
-    "message": "Image must be 20 MiB or smaller.",
+    "message": "La imagen debe ocupar 20 MiB o menos.",
     "description": "Save notification for an image over the size limit."
   },
   "workerImageEmpty": {
-    "message": "Image file is empty.",
+    "message": "El archivo de imagen está vacío.",
     "description": "Save notification for an empty image file."
   },
   "workerImageCannotBeSaved": {
-    "message": "This image cannot be saved to Keepall.",
+    "message": "Esta imagen no se puede guardar en Keepall.",
     "description": "Save notification for an image or page that is not a web address."
   },
   "workerImageHostPermission": {
-    "message": "Keepall needs permission for $HOST$ to save this image. Right-click it again and choose Allow, or allow all websites in settings.",
+    "message": "Keepall necesita permiso para $HOST$ para guardar esta imagen. Vuelva a hacer clic derecho en ella y elija Permitir, o permita todos los sitios web en la configuración.",
     "description": "Save notification when Chrome's permission prompt for the image's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
     "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
   },
   "workerSavingImage": {
-    "message": "Saving image to Keepall…",
+    "message": "Guardando la imagen en Keepall…",
     "description": "Toolbar button tooltip while an image saves."
   },
   "workerImageNotConfirmed": {
-    "message": "Keepall did not confirm the image save.",
+    "message": "Keepall no confirmó el guardado de la imagen.",
     "description": "Save notification when the library did not confirm an image save."
   },
   "workerImageSaved": {
-    "message": "Image saved to Keepall",
+    "message": "Imagen guardada en Keepall",
     "description": "Save notification after saving an image."
   },
   "workerImageAlreadySaved": {
-    "message": "This image was already saved",
+    "message": "Esta imagen ya estaba guardada",
     "description": "Save notification when the image was saved before."
   },
   "workerImageSaveFailed": {
-    "message": "Could not save this image to Keepall.",
+    "message": "No se pudo guardar esta imagen en Keepall.",
     "description": "Save notification when an image save failed for an unknown reason."
   },
   "workerVideoNotConfirmed": {
-    "message": "Keepall did not confirm the video save.",
+    "message": "Keepall no confirmó el guardado del video.",
     "description": "Save notification when the library did not confirm a video save."
   },
   "workerVideoStillSaving": {
-    "message": "Keepall is still saving this video. Check your library in a moment.",
+    "message": "Keepall sigue guardando este video. Revise su biblioteca en un momento.",
     "description": "Save notification when a video save takes over two minutes."
   },
   "workerVideoSaveFailed": {
-    "message": "Could not save this video to Keepall.",
+    "message": "No se pudo guardar este video en Keepall.",
     "description": "Save notification when a video save failed for an unknown reason."
   },
   "workerVideoStreamed": {
-    "message": "This video streams in pieces, so Keepall can't save it as a file.",
+    "message": "Este video se transmite por partes, así que Keepall no puede guardarlo como archivo.",
     "description": "Save notification for a streamed video that has no single file to download."
   },
   "workerVideoDownloadFailed": {
-    "message": "Could not download this video.",
+    "message": "No se pudo descargar este video.",
     "description": "Save notification when the video could not be downloaded."
   },
   "workerVideoHostAccess": {
-    "message": "Allow Keepall to access $HOST$: in Keepall Capture options, choose Allow access to all websites, then try again.",
+    "message": "Permita que Keepall acceda a $HOST$: en las opciones de Keepall Capture, elija Permitir el acceso a todos los sitios web y vuelva a intentarlo.",
     "description": "Save notification when the video's website blocks the download without a permission. Allow access to all websites is a button on the settings page: use your translation of it.",
     "placeholders": { "host": { "content": "$1", "example": "v1.pinimg.com" } }
   },
   "workerPlaylistTooLarge": {
-    "message": "This video playlist is too large.",
+    "message": "Esta lista de reproducción de video es demasiado grande.",
     "description": "Save notification when a streamed video's playlist is over 1 MiB."
   },
   "workerPlaylistEmpty": {
-    "message": "This video playlist is empty.",
+    "message": "Esta lista de reproducción de video está vacía.",
     "description": "Save notification when a streamed video's playlist is empty."
   },
   "workerVideoTooLarge": {
-    "message": "Video must be 100 MiB or smaller.",
+    "message": "El video debe ocupar 100 MiB o menos.",
     "description": "Save notification for a video over the size limit."
   },
   "workerVideoEmpty": {
-    "message": "Video file is empty.",
+    "message": "El archivo de video está vacío.",
     "description": "Save notification for an empty video file."
   },
   "workerVideoFormat": {
-    "message": "Keepall can save MP4 or WebM videos. This one uses another format.",
+    "message": "Keepall puede guardar videos MP4 o WebM. Este usa otro formato.",
     "description": "Save notification for a video in another format. Keep the format names."
   },
   "workerVideoCannotBeSaved": {
-    "message": "This video cannot be saved to Keepall.",
+    "message": "Este video no se puede guardar en Keepall.",
     "description": "Save notification for a video or page that is not a web address."
   },
   "workerSavingVideo": {
-    "message": "Saving video to Keepall…",
+    "message": "Guardando el video en Keepall…",
     "description": "Toolbar button tooltip while a video saves."
   },
   "workerVideoHostPermission": {
-    "message": "Keepall needs permission for $HOST$ to save this video. Right-click it again and choose Allow, or allow all websites in settings.",
+    "message": "Keepall necesita permiso para $HOST$ para guardar este video. Vuelva a hacer clic derecho en él y elija Permitir, o permita todos los sitios web en la configuración.",
     "description": "Save notification when Chrome's permission prompt for the video's website was declined. Allow is the button in Chrome's prompt: use Chrome's translation.",
     "placeholders": { "host": { "content": "$1", "example": "cdn.example.com" } }
   },
   "workerVideoSavedWithoutSound": {
-    "message": "Video saved to Keepall without sound",
+    "message": "Video guardado en Keepall sin sonido",
     "description": "Save notification after saving a video whose sound is stored separately and was left out."
   },
   "workerVideoSaved": {
-    "message": "Video saved to Keepall",
+    "message": "Video guardado en Keepall",
     "description": "Save notification after saving a video."
   },
   "workerEditorNotRegistered": {
-    "message": "This file editor is not registered. Reopen it and try again.",
+    "message": "Este editor de archivos no está registrado. Vuelva a abrirlo e inténtelo de nuevo.",
     "description": "Error in the capture drawer's file section when the drawer is not known to the extension."
   },
   "workerEditorExpired": {
-    "message": "This file editor has expired. Reopen it and try again.",
+    "message": "Este editor de archivos caducó. Vuelva a abrirlo e inténtelo de nuevo.",
     "description": "Error in the capture drawer's file section after 10 minutes without use."
   },
   "workerSavedFileActionExpired": {
-    "message": "This saved-file action has expired.",
+    "message": "Esta acción sobre el archivo guardado caducó.",
     "description": "Error in the capture drawer when opening saved files more than 10 minutes later."
   },
   "workerFileActionNotConfirmed": {
-    "message": "Keepall did not confirm this file action. Check status before retrying.",
+    "message": "Keepall no confirmó esta acción de archivo. Compruebe el estado antes de reintentar.",
     "description": "Error in the capture drawer's file section when the library did not answer."
   },
   "workerOrganizationsUnreachable": {
-    "message": "Could not reach Keepall, so collections and tags didn't load. Open Keepall in a tab, then choose Retry.",
+    "message": "No se pudo conectar con Keepall, así que no se cargaron las colecciones ni las etiquetas. Abra Keepall en una pestaña y elija Reintentar.",
     "description": "Error in the capture drawer when the library could not be reached. Retry is the button beside it: use your translation of it."
   },
   "workerOrganizationsFailed": {
-    "message": "Could not load collections and tags. You can save now and organize it later in Keepall.",
+    "message": "No se pudieron cargar las colecciones y las etiquetas. Puede guardar ahora y organizarlo más tarde en Keepall.",
     "description": "Error in the capture drawer when collections and tags did not load for another reason."
   },
   "workerCannotOpenHere": {
-    "message": "Keepall can't open on this page. Chrome blocks extensions here.",
+    "message": "Keepall no se puede abrir en esta página. Chrome bloquea las extensiones aquí.",
     "description": "Toolbar button tooltip when the capture drawer's shortcut is used on a browser page."
   },
   "workerFileActionFailed": {
-    "message": "Could not complete this file action.",
+    "message": "No se pudo completar esta acción de archivo.",
     "description": "Error in the capture drawer's file section when a file action failed for an unknown reason."
   },
   "workerFeedbackActionFailed": {
-    "message": "Could not complete this action. Try again.",
+    "message": "No se pudo completar esta acción. Vuelva a intentarlo.",
     "description": "Error in the save notification when one of its actions failed for an unknown reason."
   },
   "offscreenUnreachable": {
-    "message": "Could not reach Keepall. Open your library, then try again.",
+    "message": "No se pudo conectar con Keepall. Abra su biblioteca y vuelva a intentarlo.",
     "description": "Error in the save notification or capture drawer when the library did not load in the background."
   },
   "offscreenSaveNotConfirmed": {
-    "message": "Keepall did not confirm the save",
+    "message": "Keepall no confirmó el guardado",
     "description": "Save notification when the library did not confirm a save in time."
   },
   "offscreenScreenshotsUnsupported": {
-    "message": "This Keepall app does not support screenshots yet. Deploy the matching app version, then reload the extension.",
+    "message": "Esta app de Keepall aún no admite capturas de pantalla. Implemente la versión de la app correspondiente y luego recargue la extensión.",
     "description": "Error in the save notification when the library app is too old for screenshots."
   },
   "offscreenFileCaptureUnsupported": {
-    "message": "This Keepall app does not support local file capture yet. Deploy the matching app version, then reload the extension.",
+    "message": "Esta app de Keepall aún no admite la captura de archivos locales. Implemente la versión de la app correspondiente y luego recargue la extensión.",
     "description": "Error in the capture drawer's file section when the library app is too old for files."
   },
   "offscreenFileActionBusy": {
-    "message": "Wait for the previous file action before continuing.",
+    "message": "Espere a que termine la acción de archivo anterior antes de continuar.",
     "description": "Error in the capture drawer's file section when too many file actions are running."
   },
   "offscreenFileActionNotConfirmed": {
-    "message": "Keepall did not confirm this file action. Check status, then retransmit the same IDs if the session expired.",
+    "message": "Keepall no confirmó esta acción de archivo. Compruebe el estado y luego vuelva a enviar los mismos ID si la sesión caducó.",
     "description": "Error in the capture drawer's file section when the library did not answer a file action in time."
   },
 
   "pageUiEditorLabel": {
-    "message": "Keepall capture",
+    "message": "Captura de Keepall",
     "description": "Screen reader name of the capture drawer's layer over a web page."
   },
   "pageUiEditorFrameTitle": {
-    "message": "Keepall capture editor",
+    "message": "Editor de captura de Keepall",
     "description": "Screen reader name of the frame that holds the capture drawer on a web page."
   },
   "pageUiToastFrameTitle": {
-    "message": "Keepall save notice",
+    "message": "Aviso de guardado de Keepall",
     "description": "Screen reader name of the frame that holds the save notice in a web page's corner."
   },
   "pageUiSettingsGroup": {
-    "message": "Settings",
+    "message": "Configuración",
     "description": "Screen reader name of the save notice's button row when its only button opens the extension's settings."
   },
   "pageUiOpenSettingsTitle": {
-    "message": "Open Keepall settings",
+    "message": "Abrir la configuración de Keepall",
     "description": "Tooltip on the save notice's Open settings button (pageUiOpenSettings)."
   },
   "pageUiOpenSettings": {
-    "message": "Open settings",
+    "message": "Abrir la configuración",
     "description": "Button in the save notice that opens the extension's settings page. Keep it short."
   },
   "pageUiOpenSettingsFailed": {
-    "message": "Could not open settings. Try again.",
+    "message": "No se pudo abrir la configuración. Vuelva a intentarlo.",
     "description": "Save notice text when the extension's settings page could not be opened."
   },
   "pageUiSaveActions": {
-    "message": "Save actions",
+    "message": "Acciones de guardado",
     "description": "Screen reader name of the save notice's row of buttons (Open, Organize, Undo, screenshot)."
   },
   "pageUiUndoExpired": {
-    "message": "Undo expired. You can remove this item in Keepall.",
+    "message": "Deshacer caducó. Puede quitar este elemento en Keepall.",
     "description": "Tooltip on the save notice's Undo button once undo is no longer possible."
   },
   "pageUiScreenshotLimit": {
-    "message": "This link has the most screenshots it can hold.",
+    "message": "Este enlace ya tiene el máximo de capturas de pantalla.",
     "description": "Tooltip on the save notice's screenshot button once the saved link holds as many screenshots as allowed."
   },
   "pageUiScreenshotFailed": {
-    "message": "Could not save the screenshot. Try again.",
+    "message": "No se pudo guardar la captura de pantalla. Vuelva a intentarlo.",
     "description": "Save notice text when adding a screenshot of the page failed."
   },
   "pageUiScreenshotAdded": {
-    "message": "Screenshot added",
+    "message": "Captura de pantalla añadida",
     "description": "Save notice text after the first screenshot of the page was added to the saved link."
   },
   "pageUiScreenshotAddedCount": {
-    "message": "Screenshot added ($COUNT$)",
+    "message": "Captura de pantalla añadida ($COUNT$)",
     "description": "Save notice text after another screenshot was added; the count is how many screenshots the saved link now holds (2 or more).",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "pageUiOpen": {
-    "message": "Open",
+    "message": "Abrir",
     "description": "Save notice button that opens the saved item in Keepall. Keep it short: four buttons share one row."
   },
   "pageUiOrganize": {
-    "message": "Organize",
+    "message": "Organizar",
     "description": "Save notice button that opens a panel for choosing the saved item's collection and tags. Keep it short: four buttons share one row. Also its tooltip."
   },
   "pageUiUndo": {
-    "message": "Undo",
+    "message": "Deshacer",
     "description": "Save notice button that removes the item just saved. Keep it short: four buttons share one row. Also its tooltip."
   },
   "pageUiOpenInKeepall": {
-    "message": "Open in Keepall",
+    "message": "Abrir en Keepall",
     "description": "Tooltip and screen reader name of the save notice's Open button, and the button on the capture drawer's Saved screen that opens the item in Keepall."
   },
   "pageUiScreenshotDescription": {
-    "message": "Add a screenshot of what's on screen",
+    "message": "Añadir una captura de lo que hay en pantalla",
     "description": "Tooltip on the save notice's icon-only screenshot button."
   },
   "pageUiAddScreenshot": {
-    "message": "Add screenshot",
+    "message": "Añadir captura",
     "description": "Screen reader name of the save notice's icon-only screenshot button."
   },
   "pageUiOrganizeFailed": {
-    "message": "Could not organize this item. Try again.",
+    "message": "No se pudo organizar este elemento. Vuelva a intentarlo.",
     "description": "Shown when moving or tagging the saved item from the save notice failed and no other reason was given."
   },
   "pageUiMovedTo": {
-    "message": "Moved to $NAME$",
+    "message": "Movido a $NAME$",
     "description": "Save notice text after the saved item was moved to a collection.",
     "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
   },
   "pageUiAlreadyIn": {
-    "message": "Already in $NAME$",
+    "message": "Ya está en $NAME$",
     "description": "Save notice text when the chosen collection already holds the saved item.",
     "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
   },
   "pageUiUndoing": {
-    "message": "Undoing save…",
+    "message": "Deshaciendo el guardado…",
     "description": "Save notice text while the item just saved is being removed."
   },
   "pageUiActionFailed": {
-    "message": "Could not complete this action. Try again.",
+    "message": "No se pudo completar esta acción. Vuelva a intentarlo.",
     "description": "Save notice text when one of its buttons (Open, Undo) failed and no other reason was given."
   },
   "pageUiSaveUndone": {
-    "message": "Save undone",
+    "message": "Guardado deshecho",
     "description": "Save notice text after the item just saved was removed."
   },
   "pageUiDismiss": {
-    "message": "Dismiss notification",
+    "message": "Descartar el aviso",
     "description": "Screen reader name of the save notice's × button."
   },
   "pageUiShortcutHint": {
-    "message": "Press $SHORTCUT$ to reach these actions.",
+    "message": "Pulse $SHORTCUT$ para llegar a estas acciones.",
     "description": "Read by screen readers with the save notice's buttons. The shortcut is the one set at chrome://extensions/shortcuts for manifestCommandFocusNotification.",
     "placeholders": { "shortcut": { "content": "$1", "example": "Alt+Shift+K" } }
   },
   "pageUiNotePreview": {
-    "message": "$LABEL$ preview",
+    "message": "Vista previa: $LABEL$",
     "description": "Screen reader name of a note's preview area in the capture drawer. The label is the note field's name, such as pageUiNoteLabel.",
     "placeholders": { "label": { "content": "$1", "example": "Your note (optional)" } }
   },
   "pageUiSaveHeading": {
-    "message": "Save to Keepall",
+    "message": "Guardar en Keepall",
     "description": "Heading of the capture drawer when saving a new link."
   },
   "pageUiSaveFilesHeading": {
-    "message": "Save files to Keepall",
+    "message": "Guardar archivos en Keepall",
     "description": "Heading of the capture drawer when it holds files to save."
   },
   "pageUiEditHeading": {
-    "message": "Edit saved link",
+    "message": "Editar el enlace guardado",
     "description": "Heading of the capture drawer when the link is already in Keepall."
   },
   "pageUiCloseDrawer": {
-    "message": "Close drawer",
+    "message": "Cerrar el panel",
     "description": "Screen reader name of the capture drawer's × button."
   },
   "pageUiTitleLabel": {
-    "message": "Title",
+    "message": "Título",
     "description": "Label of the capture drawer's title field."
   },
   "pageUiNoteLabel": {
-    "message": "Your note (optional)",
+    "message": "Su nota (opcional)",
     "description": "Label of the capture drawer's note field."
   },
   "pageUiNotePlaceholder": {
-    "message": "Why are you saving this link?",
+    "message": "¿Por qué guarda este enlace?",
     "description": "Placeholder in the capture drawer's empty note field."
   },
   "pageUiNoteHasImages": {
-    "message": "This note includes local images. Edit its contents in Keepall.",
+    "message": "Esta nota incluye imágenes locales. Edite su contenido en Keepall.",
     "description": "Help under the capture drawer's note field when the saved note holds images, so it cannot be edited here."
   },
   "pageUiConflictLoaded": {
-    "message": "Loaded the latest version from Keepall. Review your changes, then save again.",
+    "message": "Se cargó la versión más reciente desde Keepall. Revise sus cambios y vuelva a guardar.",
     "description": "Capture drawer message after the link changed in Keepall during the save and its latest version was loaded."
   },
   "pageUiConflictRemoved": {
-    "message": "This link is no longer in Keepall. Saving will add it again.",
+    "message": "Este enlace ya no está en Keepall. Al guardar se volverá a añadir.",
     "description": "Capture drawer message when the link being edited was removed from Keepall during the save."
   },
   "pageUiConflictLoading": {
-    "message": "This link changed in Keepall. Loading the latest version… Your text is kept.",
+    "message": "Este enlace cambió en Keepall. Cargando la versión más reciente… Su texto se conserva.",
     "description": "Capture drawer message when the save failed because the link changed in Keepall, while its latest version loads."
   },
   "pageUiDraftOrganizationFailed": {
-    "message": "Could not restore your collection and tags. Close and reopen the drawer to try again.",
+    "message": "No se pudieron restaurar su colección y sus etiquetas. Cierre y vuelva a abrir el panel para reintentar.",
     "description": "Capture drawer message when a restored draft's collection and tags could not be applied."
   },
   "pageUiSave": {
-    "message": "Save",
+    "message": "Guardar",
     "description": "Capture drawer's main button for a new link."
   },
   "pageUiSaveChanges": {
-    "message": "Save changes",
+    "message": "Guardar cambios",
     "description": "Capture drawer's main button when the link is already in Keepall."
   },
   "pageUiSaveFiles": {
-    "message": "Save files",
+    "message": "Guardar archivos",
     "description": "Capture drawer's main button when it holds files to save."
   },
   "pageUiLoading": {
-    "message": "Loading…",
+    "message": "Cargando…",
     "description": "Capture drawer's main button while collections and tags load."
   },
   "pageUiSaving": {
-    "message": "Saving…",
+    "message": "Guardando…",
     "description": "Capture drawer's main button while the save runs."
   },
   "pageUiDraftRestored": {
-    "message": "Draft restored",
+    "message": "Borrador restaurado",
     "description": "Notice at the top of the capture drawer when it reopens with text typed earlier."
   },
   "pageUiDiscardDraft": {
-    "message": "Discard draft",
+    "message": "Descartar el borrador",
     "description": "Button beside pageUiDraftRestored that throws the earlier text away and closes the drawer."
   },
   "pageUiClose": {
-    "message": "Close",
+    "message": "Cerrar",
     "description": "Capture drawer button that closes it without saving, also on its Saved screen."
   },
   "pageUiDone": {
-    "message": "Done",
+    "message": "Listo",
     "description": "Capture drawer button that closes it once some of its files are saved."
   },
   "pageUiSaveShortcut": {
-    "message": "$SHORTCUT$ to save",
+    "message": "$SHORTCUT$ para guardar",
     "description": "Hint in the capture drawer's footer naming the keyboard shortcut that saves.",
     "placeholders": { "shortcut": { "content": "Ctrl/⌘ Enter" } }
   },
   "pageUiBulkImport": {
-    "message": "Bulk import",
+    "message": "Importación en lote",
     "description": "Capture drawer button that opens Keepall's Bulk import page. Use the web app's name for that page."
   },
   "pageUiBulkImportFailed": {
-    "message": "Could not open Bulk import. Try again.",
+    "message": "No se pudo abrir Importación en lote. Vuelva a intentarlo.",
     "description": "Capture drawer message when Keepall's Bulk import page could not be opened. Bulk import as in pageUiBulkImport."
   },
   "pageUiOpenKeepallFailed": {
-    "message": "Could not open Keepall. Try again.",
+    "message": "No se pudo abrir Keepall. Vuelva a intentarlo.",
     "description": "Capture drawer's Saved screen message when the saved item could not be opened in Keepall."
   },
   "pageUiRestarted": {
-    "message": "Keepall Capture was updated or restarted. Copy your text, reload this page, and try again.",
+    "message": "Keepall Capture se actualizó o se reinició. Copie su texto, recargue esta página y vuelva a intentarlo.",
     "description": "Capture drawer message when the save could not reach the extension because it was updated or restarted. Keepall Capture is the extension's name (manifestName)."
   },
   "pageUiNoAnswer": {
-    "message": "Keepall did not answer. Your text is still here. Try again.",
+    "message": "Keepall no respondió. Su texto sigue aquí. Vuelva a intentarlo.",
     "description": "Capture drawer message when a save got no answer within 40 seconds."
   },
 
   "toastOrganizeLabel": {
-    "message": "Organize item",
+    "message": "Organizar el elemento",
     "description": "Screen reader name of the save notice's Organize panel."
   },
   "toastOrganizeHeading": {
-    "message": "Organize",
+    "message": "Organizar",
     "description": "Heading of the save notice's Organize panel, where the saved item's collection and tags are chosen."
   },
   "toastCloseOrganizer": {
-    "message": "Close organizer",
+    "message": "Cerrar el organizador",
     "description": "Screen reader name of the Organize panel's × button."
   },
   "toastOrganizationType": {
-    "message": "Organization type",
+    "message": "Tipo de organización",
     "description": "Screen reader name of the Organize panel's Collection/Tags switch."
   },
   "toastCollectionKind": {
-    "message": "Collection",
+    "message": "Colección",
     "description": "Organize panel switch button that shows collections to move the saved item to."
   },
   "toastTagKind": {
-    "message": "Tags",
+    "message": "Etiquetas",
     "description": "Organize panel switch button that shows tags to add to the saved item."
   },
   "toastFindOrCreateCollection": {
-    "message": "Find or create a collection…",
+    "message": "Buscar o crear una colección…",
     "description": "Placeholder in the Organize panel's search field while it shows collections."
   },
   "toastFindOrCreateTag": {
-    "message": "Find or create a tag…",
+    "message": "Buscar o crear una etiqueta…",
     "description": "Placeholder in the Organize panel's search field while it shows tags."
   },
   "toastFindCollection": {
-    "message": "Find a collection",
+    "message": "Buscar una colección",
     "description": "Screen reader name of the Organize panel's search field while it shows collections."
   },
   "toastFindTag": {
-    "message": "Find a tag",
+    "message": "Buscar una etiqueta",
     "description": "Screen reader name of the Organize panel's search field while it shows tags."
   },
   "toastClearSearch": {
-    "message": "Clear search",
+    "message": "Borrar la búsqueda",
     "description": "Screen reader name of the × button in the Organize panel's search field."
   },
   "toastCollectionsList": {
-    "message": "Collections",
+    "message": "Colecciones",
     "description": "Screen reader name of the Organize panel's list of collections."
   },
   "toastTagsList": {
-    "message": "Tags",
+    "message": "Etiquetas",
     "description": "Screen reader name of the Organize panel's list of tags."
   },
   "toastLoading": {
-    "message": "Loading collections and tags…",
+    "message": "Cargando las colecciones y las etiquetas…",
     "description": "Organize panel status while the library's collections and tags load."
   },
   "toastRetry": {
-    "message": "Retry",
+    "message": "Reintentar",
     "description": "Organize panel button that loads collections and tags again after a failure."
   },
   "toastUnsorted": {
-    "message": "Unsorted",
+    "message": "Sin clasificar",
     "description": "Organize panel choice for keeping the item in no collection. Use the web app's name for items without a collection."
   },
   "toastRecent": {
-    "message": "Recent",
+    "message": "Recientes",
     "description": "Organize panel heading over recently used collections or tags."
   },
   "toastAllCollections": {
-    "message": "All collections",
+    "message": "Todas las colecciones",
     "description": "Organize panel heading over the other collections, after toastRecent."
   },
   "toastAllTags": {
-    "message": "All tags",
+    "message": "Todas las etiquetas",
     "description": "Organize panel heading over the other tags, after toastRecent."
   },
   "toastCreate": {
-    "message": "Create “$NAME$”",
+    "message": "Crear “$NAME$”",
     "description": "Organize panel button that creates a collection or tag with the name typed in the search field. Use your language's quotation marks.",
     "placeholders": { "name": { "content": "$1", "example": "Side projects" } }
   },
   "toastFirstTag": {
-    "message": "Type a name to create your first tag.",
+    "message": "Escriba un nombre para crear su primera etiqueta.",
     "description": "Organize panel status when the library has no tags yet."
   },
   "toastNoCollections": {
-    "message": "No collections found",
+    "message": "No se encontraron colecciones",
     "description": "Organize panel status when no collection matches the search."
   },
   "toastCreating": {
-    "message": "Creating…",
+    "message": "Creando…",
     "description": "Organize panel status while a new collection or tag is created."
   },
   "toastUpdatingTags": {
-    "message": "Updating tags…",
+    "message": "Actualizando las etiquetas…",
     "description": "Organize panel status while a tag is added to or removed from the saved item."
   },
   "toastMoving": {
-    "message": "Moving…",
+    "message": "Moviendo…",
     "description": "Organize panel status while the saved item moves to another collection."
   },
   "toastOrganizeFailed": {
-    "message": "Could not organize this item. Try again.",
+    "message": "No se pudo organizar este elemento. Vuelva a intentarlo.",
     "description": "Organize panel error when moving or tagging the saved item failed and no other reason was given."
   },
   "toastRefreshFailed": {
-    "message": "Saved. Could not refresh choices. Retry to continue organizing.",
+    "message": "Guardado. No se pudieron actualizar las opciones. Reintente para seguir organizando.",
     "description": "Organize panel error when the move worked but the list of collections and tags could not be reloaded afterwards."
   },
   "toastLoadFailed": {
-    "message": "Could not load collections and tags. Try again.",
+    "message": "No se pudieron cargar las colecciones y las etiquetas. Vuelva a intentarlo.",
     "description": "Organize panel error when the library's collections and tags could not be loaded and no other reason was given."
   },
 
   "fileCaptureChooseFiles": {
-    "message": "Choose files",
+    "message": "Elegir archivos",
     "description": "Accessible name of the hidden file picker behind the Add files button in the capture drawer's Files tab."
   },
   "fileCaptureAddFiles": {
-    "message": "Add files",
+    "message": "Añadir archivos",
     "description": "Button in the capture drawer's Files tab that opens the file picker."
   },
   "fileCaptureFileList": {
-    "message": "Files to save",
+    "message": "Archivos para guardar",
     "description": "Accessible name of the list of files waiting to be saved in the capture drawer."
   },
   "fileCaptureImageLayout": {
-    "message": "Image layout",
+    "message": "Cómo guardar las imágenes",
     "description": "Accessible name of the pair of buttons that choose how several images are saved."
   },
   "fileCaptureOneImageItem": {
-    "message": "One image item",
+    "message": "Un solo elemento de imagen",
     "description": "Button: save all the chosen images together as one item. fileCaptureChooseLayoutError quotes it."
   },
   "fileCaptureSeparateImageItems": {
-    "message": "Separate image items",
+    "message": "Elementos de imagen separados",
     "description": "Button: save each chosen image as its own item. fileCaptureChooseLayoutError quotes it."
   },
   "fileCaptureRemoveAll": {
-    "message": "Remove all files",
+    "message": "Quitar todos los archivos",
     "description": "Button that clears every file waiting to be saved in the capture drawer."
   },
   "fileCaptureContinueImport": {
-    "message": "Continue import",
+    "message": "Continuar la importación",
     "description": "Button that resumes a file import that was cancelled or whose result is not confirmed yet."
   },
   "fileCaptureCancelImport": {
-    "message": "Cancel import",
+    "message": "Cancelar la importación",
     "description": "Button that stops a file import in progress."
   },
   "fileCaptureCancelling": {
-    "message": "Cancelling. Waiting for confirmed save results…",
+    "message": "Cancelando. Esperando los resultados de guardado confirmados…",
     "description": "Progress line after Cancel import, while the extension waits for Keepall to say which files were saved."
   },
   "fileCaptureOpenInKeepall": {
-    "message": "Open in Keepall",
+    "message": "Abrir en Keepall",
     "description": "Button after saving files that opens the saved item in the Keepall library. Keepall is a product name."
   },
   "fileCaptureOpenLibrary": {
-    "message": "Open library",
+    "message": "Abrir la biblioteca",
     "description": "Button after saving several files as separate items; it opens the Keepall library."
   },
   "fileCaptureTooManyFiles": {
-    "message": "Choose up to 50 files per import.",
+    "message": "Elija hasta 50 archivos por importación.",
     "description": "Error when more than 50 files are chosen at once."
   },
   "fileCaptureImportTooLarge": {
-    "message": "Choose 200 MiB or less per import.",
+    "message": "Elija 200 MiB o menos por importación.",
     "description": "Error when the chosen files add up to more than 200 MiB. MiB is the unit symbol for mebibytes."
   },
   "fileCaptureInvalidFilename": {
-    "message": "Use a valid filename.",
+    "message": "Use un nombre de archivo válido.",
     "description": "Error when a chosen file's name is empty, too long or contains slashes or control characters."
   },
   "fileCaptureUnsupportedType": {
-    "message": "Use PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, .txt, .md, or .pdf files.",
+    "message": "Use archivos PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, .txt, .md o .pdf.",
     "description": "Error when a chosen file has a type the extension cannot save. Keep the format names and extensions unchanged."
   },
   "fileCaptureFileTooLarge": {
-    "message": "$NAME$ must be $LIMIT$ MiB or smaller.",
+    "message": "$NAME$ debe ocupar $LIMIT$ MiB o menos.",
     "description": "Error when one file is over the size limit for its kind. MiB is the unit symbol for mebibytes.",
     "placeholders": { "name": { "content": "$1", "example": "holiday.mp4" }, "limit": { "content": "$2", "example": "100" } }
   },
   "fileCaptureFileEmpty": {
-    "message": "$NAME$ is empty.",
+    "message": "$NAME$ está vacío.",
     "description": "Error when an image or video file has no content.",
     "placeholders": { "name": { "content": "$1", "example": "photo.png" } }
   },
   "fileCaptureUnsupportedEncoding": {
-    "message": "Use a UTF-8 text file. This file has an unsupported encoding.",
+    "message": "Use un archivo de texto UTF-8. Este archivo tiene una codificación no compatible.",
     "description": "Error when a .txt or .md file is not UTF-8 text. Keep UTF-8 unchanged."
   },
   "fileCaptureBinaryText": {
-    "message": "This file contains binary data instead of text.",
+    "message": "Este archivo contiene datos binarios en lugar de texto.",
     "description": "Error when a .txt or .md file holds binary data."
   },
   "fileCaptureReadFailed": {
-    "message": "Could not read this file.",
+    "message": "No se pudo leer este archivo.",
     "description": "Error when a chosen file could not be read for an unknown reason."
   },
   "fileCaptureSizeBytes": {
@@ -1257,7 +1257,7 @@
     "placeholders": { "size": { "content": "$1", "example": "1.5" } }
   },
   "fileCaptureFileSaved": {
-    "message": "$SIZE$ · Saved",
+    "message": "$SIZE$ · Guardado",
     "description": "Status under a file in the list once it is saved. $SIZE$ is fileCaptureSizeBytes or fileCaptureSizeKibibytes.",
     "placeholders": { "size": { "content": "$1", "example": "1.5 KiB" } }
   },
@@ -1267,269 +1267,269 @@
     "placeholders": { "size": { "content": "$1", "example": "1.5 KiB" }, "error": { "content": "$2", "example": "Try again" } }
   },
   "fileCaptureRemoveFile": {
-    "message": "Remove $NAME$",
+    "message": "Quitar $NAME$",
     "description": "Accessible name of the remove button beside a file in the list.",
     "placeholders": { "name": { "content": "$1", "example": "photo.png" } }
   },
   "fileCaptureVideoTitle": {
-    "message": "Video title",
+    "message": "Título del video",
     "description": "Label of the title field when one video file is chosen."
   },
   "fileCaptureCaption": {
-    "message": "Caption (optional)",
+    "message": "Pie de imagen (opcional)",
     "description": "Label of the note editor for an image item's caption."
   },
   "fileCaptureFileContents": {
-    "message": "File contents",
+    "message": "Contenido del archivo",
     "description": "Label of the editor that shows a chosen .txt or .md file's text."
   },
   "fileCaptureVideoNote": {
-    "message": "Video note (optional)",
+    "message": "Nota del video (opcional)",
     "description": "Label of the note editor for a video item."
   },
   "fileCaptureChooseLayoutHelp": {
-    "message": "Choose how to save these images.",
+    "message": "Elija cómo guardar estas imágenes.",
     "description": "Help line when several images are chosen and no layout is picked yet."
   },
   "fileCaptureSeparateHelp": {
-    "message": "Each file saves as a separate item with its own filename.",
+    "message": "Cada archivo se guarda como un elemento separado con su propio nombre de archivo.",
     "description": "Help line when several files will be saved as separate items."
   },
   "fileCapturePdfHelp": {
-    "message": "The original PDF will be saved. Open it in Keepall to read it.",
+    "message": "Se guardará el PDF original. Ábralo en Keepall para leerlo.",
     "description": "Help line when one PDF file is chosen."
   },
   "fileCaptureTextHelp": {
-    "message": "Unchanged text keeps the original file bytes. Edits save as a new version of this file.",
+    "message": "El texto sin cambios conserva los bytes del archivo original. Las ediciones se guardan como una nueva versión de este archivo.",
     "description": "Help line when one .txt or .md file is chosen."
   },
   "fileCaptureSource": {
-    "message": "Source: $URL$",
+    "message": "Origen: $URL$",
     "description": "Help line that names the page the files are saved from.",
     "placeholders": { "url": { "content": "$1", "example": "https://example.com/article" } }
   },
   "fileCaptureNotConfirmed": {
-    "message": "Keepall did not confirm the action. Continue to check its status.",
+    "message": "Keepall no confirmó la acción. Continúe para comprobar su estado.",
     "description": "Error when Keepall gave no answer to a file import step. Continue refers to fileCaptureContinueImport."
   },
   "fileCaptureProgress_one": {
-    "message": "$SAVED$ of $COUNT$ files saved",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$",
     "description": "Progress line while files are being saved; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
     "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
   },
   "fileCaptureProgress_other": {
-    "message": "$SAVED$ of $COUNT$ files saved",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$",
     "description": "Progress line while files are being saved; $COUNT$ is the number of files chosen and picks the plural form.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
   },
   "fileCaptureProgressWithStep_one": {
-    "message": "$SAVED$ of $COUNT$ files saved · $STEP$",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$ · $STEP$",
     "description": "Progress line while Keepall processes files; $COUNT$ is the number of files chosen and picks the plural form, $STEP$ is fileCaptureStepPreparingVideo, fileCaptureStepReading or fileCaptureStepSaving. English uses files for one too.",
     "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" }, "step": { "content": "$3", "example": "Preparing video" } }
   },
   "fileCaptureProgressWithStep_other": {
-    "message": "$SAVED$ of $COUNT$ files saved · $STEP$",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$ · $STEP$",
     "description": "Progress line while Keepall processes files; $COUNT$ is the number of files chosen and picks the plural form, $STEP$ is fileCaptureStepPreparingVideo, fileCaptureStepReading or fileCaptureStepSaving.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" }, "step": { "content": "$3", "example": "Reading files" } }
   },
   "fileCaptureStepPreparingVideo": {
-    "message": "Preparing video",
+    "message": "Preparando el video",
     "description": "Processing step shown at the end of the file progress line."
   },
   "fileCaptureStepReading": {
-    "message": "Reading files",
+    "message": "Leyendo los archivos",
     "description": "Processing step shown at the end of the file progress line."
   },
   "fileCaptureStepSaving": {
-    "message": "Saving",
+    "message": "Guardando",
     "description": "Processing step shown at the end of the file progress line."
   },
   "fileCaptureStillProcessing": {
-    "message": "Keepall is still processing. Continue to check the saved results.",
+    "message": "Keepall sigue procesando. Continúe para comprobar los resultados guardados.",
     "description": "Error when Keepall takes too long to finish saving files. Continue refers to fileCaptureContinueImport."
   },
   "fileCaptureSending_one": {
-    "message": "Sending $NAME$ · $SENT$ of $TOTAL$ bytes",
+    "message": "Enviando $NAME$ · $SENT$ de $TOTAL$ byte",
     "description": "Progress line while a file is sent to Keepall; the file's size in bytes picks the plural form. The counts are shown unformatted.",
     "placeholders": { "name": { "content": "$2", "example": "photo.png" }, "sent": { "content": "$3", "example": "1" }, "total": { "content": "$4", "example": "1" } }
   },
   "fileCaptureSending_other": {
-    "message": "Sending $NAME$ · $SENT$ of $TOTAL$ bytes",
+    "message": "Enviando $NAME$ · $SENT$ de $TOTAL$ bytes",
     "description": "Progress line while a file is sent to Keepall; the file's size in bytes picks the plural form. The counts are shown unformatted.",
     "placeholders": { "name": { "content": "$2", "example": "photo.png" }, "sent": { "content": "$3", "example": "262144" }, "total": { "content": "$4", "example": "1048576" } }
   },
   "fileCaptureChooseLayoutError": {
-    "message": "Choose One image item or Separate image items.",
+    "message": "Elija Un solo elemento de imagen o Elementos de imagen separados.",
     "description": "Error when saving several images before picking a layout. Use your translations of fileCaptureOneImageItem and fileCaptureSeparateImageItems."
   },
   "fileCaptureSaved_one": {
-    "message": "$COUNT$ file saved to Keepall.",
+    "message": "$COUNT$ archivo guardado en Keepall.",
     "description": "Confirmation after every chosen file is saved.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "fileCaptureSaved_other": {
-    "message": "$COUNT$ files saved to Keepall.",
+    "message": "$COUNT$ archivos guardados en Keepall.",
     "description": "Confirmation after every chosen file is saved.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "fileCaptureCancelled_one": {
-    "message": "$SAVED$ of $COUNT$ files saved. Import cancelled.",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$. Importación cancelada.",
     "description": "Progress line after a file import is cancelled; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
     "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
   },
   "fileCaptureCancelled_other": {
-    "message": "$SAVED$ of $COUNT$ files saved. Import cancelled.",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$. Importación cancelada.",
     "description": "Progress line after a file import is cancelled; $COUNT$ is the number of files chosen and picks the plural form.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
   },
   "fileCapturePartlySaved_one": {
-    "message": "$SAVED$ of $COUNT$ files saved. Some files could not be saved.",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$. No se pudo guardar el archivo.",
     "description": "Progress line when some files failed to save; $COUNT$ is the number of files chosen and picks the plural form. English uses files for one too.",
     "placeholders": { "count": { "content": "$1", "example": "1" }, "saved": { "content": "$2", "example": "0" } }
   },
   "fileCapturePartlySaved_other": {
-    "message": "$SAVED$ of $COUNT$ files saved. Some files could not be saved.",
+    "message": "Archivos guardados: $SAVED$ de $COUNT$. No se pudieron guardar algunos archivos.",
     "description": "Progress line when some files failed to save; $COUNT$ is the number of files chosen and picks the plural form.",
     "placeholders": { "count": { "content": "$1", "example": "3" }, "saved": { "content": "$2", "example": "1" } }
   },
   "fileCaptureRetryFailed": {
-    "message": "Retry failed files",
+    "message": "Reintentar los archivos con error",
     "description": "Button that tries again to save the files that failed."
   },
   "fileCaptureImportFailed": {
-    "message": "Could not finish importing. Continue to check saved results.",
+    "message": "No se pudo terminar la importación. Continúe para comprobar los resultados guardados.",
     "description": "Error when a file import stopped for an unknown reason. Continue refers to fileCaptureContinueImport."
   },
   "orgPickerLoading": {
-    "message": "Loading collections and tags…",
+    "message": "Cargando las colecciones y las etiquetas…",
     "description": "Status in the capture drawer while the collections and tags load."
   },
   "orgPickerCollection": {
-    "message": "Collection",
+    "message": "Colección",
     "description": "Heading of the collection field in the capture drawer."
   },
   "orgPickerTags": {
-    "message": "Tags",
+    "message": "Etiquetas",
     "description": "Heading of the tags field in the capture drawer."
   },
   "orgPickerBrowseCollections": {
-    "message": "Browse all collections",
+    "message": "Ver todas las colecciones",
     "description": "Button beside the Collection heading that opens the full list of collections."
   },
   "orgPickerBrowseTags": {
-    "message": "Browse all tags",
+    "message": "Ver todas las etiquetas",
     "description": "Button beside the Tags heading that opens the full list of tags."
   },
   "orgPickerCollectionInput": {
-    "message": "Filter or new collection",
+    "message": "Filtrar o colección nueva",
     "description": "Accessible name of the collection text field."
   },
   "orgPickerTagInput": {
-    "message": "Filter or create tag",
+    "message": "Filtrar o crear etiqueta",
     "description": "Accessible name of the tag text field."
   },
   "orgPickerCollectionChoices": {
-    "message": "Collections",
+    "message": "Colecciones",
     "description": "Accessible name of the group of collection buttons under the collection field."
   },
   "orgPickerTagChoices": {
-    "message": "Existing tags",
+    "message": "Etiquetas existentes",
     "description": "Accessible name of the group of suggested tag buttons under the tag field."
   },
   "orgPickerCollectionName": {
-    "message": "Collection name",
+    "message": "Nombre de la colección",
     "description": "Placeholder of the collection field when there are no collections yet."
   },
   "orgPickerTagName": {
-    "message": "Tag name",
+    "message": "Nombre de la etiqueta",
     "description": "Placeholder of the tag field when there are no tags yet."
   },
   "orgPickerFindCollection": {
-    "message": "Find or create a collection…",
+    "message": "Buscar o crear una colección…",
     "description": "Placeholder of the collection field when collections exist."
   },
   "orgPickerFindTag": {
-    "message": "Find or create a tag…",
+    "message": "Buscar o crear una etiqueta…",
     "description": "Placeholder of the tag field when tags exist."
   },
   "orgPickerRetry": {
-    "message": "Retry",
+    "message": "Reintentar",
     "description": "Button that loads the collections and tags again after they failed to load."
   },
   "orgPickerUnsorted": {
-    "message": "Unsorted",
+    "message": "Sin clasificar",
     "description": "Choice for saving into no collection. Use the web app's name for items outside any collection."
   },
   "orgPickerNoMatchingCollections": {
-    "message": "No matching collections.",
+    "message": "No hay colecciones que coincidan.",
     "description": "Shown under the collection field when no collection matches what was typed."
   },
   "orgPickerNoMatchingTags": {
-    "message": "No matching tags.",
+    "message": "No hay etiquetas que coincidan.",
     "description": "Shown under the tag field when no tag matches what was typed."
   },
   "orgPickerCreateCollection": {
-    "message": "Create collection “$NAME$”",
+    "message": "Crear la colección “$NAME$”",
     "description": "Button that creates a collection with the typed name. Use your language's quotation marks.",
     "placeholders": { "name": { "content": "$1", "example": "Reading list" } }
   },
   "orgPickerCreateTag": {
-    "message": "Create tag “$NAME$”",
+    "message": "Crear la etiqueta “$NAME$”",
     "description": "Button that creates a tag with the typed name. Use your language's quotation marks.",
     "placeholders": { "name": { "content": "$1", "example": "design" } }
   },
   "orgPickerRemoveTag": {
-    "message": "Remove tag $NAME$",
+    "message": "Quitar la etiqueta $NAME$",
     "description": "Accessible name of the remove button on a chosen tag.",
     "placeholders": { "name": { "content": "$1", "example": "design" } }
   },
   "orgPickerChooseCollection": {
-    "message": "Choose a collection",
+    "message": "Elegir una colección",
     "description": "Title of the dialog that lists every collection."
   },
   "orgPickerChooseTag": {
-    "message": "Choose a tag",
+    "message": "Elegir una etiqueta",
     "description": "Title of the dialog that lists every tag."
   },
   "orgPickerBrowseDescription": {
-    "message": "Search the complete list.",
+    "message": "Busque en la lista completa.",
     "description": "Line under the title of the dialog that lists every collection or tag."
   },
   "orgPickerClose": {
-    "message": "Close",
+    "message": "Cerrar",
     "description": "Accessible name of the close button of the collection or tag dialog."
   },
   "orgPickerSearchCollections": {
-    "message": "Search collections",
+    "message": "Buscar colecciones",
     "description": "Accessible name of the search field in the collection dialog."
   },
   "orgPickerSearchTags": {
-    "message": "Search tags",
+    "message": "Buscar etiquetas",
     "description": "Accessible name of the search field in the tag dialog."
   },
   "orgPickerNoMatches": {
-    "message": "No matches.",
+    "message": "No hay coincidencias.",
     "description": "Shown in the collection or tag dialog when the search matches nothing."
   },
   "orgPickerSelected": {
-    "message": "Selected",
+    "message": "Seleccionado",
     "description": "Marker on the current collection in the collection dialog."
   },
   "orgPickerLoadFailed": {
-    "message": "Could not load collections and tags. You can save now and organize it later in Keepall.",
+    "message": "No se pudieron cargar las colecciones y las etiquetas. Puede guardar ahora y organizarlo más tarde en Keepall.",
     "description": "Status when the collections and tags could not load."
   },
   "notePreviewImage": {
-    "message": "Image: $ALT$",
+    "message": "Imagen: $ALT$",
     "description": "Stands in for an image in a Markdown note preview, which never loads images. $ALT$ is the image's description.",
     "placeholders": { "alt": { "content": "$1", "example": "Sunset over the bay" } }
   },
   "notePreviewImageNoDescription": {
-    "message": "Image: no description",
+    "message": "Imagen: sin descripción",
     "description": "Stands in for an image without a description in a Markdown note preview."
   },
   "notePreviewChecklistItem": {
-    "message": "Checklist item",
+    "message": "Tarea de la lista",
     "description": "Accessible name of a checklist box in a Markdown note preview when the item has no text."
   }
 }
