@@ -47,4 +47,4 @@ There is no image cropping tool in the audited code. References to a closer crop
 
 ## Verification before landing
 
-Run `pnpm exec eslint src/app/changelog` and `pnpm typecheck`. Open `/changelog` at phone and desktop widths, check the date/category hierarchy, and follow month links and Help anchors. Confirm its title, description, canonical, and social metadata remain present. Keep source evidence in this document when adding historical entries.
+Run `pnpm exec oxlint src/app/changelog` and `pnpm typecheck`. Open `/changelog` at phone and desktop widths, check the date/category hierarchy, and follow month links and Help anchors. Confirm its title, description, canonical, and social metadata remain present. Keep source evidence in this document when adding historical entries.
