@@ -1,33 +1,31 @@
 import type { AboutDemoSamples } from "./demo-samples";
 
-/**
- * Spanish samples for ./demo-samples.ts, key for key. Starts as an English copy for translators to replace.
- */
+/** Spanish samples for ./demo-samples.ts, key for key. */
 export const demoSamples: AboutDemoSamples = {
   agentSuggestions: {
-    article: { title: "A little room to think", kind: "Saved article", alt: "Sunlight falling across a chair and books by the window" },
-    notes: { title: "Reading notes", kind: "Image", alt: "Handwritten reading notes" },
-    pdf: { title: "field-notes.pdf", kind: "PDF", alt: "First page of a field notes PDF" },
+    article: { title: "Un poco de espacio para pensar", kind: "Artículo guardado", alt: "Luz del sol sobre una silla y unos libros junto a la ventana" },
+    notes: { title: "Notas de lectura", kind: "Imagen", alt: "Notas de lectura escritas a mano" },
+    pdf: { title: "notas-de-campo.pdf", kind: "PDF", alt: "Primera página de un PDF de notas de campo" },
   },
   article: {
-    title: "A little room to think",
-    summary: "A book by the window. Time to think.",
-    paragraph: "A book by the window. A quiet afternoon. Sometimes, a little space is all you need.",
+    title: "Un poco de espacio para pensar",
+    summary: "Un libro junto a la ventana. Tiempo para pensar.",
+    paragraph: "Un libro junto a la ventana. Una tarde tranquila. A veces, un poco de espacio es todo lo que hace falta.",
   },
-  note: "# A slower Sunday\n\nBring a **favorite book**.\n\nLeave the afternoon open.",
-  importFiles: { PDF: "Field notes", MD: "Reading list", JPG: "Coast" },
+  note: "# Un domingo sin prisa\n\nLleve un **libro favorito**.\n\nDeje la tarde libre.",
+  importFiles: { PDF: "Notas de campo", MD: "Lista de lectura", JPG: "Costa" },
   preview: {
-    image: { title: "Coastal evening", alt: "A quiet coastline at dusk" },
-    note: { title: "a-little-pause.md", content: "# A little pause\n\nA book by the window.\n\nLeave the afternoon open." },
-    books: { description: "A shelf of free ebooks for your next quiet afternoon.", alt: "Books and a chair beside a sunlit window" },
-    architecture: { title: "Lines & light", alt: "An architectural study in light and shadow" },
-    ideas: { description: "Collect references and follow a thread of ideas.", alt: "A canvas of connected ideas" },
+    image: { title: "Atardecer en la costa", alt: "Una costa tranquila al anochecer" },
+    note: { title: "una-pequena-pausa.md", content: "# Una pequeña pausa\n\nUn libro junto a la ventana.\n\nDeje la tarde libre." },
+    books: { description: "Una estantería de libros electrónicos gratuitos para su próxima tarde tranquila.", alt: "Libros y una silla junto a una ventana soleada" },
+    architecture: { title: "Líneas y luz", alt: "Un estudio arquitectónico de luz y sombra" },
+    ideas: { description: "Reúna referencias y siga el hilo de sus ideas.", alt: "Un lienzo de ideas conectadas" },
   },
   search: {
-    query: "project",
-    suggestions: ["layout", "colors", "notes"],
-    project: { title: "Website project", content: "Collect layout references. Compare colors and type. Keep notes beside each reference." },
-    layout: { title: "Layout reference", sourceFileName: "layout-reference.pdf", noteContent: "A reference for the website project.", text: "Use a clear reading order. Give images space, and keep text inside the layout margins." },
-    colors: { title: "Colors to try", sourceFileName: "project-colors.txt", noteContent: "Colors for the website project.", text: "Warm paper, charcoal, and a quiet rose accent. Check text colors on the background where they appear." },
+    query: "proyecto",
+    suggestions: ["diseño", "colores", "notas"],
+    project: { title: "Proyecto web", content: "Reúna referencias de diseño. Compare colores y tipografías. Guarde notas junto a cada referencia." },
+    layout: { title: "Referencia de diseño", sourceFileName: "referencia-de-diseno.pdf", noteContent: "Una referencia para el proyecto web.", text: "Use un orden de lectura claro. Dé espacio a las imágenes y mantenga el texto dentro de los márgenes del diseño." },
+    colors: { title: "Colores para probar", sourceFileName: "colores-del-proyecto.txt", noteContent: "Colores para el proyecto web.", text: "Papel cálido, carbón y un discreto acento rosa. Compruebe los colores del texto sobre el fondo donde aparecen." },
   },
 };
