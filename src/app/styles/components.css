@@ -33,7 +33,7 @@
     transition: transform var(--motion-quick) ease-out, opacity var(--motion-moderate-enter) ease-out;
   }
   /* Text buttons (buttonClassName sm, md, lg). Each size sets three spacing variables: --button-px on
-     the text side (change it with button-px-*, never px-*), --button-icon-px on the side with an icon,
+     the text side, --button-icon-px on the side with an icon,
      and --button-gap between icon and text, a fixed value of its own. The size also sets the height,
      type and --button-icon, the icon size. Values tuned by eye against interfaces.dev's measured buttons.
      Text beside an icon must be an element; Button wraps bare strings. */
@@ -336,11 +336,5 @@
   #library-sidebar :is(input, a, form, .library-sidebar-interactive) {
     border-radius: 999px;
   }
-}
-
-/* Side padding for text buttons (.ui-button). Deprecated: the size sets it; pass 2 removes this utility.
-   Use it instead of px-*, so the icon-side rule above applies. */
-@utility button-px-* {
-  --button-px: --spacing(--value(integer));
 }
 

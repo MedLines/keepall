@@ -18,13 +18,8 @@ export type ButtonVariant = "secondary" | "primary" | "danger" | "danger-ghost";
  * - lg: 44px; 16px text side, 12px icon side, 6px gap; 16px text, 18px icon. Page-level actions and settings rows.
  *
  * The gap is a fixed value per size, not derived from the padding. All sizes are medium weight.
- *
- * Deprecated, removed in pass 2 once their call sites move:
- * - toolbar: renders as lg. Use lg.
- * - none: no size classes; the caller sets height, padding and type. Use sm, md or lg.
- * - the button-px-* utility: the size sets the side padding.
  */
-export type ButtonSize = "sm" | "md" | "lg" | "toolbar" | "none";
+export type ButtonSize = "sm" | "md" | "lg";
 
 /** Icon button squares, the text button heights, all with an 18px glyph: sm 32px, md 36px (dialog close), lg 44px (top bar). */
 export type IconButtonSize = "sm" | "md" | "lg";
@@ -40,9 +35,6 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "ui-button ui-button-sm",
   md: "ui-button ui-button-md",
   lg: "ui-button ui-button-lg",
-  // Top-bar buttons sit in a row that must not squeeze them.
-  toolbar: "ui-button ui-button-lg shrink-0",
-  none: "",
 };
 
 const ICON_SIZE_CLASSES: Record<IconButtonSize, string> = {

@@ -24,3 +24,12 @@ export const Focus: Story = {
   },
 };
 export const Disabled: Story = { args: { disabled: true, defaultValue: "Weekend recipes" } };
+
+/** sm 32px, md 36px and lg 44px (the default): the button heights, so a field lines up with the buttons in its row. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="grid gap-3">
+      {(["sm", "md", "lg"] as const).map(size => <TextField key={size} {...args} size={size} label={`Size ${size}`} />)}
+    </div>
+  ),
+};

@@ -3,15 +3,13 @@
 
 const CONVENTIONS = "docs/interface-conventions.md";
 
-// A buttonClassName() element (md, lg or toolbar) that mixes an icon with bare text: CSS can't see a text node, so the
+// A buttonClassName() element that mixes an icon with bare text: CSS can't see a text node, so the
 // icon-side padding rule (.ui-button in components.css) can't tell which side the icon is on.
 const buttonTextElement = {
   meta: { type: "problem", schema: [], messages: { wrap: "Wrap this button's text in a <span> so the icon-side padding rule can see which side the icon is on (Button does this itself)." } },
   create(context) {
     const usesButtonClassName = (opening) => opening.attributes.some((attr) => attr.type === "JSXAttribute" && attr.name.name === "className"
-      && attr.value?.type === "JSXExpressionContainer" && attr.value.expression.type === "CallExpression" && attr.value.expression.callee.name === "buttonClassName"
-      // size "none" buttons set their own padding by hand, so the rule doesn't apply to them.
-      && !attr.value.expression.arguments[0]?.properties?.some((prop) => prop.key?.name === "size" && prop.value?.value === "none"));
+      && attr.value?.type === "JSXExpressionContainer" && attr.value.expression.type === "CallExpression" && attr.value.expression.callee.name === "buttonClassName");
     return {
       JSXElement(node) {
         if (!usesButtonClassName(node.openingElement)) return;
@@ -33,15 +31,17 @@ function selectorRule(description, entries) {
   };
 }
 
-// Text buttons: the side with an icon gets 3/4 of --button-px (components.css .ui-button).
-const buttonPadding = selectorRule("Text buttons set side padding with button-px-*, not px-/ps-/pe-.", [
+// Text buttons: the size (sm, md, lg) sets height, padding, gap, type and icon (components.css .ui-button),
+// so a className may only place the button.
+const SIZING = "(^|\\s)(button-px|px|ps|pe|gap|h|min-h|size|font)-|(^|\\s)text-(xs|sm|base)(\\s|$)";
+const buttonPadding = selectorRule("Text buttons take their height, padding, gap and type from the size prop.", [
   {
-    selector: "CallExpression[callee.name='buttonClassName']:not(:has(Property[key.name='size'] Literal[value='none'])) Property[key.name='className'] :matches(Literal[value=/(^|\\s)(px|ps|pe)-/], TemplateElement[value.raw=/(^|\\s)(px|ps|pe)-/])",
-    message: "Set a text button's side padding with button-px-* (default 4), not px-/ps-/pe-, so the side with an icon gets its smaller padding. See Button in src/components/ui/button.tsx.",
+    selector: `CallExpression[callee.name='buttonClassName'] Property[key.name='className'] :matches(Literal[value=/${SIZING}/], TemplateElement[value.raw=/${SIZING}/])`,
+    message: "A text button's size (sm, md or lg) sets its height, padding, gap and type; pass only placement classes. See Button in src/components/ui/button.tsx.",
   },
   {
-    selector: "JSXOpeningElement[name.name='Button']:not(:has(JSXAttribute[name.name='size'][value.value='none'])) JSXAttribute[name.name='className'] :matches(Literal[value=/(^|\\s)(px|ps|pe)-/], TemplateElement[value.raw=/(^|\\s)(px|ps|pe)-/])",
-    message: "Set a Button's side padding with button-px-* (default 4), not px-/ps-/pe-, so the side with an icon gets its smaller padding.",
+    selector: `JSXOpeningElement[name.name='Button'] JSXAttribute[name.name='className'] :matches(Literal[value=/${SIZING}/], TemplateElement[value.raw=/${SIZING}/])`,
+    message: "A Button's size (sm, md or lg) sets its height, padding, gap and type; pass only placement classes.",
   },
 ]);
 

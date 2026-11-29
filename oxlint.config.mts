@@ -6,7 +6,6 @@ import { readdirSync, readFileSync } from "node:fs";
 const TOKENS = "src/app/styles/tokens.css";
 const CONVENTIONS = "docs/interface-conventions.md";
 // Button and IconButton take their size and shape from props; callers may only place them.
-// Button keeps px-* because size="toolbar" leaves horizontal padding to the caller.
 const SIZE_DENY = ["shape", "w-*", "h-*", "size-*", "min-w-*", "min-h-*", "max-w-*", "max-h-*"];
 const PADDING_DENY = ["p", "py", "pt", "pr", "pb", "pl", "ps", "pe", "gap", "gap-x", "gap-y", "space-x", "space-y"];
 // Keepall's own classes, declared as plain selectors in src/**/*.css. Tailwind cannot
@@ -284,7 +283,7 @@ export default defineConfig({
       },
     },
     {
-      // Text buttons: the side with an icon gets 3/4 of --button-px (components.css .ui-button).
+      // Text buttons: the size sets height, padding, gap and type (components.css .ui-button).
       files: ["src/**/*.{jsx,tsx}"],
       rules: {
         "keepall/button-text-element": "error",
@@ -325,8 +324,8 @@ export default defineConfig({
           contracts: [
             {
               pattern: "^Button$",
-              allow: ["layout", "px"],
-              deny: [...SIZE_DENY, ...PADDING_DENY],
+              allow: ["layout"],
+              deny: [...SIZE_DENY, ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
             {

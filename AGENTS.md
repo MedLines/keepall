@@ -52,7 +52,7 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
   ```
 
   Base UI parts that render their own element take `buttonClassName()`, `iconButtonClassName()` (both in `@/components/ui/button`) or `menuItemClassName()` (`@/components/ui/menu-item`) instead; the RowActionMenu and MenuHoverList stories show them in use.
-- **Text button padding**: set a text button's side padding with `button-px-*` (default 4), never `px-*`; the side with an icon then gets three quarters of it. Text beside an icon must be an element (`Button` wraps bare strings itself). Lint enforces both.
+- **Button sizes are closed**: `size` (`sm` 32px, `md` 36px, `lg` 44px) sets a button's height, padding, gap, type and icon size; a `className` only places it (margin, width, flex/grid placement, alignment, position), never `px-*`, `gap-*`, `h-*`, `text-*` or `font-*`. Fields match the row with `fieldClassName({ size })`. Text beside an icon must be an element (`Button` wraps bare strings itself). Lint enforces both.
 - **Retired patterns**: a native `title` (use `Tooltip`), a hand-built `<button>` (use `Button` or `IconButton`), `ScrollArea` inside `role="menu"` (use a native `ui-scrollbar` scroller), Tailwind palette colours such as `bg-sky-50` (the palette is closed; use a role).
 - **New UI ships with a story** beside it (`*.stories.tsx`, invented fixtures on `.example` domains).
 - **Judgment calls** (spacing defaults, which of two similar components wins) follow `docs/interface-conventions.md`. When you settle a new one, add it there.
