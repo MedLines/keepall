@@ -7,6 +7,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { RowActionMenu } from "./row-action-menu";
 import {
+  type ComponentPropsWithoutRef,
   type DragEvent,
   type ReactNode,
   type ReactElement,
@@ -259,11 +260,11 @@ export function LibraryShell({
           className={`library-sidebar-navigation grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-5 overflow-hidden pb-4.5 ${contentExpanded ? SHELL_NAV_GUTTER : "px-2"}`}
         >
           <div className={`flex min-h-0 flex-col gap-1 ${contentExpanded ? "overflow-hidden" : "scroll-fade overflow-y-auto overscroll-contain"}`}>
-            <div className={`flex shrink-0 flex-col gap-1 ${contentExpanded ? "library-sidebar-primary-nav overflow-hidden" : ""}`}>
+            <div className={`flex shrink-0 flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
               {renderPrimaryNav(contentExpanded)}
             </div>
 
-            <div className="flex shrink-0 flex-col gap-1 pt-4">
+            <div className={`flex shrink-0 flex-col gap-1 pt-4 ${contentExpanded ? SIDEBAR_ROW_LANE : ""}`}>
               <ShellNavItem
                 expanded={contentExpanded}
                 active={collectionsActive}
@@ -311,19 +312,11 @@ export function LibraryShell({
             ) : null}
           </div>
 
-          <div className={`flex flex-col gap-1 ${contentExpanded ? "library-sidebar-footer-nav overflow-hidden" : ""}`}>
+          <div className={`flex flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
             <SidebarRowMenu label={t("trash")} mutationBusy={mutationBusy || libraryLoading} deleteLabel={t("emptyTrash")} deleteDisabled={trashCount === 0} onDelete={() => onEmptyTrash?.()}>
               {(trigger) => contentExpanded ? (
-                <div className={cn(`group ${SHELL_NAV_SURFACE} min-h-10 w-full text-sm ${browseTrash ? SHELL_NAV_ITEM_ACTIVE : `${SHELL_NAV_ITEM_IDLE} focus-within:bg-bg-raised`}`)}>
-                  <button type="button" aria-label={t("trash")} aria-current={browseTrash ? "page" : undefined} data-sidebar-anchor="Trash"
-                    className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 px-3 py-2 text-start transition-transform active:scale-98 motion-reduce:transition-none motion-reduce:active:scale-100"
-                    onClick={() => { onGoTrash?.(); closeOnMobile(); }}>
-                    <span data-sidebar-icon className="flex size-4.5 shrink-0 items-center justify-center"><DeleteIcon className="size-4.5" /></span>
-                    <span className="min-w-0 flex-1 truncate">{t("trash")}</span>
-                    {!libraryLoading ? <NavCount value={trashCount} /> : null}
-                  </button>
-                  {trigger}
-                </div>
+                <SidebarMenuRow anchor="Trash" active={browseTrash} label={t("trash")} icon={<DeleteIcon className="size-4.5" />}
+                  count={libraryLoading ? undefined : trashCount} trigger={trigger} onNavigate={() => { onGoTrash?.(); closeOnMobile(); }} />
               ) : (
                 <ShellNavItem expanded={false} active={browseTrash} label={t("trash")} icon={<DeleteIcon className="size-4.5 shrink-0" />} onClick={() => { onGoTrash?.(); closeOnMobile(); }} />
               )}
@@ -723,13 +716,13 @@ function SidebarSectionScroll({ activeId, filter, itemCount, children }: {
   return (
     <ScrollPanel
       viewportRef={scrollRef}
-      className="library-sidebar-section-scroll min-h-0 flex-1"
+      data-sidebar-section-scroll className="min-h-0 flex-1"
       viewportClassName="scroll-fade overscroll-contain"
       onClick={(event) => {
         if ((event.target as Element).closest('[aria-current="page"]')) revealSelected();
       }}
     >
-      <div className="pe-1">{children}</div>
+      <div className={SIDEBAR_ROW_LANE}>{children}</div>
     </ScrollPanel>
   );
 }
@@ -833,12 +826,26 @@ function CollectionNavRow({
       onDelete={onDelete}
     >
       {(trigger) => (
-        <div
-          className={cn(`group ${SHELL_NAV_SURFACE} flex min-w-0 w-full items-center pe-2 text-sm ${
-            active
-              ? `${SHELL_NAV_ITEM_ACTIVE} font-medium text-text-primary`
-              : `${SHELL_NAV_ITEM_IDLE} text-text-secondary focus-within:bg-bg-raised`
-          } ${dropHighlight ? "ring-2 ring-border-focus" : ""}`)}
+        <SidebarMenuRow
+          active={active}
+          label={collection.name}
+          labelDir="auto"
+          labelTitle={collection.name}
+          icon={
+            <span
+              aria-hidden="true"
+              className="flex text-collection-marker"
+              // eslint-disable-next-line shadcn/no-inline-styles -- Per-collection marker hue and lightness custom properties.
+              style={collectionMarkerStyle(collection.id)}
+              title={pinned ? t("pinnedCollection") : undefined}
+            >
+              {pinned ? <PinIcon className="size-4.5" /> : <span className="size-2 rounded-full bg-collection-marker" />}
+            </span>
+          }
+          count={count}
+          trigger={trigger}
+          onNavigate={onNavigate}
+          className={dropHighlight ? "ring-2 ring-border-focus" : undefined}
           draggable={pinned && !mutationBusy}
           onDragStart={onReorderDragStart}
           onDragOver={(event) => {
@@ -852,30 +859,54 @@ function CollectionNavRow({
             if (!onReorderDrop(event)) onDrop(event);
           }}
           onDragEnd={onReorderDragEnd}
-        >
-          <button
-            type="button"
-            className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 py-2 ps-3 text-start transition-transform active:scale-96 motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label={collection.name}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-4.5 shrink-0 items-center justify-center text-collection-marker"
-              // eslint-disable-next-line shadcn/no-inline-styles -- Per-collection marker hue and lightness custom properties.
-              style={collectionMarkerStyle(collection.id)}
-              title={pinned ? t("pinnedCollection") : undefined}
-            >
-              {pinned ? <PinIcon className="size-3" fill="currentColor" /> : <span className="size-2 rounded-full bg-collection-marker" />}
-            </span>
-            <span className="min-w-0 flex-1 truncate" title={collection.name} dir="auto">{collection.name}</span>
-            {count !== undefined ? <NavCount value={count} /> : null}
-          </button>
-          {trigger}
-        </div>
+        />
       )}
     </SidebarRowMenu>
+  );
+}
+
+/**
+ * End inset shared by every expanded sidebar row group: the pinned list's overlay scrollbar
+ * runs in it, so counts and row menus line up whether or not that list scrolls.
+ */
+const SIDEBAR_ROW_LANE = "pe-2.5";
+
+/**
+ * A sidebar row with a row menu (Trash, pinned collections). The button takes the nav rows'
+ * geometry from library.css: the 40px icon column, label start and count edge.
+ */
+function SidebarMenuRow({ anchor, active, label, labelDir, labelTitle, icon, count, trigger, onNavigate, className, ...rowProps }: {
+  /** Rail anchor for a row the collapsed sidebar keeps; other rows share only the geometry. */
+  anchor?: string;
+  active: boolean;
+  label: string;
+  labelDir?: "auto";
+  labelTitle?: string;
+  icon: ReactNode;
+  count?: number;
+  trigger: ReactNode;
+  onNavigate: () => void;
+} & Omit<ComponentPropsWithoutRef<"div">, "children">) {
+  return (
+    <div
+      {...rowProps}
+      className={cn(`group ${SHELL_NAV_SURFACE} min-h-10 w-full min-w-0 text-sm ${active ? SHELL_NAV_ITEM_ACTIVE : `${SHELL_NAV_ITEM_IDLE} focus-within:bg-bg-raised`}`, className)}
+    >
+      <button
+        type="button"
+        aria-label={label}
+        aria-current={active ? "page" : undefined}
+        data-sidebar-anchor={anchor}
+        data-sidebar-row={anchor ? undefined : ""}
+        className="flex min-h-10 min-w-0 flex-1 self-stretch items-center gap-2.5 px-3 py-2 text-start transition-transform active:scale-98 motion-reduce:transition-none motion-reduce:active:scale-100"
+        onClick={onNavigate}
+      >
+        <span data-sidebar-icon className="flex size-4.5 shrink-0 items-center justify-center">{icon}</span>
+        <span className="min-w-0 flex-1 truncate" title={labelTitle} dir={labelDir}>{label}</span>
+        {count !== undefined ? <NavCount value={count} /> : null}
+      </button>
+      {trigger}
+    </div>
   );
 }
 
