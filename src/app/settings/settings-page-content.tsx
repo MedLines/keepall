@@ -19,10 +19,11 @@ export function SettingsPageContent() {
       <div className="library-panel min-h-full bg-bg-canvas px-4 py-4 pb-24 sm:px-7 sm:pt-6 md:pb-6">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
           <LogoContextMenu>
+            {/* -ms-2 hangs the link outward by its padding, so the mark starts on the heading's edge. */}
             <Link
               href="/"
               aria-label={t("homeLabel")}
-              className="keepall-logo-link flex min-h-11 items-center gap-0 rounded-control-lg px-2 text-text-primary"
+              className="keepall-logo-link -ms-2 flex min-h-11 items-center gap-0 rounded-control-lg px-2 text-text-primary"
             >
               <LogoIcon className="size-8" />
               {/* The wordmark is the product name, the same in every language. */}
