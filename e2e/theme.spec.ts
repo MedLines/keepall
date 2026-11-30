@@ -216,13 +216,15 @@ test("desktop shell keeps search and view controls inside the inset panel", asyn
   const shellTop = (await panel.locator("..").boundingBox())!.y;
   expect(bounds).toMatchObject({ x: 256, y: shellTop + 10, width: 1174, height: 1100 - shellTop });
   await expect(panel).toHaveCSS("border-radius", "32px");
-  expect(await page.getByRole("searchbox", { name: "Search", exact: true }).boundingBox()).toMatchObject({ x: 332, y: shellTop + 36, width: 250, height: 40 });
-  expect(await page.getByRole("button", { name: "Collapse", exact: true }).boundingBox()).toMatchObject({ x: 280, y: shellTop + 36, width: 40, height: 40 });
+  // Every top-bar control is the lg size (44px): the sidebar toggle, the search field and the view controls share one row.
+  const collapseBounds = (await page.getByRole("button", { name: "Collapse", exact: true }).boundingBox())!;
   const searchBounds = (await page.getByRole("searchbox", { name: "Search", exact: true }).boundingBox())!;
   const layoutBounds = (await page.getByRole("group", { name: "Library layout" }).boundingBox())!;
   const sortBounds = (await page.getByRole("combobox", { name: /^Sort library:/ }).boundingBox())!;
+  expect(collapseBounds).toMatchObject({ x: bounds!.x + 24, y: bounds!.y + 24, width: 44, height: 44 });
+  expect(searchBounds).toMatchObject({ x: collapseBounds.x + collapseBounds.width + 12, y: collapseBounds.y, width: 250, height: collapseBounds.height });
   expect(layoutBounds).toMatchObject({ width: 88, height: 44 });
-  expect(sortBounds).toMatchObject({ width: 44, height: 44 });
+  expect(sortBounds).toMatchObject({ y: collapseBounds.y, width: 44, height: 44 });
   expect(layoutBounds.y).toBe(sortBounds.y);
   expect(layoutBounds.x).toBeGreaterThanOrEqual(sortBounds.x + sortBounds.width);
   expect(sortBounds.x).toBeGreaterThanOrEqual(searchBounds.x + searchBounds.width);
