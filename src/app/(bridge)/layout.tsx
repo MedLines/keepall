@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LANGUAGE_INIT_SCRIPT } from "@/i18n/locale-preference";
+import { WEBSITE_ORIGIN } from "../website-routes";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(WEBSITE_ORIGIN),
   title: "Keepall",
+  robots: { index: false, follow: false },
 };
 
 /**
