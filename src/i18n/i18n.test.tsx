@@ -1,4 +1,4 @@
-import { useDirection } from "@base-ui/react/direction-provider";
+import { useDirection } from "@/components/ui/direction-provider";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "use-intl/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

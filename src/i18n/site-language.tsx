@@ -1,6 +1,6 @@
 "use client";
 
-import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { DirectionProvider } from "@/components/ui/direction-provider";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, type ReactNode } from "react";
 import { syncDocumentLanguage } from "./locale-preference";
