@@ -3,7 +3,7 @@
 import { captureStyles } from "./capture-styles";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";

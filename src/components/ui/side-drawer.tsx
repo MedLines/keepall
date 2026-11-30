@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import {
   Drawer,
   type DrawerRootChangeEventDetails,
-} from "@base-ui/react/drawer";
+} from "./drawer";
 import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
