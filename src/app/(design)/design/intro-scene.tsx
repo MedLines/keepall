@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button, IconButton, iconButtonClassName } from "@/components/ui/button";
 import { CollectionIcon, CopyIcon, DeleteIcon, EditIcon, GridIcon, InboxIcon, LibraryIcon, ListIcon, LogoIcon, MoreIcon, PanelIcon, PinIcon, PlusIcon, SearchIcon, CloseIcon } from "@/components/ui/icons";
 import { Menu, MENU_POPUP_CLASS, MENU_SEPARATOR_CLASS } from "@/components/ui/menu";
@@ -24,12 +24,13 @@ const SAMPLE_LINK = "https://reader@tidepools.example/guide";
 /**
  * The introduction's sample screen: a library view composed from the real components (buttons, field,
  * segmented control, menu, the library's card content and metadata), with a menu and a dialog laid
- * out beside it as they look when open. Every value is invented.
+ * out beside it as they look when open. Every value is invented. The picture is inert, so its controls,
+ * card headings and lists stay out of the focus order and the page outline; only the first card's menu
+ * button is live, to open the real Menu.
  */
 export function IntroScene() {
   const t = useTranslations("SiteDesign");
   const library = useTranslations("Library");
-  const [layout, setLayout] = useState<"grid" | "list">("grid");
   const base = { tagIds: [], collectionIds: [], createdAt: EDITED, updatedAt: EDITED };
   const note: NoteItem = { ...base, id: "design-note", type: "note", title: t("intro.noteTitle"), content: t("intro.noteContent") };
   const link: LinkItem = {
@@ -44,7 +45,7 @@ export function IntroScene() {
     <figure className="flex flex-col gap-4">
       <div role="group" aria-label={t("intro.sceneLabel")} className="@container/scene overflow-hidden rounded-library-panel border border-border-control bg-bg-canvas shadow-panel">
         <div className="flex">
-          <nav aria-label={t("intro.sceneLabel")} className="hidden w-52 shrink-0 flex-col gap-0.5 bg-bg-shell p-3 @min-[46rem]/scene:flex">
+          <div inert className="hidden w-52 shrink-0 flex-col gap-0.5 bg-bg-shell p-3 @min-[46rem]/scene:flex">
             <div className="mb-4 flex items-center gap-1 px-2 pt-1 text-lg font-semibold tracking-heading"><LogoIcon className="size-7" /><span>keepall</span></div>
             <SidebarRow icon={<LibraryIcon className="size-4" />} label={library("allItems")} count={128} />
             <SidebarRow icon={<InboxIcon className="size-4" />} label={library("unsorted")} count={6} />
@@ -52,37 +53,39 @@ export function IntroScene() {
             <SidebarRow icon={<CollectionIcon className="size-4" />} label={t("intro.collection")} count={24} active />
             <SidebarRow icon={<CollectionIcon className="size-4" />} label={t("intro.collectionTwo")} count={9} />
             <SidebarRow icon={<DeleteIcon className="size-4" />} label={library("trash")} count={3} />
-          </nav>
+          </div>
           <div className="min-w-0 flex-1 p-3 @min-[34rem]/scene:p-5">
-            <div data-toolbar-row className="flex items-center gap-2">
-              <IconButton size="lg" aria-label={t("intro.showSidebar")} className="@min-[46rem]/scene:hidden"><PanelIcon /></IconButton>
-              <label className="relative min-w-0 flex-1 @min-[34rem]/scene:max-w-60">
-                <span className="sr-only">{t("intro.searchLabel")}</span>
-                <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary"><SearchIcon className="size-4" /></span>
-                <input type="search" placeholder={t("intro.searchPlaceholder")} className={fieldClassName({ size: "lg", className: "w-full ps-10" })} />
-              </label>
-              <div className="ms-auto flex items-center gap-2">
-                <div className="hidden items-center gap-1 @min-[52rem]/scene:flex">
-                  <span className="text-sm text-text-secondary">{t("intro.undoNotice")}</span>
-                  <Button size="lg" variant="ghost">{t("intro.undo")}</Button>
+            <div inert>
+              <div data-toolbar-row className="flex items-center gap-2">
+                <IconButton size="lg" aria-label={t("intro.showSidebar")} className="@min-[46rem]/scene:hidden"><PanelIcon /></IconButton>
+                <label className="relative min-w-0 flex-1 @min-[34rem]/scene:max-w-60">
+                  <span className="sr-only">{t("intro.searchLabel")}</span>
+                  <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary"><SearchIcon className="size-4" /></span>
+                  <input type="search" placeholder={t("intro.searchPlaceholder")} className={fieldClassName({ size: "lg", className: "w-full ps-10" })} />
+                </label>
+                <div className="ms-auto flex items-center gap-2">
+                  <div className="hidden items-center gap-1 @min-[52rem]/scene:flex">
+                    <span className="text-sm text-text-secondary">{t("intro.undoNotice")}</span>
+                    <Button size="lg" variant="ghost">{t("intro.undo")}</Button>
+                  </div>
+                  <SegmentedControl
+                    variant="icon"
+                    label={t("intro.layout")}
+                    value="grid"
+                    onChange={noop}
+                    className="hidden @min-[34rem]/scene:flex"
+                    choices={[
+                      { value: "grid", ariaLabel: t("intro.grid"), icon: <GridIcon /> },
+                      { value: "list", ariaLabel: t("intro.list"), icon: <ListIcon /> },
+                    ]}
+                  />
+                  <Button size="lg" variant="primary"><PlusIcon /><span>{t("intro.save")}</span></Button>
                 </div>
-                <SegmentedControl
-                  variant="icon"
-                  label={t("intro.layout")}
-                  value={layout}
-                  onChange={setLayout}
-                  className="hidden @min-[34rem]/scene:flex"
-                  choices={[
-                    { value: "grid", ariaLabel: t("intro.grid"), icon: <GridIcon /> },
-                    { value: "list", ariaLabel: t("intro.list"), icon: <ListIcon /> },
-                  ]}
-                />
-                <Button size="lg" variant="primary"><PlusIcon /><span>{t("intro.save")}</span></Button>
               </div>
-            </div>
-            <div className="mt-6 flex items-baseline gap-2 px-1">
-              <p className="text-heading font-semibold tracking-heading">{t("intro.libraryTitle")}</p>
-              <p className="text-sm text-text-secondary">{t("intro.itemCount", { count: 24 })}</p>
+              <div className="mt-6 flex items-baseline gap-2 px-1">
+                <p className="text-heading font-semibold tracking-heading">{t("intro.libraryTitle")}</p>
+                <p className="text-sm text-text-secondary">{t("intro.itemCount", { count: 24 })}</p>
+              </div>
             </div>
             <ul className="mt-4 grid gap-3 @min-[34rem]/scene:grid-cols-2 @min-[52rem]/scene:grid-cols-3">
               <SceneCard actions={<CardMenu />}>
@@ -111,7 +114,7 @@ export function IntroScene() {
           </div>
         </div>
       </div>
-      <div className="grid items-start gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+      <div inert className="grid items-start gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
         <MenuSpecimen />
         <DialogSpecimen />
       </div>
@@ -131,7 +134,7 @@ function SidebarRow({ icon, label, count, active = false }: { icon: ReactNode; l
 function SceneCard({ children, actions, className = "" }: { children: ReactNode; actions?: ReactNode; className?: string }) {
   return (
     <li className={cn("library-card group relative flex flex-col rounded-card px-2 pb-0.5 pt-2", className)}>
-      {children}
+      <div inert className="contents">{children}</div>
       {actions}
     </li>
   );

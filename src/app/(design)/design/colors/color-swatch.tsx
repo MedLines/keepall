@@ -33,6 +33,8 @@ function SwatchHalf({ role, theme, palette, sample }: { role: string; theme: "li
     "--swatch-line": value("border-control"),
   } as CSSProperties;
   return (
+    // Inline style: runtime values only, each theme's colours for this role as read from tokens.css. Custom properties pass
+    // shadcn/no-inline-styles outright, so a disable comment here would be reported as unused.
     <div className="relative grid h-20 place-items-center sm:h-24 bg-(--swatch-ground)" style={colors}>
       {kind === "fill" ? <span className="absolute inset-2 sm:inset-3 rounded-control-md border border-(--swatch-line) bg-(--swatch)" /> : null}
       {kind === "border" ? <span className="absolute inset-2 sm:inset-3 rounded-control-md border border-(--swatch) bg-(--swatch-surface)" /> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, buttonClassName, IconButton } from "@/components/ui/button";
 import { DarkThemeIcon, ExternalLinkIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -10,7 +10,7 @@ import { DESIGN_GROUPS, DESIGN_PAGES, type DesignPage } from "@/app/design-site"
 import { getServerThemeSnapshot, getThemeSnapshot, setThemePreference, subscribeToTheme, type ThemePreference } from "@/app/theme-preference";
 import { WEBSITE_ORIGIN } from "@/app/website-routes";
 import { DesignLink, useOnDesignHost } from "./design-link";
-import { DesignSearch } from "./design-search";
+import { DesignSearch, SEARCH_TRIGGER_ATTRIBUTE, takeSearchFocusRequest, visibleSearchTrigger } from "./design-search";
 
 /**
  * The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the
@@ -21,6 +21,11 @@ export function DesignChrome({ current, children }: { current: string; children:
   const t = useTranslations("SiteDesign");
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // A page opened from search replaces this frame; put focus back on the search trigger it came from.
+  useEffect(() => {
+    if (takeSearchFocusRequest()) visibleSearchTrigger()?.focus();
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -53,7 +58,7 @@ export function DesignChrome({ current, children }: { current: string; children:
         <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-border-control bg-bg-canvas px-4 lg:hidden">
           <Brand />
           <div className="flex items-center gap-2">
-            <IconButton size="md" variant="ghost" aria-label={t("search")} onClick={() => setSearchOpen(true)}><SearchIcon /></IconButton>
+            <IconButton size="md" variant="ghost" aria-label={t("search")} aria-keyshortcuts="Meta+K Control+K" onClick={() => setSearchOpen(true)} {...{ [SEARCH_TRIGGER_ATTRIBUTE]: "" }}><SearchIcon /></IconButton>
             <IconButton size="md" aria-label={t("openNavigation")} aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}><PanelIcon /></IconButton>
           </div>
         </header>
@@ -84,10 +89,10 @@ function Brand() {
 function SearchTrigger({ onOpen }: { onOpen: () => void }) {
   const t = useTranslations("SiteDesign");
   return (
-    <Button size="sm" onClick={onOpen} className="w-full">
+    <Button size="sm" onClick={onOpen} className="w-full" aria-keyshortcuts="Meta+K Control+K" {...{ [SEARCH_TRIGGER_ATTRIBUTE]: "" }}>
       <SearchIcon />
       <span className="flex-1 text-start">{t("search")}</span>
-      <kbd className="font-sans text-xs">{t("searchShortcut")}</kbd>
+      <kbd aria-hidden="true" className="font-sans text-xs">{t("searchShortcut")}</kbd>
     </Button>
   );
 }
@@ -95,6 +100,7 @@ function SearchTrigger({ onOpen }: { onOpen: () => void }) {
 function Navigation({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
   const t = useTranslations("SiteDesign");
   const intro = DESIGN_PAGES.filter((entry) => entry.group === null);
+  const id = useId();
   return (
     <div className="flex flex-col gap-5">
       <ul className="flex flex-col gap-0.5">
@@ -102,8 +108,9 @@ function Navigation({ current, onNavigate }: { current: string; onNavigate?: () 
       </ul>
       {DESIGN_GROUPS.map((group) => (
         <div key={group}>
-          <h2 className="px-3 pb-1.5 text-xs font-medium text-text-secondary">{t(`groups.${group}`)}</h2>
-          <ul className="flex flex-col gap-0.5">
+          {/* A list label, not a heading: the sidebar comes before the page's h1. */}
+          <p id={`${id}-${group}`} className="px-3 pb-1.5 text-xs font-medium text-text-secondary">{t(`groups.${group}`)}</p>
+          <ul aria-labelledby={`${id}-${group}`} className="flex flex-col gap-0.5">
             {DESIGN_PAGES.filter((entry) => entry.group === group).map((entry) => <NavRow key={entry.slug} entry={entry} current={current} onNavigate={onNavigate} />)}
           </ul>
         </div>
@@ -119,8 +126,9 @@ function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: st
   const name = t(`pages.${entry.name}`);
   if (!entry.built) {
     return (
-      <li className={`${ROW} text-text-secondary`} aria-label={t("soonPage", { page: name })}>
-        <span className="flex-1 truncate opacity-(--opacity-disabled)">{name}</span>
+      <li className={`${ROW} text-text-secondary`}>
+        <span className="sr-only">{t("soonPage", { page: name })}</span>
+        <span aria-hidden="true" className="flex-1 truncate opacity-(--opacity-disabled)">{name}</span>
         <span aria-hidden="true" className="text-2xs opacity-(--opacity-disabled)">{t("soon")}</span>
       </li>
     );

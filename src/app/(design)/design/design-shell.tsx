@@ -10,7 +10,19 @@ export function designMetadata(slug: string, description: string): Metadata {
   const t = getTranslations("en", "SiteDesign");
   const entry = DESIGN_PAGES.find((page) => page.slug === slug);
   const title = slug && entry ? t("metaTitle", { page: t(`pages.${entry.name}`) }) : t("siteName");
-  return { title, description, alternates: { canonical: designPath(slug, true) }, openGraph: { title, description, siteName: t("siteName"), url: designPath(slug, true) } };
+  const url = designPath(slug, true);
+  // Share images are set explicitly, as website-metadata.ts does for the website pages.
+  const imageAlt = getTranslations("en", "SiteShell")("shareImageAlt");
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", title, description, siteName: t("siteName"), url, images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: imageAlt }] },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: "/twitter-image.png", alt: imageAlt }] },
+    // src/app/manifest.ts links Keepall's install manifest on every page, and installing from here would
+    // install the app. Next applies that file after the root layout's metadata, so the page clears it.
+    manifest: null,
+  };
 }
 
 /** One design page: the frame, a large heading and lede, the page's sections, then Previous and Next. */

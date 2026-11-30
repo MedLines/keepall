@@ -29,10 +29,11 @@ const withSerwist = withSerwistInit({
 const CATALOGUE_LOADER = "@/i18n/catalogue-loader";
 const CLIENT_CATALOGUE_LOADER = "./src/i18n/catalogue-loader.client.ts";
 
-/** The design site's own host; see rewrites() and src/app/design-site.ts. */
-const ON_DESIGN_HOST = { type: "host", value: DESIGN_HOST } as const;
+/** The design site's own host; see rewrites() and src/app/design-site.ts. `has.value` is a regex, so the dots are escaped. */
+const ON_DESIGN_HOST = { type: "host", value: DESIGN_HOST.replaceAll(".", "\\.") } as const;
 /** The design site's page slugs, built or planned, which stay on the design host. */
-const DESIGN_SLUGS = DESIGN_PAGES.map((page) => page.slug).filter(Boolean).join("|");
+const DESIGN_SLUG_LIST = DESIGN_PAGES.map((page) => page.slug).filter(Boolean);
+const DESIGN_SLUGS = DESIGN_SLUG_LIST.join("|");
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
@@ -72,11 +73,19 @@ const nextConfig: NextConfig = {
       // On the design host the site sits at the root, so its /design paths drop the prefix.
       { source: "/design", has: [ON_DESIGN_HOST], destination: "/", permanent: false },
       { source: "/design/:page*", has: [ON_DESIGN_HOST], destination: "/:page*", permanent: false },
+      // Next matches paths case-insensitively; (?-i:…) makes a pattern exact. A slug typed in other
+      // letter cases (/COLORS) goes to its lowercase page.
+      ...DESIGN_SLUG_LIST.map((slug) => ({
+        source: `/:page((?!(?-i:${slug})$)${slug})`,
+        has: [ON_DESIGN_HOST],
+        destination: `/${slug}`,
+        permanent: false,
+      })),
       // Anything else on the design host belongs to the product: send it to www with its path and query.
       // Kept on the design host: its pages, and Next's assets and files (/_next, /_vercel, anything with
       // an extension in its last segment, such as /favicon.ico or /icons/keepall-top.svg).
       {
-        source: `/:path((?!_|(?:${DESIGN_SLUGS})$)(?!.*\\.[^/]*$).+)`,
+        source: `/:path((?!_|(?-i:${DESIGN_SLUGS})$)(?!.*\\.[^/]*$).+)`,
         has: [ON_DESIGN_HOST],
         destination: `${WEBSITE_ORIGIN}/:path`,
         permanent: false,
@@ -92,7 +101,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", has: [ON_DESIGN_HOST], destination: "/design" },
         // beforeFiles rewrites chain, so the page pattern skips "design" itself: / → /design must stay there.
-        { source: "/:page((?!design$)[a-z][a-z0-9-]*)", has: [ON_DESIGN_HOST], destination: "/design/:page" },
+        { source: "/:page((?!design$)(?-i:[a-z][a-z0-9-]*))", has: [ON_DESIGN_HOST], destination: "/design/:page" },
       ],
       afterFiles: [],
       fallback: [],
