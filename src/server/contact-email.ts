@@ -1,5 +1,5 @@
 import "server-only";
-import { contactReport, contactTopics, type ContactFields } from "@/app/contact/contact-fields";
+import { contactReport, contactTopics, type ContactFields } from "@/app/(app)/contact/contact-fields";
 import { isContactEmail } from "./contact-input";
 
 type ContactEmailConfig = { apiKey: string; from: string; to: string };

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import type { ContactFields } from "@/app/contact/contact-fields";
+import type { ContactFields } from "@/app/(app)/contact/contact-fields";
 import type { ContactIdentity } from "./contact-identity";
 
 export type ContactStoreConfig = { databaseUrl: string; hashSecret: string };

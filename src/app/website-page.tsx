@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { getTranslations } from "@/i18n/server";
 import { MarketingFooter, MarketingHeader } from "./marketing-navigation";
 import type { SiteLanguage } from "./website-routes";
-import "./about/landing.css";
-import "./help/help.css";
+import "./(app)/about/landing.css";
+import "./(app)/help/help.css";
 import "./website.css";
 
 /**

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon, LogoIcon } from "@/components/ui/icons";
-import { CHROME_EXTENSION_URL } from "./help/guides";
+import { CHROME_EXTENSION_URL } from "./(app)/help/guides";
 import { sitePath, type SiteLanguage } from "./website-routes";
 import { SiteLanguageLinks } from "./site-language-links";
 import "./marketing-footer.css";

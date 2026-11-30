@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { extensionPrivacyMetadata } from "./extension-privacy/extension-privacy-page";
-import { guideMetadata } from "./help/guide-page";
-import { helpIndexMetadata } from "./help/help-index-page";
+import { extensionPrivacyMetadata } from "./(app)/extension-privacy/extension-privacy-page";
+import { guideMetadata } from "./(app)/help/guide-page";
+import { helpIndexMetadata } from "./(app)/help/help-index-page";
 import { websitePageMetadata } from "./website-metadata";
 
 test("share cards follow the page language", () => {
