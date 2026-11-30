@@ -21,6 +21,9 @@ export const captureStyles = {
   "field-label": "text-sm font-medium text-text-primary",
   "text-input": "ui-field min-h-11 w-full px-3 py-2 text-sm disabled:opacity-60",
   "note-input": "ui-field min-h-28 resize-y px-3 py-2 text-sm",
+  // The extension drawer builds this box in plain DOM (extension/page-ui.js), where ScrollArea can't render; its
+  // drawer.css styles the native scrollbar.
+  // oxlint-disable-next-line keepall/scroll-container -- plain-DOM extension box; see above.
   "note-preview": "flex min-h-0 max-h-36 shrink-0 flex-col rounded-input border border-border-control bg-bg-control h-28 overflow-auto p-4",
   "org-panel": "flex flex-col gap-4 py-1",
   "org-section": "flex flex-col gap-2 rounded-panel border border-border-control p-3",

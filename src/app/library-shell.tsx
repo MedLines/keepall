@@ -260,7 +260,9 @@ export function LibraryShell({
           aria-label={t("sidebarNavigation")}
           className={`library-sidebar-navigation grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-5 overflow-hidden pb-4.5 ${contentExpanded ? SHELL_NAV_GUTTER : "px-2"}`}
         >
-          <div className={`flex min-h-0 flex-col gap-1 ${contentExpanded ? "overflow-hidden" : "scroll-fade overflow-y-auto overscroll-contain"}`}>
+          {/* Expanded, the pinned list scrolls in its own ScrollArea and this box fits the nav; on the rail it scrolls itself. */}
+          <ScrollPanel className="min-h-0" viewportClassName={contentExpanded ? "" : "scroll-fade overscroll-contain"}
+            contentClassName={`flex flex-col gap-1 ${contentExpanded ? "h-full" : "min-h-full"}`}>
             <div className={`flex shrink-0 flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
               {renderPrimaryNav(contentExpanded)}
             </div>
@@ -311,7 +313,7 @@ export function LibraryShell({
                 onDeleteCollection={onDeleteCollection}
               />
             ) : null}
-          </div>
+          </ScrollPanel>
 
           <div className={`flex flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
             <SidebarRowMenu label={t("trash")} mutationBusy={mutationBusy || libraryLoading} deleteLabel={t("emptyTrash")} deleteDisabled={trashCount === 0} onDelete={() => onEmptyTrash?.()}>

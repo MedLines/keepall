@@ -7,6 +7,8 @@ import { decodeTextDocument } from "@/domain/document";
 import type { Item } from "@/domain/item";
 import { getPendingFile } from "@/persistence/agent-files";
 import { DocumentIcon } from "@/components/ui/document-icon";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { ItemTypeBadge } from "./item-type-icon";
 import { LibraryTextPreview } from "./library-text-preview";
 import { NoteContent } from "./note-content";
@@ -90,9 +92,9 @@ export function PendingFileContent({ item }: { item: Item }) {
   const ids = pendingFileIds(item) ?? [];
   if (item.type === "image") {
     return (
-      <div className="grid h-full auto-rows-fr gap-2 overflow-y-auto p-4 sm:grid-cols-2">
+      <ScrollPanel className="h-full" contentClassName="grid min-h-full auto-rows-fr gap-2 p-4 sm:grid-cols-2">
         {ids.map((id) => <PendingImage key={id} fileId={id} />)}
-      </div>
+      </ScrollPanel>
     );
   }
   return <PendingSingle item={item} fileId={ids[0] ?? ""} />;
@@ -120,9 +122,11 @@ function PendingSingle({ item, fileId }: { item: Item; fileId: string }) {
   const text = file.text ?? "";
   const shown = text.length > PREVIEW_CHARACTERS ? text.slice(0, text.lastIndexOf("\n", PREVIEW_CHARACTERS) + 1 || PREVIEW_CHARACTERS) : text;
   return (
-    <div className="h-full overflow-y-auto px-5 py-4">
-      <NoteContent content={shown} format={item.type === "document" && item.format === "markdown" ? "markdown" : "plain"} allowLocalImages={false} />
-      {shown.length < text.length ? <p className="mt-4 text-xs text-text-secondary">{t("previewTruncated")}</p> : null}
-    </div>
+    <ScrollArea className="h-full">
+      <div className="px-5 py-4">
+        <NoteContent content={shown} format={item.type === "document" && item.format === "markdown" ? "markdown" : "plain"} allowLocalImages={false} />
+        {shown.length < text.length ? <p className="mt-4 text-xs text-text-secondary">{t("previewTruncated")}</p> : null}
+      </div>
+    </ScrollArea>
   );
 }
