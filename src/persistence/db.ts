@@ -10,6 +10,7 @@ import type { BackupFolderSettings } from "./backup-settings";
 import type { AgentPairing } from "./agent-pairings";
 import type { AgentChangeEntry, AgentProposal } from "./agent-changes";
 import type { AgentFileRow } from "./agent-files";
+import { backfillLinkUrlKeys, maintainLinkUrlKey } from "./link-url-key";
 
 export const KEEPALL_DB_NAME = "keepall";
 
@@ -106,7 +107,10 @@ function createKeepallDb(): KeepallDB {
   db.version(14).stores({ agentProposals: "id, pairingId, status", agentChanges: "id, pairingId, createdAt, requestId" });
   // Files an agent saved that wait for the user's review. Device-local, outside backups, deleted once decided.
   db.version(15).stores({ agentFiles: "id, requestId" });
+  // Normalized link URL, so duplicate checks read only the matching rows. Maintained by maintainLinkUrlKey.
+  db.version(16).stores({ items: "id, type, createdAt, urlKey" }).upgrade(backfillLinkUrlKeys);
   trackBackupRevision(db);
+  maintainLinkUrlKey(db);
 
   return db;
 }
