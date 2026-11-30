@@ -266,7 +266,10 @@ export function LibraryTopBar({
           ) : null}
         </div>
 
-        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)]">
+        {/* The full bulk row (library-bulk-bar.tsx) measures about 623px with size="sm" buttons and falls back to its
+            compact menu when the slot is narrower. The slot grows to 40rem (the row plus ~17px) only from a 74rem toolbar
+            (40rem + 0.5rem gap + 33.5rem), so the filters keep 33.5rem and narrower rows keep min(55%, 37rem). */}
+        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)] @min-[74rem]/toolbar:w-160">
           <LibraryBulkActions bulk={bulk} selection={selection} notice={notice} />
         </div>
       </div>
