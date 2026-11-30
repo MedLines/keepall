@@ -324,6 +324,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const effects = item ? loaded!.effects.get(item.id) ?? [] : [];
   const noteEffect = effects.find((effect): effect is Extract<StepEffect, { kind: "note" }> => effect.kind === "note");
   const suggestedTrash = effects.some((effect) => effect.kind === "trash");
+  // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 28px text-xs browse trigger that no Button size draws
   const browseButton = (text: string) => <button type="button" disabled={busy} className="min-h-7 px-2 text-xs font-medium text-text-secondary hover:bg-bg-raised hover:text-text-primary">{text}</button>;
 
   const organization = item && decision ? (

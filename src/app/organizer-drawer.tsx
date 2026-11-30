@@ -34,6 +34,7 @@ export function OrganizerDrawer({
         </div>
       </ScrollArea>
       <footer className="shrink-0 border-t border-border-control px-5 py-4">
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 40px full-width primary action that no Button size draws */}
         <button type="button" className="ui-primary min-h-10 w-full px-4 text-sm font-medium disabled:opacity-60" disabled={disabled} onClick={() => onOpenChange(false)}>{t("done")}</button>
       </footer>
     </SideDrawer>
