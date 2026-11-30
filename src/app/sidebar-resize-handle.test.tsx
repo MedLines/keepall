@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { SidebarResizeHandle } from "./sidebar-resize-handle";
 import { SIDEBAR_WIDTH_KEY } from "./shell-styles";
+import { Button } from "@/components/ui/button";
 
 beforeEach(() => localStorage.clear());
 
@@ -14,7 +15,7 @@ function setup() {
         <SidebarResizeHandle expanded={open} onExpandedChange={setOpen} />
       </aside>
       <section data-library-panel><main /></section>
-      <button onClick={() => setOpen(!open)}>Toggle sidebar</button>
+      <Button onClick={() => setOpen(!open)}>Toggle sidebar</Button>
     </div>;
   }
   const { container } = render(<Shell />);

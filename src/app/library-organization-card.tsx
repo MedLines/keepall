@@ -32,6 +32,7 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
   return (
     <RowActionMenu
       label={t("actionsFor", { name: organization.name })}
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
       trigger={<button type="button" aria-label={t("actions", { name: organization.name })} className="organization-actions library-card-actions library-card-media-chrome absolute end-4 top-4 z-30 flex size-11 items-center justify-center"><MoreIcon className="size-4" /></button>} triggerRef={triggerRef}
       disabled={busy}
       menu={() => <>

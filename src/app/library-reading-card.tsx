@@ -43,6 +43,7 @@ export function LibraryReadingCard({ item, text, query, pinned, openHref, onOpen
   const className = "library-reading-open block min-w-0 w-full text-start";
   return <div className="min-w-0">
     {item.deletedAt !== undefined ? <div className={className}>{body}</div> : openHref ? <ItemOpenLink href={openHref} aria-label={t("open", { title })} className={className}>{body}</ItemOpenLink>
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a whole-card hit area around the card's content, not a button control
       : <button type="button" aria-label={t("open", { title })} onClick={onOpen} className={className}>{body}</button>}
     <p className={`library-card-file${showTitle ? "" : " library-reading-file"}`} title={item.type === "document" ? item.sourceFileName : undefined}>
       {item.type === "document" ? <SearchHighlight text={item.sourceFileName} query={query} /> : <>

@@ -236,10 +236,10 @@ function ImagePreview({ item, onGalleryStep }: { item: Extract<Item, { type: "im
     <MediaViewerToolbar view={<SegmentedControl label={t("imageSizing")} value={imageSizing} onChange={setImageSizing} className="w-40"
       choices={[{ value: "fit", label: t("fit"), ariaLabel: t("fitImage") }, { value: "scroll", label: t("scroll"), ariaLabel: t("scrollImage") }]} />}
       navigation={item.assetIds.length === 1 ? null : <div className="flex items-center justify-center gap-1.5">
-        {/* eslint-disable-next-line keepall/button-class -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
+        {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
         <Tooltip content={t("previousGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon /></button></Tooltip>
         <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary">{t.rich("galleryPosition", { index: slide + 1, total: item.assetIds.length, sr: srOnly })}</span>
-        {/* eslint-disable-next-line keepall/button-class -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
+        {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
         <Tooltip content={t("nextGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon /></button></Tooltip>
       </div>} />
     <ScrollPanel key={slide} orientation="both" className="min-h-[min(6rem,20dvh)] min-w-0 flex-1"

@@ -116,7 +116,7 @@ import {
   subscribePreviewEnrichProgress,
   type PreviewEnrichProgress,
 } from "./preview-enrich-coordinator";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { wakeLinkPreviewRetries } from "./wake-link-preview-retries";
 import { LibraryItem, type PendingMutation } from "./library-item";
 import { LibraryInspect } from "./library-inspect";
@@ -2040,7 +2040,7 @@ export function Library() {
           <p className="mt-2 text-xs text-text-secondary">{tView("agentSuggested", { agent: agentReview.offer.agentName, count: agentReview.offer.items })}</p>
         </div> : null}
         {browseUnsorted && !view.trash && !view.collections && !view.tags ? <div className="px-3 pb-4 sm:px-6">
-          <button ref={reviewButtonRef} type="button" aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} className={buttonClassName({ size: "lg" })} onClick={() => setReviewOpen(true)}>{tView("reviewUnsorted")}</button>
+          <Button ref={reviewButtonRef} aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} size="lg" onClick={() => setReviewOpen(true)}>{tView("reviewUnsorted")}</Button>
           <p className="mt-2 text-xs text-text-secondary">{tView("reviewUnsortedHint")}</p>
         </div> : null}
         {reviewOpen ? <UnsortedReview items={items} collections={collections} tags={tags} onClose={() => setReviewOpen(false)} onOpenItem={openInspect} returnFocus={() => reviewButtonRef.current ?? libraryHeadingRef.current} /> : null}
@@ -2052,14 +2052,14 @@ export function Library() {
           {loadState === "error" ? (
             <p className="text-sm text-text-danger" role="alert">
               {tView("loadError")}
-              {" "}<button type="button" className={buttonClassName({ size: "sm" })} onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</button>
+              {" "}<Button size="sm" onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</Button>
             </p>
           ) : (
             <LibraryLayoutTransition><LibraryStartupContent loading={loadState === "loading"} layout={browseLayout} columns={view.listColumns ?? "auto"}
               kind={view.collections ? "collections" : view.tags ? "tags" : "items"}>
               {documentSearch.error || documentSearch.unavailable > 0 ? <p role="status" className="mb-3 text-sm text-text-secondary">
                 {documentSearch.error ? tView("searchFailed") : tView("searchUnavailable", { count: documentSearch.unavailable })}
-                {" "}<button type="button" className={buttonClassName({ size: "sm" })} onClick={documentSearch.retry}>{tView("retrySearch")}</button>
+                {" "}<Button size="sm" onClick={documentSearch.retry}>{tView("retrySearch")}</Button>
               </p> : null}
               {trashActions.notice ? <p role="status" className="mb-3 text-sm text-text-secondary">{trashActions.notice}</p> : null}
               {trashActions.error ? <p role="alert" className="mb-3 text-sm text-text-danger">{trashActions.error}</p> : null}

@@ -311,6 +311,7 @@ export function LibraryItem({
   );
 
   const cardActions = !inspected && !editing && !pendingDelete ? (
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
     <button type="button"
       ref={actionsRef}
       aria-label={t("actionsFor", { title: actionLabel })}
@@ -527,6 +528,7 @@ export function LibraryItem({
             {mediaSlot}
           </Link>
         ) : (
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the list row's media is the preview hit area
           <button type="button" onClick={onOpenInspect} aria-label={t("preview", { title })} className="library-list-media-open shrink-0">{mediaSlot}</button>
         )
       ) : null : hasMedia ? (

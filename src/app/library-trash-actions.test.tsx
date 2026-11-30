@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { buildNote } from "@/domain/note";
 import { emptyTrash, permanentlyDeleteItem, restoreItem, restoreItems } from "@/persistence/items";
 import { useLibraryTrashActions } from "./library-trash-actions";
+import { Button } from "@/components/ui/button";
 
 vi.mock("@/persistence/items", () => ({ emptyTrash: vi.fn(), permanentlyDeleteItem: vi.fn(), restoreItem: vi.fn(), restoreItems: vi.fn() }));
 const note = { ...buildNote({ content: "Keep me" }, { id: "note", now: 1 }), deletedAt: 2 };
@@ -11,11 +12,11 @@ function Harness({ onItemsRemoved, selectedIds = ["note", "other"], hiddenCount 
   const heading = useRef<HTMLHeadingElement>(null);
   const actions = useLibraryTrashActions(heading, onItemsRemoved);
   return <><h1 ref={heading} tabIndex={-1}>Trash</h1>
-    <button disabled={actions.busy} onClick={() => actions.restore(note)}>Restore</button>
-    <button onClick={() => actions.restoreSelected(selectedIds)}>Restore selected</button>
-    <button disabled={actions.busy} onClick={() => actions.requestEmpty([note])}>Empty</button>
-    <button disabled={actions.busy} onClick={() => actions.requestDelete(note)}>Delete</button>
-    <button disabled={actions.busy} onClick={() => actions.requestDeleteSelected(selectedIds, hiddenCount)}>Delete selection</button>
+    <Button disabled={actions.busy} onClick={() => actions.restore(note)}>Restore</Button>
+    <Button onClick={() => actions.restoreSelected(selectedIds)}>Restore selected</Button>
+    <Button disabled={actions.busy} onClick={() => actions.requestEmpty([note])}>Empty</Button>
+    <Button disabled={actions.busy} onClick={() => actions.requestDelete(note)}>Delete</Button>
+    <Button disabled={actions.busy} onClick={() => actions.requestDeleteSelected(selectedIds, hiddenCount)}>Delete selection</Button>
     {actions.error ? <p role="alert">{actions.error}</p> : null}
     <p role="status">{actions.notice}</p>{actions.dialog}</>;
 }
