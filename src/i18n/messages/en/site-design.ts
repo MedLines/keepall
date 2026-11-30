@@ -1,3 +1,5 @@
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
+
 /**
  * English text of the design site (/design, served at design.keepall.app): its frame, page names and the
  * sample content its live examples show. The site renders in English only (LanguageOverrideContext in
@@ -101,6 +103,7 @@ export const siteDesignMessages = {
       tagCoast: "coast",
       tagWeekend: "weekend",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "Every color is a role named for its job, never a raw value. Each swatch shows the light theme beside the dark one.",
       light: "Light",

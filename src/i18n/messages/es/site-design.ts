@@ -1,5 +1,6 @@
 import type { CatalogueOf } from "../en";
 import type { siteDesignMessages as english } from "../en/site-design";
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /** Spanish text for ../en/site-design.ts, key for key. The design site renders in English for now. */
 export const siteDesignMessages: CatalogueOf<typeof english> = {
@@ -99,6 +100,7 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       tagCoast: "costa",
       tagWeekend: "fin de semana",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "Cada color es un rol con el nombre de su función, nunca un valor suelto. Cada muestra enseña el tema claro junto al oscuro.",
       light: "Claro",

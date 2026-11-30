@@ -1,5 +1,6 @@
 import type { CatalogueOf } from "../en";
 import type { siteDesignMessages as english } from "../en/site-design";
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /** Arabic text for ../en/site-design.ts, key for key. The design site renders in English for now. */
 export const siteDesignMessages: CatalogueOf<typeof english> = {
@@ -99,6 +100,7 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       tagCoast: "الساحل",
       tagWeekend: "نهاية الأسبوع",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "كل لون دور يُسمّى بوظيفته، وليس قيمة خامًا. تعرض كل عيّنة المظهر الفاتح بجانب المظهر الداكن.",
       light: "فاتح",

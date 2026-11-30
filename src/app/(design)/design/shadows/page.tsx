@@ -1,0 +1,49 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Metadata } from "next";
+import { getTranslations } from "@/i18n/server";
+import { readColorRoles } from "../colors/color-roles";
+import { DesignShell, designMetadata } from "../design-shell";
+import { DesignSection } from "../design-section";
+import { ThemeStage, TokenCard, TokenGrid, type Theme } from "../foundation-parts";
+import { SHADOW_TOKENS, readShadows } from "../foundation-tokens";
+
+export function generateMetadata(): Metadata {
+  return designMetadata("shadows", getTranslations("en", "SiteDesign")("shadows.lede"));
+}
+
+const THEMES: readonly Theme[] = ["light", "dark"];
+
+export default function ShadowsPage() {
+  const t = getTranslations("en", "SiteDesign");
+  const css = readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8");
+  const palette = new Map(readColorRoles(css).map((role) => [role.name, role]));
+  const shadows = new Map(readShadows(css).map((shadow) => [shadow.name, shadow]));
+
+  return (
+    <DesignShell slug="shadows" title={t("pages.shadows")} lede={t("shadows.lede")}>
+      <DesignSection id="elevation" title={t("shadows.sections.elevation.title")} description={t("shadows.sections.elevation.description")}>
+        <TokenGrid className="sm:grid-cols-2 xl:grid-cols-3">
+          {SHADOW_TOKENS.map((name) => {
+            const shadow = shadows.get(name);
+            if (!shadow) return null;
+            const values = shadow.lightLabel === shadow.darkLabel
+              ? [{ value: shadow.lightLabel }]
+              : [{ label: t("themeLight"), value: shadow.lightLabel }, { label: t("themeDark"), value: shadow.darkLabel }];
+            return (
+              <TokenCard key={name} name={t(`shadows.tokens.${name}`)} token={`shadow-${name}`} values={values}>
+                <div className="grid grid-cols-2">
+                  {THEMES.map((theme) => (
+                    <ThemeStage key={theme} theme={theme} palette={palette} vars={{ "--specimen-shadow": shadow[theme] }} className="grid h-32 place-items-center p-6 sm:h-36">
+                      <span className="size-full rounded-control-xl bg-(--stage-surface) shadow-(--specimen-shadow)" />
+                    </ThemeStage>
+                  ))}
+                </div>
+              </TokenCard>
+            );
+          })}
+        </TokenGrid>
+      </DesignSection>
+    </DesignShell>
+  );
+}
