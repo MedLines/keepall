@@ -196,3 +196,7 @@ Existing violations are recorded per rule and file in `lint/design-system-baseli
 - A file under its count fails too ("Lower the baseline to N"). When a change fixes violations, run `pnpm lint:baseline` and commit the rewritten baseline with the fix.
 - Run `pnpm lint:baseline` only to record fixes or a deliberate rule change, never to accept a new violation.
 - A violation silenced with an `oxlint-disable` comment and a reason does not count.
+
+# Design site
+
+The design site (`src/app/(design)/design`, served at `/design` and at design.keepall.app through the host rewrite in `next.config.ts`) shows the system with the real components and tokens. It has its own root layout: the app's theme script, fonts and styles, but none of its providers or runners, so it opens no IndexedDB and registers no service worker. It renders in English through `LanguageOverrideContext`; its text lives in the `SiteDesign` catalogue namespace. Pages list in `DESIGN_PAGES` (`src/app/design-site.ts`); links go through `DesignLink`, which drops the `/design` prefix on the design host, and each page passes its own slug to the frame instead of reading the URL. Colour swatches read `tokens.css` at build time and paint each theme's value through custom properties, because the roles' `light-dark()` pairs resolve on `:root` and a local `color-scheme` does not reach them. A new colour role fails `color-roles.test.ts` until it joins a group. Canonical URLs point at design.keepall.app, and the site is `noindex` until its remaining pages exist.

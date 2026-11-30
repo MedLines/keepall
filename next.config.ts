@@ -27,6 +27,9 @@ const withSerwist = withSerwistInit({
 const CATALOGUE_LOADER = "@/i18n/catalogue-loader";
 const CLIENT_CATALOGUE_LOADER = "./src/i18n/catalogue-loader.client.ts";
 
+/** The design site's own host; see rewrites() and src/app/design-site.ts. */
+const ON_DESIGN_HOST = { type: "host", value: "design.keepall.app" } as const;
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
   // Serwist adds webpack config; Next 16 Turbopack needs an explicit turbopack key
@@ -62,7 +65,25 @@ const nextConfig: NextConfig = {
       { source: "/fr", destination: "/fr/about", permanent: false },
       { source: "/ar", destination: "/ar/about", permanent: false },
       { source: "/es", destination: "/es/about", permanent: false },
+      // On the design host the site sits at the root, so its /design paths drop the prefix.
+      { source: "/design", has: [ON_DESIGN_HOST], destination: "/", permanent: false },
+      { source: "/design/:page*", has: [ON_DESIGN_HOST], destination: "/:page*", permanent: false },
     ];
+  },
+  async rewrites() {
+    // design.keepall.app serves the design site (src/app/(design)/design) from its root: / is /design and
+    // /colors is /design/colors. Only that host matches, so www.keepall.app, keepall.app and the extension
+    // bridge are untouched. beforeFiles, because / is also the library's page. The page pattern takes
+    // lowercase slugs only, so /_next, /_vercel and files with an extension (favicon.ico) pass through.
+    return {
+      beforeFiles: [
+        { source: "/", has: [ON_DESIGN_HOST], destination: "/design" },
+        // beforeFiles rewrites chain, so the page pattern skips "design" itself: / → /design must stay there.
+        { source: "/:page((?!design$)[a-z][a-z0-9-]*)", has: [ON_DESIGN_HOST], destination: "/design/:page" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [

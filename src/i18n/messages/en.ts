@@ -13,6 +13,7 @@ import { siteHelpMessages } from "./en/site-help";
 import { siteBlogMessages } from "./en/site-blog";
 import { siteChangelogMessages } from "./en/site-changelog";
 import { sitePrivacyMessages } from "./en/site-privacy";
+import { siteDesignMessages } from "./en/site-design";
 
 /**
  * English interface text, the source catalogue. Group keys by the component that shows them and
@@ -36,6 +37,7 @@ export const en = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
     section: "{section} · {page} · Keepall",
