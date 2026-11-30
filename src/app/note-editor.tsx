@@ -52,7 +52,6 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
       )}
       <span className="min-w-0 flex-1 text-sm">{t("image", { number: index + 1 })}</span>
       <Button
-        
         aria-label={t("removeImage", { number: index + 1 })}
         disabled={busy}
         onClick={onRemove}
@@ -113,7 +112,6 @@ export function NoteEditor({
             }}
           />
           <Button
-            
             disabled={busy || showPreview}
             onClick={() => {
               const textarea = textareaRef.current;
