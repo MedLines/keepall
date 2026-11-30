@@ -34,15 +34,22 @@ function sendToOffscreen(message) {
 }
 
 void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-void chrome.alarms.create("pending-cleanup", { periodInMinutes: 1 });
+// Create only when missing: re-creating restarts the countdown, so a worker woken more than once a minute would never fire it.
+void chrome.alarms.get("pending-cleanup")
+  .then((alarm) => alarm ?? chrome.alarms.create("pending-cleanup", { periodInMinutes: 1 }))
+  .catch(() => {});
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "pending-cleanup") {
     void pendingCapture("", "", "").catch(() => {});
     void pruneEditorSessions().catch(() => {});
+    // Also reloads a bridge that failed to load or was torn down.
+    void restoreAgentHost();
   }
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  // An update, reload or re-enable closes the offscreen document without a browser startup.
+  void restoreAgentHost();
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "save-to-keepall",
@@ -171,11 +178,20 @@ async function startAgentHost() {
   await sendToOffscreen({ type: "agent-host", origin });
 }
 
-chrome.runtime.onStartup.addListener(() => {
-  void chrome.storage.local.get("agentHost")
-    .then(({ agentHost }) => (agentHost === true ? startAgentHost() : undefined))
-    .catch(() => {});
-});
+/**
+ * Starts the bridge when the user has paired an agent. Cheap when it is already loaded: the offscreen document is
+ * reused and the frame for the same origin is kept, while a frame that failed to load is tried again.
+ */
+async function restoreAgentHost() {
+  try {
+    const { agentHost } = await chrome.storage.local.get("agentHost");
+    if (agentHost === true) await startAgentHost();
+  } catch {
+    // No library access or Keepall unreachable: the next alarm tries again.
+  }
+}
+
+chrome.runtime.onStartup.addListener(() => { void restoreAgentHost(); });
 
 // Keepall's /connect page asks for this after pairing an agent.
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
