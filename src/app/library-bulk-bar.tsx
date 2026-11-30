@@ -156,7 +156,7 @@ export function LibraryBulkToolbar({
             {count}
             <SelectionCheckedIcon className="size-4" />
           </span>
-          <span className="hidden sm:inline">{t("selected", { count })}</span>
+          <span className="max-sm:hidden">{t("selected", { count })}</span>
           <ChevronDownIcon />
         </Menu.Trigger>
         <Menu.Portal>
