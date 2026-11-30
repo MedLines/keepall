@@ -42,6 +42,7 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
 
 - **Find the part** in `src/components/ui/INDEX.md`: every component, when its neighbour fits better, and its import path.
 - **Read the `keepall-design-system` skill** before you build or edit UI: structure, conventions, rules and full assemblies of Menu, Select, Dialog, Tabs and the rest.
+- **When a part is missing**, compose it from existing parts, list it as _invented_ in your report, and ask before adding a file to `src/components/ui`. New UI ships with a story beside it.
 - **Before writing UI**, call `docs-list` once, then `docs-show` only for the components you will use. Use only the props and values it documents.
 - **Interface text** you write goes in `src/i18n/messages/en.ts` as whole ICU sentences, read through `useTranslations()`; dates and numbers take `useFormatLocale()`. Rules: "Interface text and languages" in `docs/interface-conventions.md`.
 - **The gate**: a hook lints every file you edit, and `pnpm lint` must pass. Button changes also pass `pnpm test:buttons` (rendered sizes and ink; see "Design tokens and controls" in `docs/interface-conventions.md`).

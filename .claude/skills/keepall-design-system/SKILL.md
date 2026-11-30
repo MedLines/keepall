@@ -13,7 +13,7 @@ Find the part in `src/components/ui/INDEX.md` first, then build with the convent
 - `src/components` has no other folders. Product composites live flat in `src/app` (`row-action-menu.tsx`, `shell-top-menu.tsx`, `library-card-details.tsx`), and routes under `src/app/(app)`.
 - Imports run `src/components/ui` → `src/app`, never back, with no exceptions. Styles the app's capture drawer shares with a part live beside the part (`side-drawer-styles.ts`), and `src/app/capture-styles.ts` reads them from there.
 - Base UI enters the app only through the wrappers in `src/components/ui`; `@base-ui/react` is imported nowhere else (type-only imports pass).
-- A new file in `src/components/ui` needs Med's go-ahead first. Until then, compose it in `src/app` from existing parts and call it _invented_ in your report.
+- A new file in `src/components/ui` needs the maintainer's go-ahead first. Until then, compose it in `src/app` from existing parts and call it _invented_ in your report.
 
 ## Conventions
 
@@ -22,7 +22,7 @@ Find the part in `src/components/ui/INDEX.md` first, then build with the convent
 - `className` on `Button` and `IconButton` places them: margin, width (text buttons only), flex or grid placement, alignment, order, position. Scroll containers (`ScrollArea`, `ScrollPanel`, `ScrollTextarea`) also take spacing, shape, `ui-field` and `scroll-fade`.
 - An element that cannot be the component itself takes the component's classes: `buttonClassName()` or `iconButtonClassName()` on Base UI triggers and close buttons, `menuItemClassName()` on every Menu, ContextMenu and Select item, `fieldClassName({ size })` on a bare input, with the `size` of the buttons in its row.
 - Wrappers keep Base UI's part names (`Menu.Root`, `Select.Popup`). They are objects, so a part's props type is `ComponentProps<typeof Menu.Popup>`. `Menu.Popup`, `ContextMenu.Popup` and `Select.Popup` already carry the menu surface, and the `Separator`s the hairline: the caller adds width and placement only.
-- Stacking layers: menus and context menus `z-[60]`, drawers `z-[70]`, dialogs `z-[80]`, a dialog over a dialog and top-bar select popups `z-[90]`, tooltips `z-[100]`.
+- Stacking layers: menus and context menus `z-[60]`, drawers `z-[70]`, dialogs `z-[80]`, a dialog over a dialog and top-bar select popups `z-[90]`, tooltips `z-[100]`. A popover opened from inside another layer goes one step above its host (note tooltips in cards and Quick Preview use `z-[90]`).
 - New UI, in `src/app` as well, ships with a `*.stories.tsx` beside it on invented fixtures at `.example` domains.
 
 ## Assemblies
@@ -99,7 +99,7 @@ Dialog, for a surface `ModalDialog` and `ConfirmDialog` do not cover:
 </Dialog.Root>
 ```
 
-ModalDialog, for a form (Ctrl or Cmd + Enter submits it; buttons in the footer are `lg`):
+ModalDialog, for a form (Ctrl or Cmd + Enter submits it; footer buttons match the other buttons in the dialog):
 
 ```tsx
 <ModalDialog open={open} busy={busy} title={t("title")} description={t("description")} onOpenChange={onOpenChange}
@@ -191,4 +191,4 @@ Tooltip around a trigger, and the primitive pair for a trigger that is itself a 
 
 ## Keep it current
 
-A change that adds, renames or removes a part, a variant or a rule updates its `INDEX.md` line and this skill in the same commit. When Med corrects a choice this file is silent on, write that rule into Rules and mention the new rule when you report back.
+A change that adds, renames or removes a part, a variant or a rule updates its `INDEX.md` line and this skill in the same commit. When the maintainer corrects a choice this file is silent on, write that rule into Rules and mention the new rule when you report back.
