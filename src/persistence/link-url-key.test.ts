@@ -106,6 +106,32 @@ test("the backfill fills every link in chunks, skips other rows and resumes afte
   expect(await db.backupState.get("library")).toEqual(revision);
 });
 
+test("edits, deletes and new saves during the backfill leave the keys in sync", async () => {
+  const links = Array.from({ length: 60 }, (_, index) => buildLink({ url: `https://example.com/${index}/` }));
+  await seedVersion15(links);
+  const db = getDb();
+  await db.open();
+
+  // Small chunks so user writes land between them; each write runs in its own transaction, as in the app.
+  const backfill = backfillLinkUrlKeys(db, { chunkSize: 5 });
+  const writes: Promise<unknown>[] = [];
+  for (let index = 0; index < 60; index += 6) {
+    writes.push(updateLink(links[index].id, { url: `https://example.com/edited-${index}` }));
+    writes.push(deleteItem(links[index + 1].id).then(() => permanentlyDeleteItem(links[index + 1].id)));
+    writes.push(createLink({ url: `https://example.com/new-${index}` }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  await Promise.all(writes);
+  expect(await backfill).toBe(true);
+
+  await expectKeysInSync();
+  // An edited link is found at its new URL only; a deleted link's key is gone, not brought back.
+  expect((await findLinkByNormalizedUrl("https://example.com/edited-0"))?.id).toBe(links[0].id);
+  expect(await findLinkByNormalizedUrl("https://example.com/0/")).toBeNull();
+  expect(await findLinkByNormalizedUrl("https://example.com/1/")).toBeNull();
+  expect(await findLinkByNormalizedUrl("https://example.com/new-54")).not.toBeNull();
+});
+
 test("the backfill starts by itself after the database opens", async () => {
   const link = buildLink({ url: "https://example.com/auto" });
   await seedVersion15([link]);
