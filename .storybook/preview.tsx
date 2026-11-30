@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from "@storybook/nextjs-vite";
 import { useLayoutEffect, type ReactNode } from "react";
-import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { DirectionProvider } from "@/components/ui/direction-provider";
 import { MotionProvider } from "../src/components/ui/motion-provider";
 import { motionCssVariables } from "../src/components/ui/motion-tokens";
 import { THEMES, type ThemePreference } from "../src/app/theme-preference";

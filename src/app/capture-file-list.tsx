@@ -5,7 +5,8 @@ import { captureStyles } from "./capture-styles";
 import { useEffect, useState } from "react";
 import { classifyCaptureFile } from "@/domain/capture-file";
 import type { FileImportResult } from "@/persistence/file-import";
-import { ImageIcon, NoteIcon, PdfIcon, VideoIcon, UploadIcon, CloseIcon } from "./shell-icons";
+import { ImageIcon, NoteIcon, PdfIcon, VideoIcon, UploadIcon, CloseIcon } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { fileImportFailureMessage } from "./item-error-message";
 
@@ -49,7 +50,7 @@ export function CaptureFileList({ files, results, disabled, onRemove }: Props) {
               {fileStatus(t, tError, file, result)}
             </p>
           </div>
-          <button type="button" className={captureStyles["file-remove"]} aria-label={t("removeFile", { name: file.name })} disabled={disabled} onClick={() => onRemove(index)}><CloseIcon className="size-4" /></button>
+          <IconButton size="sm" aria-label={t("removeFile", { name: file.name })} disabled={disabled} onClick={() => onRemove(index)}><CloseIcon /></IconButton>
         </li>;
       })}
     </ul>

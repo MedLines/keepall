@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { ImageItem } from "@/domain/image";
 import { LibraryItemMedia } from "./library-item-media";
-import { ImageIcon } from "./shell-icons";
+import { ImageIcon } from "@/components/ui/icons";
 import { CurrentImageMenu } from "./image-actions-menu";
 import { ImageToolsPanel } from "./image-tools-panel";
 import { useNearViewport } from "./use-near-viewport";
@@ -69,6 +69,7 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
         <div className="absolute end-3 top-3 z-10">
           <CurrentImageMenu label={t("imageActions", { index: index + 1 })} busy={busy} canRemove={item.assetIds.length > 1} onReplace={onReplace} onRemove={onRemove} />
         </div>
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a gallery image is the hit area that opens the viewer */}
         <button
           type="button"
           className="control-shape-none block size-full cursor-zoom-in focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-border-focus"

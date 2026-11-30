@@ -7,7 +7,7 @@ import type { BookmarksHtmlCollectionPolicy } from "@/domain/bookmarks-html";
 import { BookmarksHtmlParseError, formatSkippedBookmarksLog, importBookmarksHtmlMerge, type BookmarksHtmlImportSummary } from "@/persistence/bookmarks-html-import";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
-import { buttonClassName as controlButtonClassName } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 import { RadioCard } from "@/components/ui/radio-card";
 
 function downloadTextFile(filename: string, text: string) {
@@ -22,14 +22,16 @@ function downloadTextFile(filename: string, text: string) {
 
 type Operation = "read-bookmarks" | "import-bookmarks";
 type Props = {
-  buttonClassName: string;
+  /** The trigger's size; the caller's className only places it. */
+  buttonSize?: ButtonSize;
+  buttonClassName?: string;
   label?: string;
   description?: string;
   disabled?: boolean;
   onBusyChange: (busy: boolean) => void;
 };
 
-export function BookmarksImport({ buttonClassName, label, description, disabled = false, onBusyChange }: Props) {
+export function BookmarksImport({ buttonSize, buttonClassName, label, description, disabled = false, onBusyChange }: Props) {
   const t = useTranslations("BookmarksImport");
   const descriptionId = useId();
   const bookmarksFileInputRef = useRef<HTMLInputElement>(null);
@@ -156,30 +158,25 @@ export function BookmarksImport({ buttonClassName, label, description, disabled 
     />
   );
 
-  const dialogButtonClass = controlButtonClassName();
-
   const bookmarksDialog = (
     <ModalDialog
       open={pendingBookmarksHtml !== null} busy={busy} title={t("dialogTitle")}
       description={t("dialogDescription")}
       onOpenChange={(open) => { if (!open) cancelBookmarksImport(); }}
       footer={<>
-        <button
-          className={dialogButtonClass}
-          type="button"
+        <Button
           disabled={cancelling}
           onClick={busy ? cancelRunningImport : cancelBookmarksImport}
         >
           {busy ? cancelling ? t("cancelling") : t("cancelImport") : t("cancel")}
-        </button>
-        <button
-          className={`${dialogButtonClass} ui-primary`}
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
           disabled={busy}
           onClick={() => void runBookmarksImport()}
         >
           {operation === "import-bookmarks" ? t("importing") : t("importBookmarks")}
-        </button>
+        </Button>
       </>}
     >
 
@@ -228,9 +225,9 @@ export function BookmarksImport({ buttonClassName, label, description, disabled 
 
   return (
     <div className="min-w-0">
-      <button className={buttonClassName} type="button" aria-describedby={description ? descriptionId : undefined} disabled={disabled || busy} onClick={() => bookmarksFileInputRef.current?.click()}>
+      <Button size={buttonSize} className={buttonClassName} aria-describedby={description ? descriptionId : undefined} disabled={disabled || busy} onClick={() => bookmarksFileInputRef.current?.click()}>
         {label ?? t("importBookmarks")}
-      </button>
+      </Button>
       {description ? <p id={descriptionId} className="mt-2 text-xs leading-relaxed text-text-secondary">{description}</p> : null}
       {bookmarksFileInput}
       {bookmarksDialog}
@@ -240,9 +237,10 @@ export function BookmarksImport({ buttonClassName, label, description, disabled 
         </p>
       ) : null}
       {operation ? <progress aria-label={t("progressLabel")} className="mt-2 h-2 w-full accent-action-primary" /> : null}
-      {operation === "read-bookmarks" ? <button className={`${dialogButtonClass} mt-2`} type="button" disabled={cancelling}
-        onClick={cancelRunningImport}>{cancelling ? t("cancelling") : t("cancelReading")}</button> : null}
+      {operation === "read-bookmarks" ? <Button className="mt-2" disabled={cancelling}
+        onClick={cancelRunningImport}>{cancelling ? t("cancelling") : t("cancelReading")}</Button> : null}
       {lastBookmarksSummary && lastBookmarksSummary.skippedRows.length > 0 ? (
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- an underlined inline text link, not a button control
         <button className="mt-2 text-start text-sm font-medium text-text-primary underline" type="button" onClick={onDownloadSkippedLog}>
           {t("downloadSkipped")}
         </button>

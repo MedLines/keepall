@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/app/shell-icons";
+import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { IconButton } from "./button";
 import { Tooltip, TooltipProvider } from "./tooltip";
 

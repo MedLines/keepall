@@ -67,10 +67,10 @@ import {
   VideoIcon,
   VolumeIcon,
   LogoIcon,
-} from "./shell-icons";
+} from "./icons";
 
 // Every icon is written out so agents can read the full set from the manifest.
-// shell-icons.test.ts fails if an exported icon is missing here.
+// icons.test.ts fails if an exported icon is missing here.
 function IconTile({ name, children }: { name: string; children: ReactNode }) {
   return <li className="flex items-center gap-3 rounded-control-sm bg-bg-surface px-3 py-2">
     {children}
@@ -84,7 +84,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: "The closed icon set. Import icons from `@/app/shell-icons` (Hugeicons glyphs, 18px by default, stroke 1.5, aria-hidden) and size them with className. File types use `DocumentIcon`. Never use emoji or another icon library.",
+        component: "The closed icon set. Import icons from `@/components/ui/icons` (Hugeicons glyphs, 18px by default, stroke 1.5, aria-hidden) and size them with className. File types use `DocumentIcon`. Never use emoji or another icon library.",
       },
     },
   },

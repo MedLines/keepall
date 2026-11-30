@@ -8,7 +8,7 @@ import { noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
 import { useAssetObjectUrl } from "./use-asset-object-url";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
@@ -51,15 +51,13 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-control-xs border border-border-control bg-bg-control text-xs text-text-secondary">{t("imagePlaceholder")}</span>
       )}
       <span className="min-w-0 flex-1 text-sm">{t("image", { number: index + 1 })}</span>
-      <button
-        type="button"
-        className={buttonClassName()}
+      <Button
         aria-label={t("removeImage", { number: index + 1 })}
         disabled={busy}
         onClick={onRemove}
       >
         {t("remove")}
-      </button>
+      </Button>
     </li>
   );
 }
@@ -113,9 +111,7 @@ export function NoteEditor({
               event.target.value = "";
             }}
           />
-          <button
-            type="button"
-            className={buttonClassName()}
+          <Button
             disabled={busy || showPreview}
             onClick={() => {
               const textarea = textareaRef.current;
@@ -124,7 +120,7 @@ export function NoteEditor({
             }}
           >
             {t("addImageAtCursor")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {imageMarkers.length > 0 ? (
@@ -170,8 +166,8 @@ export function NoteEditor({
       )}
       {error ? <p className="text-sm text-text-danger" role="alert">{error}</p> : null}
       {showActions ? <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" className={buttonClassName()} disabled={busy} onClick={onCancel}>{t("cancel")}</button>
-        <button type="button" className="ui-primary min-h-10 px-4 text-sm font-medium disabled:opacity-60" disabled={busy} onClick={onSave}>{saving ? t("saving") : t("save")}</button>
+        <Button disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
+        <Button variant="primary" disabled={busy} onClick={onSave}>{saving ? t("saving") : t("save")}</Button>
       </div> : null}
     </div>
   );

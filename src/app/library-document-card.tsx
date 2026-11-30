@@ -24,6 +24,7 @@ export function LibraryDocumentCard({ item, query, pinned, openHref, onOpen }: {
       <h2 className="library-card-title">
         {pinned ? <CardPin /> : null}
         {item.deletedAt !== undefined ? <span className={titleClassName}>{titleContent}</span> : openHref ? <ItemOpenLink href={openHref} className={titleClassName}>{titleContent}</ItemOpenLink>
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card title is the open target; it reads as text, not a button
           : <button type="button" onClick={onOpen} className={titleClassName}>{titleContent}</button>}
       </h2>
       {showFileName ? <p className="library-card-file" title={item.sourceFileName} dir="auto"><SearchHighlight text={item.sourceFileName} query={query} /></p> : null}

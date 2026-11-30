@@ -7,7 +7,7 @@ import { SearchDemo } from "./search-demo";
 import backupImage from "../../../public/marketing/app-backup.webp";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AndroidIcon, AppleIcon, ComputerIcon } from "@hugeicons/core-free-icons";
-import { ArrowRightIcon, CheckIcon, LogoIcon } from "../shell-icons";
+import { ArrowRightIcon, CheckIcon, LogoIcon } from "@/components/ui/icons";
 import { AgentDemo } from "./agent-demo";
 import { LibraryPreview } from "./library-preview";
 import { CaptureDemo } from "./capture-demo";

@@ -6,7 +6,7 @@ import { ImageAnalysisError, type ImageAnalysis } from "@/domain/image-analysis"
 import { saveImageAnalysis } from "@/persistence/image-analysis";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { PaletteSection, ScreenshotTextSection } from "./image-tool-results";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { Button } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planChanges, type LibraryState } from "./agent-changes";
-import { agentDisplayName, decisionRequests, digestChanges, effectsByItem, groupEffects, reviewSummary, suggestedDecision } from "./agent-review";
+import { agentDisplayName, decisionRequests, digestChanges, effectsByItem, groupEffects, reviewSummary, reviewedItems, suggestedDecision } from "./agent-review";
 import type { Item } from "./item";
 
 const image = (id: string, extra: Partial<Item> = {}) =>
@@ -117,5 +117,37 @@ describe("digestChanges", () => {
       { kind: "tagged", count: 1, tags: { names: ["a", "b", "c"], more: 2 } },
       { kind: "renamed", from: "Misc", to: "Inbox" },
     ]);
+  });
+});
+
+describe("reviewedItems", () => {
+  const names = { tags: new Map<string, string>(), collections: new Map<string, string>() };
+  const first = image("p1");
+  const second = image("p2");
+  const entries = () => [
+    { records: [{ table: "items" as const, id: "p1", before: first, after: { ...first, collectionIds: ["c1"] } }] },
+    { records: [{ table: "items" as const, id: "p2", before: second, after: { ...second, deletedAt: 9 } }, { table: "items" as const, id: "n1", before: null, after: image("n1") }] },
+  ];
+
+  it("lists the items of every entry in the review, one at a time and at once", () => {
+    const items = reviewedItems(entries(), names);
+    expect(items.map((entry) => [entry.item.id, entry.state, entry.changes[0].kind])).toEqual([
+      ["p1", "applied", "moved"], ["p2", "applied", "trashed"], ["n1", "applied", "saved"],
+    ]);
+    expect(items.find((entry) => entry.item.id === "n1")?.before).toBeNull();
+  });
+
+  it("marks undone items, and items Undo kept because they changed again", () => {
+    const [one, two] = entries();
+    const items = reviewedItems([
+      { ...one, undoneAt: 20, undoKeptNotes: [{ kind: "itemEdited", title: "p1", itemId: "p1" }] },
+      { ...two, undoneAt: 20 },
+    ], names);
+    expect(items.map((entry) => entry.state)).toEqual(["kept", "undone", "undone"]);
+  });
+
+  it("keeps items applied when only another entry was undone", () => {
+    const [one, two] = entries();
+    expect(reviewedItems([{ ...one, undoneAt: 20 }, two], names).map((entry) => entry.state)).toEqual(["undone", "applied", "applied"]);
   });
 });

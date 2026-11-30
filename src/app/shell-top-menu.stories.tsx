@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn, userEvent, within } from "storybook/test";
-import { FilterIcon, ImageIcon, LinkIcon, NoteIcon, RelevanceIcon, SortAscIcon, SortDescIcon } from "./shell-icons";
+import { FilterIcon, ImageIcon, LinkIcon, NoteIcon, RelevanceIcon, SortAscIcon, SortDescIcon } from "@/components/ui/icons";
 import { ShellTopMenu } from "./shell-top-menu";
 
 type Sort = "newest" | "relevance" | "oldest";

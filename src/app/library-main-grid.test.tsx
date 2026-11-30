@@ -6,6 +6,7 @@ import type { Item } from "@/domain/item";
 import { LibraryMainGrid, type LibraryPreviewHandle } from "./library-main-grid";
 import { DEFAULT_SHORTCUTS } from "@/domain/keyboard-shortcuts";
 import { putKeyboardShortcuts } from "@/persistence/library-preferences";
+import { Button } from "@/components/ui/button";
 
 const notes = ["Alpha", "Beta", "Gamma"].map((title, i) => buildNote(
   { title, content: `${title} body` }, { id: title.toLowerCase(), now: i },
@@ -50,11 +51,11 @@ function setup(selectedIds = new Set<string>()) {
   const previewRef = createRef<LibraryPreviewHandle>();
   function Harness() {
     const [selection, setSelection] = useState(selectedIds);
-    return <main ref={scrollRef}><button onClick={() => previewRef.current?.openPreview()}>Preview results</button><button onClick={() => previewRef.current?.openPreview("gamma")}>Preview Gamma</button><LibraryMainGrid ref={previewRef}
+    return <main ref={scrollRef}><Button onClick={() => previewRef.current?.openPreview()}>Preview results</Button><Button onClick={() => previewRef.current?.openPreview("gamma")}>Preview Gamma</Button><LibraryMainGrid ref={previewRef}
     visibleItems={notes} scopeKey="all" layout="list" scrollRef={scrollRef}
     empty={null} selectedIds={selection} onSelectIds={ids => { select(ids); setSelection(ids); }} onOpenItem={open}
     renderItem={item => <li key={item.id} data-item-id={item.id} tabIndex={0} aria-label={item.title}>
-      {item.title}<button type="button">Actions {item.title}</button>
+      {item.title}<Button>{`Actions ${item.title}`}</Button>
     </li>}
   /></main>;
   }

@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { expect, userEvent, within } from "storybook/test";
 import { CardSource } from "@/app/library-card-details";
 import { ItemTypeBadge } from "@/app/item-type-icon";
 import { RowActionMenu } from "@/app/row-action-menu";
-import { CloseIcon, CollectionIcon, DeviceIcon, EditIcon, EyeIcon, MoreIcon, PinIcon } from "@/app/shell-icons";
+import { CloseIcon, CollectionIcon, DeviceIcon, EditIcon, EyeIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { Button, IconButton } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { menuItemClassName } from "@/components/ui/menu-item";

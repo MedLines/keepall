@@ -1,9 +1,9 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
 import type { ReactNode, RefObject } from "react";
-import { CloseIcon } from "@/app/shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
 
 type ConfirmDialogProps = {

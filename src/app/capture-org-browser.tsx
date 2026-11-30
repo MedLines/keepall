@@ -3,9 +3,9 @@
 import { captureStyles } from "./capture-styles";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { useMemo, useState } from "react";
-import { CloseIcon, SearchIcon } from "./shell-icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import type { OrgNameSuggestion } from "./org-name-suggest";
 
@@ -113,6 +113,7 @@ export function CaptureOrgBrowser({
                     const selected = selectedNames.includes(entry.name);
                     return (
                       <li key={entry.id}>
+                        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a listbox row on ui-menu-item, not a button control */}
                         <button
                           className={`ui-menu-item flex w-full items-center justify-between text-start text-sm ${
                             selected ? "ui-selected" : ""

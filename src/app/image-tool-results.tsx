@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
-import { ContextMenu } from "@base-ui/react/context-menu";
+import { ContextMenu } from "@/components/ui/context-menu";
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import type { ImageAnalysis } from "@/domain/image-analysis";
-import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "./shell-icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "@/components/ui/icons";
 import styles from "./image-tools-panel.module.css";
-import { iconButtonClassName } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 
@@ -32,6 +32,7 @@ function ResultSection({ title, icon, action, children }: {
     <div className="flex items-center gap-2">
       <h2 className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-text-primary">{icon}<span>{title}</span></h2>
       {action}
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a section's disclosure row, not a button control */}
       <Tooltip content={expanded ? t("collapseSection", { title }) : t("expandSection", { title })} describe={false}><button type="button" aria-label={title} aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(value => !value)} className={styles.sectionToggle}>
         <ChevronDownIcon className={`size-4 ${expanded ? "" : "-rotate-90"}`} />
       </button></Tooltip>
@@ -74,6 +75,7 @@ export function PaletteSwatch({ hex, copied, onCopy, allowLibrarySearch, portalC
   const menuItem = menuItemClassName();
   return <ContextMenu.Root>
     <Tooltip content={hex} side="top" container={portalContainer} delay={600} describe={false}>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- Base UI renders the swatch trigger on this element */}
       <ContextMenu.Trigger render={<button type="button" />} onKeyDown={event => {
         if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
         event.preventDefault();
@@ -87,7 +89,7 @@ export function PaletteSwatch({ hex, copied, onCopy, allowLibrarySearch, portalC
     </Tooltip>
     <ContextMenu.Portal container={portalContainer}>
       <ContextMenu.Positioner sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[60]">
-        <ContextMenu.Popup aria-label={t("colorMenu", { hex })} className="ui-menu-popup ui-popover w-72 max-w-[calc(100vw-1rem)] outline-none">
+        <ContextMenu.Popup aria-label={t("colorMenu", { hex })} className="w-72 max-w-[calc(100vw-1rem)]">
           <ContextMenu.Group>
             <ContextMenu.GroupLabel className="px-3 py-2 text-xs text-text-secondary">{hex}</ContextMenu.GroupLabel>
             <ContextMenu.Item className={menuItem} onClick={onCopy}><CopyIcon className="size-4" />{t("copyColor")}</ContextMenu.Item>
@@ -106,7 +108,7 @@ export function ScreenshotTextSection({ ocr, slide, copied, onCopy }: {
   onCopy: (value: string, key: string) => void;
 }) {
   const t = useTranslations("ImageToolResults");
-  return <ResultSection title={t("screenshotText")} icon={<OcrIcon className="size-4" />} action={ocr.text ? <Tooltip content={t("copyText")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg" })} aria-label={t("copyText")} onClick={() => onCopy(ocr.text, "ocr")}><CopyFeedback copied={copied} /></button></Tooltip> : null}>
+  return <ResultSection title={t("screenshotText")} icon={<OcrIcon className="size-4" />} action={ocr.text ? <Tooltip content={t("copyText")} describe={false}><IconButton size="lg" aria-label={t("copyText")} onClick={() => onCopy(ocr.text, "ocr")}><CopyFeedback copied={copied} /></IconButton></Tooltip> : null}>
     <p className="text-xs text-text-secondary" title={t("mayContainMistakes")}>{t("confidence", { confidence: Math.round(ocr.confidence) / 100 })}</p>
     {ocr.text ? <ScrollPanel role="region" aria-label={t("extractedText", { index: slide + 1 })} className={styles.text} viewportClassName="max-h-64 px-4 py-3" viewportProps={{ tabIndex: 0 }}>
       <p className="select-text whitespace-pre-wrap break-words text-sm leading-6 text-text-primary wrap-anywhere">{ocr.text}</p>

@@ -31,12 +31,12 @@ function selectorRule(description, entries) {
   };
 }
 
-// Buttons: the size (sm, md, lg) sets height, padding, gap, type and icon, and the variant sets colour
+// Buttons: the size (xs, sm, md, lg) sets height, padding, gap, type and icon, and the variant sets colour
 // (components.css .ui-button, .ui-icon-button, .ui-control). A className may only place the button: margin,
 // width (text buttons), flex or grid placement, alignment, order, position, z, visibility.
 const BUTTON_COMPONENTS = new Set(["Button", "IconButton"]);
 const BUTTON_FUNCTIONS = new Set(["buttonClassName", "iconButtonClassName"]);
-const SIZES = "sm 32px, md 36px or lg 44px";
+const SIZES = "text xs 28px, sm 32px, md 36px or lg 44px; icon sm, md or lg";
 
 // Where a class's variants (hover:, max-sm:, [&>svg]:) end.
 function variantEnd(token) {
@@ -60,14 +60,14 @@ const TEXT_LAYOUT = /^text-(left|right|center|justify|start|end|wrap|nowrap|bala
 // Each entry: what the class tries to set, and what sets it instead. `icon` entries apply to IconButton only.
 const BUTTON_DENY = [
   { test: /^(h|min-h|max-h|size)-/, fix: `the size prop sets the height (${SIZES})` },
-  { test: /^(w|min-w|max-w)-/, icon: true, fix: `the size prop makes an icon button a square (${SIZES})` },
-  { test: /^(p|px|py|ps|pe|pt|pb|pl|pr|button-px)-/, fix: "the size prop sets the padding (sm and md 12px text side, 10px icon side; lg 16px and 12px)" },
-  { test: /^(gap|gap-x|gap-y|space-x|space-y)-/, fix: "the size prop sets the 6px icon gap" },
-  { test: /^(font|leading|tracking)-|^text-(xs|sm|base|lg|[0-9]?xl)(\/|$)|^text-\[(length:|[0-9.]+(px|rem|em))|^text-\(length:/, fix: "the size prop sets the type (sm and md 14px, lg 16px, all medium weight)" },
+  { test: /^(w|min-w|max-w)-/, icon: true, fix: "the size prop makes an icon button a square (sm 32px, md 36px or lg 44px)" },
+  { test: /^(p|px|py|ps|pe|pt|pb|pl|pr|button-px)-/, fix: "the size prop sets the padding (xs 10px text side, 8px icon side; sm and md 12px and 10px; lg 16px and 12px)" },
+  { test: /^(gap|gap-x|gap-y|space-x|space-y)-/, fix: "the size prop sets the icon gap (xs 4px, sm, md and lg 6px)" },
+  { test: /^(font|leading|tracking)-|^text-(xs|sm|base|lg|[0-9]?xl)(\/|$)|^text-\[(length:|[0-9.]+(px|rem|em))|^text-\(length:/, fix: "the size prop sets the type (xs 12px, sm and md 14px, lg 16px, all medium weight)" },
   { test: /^(rounded|control-shape)(-|$)/, fix: "every button is a pill from .ui-control; drop the class" },
-  { test: /^(bg|border|ring|shadow|outline|fill|stroke|from|via|to)(-|$)|^text-/, skip: TEXT_LAYOUT, fix: "the variant prop sets the colour, border and shadow (secondary, primary, danger or danger-ghost)" },
+  { test: /^(bg|border|ring|shadow|outline|fill|stroke|from|via|to)(-|$)|^text-/, skip: TEXT_LAYOUT, fix: "the variant prop sets the colour, border and shadow (secondary, primary, danger, danger-ghost, ghost for a flush control, or overlay for one over an image)" },
 ];
-const ICON_FIX = "the size prop sets the icon size (text buttons sm and md 16px, lg 18px; icon buttons 18px)";
+const ICON_FIX = "the size prop sets the icon size (text buttons xs 14px, sm and md 16px, lg 18px; icon buttons 18px)";
 
 // An arbitrary property ([height:48px], [--button-px:20px]) classed as the utility that sets the same thing.
 const ARBITRARY_PROPERTIES = [
@@ -269,8 +269,8 @@ const buttonIconSize = {
     schema: [],
     docs: { description: "A button's size sets the size of its icon." },
     messages: {
-      sized: `"{{className}}" sizes an icon inside a button: the button's size prop sets it (text buttons sm and md 16px, lg 18px; icon buttons 18px). Drop the class. See ${CONVENTIONS}.`,
-      wrapped: `"{{className}}" sizes an icon wrapped in <{{wrapper}}> inside a button: put the icon directly in the button, where its size prop sets it (text buttons sm and md 16px, lg 18px; icon buttons 18px), and drop the class. See ${CONVENTIONS}.`,
+      sized: `"{{className}}" sizes an icon inside a button: the button's size prop sets it (text buttons xs 14px, sm and md 16px, lg 18px; icon buttons 18px). Drop the class. See ${CONVENTIONS}.`,
+      wrapped: `"{{className}}" sizes an icon wrapped in <{{wrapper}}> inside a button: put the icon directly in the button, where its size prop sets it (text buttons xs 14px, sm and md 16px, lg 18px; icon buttons 18px), and drop the class. See ${CONVENTIONS}.`,
     },
   },
   create(context) {

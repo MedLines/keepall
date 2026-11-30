@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { LayersIcon, ImageIcon, KeyboardIcon, LinkIcon, NoteIcon } from "../shell-icons";
+import { LayersIcon, ImageIcon, KeyboardIcon, LinkIcon, NoteIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { RecordedDemo } from "./recorded-demo";
 

@@ -35,11 +35,14 @@ function valuesFor(code: BackupValidationCode): object[] {
 }
 
 describe("backup validation reasons", () => {
-  it.each(BACKUP_VALIDATION_CODES)("%s reads as its English message", (code) => {
-    for (const values of valuesFor(code)) {
+  it("reads every code as its English message", () => {
+    const mismatches = BACKUP_VALIDATION_CODES.flatMap((code) => valuesFor(code).flatMap((values) => {
       const error = new (BackupValidationError as new (code: BackupValidationCode, values: object) => BackupValidationError)(code, values);
-      expect(reason(error)).toBe(error.message);
-    }
+      let got: string;
+      try { got = reason(error); } catch (caught) { got = `throws ${String(caught)}`; }
+      return got === error.message ? [] : [`${code} ${JSON.stringify(values)}: got ${JSON.stringify(got)} / expected ${JSON.stringify(error.message)}`];
+    }));
+    expect(mismatches).toEqual([]);
   });
 
   it("has a message for every code and no others", () => {
@@ -131,11 +134,15 @@ describe("folder backup failures", () => {
   const failure = translator("BackupFolderFailure");
   const reasons = Object.keys(en.BackupFolderFailure).filter((key) => key !== "unknown") as BackupFolderFailureReason[];
 
-  it.each(reasons)("%s reads as its English message", (key) => {
-    const error = new BackupFolderError(key);
-    expect(backupFailureReason(error)).toBe(key);
-    expect(failure(key)).toBe(error.message);
-    expect(failure(key)).toBe(backupFailureMessage(error));
+  it("reads every reason as its English message", () => {
+    const mismatches = reasons.flatMap((key) => {
+      const error = new BackupFolderError(key);
+      const got = { reason: backupFailureReason(error), message: failure(key), shown: backupFailureMessage(error) };
+      const expected = { reason: key, message: error.message, shown: error.message };
+      return JSON.stringify(got) === JSON.stringify(expected) ? [] : [`${key}: got ${JSON.stringify(got)} / expected ${JSON.stringify(expected)}`];
+    });
+    expect(reasons.length).toBeGreaterThan(0);
+    expect(mismatches).toEqual([]);
   });
 
   it("maps anything else to the generic failure", () => {

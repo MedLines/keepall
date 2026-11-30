@@ -10,6 +10,9 @@ export const captureStyles = {
   form: "flex min-h-0 flex-1 flex-col overflow-hidden",
   body: "flex flex-col gap-4 px-6 pb-5 pt-3",
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",
+  // The extension drawer looks these up by name (drawerUi.className → captureStyles[name]): primary,
+  // secondary, bulk-import, file-add, org-create, discard-draft, browse-trigger, choice-idle and file-remove have
+  // no direct import in src but are in use.
   primary: buttonClassName({ variant: "primary" }),
   secondary: buttonClassName(),
   "bulk-import": buttonClassName({ className: "me-auto" }),

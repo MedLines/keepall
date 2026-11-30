@@ -10,7 +10,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/
 import type { Item } from "@/domain/item";
 import { imageCardSecondary } from "@/domain/card-display";
 import { linkCoverAssetId } from "@/domain/link-screenshot";
-import { CloseIcon, CollectionIcon, HashIcon } from "./shell-icons";
+import { CloseIcon, CollectionIcon, HashIcon } from "@/components/ui/icons";
 import { LibraryDocumentCard } from "./library-document-card";
 import { LibraryReadingCard } from "./library-reading-card";
 import { CardNote, CardPin, CardSource } from "./library-card-details";
@@ -44,8 +44,10 @@ function TagPopover({ id, tags, onBrowseTag, onRemoveTag }: {
       <ul aria-label={t("tags")} className="flex min-w-0 flex-col gap-1">
         {tags.map(tag => {
           return <li key={tag.id} className="library-tag-row flex min-w-0 items-center hover:bg-bg-active focus-within:bg-bg-active">
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a tag row in the card's tag list, drawn as a menu item */}
             <button type="button" className="ui-menu-item min-w-0 flex-1 truncate text-start text-sm text-text-primary hover:bg-transparent" onClick={() => onBrowseTag(tag.id)}><span dir="auto">{tag.name}</span></button>
-            <button type="button" aria-label={t("removeTag", { name: tag.name })} className="library-tag-remove flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger focus-visible:bg-bg-danger focus-visible:text-text-danger" onClick={() => onRemoveTag(tag.id)}><CloseIcon className="size-4" /></button>
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 28px remove control in a tag row, smaller than any IconButton */}
+            <button type="button" data-row-part aria-label={t("removeTag", { name: tag.name })} className="library-tag-remove flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger focus-visible:bg-bg-danger focus-visible:text-text-danger" onClick={() => onRemoveTag(tag.id)}><CloseIcon className="size-4" /></button>
           </li>;
         })}
       </ul>
@@ -83,6 +85,7 @@ export function LibraryCardContent({ item, onOpen, openHref, pinned = false, que
       {title || pinned ? <TitleRow className={`library-card-title ${item.type === "link" && !hasLinkImage ? "library-card-title-fallback" : ""}`}>
         {pinned ? <CardPin /> : null}
         {item.type === "link" ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="library-card-title-action library-card-hit-area"><span dir="auto"><SearchHighlight text={title} query={query} /></span></a>
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card title is the open target; it reads as text, not a button
           : readOnly ? <span className="min-w-0 flex-1 truncate" dir="auto"><SearchHighlight text={title} query={query} /></span> : title ? <button type="button" onClick={onOpen} className="library-card-title-action library-card-hit-area"><span dir="auto"><SearchHighlight text={title} query={query} /></span></button> : null}
       </TitleRow> : null}
       {item.type === "link" && item.previewDescription ? <p className={`library-card-description ${hasLinkImage ? "line-clamp-1" : "line-clamp-2"}`} dir="auto"><SearchHighlight text={item.previewDescription} query={query} /></p> : null}
@@ -139,6 +142,7 @@ export function LibraryCardMetadata({ collections, tags, onBrowseCollection, onB
         {collections.length ? <ul aria-label={t("collections")} className="min-w-0 flex-1">
           {collections.map(collection => <li key={collection.id} className="min-w-0">
             <Tooltip content={collection.name} delay={100} side="top">
+              {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a library-card-metadata-pill, the card's own metadata control */}
               <button type="button" className="library-card-metadata-pill max-w-full rounded-full" aria-label={collection.name} onClick={() => onBrowseCollection(collection.id)}>
                 <CollectionIcon className="size-4 shrink-0" />
                 <span className="truncate" dir="auto">{collection.name}</span>
@@ -148,6 +152,7 @@ export function LibraryCardMetadata({ collections, tags, onBrowseCollection, onB
         </ul> : <span />}
         {tags.length ? <div ref={rootRef} className="library-card-tag-control relative shrink-0">
           <Tooltip content={tags.map(tag => tag.name).join(", ")} disabled={expanded} delay={100} closeDelay={100} side="top" align="end" collisionPadding={8} className="max-w-72 whitespace-normal wrap-anywhere">
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a library-card-metadata-pill, the card's own metadata control */}
             <button ref={triggerRef} type="button" aria-label={t("tagCount", { count: tags.length })} aria-expanded={expanded} aria-controls={id} className="library-card-metadata-pill rounded-full" onClick={() => {
               setExpanded(!expanded);
             }}><HashIcon className="size-4" /><span>{t.rich("tagCountPill", { count: tags.length, label: chunks => <span className="library-card-tag-label">{chunks}</span> })}</span></button>

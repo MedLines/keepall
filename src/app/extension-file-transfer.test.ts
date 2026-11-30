@@ -15,7 +15,7 @@ function worker() {
       get: vi.fn(async (key: string | null) => key ? { [key]: session[key] } : { ...session }),
       set: vi.fn(async (values: object) => Object.assign(session, values)), remove: vi.fn(async () => {}),
     }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), onAlarm: { addListener: vi.fn() } },
+    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
     runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: (fn: typeof listener) => { listener = fn; } }, getURL: (path: string) => `chrome-extension://test/${path}`,
       getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn(async () => ({ success: true, stage: "receiving" })) },
     contextMenus: { onClicked: { addListener: vi.fn() } }, permissions: { contains: vi.fn(async () => true) },

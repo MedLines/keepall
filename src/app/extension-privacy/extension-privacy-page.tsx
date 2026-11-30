@@ -2,7 +2,7 @@ import { ScrollPanel } from "@/components/ui/scroll-panel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
-import { ArrowLeftIcon, LogoIcon } from "../shell-icons";
+import { ArrowLeftIcon, LogoIcon } from "@/components/ui/icons";
 import { buttonClassName } from "@/components/ui/button";
 import { websitePageMetadata } from "../website-metadata";
 import { sitePath, sitePathFor, type SiteLanguage } from "../website-routes";

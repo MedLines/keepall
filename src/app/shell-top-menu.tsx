@@ -1,12 +1,11 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select } from "@base-ui/react/select";
-import { Tooltip } from "@base-ui/react/tooltip";
-import { TooltipContent } from "@/components/ui/tooltip";
+import { Select } from "@/components/ui/select";
+import { TooltipContent, TooltipPrimitive } from "@/components/ui/tooltip";
 import { useId, type ReactNode } from "react";
 import { MenuHoverList } from "@/components/ui/menu-hover-list";
-import { CheckIcon, ChevronDownIcon } from "./shell-icons";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
@@ -83,7 +82,7 @@ export function ShellTopMenu<T extends string>({
         id={id}
         {...(field
           ? {}
-          : { render: <Tooltip.Trigger delay={350} />, "aria-describedby": tooltipId })}
+          : { render: <TooltipPrimitive.Trigger delay={350} />, "aria-describedby": tooltipId })}
         className={
           field
             ? `flex w-full min-w-0 items-center justify-between gap-2 text-start ${className}`
@@ -108,7 +107,7 @@ export function ShellTopMenu<T extends string>({
           positionMethod="fixed"
           className="z-[90] data-[anchor-hidden]:invisible"
         >
-          <Select.Popup className="shell-select-popup ui-menu-popup ui-popover flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1rem)] outline-none">
+          <Select.Popup className="shell-select-popup flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1rem)]">
             <ScrollArea className="flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1">
             <Select.List aria-label={ariaLabel}>
               <MenuHoverList>
@@ -143,9 +142,9 @@ export function ShellTopMenu<T extends string>({
   if (field) return menu;
 
   return (
-    <Tooltip.Root>
+    <TooltipPrimitive.Root>
       {menu}
       <TooltipContent id={tooltipId} container={portalContainer} collisionPadding={8}>{common("labelValue", { label: ariaLabel, value: activeOption?.label ?? "" })}</TooltipContent>
-    </Tooltip.Root>
+    </TooltipPrimitive.Root>
   );
 }

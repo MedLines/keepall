@@ -20,7 +20,7 @@ import { ItemTagChips } from "./item-tag-chips";
 import type { PendingMutation } from "./library-item";
 import type { OrgNameSuggestion } from "./org-name-suggest";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
-import { DeleteIcon, LayersIcon } from "./shell-icons";
+import { DeleteIcon, LayersIcon } from "@/components/ui/icons";
 import { requestManualPreviewEnrich } from "./preview-enrich-coordinator";
 import { NoteContent } from "./note-content";
 import { NoteEditor } from "./note-editor";
@@ -86,9 +86,6 @@ type Props = {
   pinError: string | null;
   onTogglePin: () => void;
 };
-
-const BTN =
-  "border border-border-edge bg-bg-surface px-3 py-1.5 text-sm font-medium text-text-primary transition-transform duration-(--motion-quick) ease-out active:scale-96 disabled:opacity-60";
 
 export function LibraryInspect({
   item,
@@ -271,21 +268,23 @@ export function LibraryInspect({
               </motion.div>
               {item.type === "image" && imageSlideCount > 1 ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    className={`${BTN} pointer-events-auto bg-bg-surface/95 backdrop-blur-sm`}
+                  <Button
+                    size="lg"
+                    variant="overlay"
+                    className="pointer-events-auto"
                     disabled={mutationBusy || imageSlide === 0}
                     aria-label={t("previousImage")}
                     onClick={() => onSlideChange(imageSlide - 1)}
                   >
                     {t("previous")}
-                  </button>
+                  </Button>
                   <span className="rounded-md bg-bg-overlay/70 px-2 py-1 text-xs font-medium text-text-on-media">
                     {t("slidePosition", { current: imageSlide + 1, total: imageSlideCount })}
                   </span>
-                  <button
-                    type="button"
-                    className={`${BTN} pointer-events-auto bg-bg-surface/95 backdrop-blur-sm`}
+                  <Button
+                    size="lg"
+                    variant="overlay"
+                    className="pointer-events-auto"
                     disabled={
                       mutationBusy || imageSlide >= imageSlideCount - 1
                     }
@@ -293,16 +292,17 @@ export function LibraryInspect({
                     onClick={() => onSlideChange(imageSlide + 1)}
                   >
                     {t("next")}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
-              <button
-                type="button"
-                className={`${BTN} absolute end-3 top-3 bg-bg-surface/95 backdrop-blur-sm`}
+              <Button
+                size="lg"
+                variant="overlay"
+                className="absolute end-3 top-3"
                 onClick={onClose}
               >
                 {t("close")}
-              </button>
+              </Button>
             </div>
 
             <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade px-5 py-4">
@@ -437,9 +437,7 @@ export function LibraryInspect({
                   ) : null}
                   {item.type === "link" && linkCanManualPreviewFetch(item) ? (
                     <div className="mt-3">
-                      <button
-                        type="button"
-                        className={BTN}
+                      <Button
                         disabled={mutationBusy || fetchingPreview}
                         onClick={() => {
                           setFetchingPreview(true);
@@ -449,15 +447,13 @@ export function LibraryInspect({
                         }}
                       >
                         {fetchingPreview ? t("fetching") : t("fetchPreview")}
-                      </button>
+                      </Button>
                     </div>
                   ) : null}
 
                   {pinVisible ? (
                     <div className="mt-3">
-                      <button
-                        className={BTN}
-                        type="button"
+                      <Button
                         disabled={mutationBusy}
                         onClick={onTogglePin}
                       >
@@ -470,7 +466,7 @@ export function LibraryInspect({
                             : pinned
                               ? t("unpin")
                               : t("pin")}
-                      </button>
+                      </Button>
                       {pinError ? (
                         <p className="mt-2 text-sm text-text-danger" role="alert">
                           {pinError}
@@ -537,9 +533,7 @@ export function LibraryInspect({
                           event.target.value = "";
                         }}
                       />
-                      <button
-                        type="button"
-                        className={BTN}
+                      <Button
                         disabled={mutationBusy}
                         onClick={() => addImageInputRef.current?.click()}
                       >
@@ -547,10 +541,8 @@ export function LibraryInspect({
                         pendingMutation.id === item.id
                           ? t("adding")
                           : t("addImages")}
-                      </button>
-                      <button
-                        type="button"
-                        className={BTN}
+                      </Button>
+                      <Button
                         disabled={mutationBusy}
                         onClick={() => replaceImageInputRef.current?.click()}
                       >
@@ -558,7 +550,7 @@ export function LibraryInspect({
                         pendingMutation.id === item.id
                           ? t("replacing")
                           : t("replaceImage")}
-                      </button>
+                      </Button>
                     </div>
                   ) : null}
                   {galleryError ? (
@@ -568,14 +560,12 @@ export function LibraryInspect({
                   ) : null}
 
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={BTN}
+                    <Button
                       disabled={mutationBusy}
                       onClick={onStartEdit}
                     >
                       {t("edit")}
-                    </button>
+                    </Button>
                     <Button
                       variant="danger-ghost"
                       disabled={mutationBusy}
@@ -691,24 +681,21 @@ function EditLink({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <button
-          className="bg-action-primary px-3 py-1.5 text-sm font-medium text-text-on-action disabled:opacity-60"
-          type="button"
+        <Button
+          variant="primary"
           disabled={mutationBusy}
           onClick={onSaveLink}
         >
           {pendingMutation?.op === "save-link" && pendingMutation.id === itemId
             ? t("saving")
             : t("saveLink")}
-        </button>
-        <button
-          className={BTN}
-          type="button"
+        </Button>
+        <Button
           disabled={mutationBusy}
           onClick={onCancelEdit}
         >
           {t("cancelEdit")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -800,24 +787,21 @@ function EditImage({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <button
-          className="bg-action-primary px-3 py-1.5 text-sm font-medium text-text-on-action disabled:opacity-60"
-          type="button"
+        <Button
+          variant="primary"
           disabled={mutationBusy}
           onClick={onSaveImage}
         >
           {pendingMutation?.op === "save-image" && pendingMutation.id === itemId
             ? t("saving")
             : t("saveImage")}
-        </button>
-        <button
-          className={BTN}
-          type="button"
+        </Button>
+        <Button
           disabled={mutationBusy}
           onClick={onCancelEdit}
         >
           {t("cancelEdit")}
-        </button>
+        </Button>
       </div>
     </div>
   );

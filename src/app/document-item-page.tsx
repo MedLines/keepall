@@ -25,7 +25,7 @@ import { ItemPageLoading } from "./library-loading-content";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { NoteContent } from "./note-content";
-import { DownloadIcon } from "./shell-icons";
+import { DownloadIcon } from "@/components/ui/icons";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemViewTransition } from "./item-view-transition";
 import { Button, buttonClassName } from "@/components/ui/button";

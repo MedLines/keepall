@@ -2,8 +2,8 @@
 
 import { useFormatLocale, useTranslations } from "@/i18n/use-translations";
 import { useEffect, useState } from "react";
-import { RefreshIcon } from "../shell-icons";
-import { buttonClassName } from "@/components/ui/button";
+import { RefreshIcon } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
 
 type StorageHealthSnapshot = {
   usage: number | null;
@@ -101,15 +101,14 @@ export function StorageHealth() {
         <p className="text-sm font-medium text-text-primary">
           {t("heading")}
         </p>
-        <button
-          className={buttonClassName({ size: "lg" })}
-          type="button"
+        <Button
+          size="lg"
           disabled={loading}
           onClick={() => void refresh()}
         >
           <RefreshIcon />
           <span>{loading && snapshot ? t("refreshing") : t("refresh")}</span>
-        </button>
+        </Button>
       </div>
       <dl className="mt-4 grid gap-4 sm:grid-cols-3" aria-live="polite" aria-busy={loading}>
         <div>

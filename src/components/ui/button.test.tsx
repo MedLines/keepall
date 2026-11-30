@@ -2,14 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PlusIcon } from "@/app/shell-icons";
+import { PlusIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
 
 const componentsCss = readFileSync(path.join(process.cwd(), "src/app/styles/components.css"), "utf8");
 
 describe("icon-side button padding", () => {
   it("gives every size the .ui-button padding rule, and has no caller-sized escape hatch", () => {
-    for (const size of ["sm", "md", "lg"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
+    for (const size of ["xs", "sm", "md", "lg"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
     expect(componentsCss).not.toContain("@utility button-px");
   });
 
@@ -20,6 +20,18 @@ describe("icon-side button padding", () => {
     expect(componentsCss).toMatch(/\.ui-button-lg \{\s*--button-height: calc\(var\(--spacing\) \* 11\);\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*--button-icon-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon: calc\(var\(--spacing\) \* 4\.5\);\s*font-size: var\(--text-base\);/);
     expect(componentsCss).toContain(".ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }");
     expect(componentsCss).toContain(".ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }");
+  });
+
+  it("draws xs at 28px with 10px and 8px sides, a 4px gap, 12px type and a 14px icon", () => {
+    expect(buttonClassName({ size: "xs" }).split(" ")).toContain("ui-button-xs");
+    expect(componentsCss).toMatch(/\.ui-button-xs \{\s*--button-height: calc\(var\(--spacing\) \* 7\);\s*--button-px: calc\(var\(--spacing\) \* 2\.5\);\s*--button-icon-px: calc\(var\(--spacing\) \* 2\);\s*--button-gap: var\(--spacing\);\s*--button-icon: calc\(var\(--spacing\) \* 3\.5\);\s*font-size: var\(--text-xs\);/);
+  });
+
+  it("gives ghost and overlay their own surface on .ui-control", () => {
+    expect(buttonClassName({ variant: "ghost" }).split(" ")).toEqual(expect.arrayContaining(["ui-control", "ui-ghost"]));
+    expect(iconButtonClassName({ variant: "overlay" }).split(" ")).toEqual(expect.arrayContaining(["ui-control", "ui-overlay"]));
+    expect(componentsCss).toContain("color: var(--button-ghost-ink, var(--color-text-secondary));");
+    expect(componentsCss).toContain("background: color-mix(in oklab, var(--color-bg-surface) 95%, transparent);");
   });
 
   it("scales the narrow-glyph margin with the icon size", () => {

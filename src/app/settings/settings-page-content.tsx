@@ -2,7 +2,7 @@
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import Link from "next/link";
-import { ArrowLeftIcon, LogoIcon } from "../shell-icons";
+import { ArrowLeftIcon, LogoIcon } from "@/components/ui/icons";
 import { LogoContextMenu } from "../logo-context-menu";
 import { GeneralSettings, InstallationSettings, StorageSettings } from "./settings-sections";
 import { SettingsTabs } from "./settings-tabs";
