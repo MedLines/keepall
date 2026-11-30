@@ -20,6 +20,7 @@ description: Token lookup for Keepall UI. Use before writing a className that se
 | Panel, popover, settings section | `bg-bg-surface` |
 | Card | `bg-bg-card` |
 | Control or field surface | `bg-bg-control` |
+| Secondary button (Button variant only, never hand-applied) | `bg-bg-button-secondary` + `border-border-button-secondary` |
 | Nested tile, placeholder, hover | `bg-bg-raised`, `hover:bg-bg-raised` |
 | Selected / active | `bg-bg-selected` / `bg-bg-active` |
 | Body text / quiet text (hints, meta, "muted") | `text-text-primary` / `text-text-secondary` |
