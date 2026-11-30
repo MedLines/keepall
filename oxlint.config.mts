@@ -31,6 +31,7 @@ const TRANSLATED_FILES = [
   "src/app/\\(app\\)/about/**",
   "src/app/agent-changes-review.tsx",
   "src/app/\\(app\\)/ar/**",
+  "src/app/\\(design\\)/**",
   "src/app/article-content.tsx",
   "src/app/article-reader.tsx",
   "src/app/backup-panel.tsx",

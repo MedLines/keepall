@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { version as pdfVersion } from "pdfjs-dist/package.json";
+import { DESIGN_HOST, DESIGN_PAGES } from "./src/app/design-site";
+import { WEBSITE_ORIGIN } from "./src/app/website-routes";
 
 const pdfAssetPath = join(process.cwd(), "public", "pdfjs", pdfVersion);
 const pdfPrecacheEntries = readdirSync(pdfAssetPath, { recursive: true, encoding: "utf8" })
@@ -26,6 +28,12 @@ const withSerwist = withSerwistInit({
 // The browser fetches only the catalogue of the language in use; the server bundles them all (src/i18n/catalogue-loader.ts).
 const CATALOGUE_LOADER = "@/i18n/catalogue-loader";
 const CLIENT_CATALOGUE_LOADER = "./src/i18n/catalogue-loader.client.ts";
+
+/** The design site's own host; see rewrites() and src/app/design-site.ts. `has.value` is a regex, so the dots are escaped. */
+const ON_DESIGN_HOST = { type: "host", value: DESIGN_HOST.replaceAll(".", "\\.") } as const;
+/** The design site's page slugs, built or planned, which stay on the design host. */
+const DESIGN_SLUG_LIST = DESIGN_PAGES.map((page) => page.slug).filter(Boolean);
+const DESIGN_SLUGS = DESIGN_SLUG_LIST.join("|");
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
@@ -62,7 +70,42 @@ const nextConfig: NextConfig = {
       { source: "/fr", destination: "/fr/about", permanent: false },
       { source: "/ar", destination: "/ar/about", permanent: false },
       { source: "/es", destination: "/es/about", permanent: false },
+      // On the design host the site sits at the root, so its /design paths drop the prefix.
+      { source: "/design", has: [ON_DESIGN_HOST], destination: "/", permanent: false },
+      { source: "/design/:page*", has: [ON_DESIGN_HOST], destination: "/:page*", permanent: false },
+      // Next matches paths case-insensitively; (?-i:…) makes a pattern exact. A slug typed in other
+      // letter cases (/COLORS) goes to its lowercase page.
+      ...DESIGN_SLUG_LIST.map((slug) => ({
+        source: `/:page((?!(?-i:${slug})$)${slug})`,
+        has: [ON_DESIGN_HOST],
+        destination: `/${slug}`,
+        permanent: false,
+      })),
+      // Anything else on the design host belongs to the product: send it to www with its path and query.
+      // Kept on the design host: its pages, and Next's assets and files (/_next, /_vercel, anything with
+      // an extension in its last segment, such as /favicon.ico or /icons/keepall-top.svg).
+      {
+        source: `/:path((?!_|(?-i:${DESIGN_SLUGS})$)(?!.*\\.[^/]*$).+)`,
+        has: [ON_DESIGN_HOST],
+        destination: `${WEBSITE_ORIGIN}/:path`,
+        permanent: false,
+      },
     ];
+  },
+  async rewrites() {
+    // design.keepall.app serves the design site (src/app/(design)/design) from its root: / is /design and
+    // /colors is /design/colors. Only that host matches, so www.keepall.app, keepall.app and the extension
+    // bridge are untouched. beforeFiles, because / is also the library's page. The page pattern takes
+    // lowercase slugs only, so /_next, /_vercel and files with an extension (favicon.ico) pass through.
+    return {
+      beforeFiles: [
+        { source: "/", has: [ON_DESIGN_HOST], destination: "/design" },
+        // beforeFiles rewrites chain, so the page pattern skips "design" itself: / → /design must stay there.
+        { source: "/:page((?!design$)(?-i:[a-z][a-z0-9-]*))", has: [ON_DESIGN_HOST], destination: "/design/:page" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [

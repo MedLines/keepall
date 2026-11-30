@@ -14,6 +14,7 @@ import { siteHelpMessages } from "./es/site-help";
 import { siteBlogMessages } from "./es/site-blog";
 import { siteChangelogMessages } from "./es/site-changelog";
 import { sitePrivacyMessages } from "./es/site-privacy";
+import { siteDesignMessages } from "./es/site-design";
 
 /** Spanish (neutral international) interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. */
 export const es: Messages = {
@@ -32,6 +33,7 @@ export const es: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
     section: "{section} · {page} · Keepall",

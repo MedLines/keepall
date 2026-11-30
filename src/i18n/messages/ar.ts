@@ -14,6 +14,7 @@ import { siteHelpMessages } from "./ar/site-help";
 import { siteBlogMessages } from "./ar/site-blog";
 import { siteChangelogMessages } from "./ar/site-changelog";
 import { sitePrivacyMessages } from "./ar/site-privacy";
+import { siteDesignMessages } from "./ar/site-design";
 
 /**
  * Arabic interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions.
@@ -36,6 +37,7 @@ export const ar: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
     section: "{section} · {page} · Keepall",
