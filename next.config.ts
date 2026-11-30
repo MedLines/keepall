@@ -23,16 +23,28 @@ const withSerwist = withSerwistInit({
   additionalPrecacheEntries: [{ url: "/~offline", revision: "keepall-offline-1" }, ...pdfPrecacheEntries],
 });
 
+// The browser fetches only the catalogue of the language in use; the server bundles them all (src/i18n/catalogue-loader.ts).
+const CATALOGUE_LOADER = "@/i18n/catalogue-loader";
+const CLIENT_CATALOGUE_LOADER = "./src/i18n/catalogue-loader.client.ts";
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
   // Serwist adds webpack config; Next 16 Turbopack needs an explicit turbopack key
   // (even empty) so `next dev` does not abort.
-  turbopack: {},
+  turbopack: {
+    resolveAlias: { [CATALOGUE_LOADER]: { browser: CLIENT_CATALOGUE_LOADER } },
+  },
   experimental: {
     useOffline: true,
     optimizePackageImports: ["@hugeicons/core-free-icons"],
   },
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    if (!isServer) {
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        new RegExp(`^${CATALOGUE_LOADER}$`),
+        join(process.cwd(), CLIENT_CATALOGUE_LOADER),
+      ));
+    }
     if (!dev) {
       config.resolve ??= {};
       config.resolve.alias = {
