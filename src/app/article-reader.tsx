@@ -40,7 +40,7 @@ export function ArticleReader({ link, onSaved, disabled = false }: { link: LinkI
   const { saving, error, saved, capture } = useArticleCapture(link, onSaved, disabled);
   const article = link.article;
   const minutes = article ? Math.max(1, Math.ceil(article.text.trim().split(/\s+/).length / 225)) : 0;
-  return <section aria-label={t("savedArticle")} className={article ? "mx-auto max-w-[46rem] px-2 pb-3 pt-7 sm:px-7 sm:pt-10" : "mt-10 border-t border-border-control pt-7"}>
+  return <section aria-label={t("savedArticle")} className={article ? "mx-auto max-w-184 px-2 pb-3 pt-7 sm:px-7 sm:pt-10" : "mt-10 border-t border-border-control pt-7"}>
     <div className="flex flex-wrap items-start justify-between gap-4">
       {article ? <p className="flex min-h-11 items-center text-sm text-text-secondary">{t("summary", { minutes })}</p> : <div>
         <h2 className="text-xl font-semibold">{t("readOffline")}</h2>

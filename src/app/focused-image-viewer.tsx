@@ -132,7 +132,7 @@ export function FocusedImageViewer({
           <ScrollPanel orientation="both" className="size-full" viewportRef={node => { viewportRef.current = node; }}
             viewportClassName="p-2 sm:p-5" contentClassName="min-h-full" viewportProps={{ "data-testid": "focused-image-scroll" }}>
           <Dialog.Popup
-            className={`relative mx-auto grid min-h-full place-items-center outline-none ${zoom ? "w-max min-w-full" : "w-full max-w-[100rem]"}`}
+            className={`relative mx-auto grid min-h-full place-items-center outline-none ${zoom ? "w-max min-w-full" : "w-full max-w-400"}`}
             onKeyDownCapture={(event) => {
               if (event.altKey || event.ctrlKey || event.metaKey || slideCount < 2) return;
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -180,7 +180,7 @@ export function FocusedImageViewer({
               }}
               onPointerCancel={() => { drag.current = null; }}
             >
-              <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
+              <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
             <Dialog.Close className={iconButtonClassName({ size: "lg", variant: "overlay", className: "fixed end-3 top-3 z-10" })} aria-label={t("close")}>
               <CloseIcon />

@@ -15,7 +15,7 @@ const meta = {
     ],
     reasons: ["These pins all show dark-themed interfaces."],
   },
-  decorators: [(Story) => <div className="grid w-[40rem] gap-3 bg-bg-surface p-4"><Story /></div>],
+  decorators: [(Story) => <div className="grid w-160 gap-3 bg-bg-surface p-4"><Story /></div>],
 } satisfies Meta<typeof SuggestionSummary>;
 
 export default meta;

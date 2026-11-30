@@ -21,6 +21,6 @@ export function LocalAssetImage({ assetId, alt, pendingImageUrls }: {
     return <span role="img" aria-label={alt || t("image")} className="text-sm text-text-secondary">{t("loading")}</span>;
   }
   // eslint-disable-next-line @next/next/no-img-element -- local IndexedDB object URL
-  return <img src={url} alt={alt || t("image")} onError={unavailable} className="media-outline my-5 block h-auto max-h-[48rem] max-w-full rounded-input object-contain" />;
+  return <img src={url} alt={alt || t("image")} onError={unavailable} className="media-outline my-5 block h-auto max-h-192 max-w-full rounded-input object-contain" />;
 }
 

@@ -88,7 +88,7 @@ export function JumpPalette({ open, onOpenChange, returnFocus, ...props }: Props
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
         <Dialog.Viewport className="fixed inset-0 z-[80] flex justify-center overflow-y-auto p-4 pt-20">
-          <Dialog.Popup finalFocus={() => returnFocus?.() ?? true} className="ui-popover flex h-fit max-h-[calc(100dvh-6rem)] w-full max-w-[52rem] flex-col overflow-hidden p-0 outline-none">
+          <Dialog.Popup finalFocus={() => returnFocus?.() ?? true} className="ui-popover flex h-fit max-h-[calc(100dvh-6rem)] w-full max-w-208 flex-col overflow-hidden p-0 outline-none">
             {open ? <JumpPaletteBody {...props} onClose={() => onOpenChange(false)} /> : null}
           </Dialog.Popup>
         </Dialog.Viewport>

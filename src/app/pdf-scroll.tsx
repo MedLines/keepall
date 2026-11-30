@@ -127,10 +127,11 @@ export function PdfScroll({ document, sizes, zoom, view, startPage, onPageChange
   const rows = virtualizer.getVirtualItems();
   const selected = { key: pageKeys[startPage - 1], index: startPage - 1 };
   const pages = view === "pages" ? [selected] : rows.some(row => row.index === selected.index) ? rows : [...rows, selected].sort((a, b) => a.index - b.index);
-  // Pages overrides transforms without erasing the virtualizer's cached inline positions.
+  // Pages drops the row's own box (display: contents), so the virtualizer's cached inline transform moves nothing
+  // and stays in place for the return to Scroll.
   return <div ref={frame} aria-label={view === "scroll" ? t("continuous") : undefined} className="min-w-0">
     <div ref={view === "scroll" ? virtualizer.containerRef : undefined} className="relative w-full" style={{ height: view === "pages" ? "auto" : undefined }}>
-      {pages.map(row => <div key={row.key} data-index={row.index} ref={view === "scroll" ? virtualizer.measureElement : undefined} className={view === "scroll" ? "absolute start-0 top-0 w-full" : "relative w-full transform-none!"}>
+      {pages.map(row => <div key={row.key} data-index={row.index} ref={view === "scroll" ? virtualizer.measureElement : undefined} className={view === "scroll" ? "absolute start-0 top-0 w-full" : "contents"}>
         <PdfPage document={document} number={row.index + 1} zoom={zoom} viewportSize={viewportSize(row.index)} />
       </div>)}
     </div>

@@ -128,7 +128,7 @@ function MediaItemEditDialog({
         value={title}
         onChange={(event) => setTitle(event.target.value)}
       />
-      <div className="flex min-h-[19rem] flex-1 flex-col gap-2">
+      <div className="flex min-h-76 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {preview ? (
             <span className="text-sm font-medium text-text-primary">

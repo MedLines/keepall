@@ -35,11 +35,11 @@ const TRACK = {
   text: "h-[var(--viewer-control-size,2.75rem)]",
 };
 const THUMB = {
-  icon: "h-10 w-[42px]",
+  icon: "h-10 w-10.5",
   text: "h-[calc(var(--viewer-control-size,2.75rem)_-_0.25rem)] w-[calc(50%_-_2px)]",
 };
 const OPTION = {
-  icon: "size-10 w-[42px]",
+  icon: "size-10 w-10.5",
   text: "h-[calc(var(--viewer-control-size,2.75rem)_-_0.25rem)] min-w-0 flex-1 gap-1.5 px-2 text-xs font-medium",
 };
 

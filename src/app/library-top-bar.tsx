@@ -243,17 +243,17 @@ export function LibraryTopBar({
             <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
           <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
           {hasSearchFilter ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
               <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
             </Button>
           ) : null}
           {typeFilterName ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
               <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
             </Button>
           ) : null}
           {tagFilterName ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
               <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
             </Button>
           ) : null}

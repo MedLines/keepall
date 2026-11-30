@@ -284,7 +284,7 @@ export function LibraryItem({
             faviconOnly={isList && item.type === "link"}
             deferLoading={measureOnly}
             onImageLoad={setImageRatio}
-            className={isList ? "!aspect-auto h-full w-full object-cover" : ""}
+            className={isList ? "library-list-media size-full object-cover" : ""}
           />
         </div>
       )}

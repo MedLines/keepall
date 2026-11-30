@@ -67,7 +67,7 @@ export function ConfirmDialog({
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
         <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
           <Dialog.Popup
-            className="confirm-dialog-popup ui-popover w-full max-w-[28rem] overflow-hidden p-0 outline-none"
+            className="confirm-dialog-popup ui-popover w-full max-w-112 overflow-hidden p-0 outline-none"
             initialFocus={cancelRef ?? confirmRef}
             finalFocus={returnFocusRef ? () => returnFocusRef.current?.isConnected ? returnFocusRef.current : true : undefined}
           >

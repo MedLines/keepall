@@ -232,9 +232,9 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
             <ArticleReader key={`${link.id}:${link.url}`} link={link} disabled={busy} onSaved={applyLinkUpdate} />
 
             <LinkScreenshotsSection link={link} disabled={busy} onUpdated={applyLinkUpdate} onEmptied={() => { focusNoteAfterCommit.current = true; }}
-              className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-[46rem] px-2 sm:px-7" : ""}`} />
+              className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-184 px-2 sm:px-7" : ""}`} />
 
-            <section aria-labelledby="personal-note-heading" className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-[46rem] px-2 sm:px-7" : ""}`}>
+            <section aria-labelledby="personal-note-heading" className={`mt-10 border-t border-border-control pt-7 ${link.article ? "mx-auto max-w-184 px-2 sm:px-7" : ""}`}>
               <h2 id="personal-note-heading" ref={noteHeadingRef} tabIndex={-1} className="text-xl font-semibold outline-none">{t("myNote")}</h2>
               {link.noteContent?.trim() ? (
                 <article className="mt-6"><NoteContent content={link.noteContent} format={link.noteFormat === "markdown" ? "markdown" : "plain"} headingStart={2} /></article>
