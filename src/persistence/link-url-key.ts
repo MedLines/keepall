@@ -1,70 +1,177 @@
 import type Dexie from "dexie";
-import type { Transaction } from "dexie";
-import { normalizeItem, type Item } from "@/domain/item";
+import type { DBCoreMutateRequest, DBCoreTable, DBCoreTransaction } from "dexie";
+import { normalizeItem } from "@/domain/item";
 import { normalizeLinkUrl, type LinkItem } from "@/domain/link";
+import type { KeepallDB } from "./db";
 
 /**
- * Index on `items` holding `normalizeLinkUrl(url)` for link rows, so "is this page saved?" reads only the matching
- * rows instead of every link. The field exists only in IndexedDB: writes set it, reads strip it, so items, exports
- * and backups never carry it.
+ * `linkUrlKeys` holds `{ id, urlKey }` for every link in `items`: the item's id and `normalizeLinkUrl(url)`, so
+ * "is this page saved?" reads only the matching rows instead of every link. It is derived data: device-local,
+ * outside backups and exports, rebuilt from `items` after a restore.
+ *
+ * The rows are small, so keeping them costs little. Libraries saved before the table existed fill it after the
+ * database opens, a chunk at a time (`backfillLinkUrlKeys`); until that finishes, lookups scan every link.
  */
-export const LINK_URL_KEY = "urlKey";
+export const LINK_URL_KEYS_TABLE = "linkUrlKeys";
 
-type StoredItem = Item & { [LINK_URL_KEY]?: string };
+export type LinkUrlKeyRow = { id: string; urlKey: string };
 
-function withUrlKey(value: StoredItem): StoredItem {
-  const { [LINK_URL_KEY]: _stale, ...item } = value;
-  const key = item.type === "link" && typeof item.url === "string" ? normalizeLinkUrl(item.url) : null;
-  return key ? { ...item, [LINK_URL_KEY]: key } : item;
+/** Backfill progress. Its id is a number, so it never collides with an item's string id. */
+export type LinkUrlKeyBackfillState = { id: typeof BACKFILL_STATE_ID; after?: string; complete: boolean };
+export const BACKFILL_STATE_ID = 0;
+
+const BACKFILL_CHUNK_SIZE = 250;
+const BACKFILL_START_DELAY_MS = 500;
+
+function urlKeyOf(value: unknown): string | null {
+  const item = value as Partial<LinkItem> | null;
+  // A malformed row gets no key rather than failing the write or the backfill.
+  return item?.type === "link" && typeof item.url === "string" ? normalizeLinkUrl(item.url) : null;
 }
 
-/** Keep the key right on every write path, including bulk writes, `update`, `modify` and restores. */
-export function maintainLinkUrlKey(db: Dexie) {
+/** The key writes for `values` written to `items`: a key for each link, none for anything else. */
+function keyWrites(trans: DBCoreTransaction, values: readonly unknown[], failed: (index: number) => boolean): DBCoreMutateRequest[] {
+  const put: LinkUrlKeyRow[] = [];
+  const remove: string[] = [];
+  values.forEach((value, index) => {
+    if (failed(index)) return;
+    const id = (value as { id: string }).id;
+    const urlKey = urlKeyOf(value);
+    if (urlKey) put.push({ id, urlKey });
+    else remove.push(id);
+  });
+  return [{ type: "put", trans, values: put }, { type: "delete", trans, keys: remove }];
+}
+
+// Promise chains rather than async/await: Dexie keeps its transaction zone through `.then`, and a native await
+// inside a middleware can lose it for the middleware above (trackBackupRevision).
+function runAll<T>(keys: DBCoreTable, requests: DBCoreMutateRequest[], value: T): Promise<T> {
+  return requests.reduce<Promise<unknown>>((previous, request) => previous.then(() => {
+    if ((request.type === "put" && !request.values.length) || (request.type === "delete" && !request.keys.length)) return;
+    return keys.mutate(request).then((result) => {
+      if (!result.numFailures) return;
+      request.trans.abort();
+      throw Object.values(result.failures)[0];
+    });
+  }), Promise.resolve()).then(() => value);
+}
+
+/**
+ * Keep `linkUrlKeys` right on every write to `items`, in the same transaction: add, put, bulk writes, `update`,
+ * `upsert`, `modify`, deletes, `clear` and restores. Every readwrite transaction on `items` also opens
+ * `linkUrlKeys`, the way `trackBackupRevision` adds `backupState`.
+ */
+export function maintainLinkUrlKeys(db: Dexie) {
   db.use({
-    stack: "dbcore", name: "keepall-link-url-key",
+    // Below Dexie's hooks middleware (level 2), so the key writes go straight to IndexedDB in the caller's transaction.
+    stack: "dbcore", name: "keepall-link-url-keys", level: 1,
     create(core) {
+      if (!core.schema.tables.some((table) => table.name === LINK_URL_KEYS_TABLE)) return core;
+      const keys = core.table(LINK_URL_KEYS_TABLE);
       return {
         ...core,
+        transaction(stores, mode, options) {
+          const tracked = mode === "readwrite" && stores.includes("items");
+          return core.transaction(tracked ? [...new Set([...stores, LINK_URL_KEYS_TABLE])] : stores, mode, options);
+        },
         table(name) {
           const table = core.table(name);
           if (name !== "items") return table;
           return {
             ...table,
             mutate(request) {
-              if (request.type !== "add" && request.type !== "put") return table.mutate(request);
-              return table.mutate({ ...request, values: request.values.map((value) => withUrlKey(value as StoredItem)) });
+              const { trans } = request;
+              if (request.type === "deleteRange") {
+                // Collect the ids before they are gone; `clear()` and unfiltered range deletes arrive here.
+                return table.query({ trans, values: false, query: { index: table.schema.primaryKey, range: request.range } })
+                  .then(({ result: ids }) => table.mutate(request)
+                    .then((result) => runAll(keys, [{ type: "delete", trans, keys: ids }], result)));
+              }
+              return table.mutate(request).then((result) => runAll(keys, request.type === "delete"
+                ? [{ type: "delete", trans, keys: request.keys.filter((_, index) => !(index in result.failures)) }]
+                : keyWrites(trans, request.values, (index) => index in result.failures), result));
             },
           };
         },
       };
     },
   });
-  db.table("items").hook("reading", (row: StoredItem | undefined) => {
-    if (!row || !(LINK_URL_KEY in row)) return row;
-    const { [LINK_URL_KEY]: _key, ...item } = row;
-    return item;
+}
+
+/** Mark a freshly created database complete: it has no links from before the table. */
+export function markLinkUrlKeysCompleteOnCreate(db: Dexie) {
+  db.on("populate", (tx) => {
+    void tx.table(LINK_URL_KEYS_TABLE).put({ id: BACKFILL_STATE_ID, complete: true } satisfies LinkUrlKeyBackfillState);
   });
 }
 
-/** Version 16 upgrade: give every link saved before the index its key. */
-export async function backfillLinkUrlKeys(tx: Transaction) {
-  await tx.table("items").where("type").equals("link").modify((row: LinkItem & { [LINK_URL_KEY]?: string }) => {
-    // A malformed row must not fail the upgrade: that would stop the whole library from opening.
-    const key = typeof row.url === "string" ? normalizeLinkUrl(row.url) : null;
-    if (key) row[LINK_URL_KEY] = key;
-  });
+/**
+ * Fill `linkUrlKeys` for links saved before it existed. Each chunk reads the next items by id and writes their keys
+ * in one transaction, then yields, so the library stays usable. Progress is stored, so a closed tab resumes where
+ * it stopped. Items past the cursor that were written since the table existed are already right; rewriting their
+ * keys is harmless.
+ */
+export async function backfillLinkUrlKeys(db: KeepallDB, { chunkSize = BACKFILL_CHUNK_SIZE, signal }: { chunkSize?: number; signal?: AbortSignal } = {}) {
+  const { items, linkUrlKeys: keys } = db;
+  for (;;) {
+    if (signal?.aborted || !db.isOpen()) return false;
+    const complete = await db.transaction("rw", items, keys, async () => {
+      const state = await keys.get(BACKFILL_STATE_ID) as LinkUrlKeyBackfillState | undefined;
+      if (state?.complete) return true;
+      const rows = await (state?.after === undefined ? items.orderBy(":id") : items.where(":id").above(state.after)).limit(chunkSize).toArray();
+      const found = rows.flatMap((row) => {
+        const urlKey = urlKeyOf(row);
+        return urlKey ? [{ id: row.id, urlKey }] : [];
+      });
+      if (found.length) await keys.bulkPut(found);
+      const done = rows.length < chunkSize;
+      await keys.put({ id: BACKFILL_STATE_ID, after: rows.at(-1)?.id ?? state?.after, complete: done });
+      return done;
+    });
+    if (complete) return true;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
 }
 
-/** The first link outside Trash whose normalized URL is `normalizedUrl`, read through the index. */
+/** Start the backfill shortly after the database opens, outside the open itself, and after every reopen. */
+export function backfillLinkUrlKeysAfterOpen(db: KeepallDB) {
+  db.on("ready", () => {
+    if (typeof window === "undefined") return;
+    setTimeout(() => {
+      if (!db.isOpen()) return;
+      // Closing or deleting the database stops the run mid-chunk; the next open resumes it.
+      backfillLinkUrlKeys(db).catch(() => {});
+    }, BACKFILL_START_DELAY_MS);
+  }, true);
+}
+
+async function scanLinks(db: KeepallDB, normalizedUrl: string, accept: (link: LinkItem) => boolean) {
+  const rows = await db.items.where("type").equals("link").toArray();
+  for (const row of rows) {
+    const item = normalizeItem(row);
+    if (item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === normalizedUrl && accept(item)) return item;
+  }
+  return null;
+}
+
+/**
+ * The first link outside Trash whose normalized URL is `normalizedUrl`, in id order like a scan of the type index.
+ * Reads `linkUrlKeys` once the backfill is complete and scans every link before that. Inside a transaction, the
+ * transaction must include `linkUrlKeys`.
+ */
 export async function findActiveLinkByUrlKey(
-  db: Dexie,
+  db: KeepallDB,
   normalizedUrl: string,
   accept: (link: LinkItem) => boolean = () => true,
 ): Promise<LinkItem | null> {
-  const rows = await db.table<Item>("items").where(LINK_URL_KEY).equals(normalizedUrl).toArray();
+  const state = await db.linkUrlKeys.get(BACKFILL_STATE_ID) as LinkUrlKeyBackfillState | undefined;
+  if (!state?.complete) return scanLinks(db, normalizedUrl, accept);
+  const ids = await db.linkUrlKeys.where("urlKey").equals(normalizedUrl).primaryKeys() as string[];
+  const rows = await db.items.bulkGet(ids);
   for (const row of rows) {
+    if (!row) continue;
     const item = normalizeItem(row);
-    if (item.type === "link" && item.deletedAt === undefined && accept(item)) return item;
+    if (item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === normalizedUrl && accept(item)) return item;
   }
   return null;
 }

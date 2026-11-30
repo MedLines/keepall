@@ -298,7 +298,7 @@ export async function saveExtensionLink(
   }
 
   const db = getDb();
-  return db.transaction("rw", db.items, db.collections, db.tags, async () => {
+  return db.transaction("rw", [db.items, db.collections, db.tags, db.linkUrlKeys], async () => {
     const prior = await db.items.get(input.captureId);
     if (prior) {
       if (prior.deletedAt !== undefined) throw new Error("This capture is in Trash. Reopen capture to save it again.");
