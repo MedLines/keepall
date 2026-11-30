@@ -12,7 +12,13 @@ const TYPES = {
 };
 
 createServer((request, response) => {
-  const pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+  } catch {
+    response.writeHead(400).end();
+    return;
+  }
   let file = path.join(root, path.normalize(pathname).replace(/^(\.\.[/\\])+/, ""));
   try {
     if (statSync(file).isDirectory()) file = path.join(file, "index.html");
