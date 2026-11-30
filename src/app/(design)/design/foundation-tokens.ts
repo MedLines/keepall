@@ -33,7 +33,7 @@ export const MOTION_DURATIONS = ["quick", "glide", "flourish"] as const;
 export const MOTION_DELAYS = ["placeholder"] as const;
 export const MOTION_EASINGS = ["standard"] as const;
 
-export const TYPE_SCALE = ["2xs", "meta", "xs", "compact", "sm", "md", "base", "xl", "heading", "display"] as const;
+export const TYPE_SCALE = ["2xs", "meta", "xs", "compact", "sm", "md", "base", "xl", "heading", "2xl", "display"] as const;
 export type TypeStep = (typeof TYPE_SCALE)[number];
 export const TYPE_CLASS: Record<TypeStep, string> = {
   "2xs": "text-2xs",
@@ -45,6 +45,7 @@ export const TYPE_CLASS: Record<TypeStep, string> = {
   base: "text-base",
   xl: "text-xl",
   heading: "text-heading",
+  "2xl": "text-2xl",
   display: "text-display",
 };
 

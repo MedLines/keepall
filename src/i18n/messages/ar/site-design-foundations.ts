@@ -99,7 +99,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     documentIconLink: "عرض أيقونة المستند",
   },
   type: {
-    lede: "خط Inter لكل شيء، مع خط عربي من النظام للكتابة العربية. عشرة أحجام وثلاثة أوزان تغطي الواجهة.",
+    lede: "خط Inter لكل شيء، مع خط عربي من النظام للكتابة العربية. أحد عشر حجمًا وثلاثة أوزان تغطي الواجهة.",
     sections: {
       families: { title: "العائلات", description: "كل عائلة بقائمتها الكاملة، الخيار الأول أولًا." },
       scale: { title: "المقياس", description: "كل حجم تستخدمه الواجهة، من الأصغر إلى الأكبر. يحافظ محتوى القراءة الطويل على مقياسه النسبي الخاص." },
@@ -124,7 +124,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       base: "الأزرار الكبيرة وعناوين العناصر",
       xl: "عناوين مربعات الحوار",
       heading: "عناوين الصفحات",
-      display: "عنوان المكتبة",
+      "2xl": "عنوان المكتبة على الهواتف",
+      display: "عنوان المكتبة على الشاشات الأعرض",
     },
     weights: {
       normal: "عادي",

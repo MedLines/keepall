@@ -99,7 +99,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     documentIconLink: "Ver Icono de documento",
   },
   type: {
-    lede: "Inter para todo, con una fuente árabe del sistema para la escritura árabe. Diez tamaños y tres pesos cubren la interfaz.",
+    lede: "Inter para todo, con una fuente árabe del sistema para la escritura árabe. Once tamaños y tres pesos cubren la interfaz.",
     sections: {
       families: { title: "Familias", description: "Cada familia con su pila completa, la primera opción primero." },
       scale: { title: "Escala", description: "Cada tamaño que usa la interfaz, del más pequeño al más grande. El contenido de lectura largo mantiene su propia escala relativa." },
@@ -124,7 +124,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       base: "Botones grandes y títulos de elemento",
       xl: "Títulos de diálogo",
       heading: "Títulos de página",
-      display: "Título de la biblioteca",
+      "2xl": "Título de la biblioteca en el móvil",
+      display: "Título de la biblioteca en pantallas anchas",
     },
     weights: {
       normal: "Regular",

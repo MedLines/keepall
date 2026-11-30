@@ -93,7 +93,9 @@ export default function BrandPage() {
             return (
               <TokenCard key={layer} name={t(`brand.layers.${layer}`)} token={`keepall-${layer}.svg`} values={[{ value: fill.replace(/(\d+\.\d{3})\d+/g, "$1") }]}>
                 {/* Inline style: a runtime value, the layer's fill as read from its SVG. Custom properties pass shadcn/no-inline-styles outright. */}
-                <div className="h-20 border-b border-border-control bg-(--layer-fill) sm:h-24" style={{ "--layer-fill": fill } as CSSProperties} />
+                <div className="grid h-20 bg-bg-canvas p-2 sm:h-24 sm:p-3" style={{ "--layer-fill": fill } as CSSProperties}>
+                  <span className="rounded-control-md border border-border-control bg-(--layer-fill)" />
+                </div>
               </TokenCard>
             );
           })}

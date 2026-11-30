@@ -99,7 +99,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     documentIconLink: "Voir Icône de document",
   },
   type: {
-    lede: "Inter pour tout, avec une police arabe du système pour l’écriture arabe. Dix tailles et trois graisses couvrent l’interface.",
+    lede: "Inter pour tout, avec une police arabe du système pour l’écriture arabe. Onze tailles et trois graisses couvrent l’interface.",
     sections: {
       families: { title: "Familles", description: "Chaque famille avec sa pile complète, premier choix en tête." },
       scale: { title: "Échelle", description: "Chaque taille de l’interface, de la plus petite à la plus grande. Les contenus de lecture longs gardent leur propre échelle relative." },
@@ -124,7 +124,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       base: "Grands boutons et titres d’élément",
       xl: "Titres de dialogue",
       heading: "Titres de page",
-      display: "Titre de la bibliothèque",
+      "2xl": "Titre de la bibliothèque sur téléphone",
+      display: "Titre de la bibliothèque sur grand écran",
     },
     weights: {
       normal: "Normale",

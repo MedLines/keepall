@@ -100,7 +100,7 @@ export const siteDesignFoundationsMessages = {
     documentIconLink: "See Document icon",
   },
   type: {
-    lede: "Inter for everything, with a system Arabic face for Arabic script. Ten sizes and three weights cover the interface.",
+    lede: "Inter for everything, with a system Arabic face for Arabic script. Eleven sizes and three weights cover the interface.",
     sections: {
       families: { title: "Families", description: "Each family as its full stack, first choice first." },
       scale: { title: "Scale", description: "Every size the interface uses, smallest first. Long-form reading content keeps its own relative scale." },
@@ -125,7 +125,8 @@ export const siteDesignFoundationsMessages = {
       base: "Large buttons and item titles",
       xl: "Dialog titles",
       heading: "Page headings",
-      display: "Library heading",
+      "2xl": "Library heading on phones",
+      display: "Library heading on wider screens",
     },
     weights: {
       normal: "Regular",
