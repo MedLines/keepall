@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { Button, IconButton } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /** How long an undo offer stays on screen before it withdraws on its own. */
 export const UNDO_NOTICE_TIMEOUT_MS = 6000;
@@ -85,15 +86,16 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       >
         {t("undo")}
       </Button>
-      <IconButton
-        size="sm"
-        variant="ghost"
-        aria-label={t("dismissTrashNotice")}
-        title={t("dismiss")}
-        onClick={onDismiss}
-      >
-        <CloseIcon />
-      </IconButton>
+      <Tooltip content={t("dismiss")}>
+        <IconButton
+          size="sm"
+          variant="ghost"
+          aria-label={t("dismissTrashNotice")}
+          onClick={onDismiss}
+        >
+          <CloseIcon />
+        </IconButton>
+      </Tooltip>
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-bg-raised motion-reduce:hidden">
         <span
           className="undo-notice-timer block h-full bg-text-secondary"

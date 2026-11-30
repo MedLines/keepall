@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Menu } from "@/components/ui/menu";
 import { useTranslations } from "@/i18n/use-translations";
 import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/icons";
 import styles from "./video-player.module.css";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { IconButton } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 
 function formatTime(value: number) {
   const seconds = Math.floor(Number.isFinite(value) ? Math.max(0, value) : 0);
@@ -17,8 +18,11 @@ function formatTime(value: number) {
 }
 
 // A ghost icon button on the player's dark surface: .controls points the ghost ink at the surface's foreground.
-function PlayerControl({ label, children, onClick, disabled = false, className }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
-  return <IconButton size="md" variant="ghost" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`${styles.control} ${className ?? ""}`}>{children}</IconButton>;
+// Its tooltip portals into the player so it still shows in full screen.
+function PlayerControl({ label, children, onClick, disabled = false, className, container }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string; container: RefObject<HTMLDivElement | null> }) {
+  return <Tooltip content={label} container={container} describe={false}>
+    <IconButton size="md" variant="ghost" aria-label={label} onClick={onClick} disabled={disabled} className={`${styles.control} ${className ?? ""}`}>{children}</IconButton>
+  </Tooltip>;
 }
 
 function rangeStyle(value: number, max: number): CSSProperties {
@@ -145,11 +149,11 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
         <span className="min-w-10 text-end text-xs tabular-nums">{formatTime(duration)}</span>
       </div>
       <div className="mt-2 flex items-center gap-1 sm:gap-2">
-        <PlayerControl label={t("rewind")} className={styles.skip} disabled={!hasDuration} onClick={() => seek((videoRef.current?.currentTime ?? 0) - 10)}><RewindIcon /></PlayerControl>
-        <PlayerControl label={playing ? t("pause") : t("play")} onClick={() => void togglePlay()}>{playing ? <PauseIcon /> : <PlayIcon />}</PlayerControl>
-        <PlayerControl label={t("forward")} className={styles.skip} disabled={!hasDuration} onClick={() => seek((videoRef.current?.currentTime ?? 0) + 10)}><ForwardIcon /></PlayerControl>
+        <PlayerControl container={playerRef} label={t("rewind")} className={styles.skip} disabled={!hasDuration} onClick={() => seek((videoRef.current?.currentTime ?? 0) - 10)}><RewindIcon /></PlayerControl>
+        <PlayerControl container={playerRef} label={playing ? t("pause") : t("play")} onClick={() => void togglePlay()}>{playing ? <PauseIcon /> : <PlayIcon />}</PlayerControl>
+        <PlayerControl container={playerRef} label={t("forward")} className={styles.skip} disabled={!hasDuration} onClick={() => seek((videoRef.current?.currentTime ?? 0) + 10)}><ForwardIcon /></PlayerControl>
         <div className={styles.volume}>
-          <PlayerControl label={muted || volume === 0 ? t("unmute") : t("mute")} onClick={toggleMute}>{muted || volume === 0 ? <MuteIcon /> : <VolumeIcon />}</PlayerControl>
+          <PlayerControl container={playerRef} label={muted || volume === 0 ? t("unmute") : t("mute")} onClick={toggleMute}>{muted || volume === 0 ? <MuteIcon /> : <VolumeIcon />}</PlayerControl>
           <div className={styles.volumeSlider}>
             <input type="range" aria-label={t("volume")} min={0} max={1} step={0.05} value={muted ? 0 : volume}
               // eslint-disable-next-line shadcn/no-inline-styles -- Range fill computed from the volume.
@@ -158,9 +162,11 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
           </div>
         </div>
         <Menu.Root modal={false} onOpenChange={open => { speedMenuOpenRef.current = open; revealControls(); }}>
-          <Menu.Trigger aria-label={t("speed")} title={t("speed")} className={styles.speed}>
-            <span>{t("rate", { rate })}</span><ChevronDownIcon className="size-3.5" />
-          </Menu.Trigger>
+          <Tooltip content={t("speed")} container={playerRef} describe={false}>
+            <Menu.Trigger aria-label={t("speed")} className={styles.speed}>
+              <span>{t("rate", { rate })}</span><ChevronDownIcon className="size-3.5" />
+            </Menu.Trigger>
+          </Tooltip>
           <Menu.Portal container={playerRef}>
             <Menu.Positioner side="top" align="end" sideOffset={8} collisionPadding={8} className="z-[60]">
               <Menu.Popup aria-label={t("speed")} className="w-40 p-1">
@@ -175,7 +181,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-        <PlayerControl label={fullscreen ? t("exitFullScreen") : t("fullScreen")} onClick={() => void toggleFullscreen()}>{fullscreen ? <ExitFullScreenIcon /> : <FullScreenIcon />}</PlayerControl>
+        <PlayerControl container={playerRef} label={fullscreen ? t("exitFullScreen") : t("fullScreen")} onClick={() => void toggleFullscreen()}>{fullscreen ? <ExitFullScreenIcon /> : <FullScreenIcon />}</PlayerControl>
       </div>
       {message ? <p role="status" className="mt-2 text-xs">{message}</p> : null}
     </div>
