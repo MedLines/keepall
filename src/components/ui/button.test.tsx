@@ -14,7 +14,7 @@ describe("icon-side button padding", () => {
   });
 
   it("sets text-side padding, icon-side padding and the gap as three per-size values", () => {
-    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-height: calc\(var\(--spacing\) \* 9\);\s*--button-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon-px: calc\(var\(--spacing\) \* 2\.5\);\s*--button-gap: calc\(var\(--spacing\) \* 1\.5\);\s*--button-icon: calc\(var\(--spacing\) \* 4\);[^}]*padding-inline: var\(--button-px\);\s*column-gap: var\(--button-gap\);/);
+    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-height: calc\(var\(--spacing\) \* 9\);\s*--button-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon-px: calc\(var\(--spacing\) \* 2\.5\);\s*--button-gap: calc\(var\(--spacing\) \* 1\.5\);\s*--button-icon: calc\(var\(--spacing\) \* 4\);[^}]*padding-inline: var\(--button-px\);\s*padding-block: calc\(var\(--spacing\) \* 1\.25\);\s*column-gap: var\(--button-gap\);/);
     expect(componentsCss).toContain(".ui-button-sm { --button-height: calc(var(--spacing) * 8); }");
     expect(componentsCss).toContain(".ui-button-md { --button-height: calc(var(--spacing) * 9); }");
     expect(componentsCss).toMatch(/\.ui-button-lg \{\s*--button-height: calc\(var\(--spacing\) \* 11\);\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*--button-icon-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon: calc\(var\(--spacing\) \* 4\.5\);\s*font-size: var\(--text-base\);/);
