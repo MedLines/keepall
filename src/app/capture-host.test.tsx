@@ -1,6 +1,6 @@
 import { deferred, pickVideo, openDraft, resetCaptureHostMocks } from "./capture-host-test-helpers";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { buildImageFromAssetIds } from "@/domain/image";
 import { buildLink } from "@/domain/link";
 import { buildNote } from "@/domain/note";
@@ -38,19 +38,26 @@ describe("CaptureHost", () => {
   beforeEach(() => {
     resetCaptureHostMocks();
   });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   test("a clipboard read that never settles unlocks the drawer after the timeout and ignores a late result", async () => {
     const clipboard = deferred<{ image: Blob | null; text: string }>();
     vi.mocked(readClipboardImageAndText).mockReturnValue(clipboard.promise);
+    vi.useFakeTimers();
     render(<CaptureHost />);
     act(() => openCaptureDialog());
-    const input = await screen.findByLabelText("Link, note, or image");
+    const input = screen.getByLabelText("Link, note, or image");
     expect(input).toBeDisabled();
-    await waitFor(() => expect(input).toBeEnabled(), { timeout: CLIPBOARD_READ_TIMEOUT_MS + 1000 });
+    expect(readClipboardImageAndText).toHaveBeenCalledOnce();
+    await act(() => vi.advanceTimersByTimeAsync(CLIPBOARD_READ_TIMEOUT_MS - 1));
+    expect(input).toBeDisabled();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(input).toBeEnabled();
     expect(screen.getByRole("button", { name: "Add files" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     await act(async () => clipboard.resolve({ image: null, text: "Late clipboard" }));
-    expect(input).toHaveValue("");
     fireEvent.change(input, { target: { value: "Typed note" } });
     expect(input).toHaveValue("Typed note");
   });
@@ -79,6 +86,20 @@ describe("CaptureHost", () => {
     await act(async () => clipboard.resolve({ image: null, text: "Stale clipboard" }));
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByLabelText("Link, note, or image")).toHaveValue("");
+  });
+
+  test("a clipboard result that lands after bulk import opened cannot mark typed text as untouched clipboard text", async () => {
+    const clipboard = deferred<{ image: Blob | null; text: string }>();
+    vi.mocked(readClipboardImageAndText).mockReturnValue(clipboard.promise);
+    render(<CaptureHost />);
+    act(() => openCaptureDialog());
+    fireEvent.click(await screen.findByRole("button", { name: "Bulk import" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+    const input = screen.getByLabelText("Link, note, or image");
+    fireEvent.change(input, { target: { value: "My note" } });
+    await act(async () => clipboard.resolve({ image: null, text: "Stale clipboard" }));
+    pickVideo(new File(["File content"], "note.md"));
+    expect(await screen.findByLabelText("Markdown content")).toHaveValue("My note\n\nFile content");
   });
 
   test("canceling a running file import keeps saved results and offers to continue only remaining files", async () => {
@@ -217,9 +238,12 @@ describe("CaptureHost", () => {
     expect(content).toHaveValue("Original text");
     expect(screen.queryByRole("dialog", { name: "Add files" })).toBeNull();
     fireEvent.change(content, { target: { value: "Edited text" } });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     fireEvent.click(screen.getByRole("button", { name: /^Save$/ }));
     await waitFor(() => expect(createDocument).toHaveBeenCalledWith({ fileName: "note.txt", bytes: new TextEncoder().encode("Edited text") }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Save to Keepall" })).toBeNull(), { timeout: 2000 });
+    expect(await screen.findByText("Saved to your library.")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(800));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Save to Keepall" })).toBeNull());
   });
 
   test.each(["txt", "md"])("importing a %s file replaces untouched clipboard text and saves only the file", async (extension) => {
