@@ -1599,7 +1599,7 @@
     {
       "name": "SettingsLink",
       "storybookId": "shell-settingslink",
-      "import": "import { SettingsLink } from \"@/app/settings/settings-link\";",
+      "import": "import { SettingsLink } from \"@/app/(app)/settings/settings-link\";",
       "purpose": "Full-width link row with a trailing arrow that leads to another settings section or page. A website\npage (\"/help/…\") opens in the interface language: /fr/help/… when French is chosen.",
       "description": "Full-width link row with a trailing arrow that leads to another settings section or page. A website\npage (\"/help/…\") opens in the interface language: /fr/help/… when French is chosen.",
       "props": [

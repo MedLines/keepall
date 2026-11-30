@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { blogArticles } from "./blog/articles";
-import { guidesFor } from "./help/content";
+import { blogArticles } from "./(app)/blog/articles";
+import { guidesFor } from "./(app)/help/content";
 import { DEFAULT_SITE_LANGUAGE, SITE_LANGUAGES, WEBSITE_ORIGIN, WEBSITE_ROUTES, sitePath, type SiteLanguage } from "./website-routes";
 
 const absoluteUrl = (lang: SiteLanguage, path: string) => `${WEBSITE_ORIGIN}${sitePath(lang, path)}`;

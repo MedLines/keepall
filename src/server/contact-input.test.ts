@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { contactTopics } from "@/app/contact/contact-fields";
+import { contactTopics } from "@/app/(app)/contact/contact-fields";
 import { parseContactInput } from "./contact-input";
 const fields = { name: "Ada", email: "ada@example.com", topic: "help", message: "Please help", browser: "", steps: "", expected: "", actual: "", website: "" };
 test.each(Object.keys(contactTopics))("accepts existing topic %s", topic => {

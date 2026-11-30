@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contactLimits, type ContactFields } from "@/app/contact/contact-fields";
+import { contactLimits, type ContactFields } from "@/app/(app)/contact/contact-fields";
 
 const invalidControls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const contactEmail = z.email().max(contactLimits.email);

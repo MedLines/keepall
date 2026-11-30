@@ -1,6 +1,6 @@
 /**
  * English text for the /about landing page and its demos: headings, buttons, labels, and metadata. Sample
- * library data shown inside the demos (titles, notes, articles) lives in src/app/about/demo-samples.ts.
+ * library data shown inside the demos (titles, notes, articles) lives in src/app/(app)/about/demo-samples.ts.
  * See ./site-shell.ts for the website pattern.
  */
 export const siteAboutMessages = {
