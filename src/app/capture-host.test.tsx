@@ -58,6 +58,7 @@ describe("CaptureHost", () => {
     expect(screen.getByRole("button", { name: "Add files" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     await act(async () => clipboard.resolve({ image: null, text: "Late clipboard" }));
+    expect(input).toHaveValue("");
     fireEvent.change(input, { target: { value: "Typed note" } });
     expect(input).toHaveValue("Typed note");
   });
