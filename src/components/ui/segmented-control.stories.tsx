@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn, userEvent } from "storybook/test";
-import { GridIcon, ListIcon, MarkdownIcon, PlainTextIcon } from "@/app/shell-icons";
+import { GridIcon, ListIcon, MarkdownIcon, PlainTextIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "./segmented-control";
 
 type Format = "plain" | "markdown";

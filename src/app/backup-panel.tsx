@@ -15,7 +15,7 @@ import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
 import { formatFileSize } from "@/lib/format-file-size";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
-import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "./shell-icons";
+import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { useBackupValidationReason } from "./backup-validation-reason";
 

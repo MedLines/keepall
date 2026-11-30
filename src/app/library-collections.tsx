@@ -3,7 +3,7 @@
 import { useId } from "react";
 import type { Item } from "@/domain/item";
 import { LibraryOrganizationPreview } from "./library-organization-preview";
-import { ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "./shell-icons";
+import { ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import "./library-collections.css";
 

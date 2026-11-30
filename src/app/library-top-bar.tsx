@@ -30,7 +30,7 @@ import {
   SearchIcon,
   SortAscIcon,
   SortDescIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
 import { LibraryTypeFilterMenu } from "./library-type-filter-menu";
 import { ShellPanelIcon } from "./shell-panel-icon";

@@ -8,7 +8,7 @@ import { LibraryFolderArtwork } from "./library-collections";
 import { LibraryTagArtwork } from "./library-tags";
 import { LibrarySelectionControl } from "./library-selection-control";
 import { RowActionMenu } from "./row-action-menu";
-import { DeleteIcon, LinkIcon, MoreIcon } from "./shell-icons";
+import { DeleteIcon, LinkIcon, MoreIcon } from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 

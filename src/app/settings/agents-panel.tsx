@@ -11,7 +11,7 @@ import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { itemPageHref } from "../item-page-navigation";
 import { LibraryItemMedia } from "../library-item-media";
-import { NoteIcon } from "../shell-icons";
+import { NoteIcon } from "@/components/ui/icons";
 import { headingClass, paragraphClass, sectionClass } from "./settings-sections";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";

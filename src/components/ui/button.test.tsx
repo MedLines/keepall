@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PlusIcon } from "@/app/shell-icons";
+import { PlusIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
 
 const componentsCss = readFileSync(path.join(process.cwd(), "src/app/styles/components.css"), "utf8");

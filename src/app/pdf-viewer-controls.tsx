@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-translations";
-import { ArrowLeftIcon, ArrowRightIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ShellTopMenu } from "./shell-top-menu";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";

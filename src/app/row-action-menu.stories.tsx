@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { fn, userEvent, within } from "storybook/test";
 import { IconButton } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
-import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "./shell-icons";
+import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { RowActionMenu } from "./row-action-menu";
 
 const actions = () => <>

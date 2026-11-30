@@ -7,7 +7,7 @@ import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { inlineArrowStep } from "@/lib/reading-direction";
 

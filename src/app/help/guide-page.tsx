@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/server";
-import { ArrowLeftIcon, ArrowRightIcon } from "../shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
 import { websitePageMetadata } from "../website-metadata";
 import { sitePath, type SiteLanguage } from "../website-routes";
 import { getGuide, guidesFor } from "./content";

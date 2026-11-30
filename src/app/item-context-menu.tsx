@@ -15,7 +15,7 @@ import { normalizeTagName } from "@/domain/tag";
 import {
   ArrowRightIcon, CheckIcon, CollectionIcon, DeleteIcon, DownloadIcon, EditIcon, EyeIcon, FullScreenIcon, HashIcon, LayersIcon, LinkIcon,
   PinIcon, PlusIcon, RefreshIcon, SearchIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
 
 type NamedEntry = { id: string; name: string };

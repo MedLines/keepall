@@ -7,7 +7,7 @@ import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { type ReactNode, type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CaptureOrgBrowser } from "./capture-org-browser";
-import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "./shell-icons";
+import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "@/components/ui/icons";
 import type { OrgNameSuggestion } from "./org-name-suggest";
 
 type Props = {

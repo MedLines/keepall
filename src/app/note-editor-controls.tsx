@@ -1,6 +1,6 @@
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { NoteFormatControl } from "./note-format-control";
-import { EditIcon, EyeIcon } from "./shell-icons";
+import { EditIcon, EyeIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

@@ -22,7 +22,7 @@ import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { ItemLibraryDetails } from "./item-library-details";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
-import { DownloadIcon, VideoIcon } from "./shell-icons";
+import { DownloadIcon, VideoIcon } from "@/components/ui/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemMediaFrame } from "./item-media-frame";
 import { VideoPlayer } from "./video-player";

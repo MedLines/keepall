@@ -6,7 +6,7 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { TooltipContent } from "@/components/ui/tooltip";
 import { useId, type ReactNode } from "react";
 import { MenuHoverList } from "@/components/ui/menu-hover-list";
-import { CheckIcon, ChevronDownIcon } from "./shell-icons";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";

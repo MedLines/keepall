@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
-import { ArrowRightIcon, LogoIcon } from "./shell-icons";
+import { ArrowRightIcon, LogoIcon } from "@/components/ui/icons";
 import { CHROME_EXTENSION_URL } from "./help/guides";
 import { sitePath, type SiteLanguage } from "./website-routes";
 import { SiteLanguageLinks } from "./site-language-links";

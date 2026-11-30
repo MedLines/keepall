@@ -15,7 +15,7 @@ import { LibraryItemMedia } from "../library-item-media";
 import { LibraryTextPreview } from "../library-text-preview";
 import { PendingFileThumbnail, pendingFileIds } from "../pending-file-preview";
 import { LibrarySelectionControl } from "../library-selection-control";
-import { ArrowLeftIcon, EyeIcon, NoteIcon } from "../shell-icons";
+import { ArrowLeftIcon, EyeIcon, NoteIcon } from "@/components/ui/icons";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";
 

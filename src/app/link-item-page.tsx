@@ -32,7 +32,7 @@ import { LibraryItemMedia } from "./library-item-media";
 import { LinkScreenshotsSection } from "./link-screenshots-section";
 import { NoteContent } from "./note-content";
 import { LinkItemEditDialog, type LinkDetailsDraft } from "./item-edit-dialog";
-import { LinkIcon } from "./shell-icons";
+import { LinkIcon } from "@/components/ui/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";

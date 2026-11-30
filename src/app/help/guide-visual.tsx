@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ComputerIcon, ComputerArrowDownIcon, MoreVerticalIcon, Share08Icon, SmartPhone01Icon, WifiOff01Icon } from "@hugeicons/core-free-icons";
 import { getTranslations } from "@/i18n/server";
 import type { SiteLanguage } from "../website-routes";
-import { ArrowRightIcon, BackupIcon, ImageIcon, LinkIcon, LogoIcon, NoteIcon, TextFileIcon, VideoIcon } from "../shell-icons";
+import { ArrowRightIcon, BackupIcon, ImageIcon, LinkIcon, LogoIcon, NoteIcon, TextFileIcon, VideoIcon } from "@/components/ui/icons";
 
 export type GuideVisual =
   | { kind: "image"; src: string; width: number; height: number; alt: string; caption: string; portrait?: boolean }

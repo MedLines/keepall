@@ -2,7 +2,7 @@
 
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useEffect, useRef, useState } from "react";
-import { BackupIcon, ClockIcon, EditIcon } from "../shell-icons";
+import { BackupIcon, ClockIcon, EditIcon } from "@/components/ui/icons";
 import {
   backupFailureReason, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
   observeBackupFolderStatus, saveFolderBackup, supportsFolderBackups,

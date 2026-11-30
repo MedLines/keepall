@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { useRef } from "react";
 import { useImageToolActions } from "./image-tools-panel";
-import { CloseIcon, DeleteIcon, ImageIcon, MoreIcon, OcrIcon, PaletteIcon, RefreshIcon } from "./shell-icons";
+import { CloseIcon, DeleteIcon, ImageIcon, MoreIcon, OcrIcon, PaletteIcon, RefreshIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { Tooltip } from "@/components/ui/tooltip";

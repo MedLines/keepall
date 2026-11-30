@@ -9,7 +9,7 @@ import type { Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import { useTranslations } from "@/i18n/use-translations";
 import { collectionMarkerStyle } from "./collection-marker";
-import { CloseIcon, DeleteIcon, EditIcon, HashIcon, PinIcon, SearchIcon } from "./shell-icons";
+import { CloseIcon, DeleteIcon, EditIcon, HashIcon, PinIcon, SearchIcon } from "@/components/ui/icons";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";
 

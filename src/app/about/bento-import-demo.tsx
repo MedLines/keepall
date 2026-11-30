@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { useInView } from "motion/react";
 import { useTranslations } from "@/i18n/use-translations";
-import { PdfIcon, NoteIcon, ImageIcon } from "../shell-icons";
+import { PdfIcon, NoteIcon, ImageIcon } from "@/components/ui/icons";
 import { useDemoSamples } from "./content";
 
 const files = [

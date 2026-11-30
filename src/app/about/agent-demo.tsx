@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CheckIcon, ImagesIcon, SearchIcon } from "../shell-icons";
+import { CheckIcon, ImagesIcon, SearchIcon } from "@/components/ui/icons";
 import { srOnly } from "@/i18n/rich-tags";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDemoSamples } from "./content";

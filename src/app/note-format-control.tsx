@@ -1,4 +1,4 @@
-import { MarkdownIcon, PlainTextIcon } from "./shell-icons";
+import { MarkdownIcon, PlainTextIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTranslations } from "@/i18n/use-translations";
 

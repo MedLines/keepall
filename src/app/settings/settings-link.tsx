@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRightIcon } from "../shell-icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { buttonClassName } from "@/components/ui/button";
 import { useSitePath } from "../use-site-path";
 

@@ -72,7 +72,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
-import { CheckIcon, CloseIcon, UploadIcon, NoteIcon } from "./shell-icons";
+import { CheckIcon, CloseIcon, UploadIcon, NoteIcon } from "@/components/ui/icons";
 import { BulkFileImport } from "./bulk-file-import";
 import { BookmarksImport } from "./bookmarks-import";
 import { importFiles, type FileImportResult } from "@/persistence/file-import";

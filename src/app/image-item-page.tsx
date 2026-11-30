@@ -49,7 +49,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   PlusIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 
 type LoadState =
   | { status: "loading" }

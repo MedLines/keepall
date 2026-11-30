@@ -1,6 +1,6 @@
 "use client";
 
-import { SelectionCheckedIcon, SelectionEmptyIcon } from "./shell-icons";
+import { SelectionCheckedIcon, SelectionEmptyIcon } from "@/components/ui/icons";
 
 type Props = {
   label: string;

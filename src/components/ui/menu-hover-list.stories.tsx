@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/app/shell-icons";
+import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
 import { MenuHoverList } from "./menu-hover-list";
 import { menuItemClassName } from "./menu-item";

@@ -1,7 +1,7 @@
 import type { Item } from "@/domain/item";
 import { linkScreenshots } from "@/domain/link-screenshot";
-import { DocumentIcon } from "./document-icon";
-import { ImageIcon, ImagesIcon, LinkIcon, NoteIcon, VideoIcon } from "./shell-icons";
+import { DocumentIcon } from "@/components/ui/document-icon";
+import { ImageIcon, ImagesIcon, LinkIcon, NoteIcon, VideoIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 /**

@@ -10,7 +10,7 @@ import {
   acceptPairing, channelSocketUrl, concatBytes, parsePairingFragment, splitConnectionFrame, verifyPairConfirm, type Bytes, type PairingLink,
 } from "@/domain/agent-protocol";
 import { AGENT_PAIRINGS_CHANNEL, saveAgentPairing } from "@/persistence/agent-pairings";
-import { LogoIcon } from "../shell-icons";
+import { LogoIcon } from "@/components/ui/icons";
 import { wakeExtensionBridge } from "../extension-wake";
 import { useAccessChoices } from "../settings/agents-panel";
 import { useTranslations, type Translations } from "@/i18n/use-translations";

@@ -10,7 +10,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/
 import type { Item } from "@/domain/item";
 import { imageCardSecondary } from "@/domain/card-display";
 import { linkCoverAssetId } from "@/domain/link-screenshot";
-import { CloseIcon, CollectionIcon, HashIcon } from "./shell-icons";
+import { CloseIcon, CollectionIcon, HashIcon } from "@/components/ui/icons";
 import { LibraryDocumentCard } from "./library-document-card";
 import { LibraryReadingCard } from "./library-reading-card";
 import { CardNote, CardPin, CardSource } from "./library-card-details";

@@ -48,7 +48,7 @@ type IconProps = {
 /** Mirrors a glyph under <html dir="rtl">. A scale, not a rotation, so the glyph keeps its top and bottom. */
 const MIRROR_IN_RTL = "rtl:-scale-x-100";
 
-/** @import import { ColumnsIcon } from "@/app/shell-icons"; */
+/** @import import { ColumnsIcon } from "@/components/ui/icons"; */
 export function ColumnsIcon(props: IconProps) { return <ShellIcon icon={LayoutThreeColumn} {...props} />; }
 
 /**
@@ -69,7 +69,7 @@ function ShellIcon({ icon, className = "", fill = "none", strokeWidth = 1.5, dir
 /**
  * The animated Keepall mark; use it only for branding, never as an action icon.
  *
- * @import import { LogoIcon } from "@/app/shell-icons";
+ * @import import { LogoIcon } from "@/components/ui/icons";
  */
 export function LogoIcon({ className = "" }: IconProps) {
   return (
@@ -83,137 +83,137 @@ export function LogoIcon({ className = "" }: IconProps) {
   );
 }
 
-/** @import import { LibraryIcon } from "@/app/shell-icons"; */
+/** @import import { LibraryIcon } from "@/components/ui/icons"; */
 export function LibraryIcon(props: IconProps) { return <ShellIcon icon={AllBookmark} {...props} />; }
-/** @import import { CollectionIcon } from "@/app/shell-icons"; */
+/** @import import { CollectionIcon } from "@/components/ui/icons"; */
 export function CollectionIcon(props: IconProps) { return <ShellIcon icon={Folder01} {...props} />; }
-/** @import import { LinkIcon } from "@/app/shell-icons"; */
+/** @import import { LinkIcon } from "@/components/ui/icons"; */
 export function LinkIcon(props: IconProps) { return <ShellIcon icon={Link04} ink="17.5" {...props} />; }
-/** @import import { NoteIcon } from "@/app/shell-icons"; */
+/** @import import { NoteIcon } from "@/components/ui/icons"; */
 export function NoteIcon(props: IconProps) { return <ShellIcon icon={Note01} {...props} />; }
-/** @import import { PdfIcon } from "@/app/shell-icons"; */
+/** @import import { PdfIcon } from "@/components/ui/icons"; */
 export function PdfIcon(props: IconProps) { return <ShellIcon icon={Pdf01} {...props} />; }
-/** @import import { TextFileIcon } from "@/app/shell-icons"; */
+/** @import import { TextFileIcon } from "@/components/ui/icons"; */
 export function TextFileIcon(props: IconProps) { return <ShellIcon icon={Txt01} {...props} />; }
-/** @import import { MarkdownFileIcon } from "@/app/shell-icons"; */
+/** @import import { MarkdownFileIcon } from "@/components/ui/icons"; */
 export function MarkdownFileIcon(props: IconProps) { return <ShellIcon icon={MarkdownFile} {...props} />; }
-/** @import import { ExternalLinkIcon } from "@/app/shell-icons"; */
+/** @import import { ExternalLinkIcon } from "@/components/ui/icons"; */
 export function ExternalLinkIcon(props: IconProps) { return <ShellIcon icon={ArrowUpRight01} {...props} />; }
-/** @import import { ImageIcon } from "@/app/shell-icons"; */
+/** @import import { ImageIcon } from "@/components/ui/icons"; */
 export function ImageIcon(props: IconProps) { return <ShellIcon icon={Image01} {...props} />; }
-/** @import import { ImagesIcon } from "@/app/shell-icons"; */
+/** @import import { ImagesIcon } from "@/components/ui/icons"; */
 export function ImagesIcon(props: IconProps) { return <ShellIcon icon={Images} {...props} />; }
-/** @import import { VideoIcon } from "@/app/shell-icons"; */
+/** @import import { VideoIcon } from "@/components/ui/icons"; */
 export function VideoIcon(props: IconProps) { return <ShellIcon icon={Video01} {...props} />; }
-/** @import import { PlayIcon } from "@/app/shell-icons"; */
+/** @import import { PlayIcon } from "@/components/ui/icons"; */
 export function PlayIcon(props: IconProps) { return <ShellIcon icon={Play} {...props} />; }
-/** @import import { PauseIcon } from "@/app/shell-icons"; */
+/** @import import { PauseIcon } from "@/components/ui/icons"; */
 export function PauseIcon(props: IconProps) { return <ShellIcon icon={Pause} {...props} />; }
-/** @import import { VolumeIcon } from "@/app/shell-icons"; */
+/** @import import { VolumeIcon } from "@/components/ui/icons"; */
 export function VolumeIcon(props: IconProps) { return <ShellIcon icon={VolumeHigh} {...props} />; }
-/** @import import { MuteIcon } from "@/app/shell-icons"; */
+/** @import import { MuteIcon } from "@/components/ui/icons"; */
 export function MuteIcon(props: IconProps) { return <ShellIcon icon={VolumeOff} {...props} />; }
-/** @import import { ExitFullScreenIcon } from "@/app/shell-icons"; */
+/** @import import { ExitFullScreenIcon } from "@/components/ui/icons"; */
 export function ExitFullScreenIcon(props: IconProps) { return <ShellIcon icon={MinimizeScreen} {...props} />; }
-/** @import import { RewindIcon } from "@/app/shell-icons"; */
+/** @import import { RewindIcon } from "@/components/ui/icons"; */
 export function RewindIcon(props: IconProps) { return <ShellIcon icon={GoBackward10Sec} {...props} />; }
-/** @import import { ForwardIcon } from "@/app/shell-icons"; */
+/** @import import { ForwardIcon } from "@/components/ui/icons"; */
 export function ForwardIcon(props: IconProps) { return <ShellIcon icon={GoForward10Sec} {...props} />; }
-/** @import import { KeyboardIcon } from "@/app/shell-icons"; */
+/** @import import { KeyboardIcon } from "@/components/ui/icons"; */
 export function KeyboardIcon(props: IconProps) { return <ShellIcon icon={Keyboard} {...props} />; }
-/** @import import { BackupIcon } from "@/app/shell-icons"; */
+/** @import import { BackupIcon } from "@/components/ui/icons"; */
 export function BackupIcon(props: IconProps) { return <ShellIcon icon={Archive01} {...props} />; }
-/** @import import { SettingsIcon } from "@/app/shell-icons"; */
+/** @import import { SettingsIcon } from "@/components/ui/icons"; */
 export function SettingsIcon(props: IconProps) { return <ShellIcon icon={Settings02} {...props} />; }
-/** @import import { HelpIcon } from "@/app/shell-icons"; */
+/** @import import { HelpIcon } from "@/components/ui/icons"; */
 export function HelpIcon(props: IconProps) { return <ShellIcon icon={HelpCircle} {...props} />; }
-/** @import import { CloseIcon } from "@/app/shell-icons"; */
+/** @import import { CloseIcon } from "@/components/ui/icons"; */
 export function CloseIcon(props: IconProps) { return <ShellIcon icon={Cancel01} {...props} />; }
-/** @import import { SearchIcon } from "@/app/shell-icons"; */
+/** @import import { SearchIcon } from "@/components/ui/icons"; */
 export function SearchIcon(props: IconProps) { return <ShellIcon icon={Search01} {...props} />; }
-/** @import import { PanelIcon } from "@/app/shell-icons"; */
+/** @import import { PanelIcon } from "@/components/ui/icons"; */
 export function PanelIcon(props: IconProps) { return <ShellIcon icon={SidebarLeft01} directional {...props} />; }
-/** @import import { GridIcon } from "@/app/shell-icons"; */
+/** @import import { GridIcon } from "@/components/ui/icons"; */
 export function GridIcon(props: IconProps) { return <ShellIcon icon={GridView} {...props} />; }
-/** @import import { ListIcon } from "@/app/shell-icons"; */
+/** @import import { ListIcon } from "@/components/ui/icons"; */
 export function ListIcon(props: IconProps) { return <ShellIcon icon={ListView} {...props} />; }
-/** @import import { LayersIcon } from "@/app/shell-icons"; */
+/** @import import { LayersIcon } from "@/components/ui/icons"; */
 export function LayersIcon(props: IconProps) { return <ShellIcon icon={Layers01} {...props} />; }
-/** @import import { FilterIcon } from "@/app/shell-icons"; */
+/** @import import { FilterIcon } from "@/components/ui/icons"; */
 export function FilterIcon(props: IconProps) { return <ShellIcon icon={Filter} {...props} />; }
-/** @import import { ChevronDownIcon } from "@/app/shell-icons"; */
+/** @import import { ChevronDownIcon } from "@/components/ui/icons"; */
 export function ChevronDownIcon(props: IconProps) { return <ShellIcon icon={ArrowDown01} ink="13.5" {...props} />; }
-/** @import import { CheckIcon } from "@/app/shell-icons"; */
+/** @import import { CheckIcon } from "@/components/ui/icons"; */
 // Tick02 spans x 5–19, so its ink is 14 plus the stroke: 15.5 at the usual 1.5, 17 at the bold 3 of confirm buttons.
 export function CheckIcon(props: IconProps) { return <ShellIcon icon={Tick02} ink={props.strokeWidth === 3 ? "17" : "15.5"} {...props} />; }
-/** @import import { SortDescIcon } from "@/app/shell-icons"; */
+/** @import import { SortDescIcon } from "@/components/ui/icons"; */
 export function SortDescIcon(props: IconProps) { return <ShellIcon icon={Sorting01} ink="19.5" {...props} />; }
-/** @import import { SortAscIcon } from "@/app/shell-icons"; */
+/** @import import { SortAscIcon } from "@/components/ui/icons"; */
 export function SortAscIcon({ className = "", ...props }: IconProps) { return <ShellIcon icon={Sorting01} ink="19.5" {...props} className={`-scale-y-100 ${className}`} />; }
-/** @import import { RelevanceIcon } from "@/app/shell-icons"; */
+/** @import import { RelevanceIcon } from "@/components/ui/icons"; */
 export function RelevanceIcon(props: IconProps) { return <ShellIcon icon={Target02} {...props} />; }
-/** @import import { PlusIcon } from "@/app/shell-icons"; */
+/** @import import { PlusIcon } from "@/components/ui/icons"; */
 export function PlusIcon(props: IconProps) { return <ShellIcon icon={Add01} ink="15.5" {...props} />; }
-/** @import import { InboxIcon } from "@/app/shell-icons"; */
+/** @import import { InboxIcon } from "@/components/ui/icons"; */
 export function InboxIcon(props: IconProps) { return <ShellIcon icon={Inbox} {...props} />; }
-/** @import import { HashIcon } from "@/app/shell-icons"; */
+/** @import import { HashIcon } from "@/components/ui/icons"; */
 export function HashIcon(props: IconProps) { return <ShellIcon icon={Tag01} {...props} />; }
-/** @import import { MoreIcon } from "@/app/shell-icons"; */
+/** @import import { MoreIcon } from "@/components/ui/icons"; */
 export function MoreIcon(props: IconProps) { return <ShellIcon icon={MoreVertical} {...props} />; }
-/** @import import { EditIcon } from "@/app/shell-icons"; */
+/** @import import { EditIcon } from "@/components/ui/icons"; */
 export function EditIcon(props: IconProps) { return <ShellIcon icon={Edit02} {...props} />; }
-/** @import import { EyeIcon } from "@/app/shell-icons"; */
+/** @import import { EyeIcon } from "@/components/ui/icons"; */
 export function EyeIcon(props: IconProps) { return <ShellIcon icon={Eye} {...props} />; }
-/** @import import { RefreshIcon } from "@/app/shell-icons"; */
+/** @import import { RefreshIcon } from "@/components/ui/icons"; */
 export function RefreshIcon(props: IconProps) { return <ShellIcon icon={Refresh} {...props} />; }
-/** @import import { PaletteIcon } from "@/app/shell-icons"; */
+/** @import import { PaletteIcon } from "@/components/ui/icons"; */
 export function PaletteIcon(props: IconProps) { return <ShellIcon icon={Colors} {...props} />; }
-/** @import import { CopyIcon } from "@/app/shell-icons"; */
+/** @import import { CopyIcon } from "@/components/ui/icons"; */
 export function CopyIcon(props: IconProps) { return <ShellIcon icon={Copy01} {...props} />; }
-/** @import import { OcrIcon } from "@/app/shell-icons"; */
+/** @import import { OcrIcon } from "@/components/ui/icons"; */
 export function OcrIcon(props: IconProps) { return <ShellIcon icon={ScanText} {...props} />; }
-/** @import import { DeviceIcon } from "@/app/shell-icons"; */
+/** @import import { DeviceIcon } from "@/components/ui/icons"; */
 export function DeviceIcon(props: IconProps) { return <ShellIcon icon={Computer} {...props} />; }
-/** @import import { OfflineIcon } from "@/app/shell-icons"; */
+/** @import import { OfflineIcon } from "@/components/ui/icons"; */
 export function OfflineIcon(props: IconProps) { return <ShellIcon icon={WifiOff} {...props} />; }
-/** @import import { InternetIcon } from "@/app/shell-icons"; */
+/** @import import { InternetIcon } from "@/components/ui/icons"; */
 export function InternetIcon(props: IconProps) { return <ShellIcon icon={Globe} {...props} />; }
-/** @import import { ClockIcon } from "@/app/shell-icons"; */
+/** @import import { ClockIcon } from "@/components/ui/icons"; */
 export function ClockIcon(props: IconProps) { return <ShellIcon icon={Clock} {...props} />; }
-/** @import import { DownloadIcon } from "@/app/shell-icons"; */
+/** @import import { DownloadIcon } from "@/components/ui/icons"; */
 export function DownloadIcon(props: IconProps) { return <ShellIcon icon={Download} {...props} />; }
-/** @import import { UploadIcon } from "@/app/shell-icons"; */
+/** @import import { UploadIcon } from "@/components/ui/icons"; */
 export function UploadIcon(props: IconProps) { return <ShellIcon icon={Upload} {...props} />; }
-/** @import import { DeleteIcon } from "@/app/shell-icons"; */
+/** @import import { DeleteIcon } from "@/components/ui/icons"; */
 export function DeleteIcon(props: IconProps) { return <ShellIcon icon={Delete02} {...props} />; }
-/** @import import { PinIcon } from "@/app/shell-icons"; */
+/** @import import { PinIcon } from "@/components/ui/icons"; */
 export function PinIcon(props: IconProps) { return <ShellIcon icon={Pin} {...props} />; }
-/** Connected AI agents. @import import { AgentIcon } from "@/app/shell-icons"; */
+/** Connected AI agents. @import import { AgentIcon } from "@/components/ui/icons"; */
 export function AgentIcon(props: IconProps) { return <ShellIcon icon={Bot} {...props} />; }
-/** @import import { UndoIcon } from "@/app/shell-icons"; */
+/** @import import { UndoIcon } from "@/components/ui/icons"; */
 export function UndoIcon(props: IconProps) { return <ShellIcon icon={Undo02} directional {...props} />; }
-/** @import import { ArrowLeftIcon } from "@/app/shell-icons"; */
+/** @import import { ArrowLeftIcon } from "@/components/ui/icons"; */
 export function ArrowLeftIcon(props: IconProps) { return <ShellIcon icon={ArrowLeft01} directional ink="7.5" {...props} />; }
-/** @import import { ArrowRightIcon } from "@/app/shell-icons"; */
+/** @import import { ArrowRightIcon } from "@/components/ui/icons"; */
 export function ArrowRightIcon(props: IconProps) { return <ShellIcon icon={ArrowRight01} directional ink="7.5" {...props} />; }
-/** @import import { FullScreenIcon } from "@/app/shell-icons"; */
+/** @import import { FullScreenIcon } from "@/components/ui/icons"; */
 export function FullScreenIcon(props: IconProps) { return <ShellIcon icon={FullScreen} {...props} />; }
-/** @import import { SelectionEmptyIcon } from "@/app/shell-icons"; */
+/** @import import { SelectionEmptyIcon } from "@/components/ui/icons"; */
 export function SelectionEmptyIcon(props: IconProps) { return <ShellIcon icon={Circle} {...props} />; }
-/** @import import { SelectionCheckedIcon } from "@/app/shell-icons"; */
+/** @import import { SelectionCheckedIcon } from "@/components/ui/icons"; */
 export function SelectionCheckedIcon(props: IconProps) { return <ShellIcon icon={CheckmarkCircle02} {...props} />; }
-/** @import import { LightThemeIcon } from "@/app/shell-icons"; */
+/** @import import { LightThemeIcon } from "@/components/ui/icons"; */
 export function LightThemeIcon(props: IconProps) { return <ShellIcon icon={Sun03} {...props} />; }
-/** @import import { DarkThemeIcon } from "@/app/shell-icons"; */
+/** @import import { DarkThemeIcon } from "@/components/ui/icons"; */
 export function DarkThemeIcon(props: IconProps) { return <ShellIcon icon={Moon02} {...props} />; }
 
-/** @import import { SidebarChevronIcon } from "@/app/shell-icons"; */
+/** @import import { SidebarChevronIcon } from "@/components/ui/icons"; */
 export function SidebarChevronIcon({ expanded, className = "" }: IconProps & { expanded: boolean }) {
   // Points toward where the sidebar goes: the inline start to collapse, the inline end to expand.
   return <ShellIcon icon={ArrowDown01} className={`${className} ${expanded ? "rotate-90 rtl:-rotate-90" : "-rotate-90 rtl:rotate-90"}`} />;
 }
 
-/** @import import { PlainTextIcon } from "@/app/shell-icons"; */
+/** @import import { PlainTextIcon } from "@/components/ui/icons"; */
 export function PlainTextIcon(props: IconProps) { return <ShellIcon icon={TextFont} {...props} />; }
-/** @import import { MarkdownIcon } from "@/app/shell-icons"; */
+/** @import import { MarkdownIcon } from "@/components/ui/icons"; */
 export function MarkdownIcon(props: IconProps) { return <ShellIcon icon={SourceCode} {...props} />; }
