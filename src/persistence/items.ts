@@ -50,6 +50,7 @@ import { imageThumbnail, putThumbnail } from "./thumbnails";
 import { createTag, resolveItemTagIds } from "./tags";
 import { abortable } from "@/lib/abortable";
 import { cancellableWrite } from "./cancellable-write";
+import { findActiveLinkByUrlKey } from "./link-url-key";
 
 export async function createNote(input: CreateNoteInput): Promise<NoteItem> {
   const note = buildNote(input);
@@ -77,17 +78,7 @@ export async function findLinkByNormalizedUrl(
     return null;
   }
 
-  const items = await getDb().items.where("type").equals("link").toArray();
-  for (const raw of items) {
-    const link = normalizeItem(raw);
-    if (link.deletedAt !== undefined || link.type !== "link") {
-      continue;
-    }
-    if (normalizeLinkUrl(link.url) === normalized) {
-      return link;
-    }
-  }
-  return null;
+  return findActiveLinkByUrlKey(getDb(), normalized);
 }
 
 /** Create a link, or return the existing row with the same normalized URL. */

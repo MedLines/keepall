@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from "dexie";
+import Dexie, { type EntityTable, type Table } from "dexie";
 import type { DocumentAsset } from "@/domain/document";
 import type { Asset } from "@/domain/asset";
 import type { Collection } from "@/domain/collection";
@@ -10,6 +10,7 @@ import type { BackupFolderSettings } from "./backup-settings";
 import type { AgentPairing } from "./agent-pairings";
 import type { AgentChangeEntry, AgentProposal } from "./agent-changes";
 import type { AgentFileRow } from "./agent-files";
+import { backfillLinkUrlKeysAfterOpen, maintainLinkUrlKeys, markLinkUrlKeysCompleteOnCreate, type LinkUrlKeyBackfillState, type LinkUrlKeyRow } from "./link-url-key";
 
 export const KEEPALL_DB_NAME = "keepall";
 
@@ -33,6 +34,7 @@ export type KeepallDB = Dexie & {
   agentProposals: EntityTable<AgentProposal, "id">;
   agentChanges: EntityTable<AgentChangeEntry, "id">;
   agentFiles: EntityTable<AgentFileRow, "id">;
+  linkUrlKeys: Table<LinkUrlKeyRow | LinkUrlKeyBackfillState, string | number>;
 };
 
 function createKeepallDb(): KeepallDB {
@@ -106,7 +108,14 @@ function createKeepallDb(): KeepallDB {
   db.version(14).stores({ agentProposals: "id, pairingId, status", agentChanges: "id, pairingId, createdAt, requestId" });
   // Files an agent saved that wait for the user's review. Device-local, outside backups, deleted once decided.
   db.version(15).stores({ agentFiles: "id, requestId" });
+  // Each link's normalized URL, so duplicate checks read only the matching rows. Derived data: device-local, outside
+  // backups. No upgrade step: existing links are filled in after the database opens (backfillLinkUrlKeysAfterOpen).
+  // One-way: code before version 16 cannot open the database; roll back by shipping a version that drops the table.
+  db.version(16).stores({ linkUrlKeys: "id, urlKey" });
   trackBackupRevision(db);
+  maintainLinkUrlKeys(db);
+  markLinkUrlKeysCompleteOnCreate(db);
+  backfillLinkUrlKeysAfterOpen(db);
 
   return db;
 }

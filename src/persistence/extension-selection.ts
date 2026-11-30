@@ -1,7 +1,7 @@
-import { normalizeItem } from "@/domain/item";
 import { buildLink, normalizeLinkUrl, type LinkItem } from "@/domain/link";
 import { getDb } from "./db";
 import { createCaptureUndo } from "./extension-capture-undo";
+import { findActiveLinkByUrlKey } from "./link-url-key";
 import type { ExtensionSaveResult } from "./extension-capture";
 
 export type ExtensionSelection = { captureId: string; url: string; title: string; text: string };
@@ -15,13 +15,12 @@ export async function saveExtensionSelection(input: ExtensionSelection) {
   if (text.length > 10000 || input.title.length > 500) throw new Error("This selection is too long. Select less text and try again.");
   const db = getDb();
   const sameSource = (source: string) => normalizeLinkUrl(source) === url && new URL(source).port === new URL(input.url).port;
-  return db.transaction("rw", db.items, async (): Promise<ExtensionSaveResult> => {
+  return db.transaction("rw", db.items, db.linkUrlKeys, async (): Promise<ExtensionSaveResult> => {
     const prior = await db.items.get(input.captureId);
     if (prior?.deletedAt !== undefined) throw new Error("This capture is in Trash. Reopen capture to save it again.");
     if (prior && (prior.type !== "link" || !sameSource(prior.url))) throw new Error("Invalid capture ID");
-    const rows = await db.items.where("type").equals("link").toArray();
-    const existing = rows.map(normalizeItem).find((item) => item.deletedAt === undefined && item.type === "link" && sameSource(item.url));
-    if (existing?.type === "link") {
+    const existing = await findActiveLinkByUrlKey(db, url, (link) => sameSource(link.url));
+    if (existing) {
       // Treat selected page text literally, including when the existing note is Markdown.
       const literal = existing.noteFormat === "markdown" ? text.replace(/[!-/:-@\[-`{-~]/g, "\\$&") : text;
       const previous = existing.noteContent ?? "";
