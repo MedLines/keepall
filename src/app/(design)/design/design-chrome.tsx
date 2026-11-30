@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, buttonClassName, IconButton } from "@/components/ui/button";
-import { DarkThemeIcon, ExternalLinkIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { useTranslations } from "@/i18n/use-translations";
@@ -92,7 +92,7 @@ function SearchTrigger({ onOpen }: { onOpen: () => void }) {
     <Button size="sm" onClick={onOpen} className="w-full" aria-keyshortcuts="Meta+K Control+K" {...{ [SEARCH_TRIGGER_ATTRIBUTE]: "" }}>
       <SearchIcon />
       <span className="flex-1 text-start">{t("search")}</span>
-      <kbd aria-hidden="true" className="font-sans text-xs">{t("searchShortcut")}</kbd>
+      <kbd aria-hidden="true" className="font-sans">{t("searchShortcut")}</kbd>
     </Button>
   );
 }
@@ -165,7 +165,7 @@ function SidebarFooter() {
       />
       <a href={onDesignHost ? `${WEBSITE_ORIGIN}/` : "/"} className={buttonClassName({ variant: "ghost", size: "sm", className: "w-full justify-between" })}>
         <span>{t("openKeepall")}</span>
-        <ExternalLinkIcon />
+        <ArrowRightIcon />
       </a>
     </div>
   );

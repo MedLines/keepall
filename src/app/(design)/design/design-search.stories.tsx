@@ -5,6 +5,8 @@ import { DesignSearch } from "./design-search";
 const meta = {
   title: "Design site/DesignSearch",
   component: DesignSearch,
+  // Search opens pages with the app router (next/navigation).
+  parameters: { nextjs: { appDirectory: true, navigation: { pathname: "/design" } } },
   args: { open: true, onOpenChange: fn() },
 } satisfies Meta<typeof DesignSearch>;
 

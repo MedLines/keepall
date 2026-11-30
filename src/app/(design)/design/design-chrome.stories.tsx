@@ -7,7 +7,8 @@ const SAMPLE = { title: "Colors", body: "Page sections render here." };
 const meta = {
   title: "Design site/DesignChrome",
   component: DesignChrome,
-  parameters: { layout: "fullscreen" },
+  // The frame uses next/navigation (search opens pages with the app router).
+  parameters: { layout: "fullscreen", nextjs: { appDirectory: true, navigation: { pathname: "/design/colors" } } },
   args: {
     current: "colors",
     children: (

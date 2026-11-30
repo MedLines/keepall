@@ -26,7 +26,7 @@ const SAMPLE_LINK = "https://reader@tidepools.example/guide";
  * segmented control, menu, the library's card content and metadata), with a menu and a dialog laid
  * out beside it as they look when open. Every value is invented. The picture is inert, so its controls,
  * card headings and lists stay out of the focus order and the page outline; only the first card's menu
- * button is live, to open the real Menu.
+ * button is live, to open the real Menu. The Save button is the one exception to inert (see its comment).
  */
 export function IntroScene() {
   const t = useTranslations("SiteDesign");
@@ -55,15 +55,17 @@ export function IntroScene() {
             <SidebarRow icon={<DeleteIcon className="size-4" />} label={library("trash")} count={3} />
           </div>
           <div className="min-w-0 flex-1 p-3 @min-[34rem]/scene:p-5">
-            <div inert>
-              <div data-toolbar-row className="flex items-center gap-2">
+            <div data-toolbar-row className="flex items-center gap-2">
+              <div inert className="contents">
                 <IconButton size="lg" aria-label={t("intro.showSidebar")} className="@min-[46rem]/scene:hidden"><PanelIcon /></IconButton>
                 <label className="relative min-w-0 flex-1 @min-[34rem]/scene:max-w-60">
                   <span className="sr-only">{t("intro.searchLabel")}</span>
                   <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary"><SearchIcon className="size-4" /></span>
                   <input type="search" placeholder={t("intro.searchPlaceholder")} className={fieldClassName({ size: "lg", className: "w-full ps-10" })} />
                 </label>
-                <div className="ms-auto flex items-center gap-2">
+              </div>
+              <div className="ms-auto flex items-center gap-2">
+                <div inert className="contents">
                   <div className="hidden items-center gap-1 @min-[52rem]/scene:flex">
                     <span className="text-sm text-text-secondary">{t("intro.undoNotice")}</span>
                     <Button size="lg" variant="ghost">{t("intro.undo")}</Button>
@@ -79,13 +81,16 @@ export function IntroScene() {
                       { value: "list", ariaLabel: t("intro.list"), icon: <ListIcon /> },
                     ]}
                   />
-                  <Button size="lg" variant="primary"><PlusIcon /><span>{t("intro.save")}</span></Button>
                 </div>
+                {/* Hidden from assistive tech and the tab order like the inert parts, but left hit-testable: the
+                    button spec (e2e/button-spec.spec.ts) reads its icon and label ink, and an inert button can't
+                    be read. It is the scene's one icon-and-text button. */}
+                <Button size="lg" variant="primary" aria-hidden="true" tabIndex={-1}><PlusIcon /><span>{t("intro.save")}</span></Button>
               </div>
-              <div className="mt-6 flex items-baseline gap-2 px-1">
-                <p className="text-heading font-semibold tracking-heading">{t("intro.libraryTitle")}</p>
-                <p className="text-sm text-text-secondary">{t("intro.itemCount", { count: 24 })}</p>
-              </div>
+            </div>
+            <div inert className="mt-6 flex items-baseline gap-2 px-1">
+              <p className="text-heading font-semibold tracking-heading">{t("intro.libraryTitle")}</p>
+              <p className="text-sm text-text-secondary">{t("intro.itemCount", { count: 24 })}</p>
             </div>
             <ul className="mt-4 grid gap-3 @min-[34rem]/scene:grid-cols-2 @min-[52rem]/scene:grid-cols-3">
               <SceneCard actions={<CardMenu />}>
