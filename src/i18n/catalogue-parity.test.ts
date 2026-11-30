@@ -43,6 +43,23 @@ const parseMessage = (message: string) => parse(message, { ignoreTag: false, req
 const english = new Map(leaves(en));
 const translations = { French: fr, Arabic: ar, Spanish: es } satisfies Record<string, Tree>;
 
+const signatureText = (message: string) => [...signature(parseMessage(message))].sort().join(" ") || "(none)";
+
+/** Every key whose message differs from the English one, so a failure names them all at once. */
+function signatureMismatches(messages: [string, string][]): string[] {
+  const mismatches: string[] = [];
+  for (const [key, message] of messages) {
+    const source = english.get(key);
+    if (source === undefined) continue;
+    let got: string;
+    let expected: string;
+    try { got = signatureText(message); } catch (error) { mismatches.push(`${key}: does not parse (${String(error)})`); continue; }
+    try { expected = signatureText(source); } catch (error) { mismatches.push(`${key}: English does not parse (${String(error)})`); continue; }
+    if (got !== expected) mismatches.push(`${key}: got ${got} / expected ${expected}`);
+  }
+  return mismatches;
+}
+
 describe.each(Object.entries(translations))("%s catalogue", (_, catalogue) => {
   const messages = leaves(catalogue);
 
@@ -50,9 +67,8 @@ describe.each(Object.entries(translations))("%s catalogue", (_, catalogue) => {
     expect(messages.map(([key]) => key).sort()).toEqual([...english.keys()].sort());
   });
 
-  it.each(messages)("%s keeps the English arguments, select cases and tags", (key, message) => {
-    const source = english.get(key)!;
-    expect([...signature(parseMessage(message))].sort()).toEqual([...signature(parseMessage(source))].sort());
+  it("keeps the English arguments, select cases and tags in every message", () => {
+    expect(signatureMismatches(messages)).toEqual([]);
   });
 });
 
