@@ -210,7 +210,8 @@ function fill(pixels: Pixels, button: Measured): number[] | null {
  * text's own side bearing (text ink minus its box). A narrow glyph without data-glyph-ink, or a margin on the icon or
  * label, moves the ink off those marks.
  */
-async function ink(page: Page, button: Measured): Promise<string[]> {
+/** Ink problems, or null when the ink could not be read (the button is covered, or its ink is too faint). */
+async function ink(page: Page, button: Measured): Promise<string[] | null> {
   const spec = TEXT[button.size!];
   const target = page.locator(`[data-button-spec="${button.index}"]`);
   // Ink is only readable when nothing (a drawer, a backdrop, a sticky bar) covers the button.
@@ -226,12 +227,13 @@ async function ink(page: Page, button: Measured): Promise<string[]> {
   });
   const shot = clear ? await target.screenshot({ animations: "disabled", caret: "hide" }) : null;
   await target.evaluate((element, style) => { if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style); }, saved);
-  if (!shot) return [];
+  if (!shot) return null;
   const { data, info } = await sharp(shot).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels = { data, width: info.width, height: info.height };
   const background = fill(pixels, button);
-  if (!background) return [];
+  if (!background) return null;
   const spans = button.children.map((child) => inkSpan(pixels, child, background));
+  if (spans.every((span) => !span)) return null;
   const problems: string[] = [];
   const inset = spec.icon * GLYPH_INSET;
   const width = button.contentWidth;
@@ -269,12 +271,20 @@ async function checkPage(page: Page, where: string, { expectButtons = false } = 
   const { buttons, rows } = await page.evaluate(collect, ALLOWLIST.map((entry) => entry.selector));
   // An app page that renders no buttons failed to load; it would otherwise pass unseen.
   const problems: string[] = expectButtons && !buttons.length ? [`${where}: no buttons rendered`] : [];
+  let inked = 0;
+  let skipped = 0;
   for (const button of buttons) {
     const found = geometry(button);
     const hasIconAndText = button.kind === "text" && button.size && button.children.some((child) => child.tag === "svg") && button.children.some((child) => child.tag !== "svg");
-    if (!found.length && hasIconAndText) found.push(...await ink(page, button));
+    if (!found.length && hasIconAndText) {
+      const inkProblems = await ink(page, button);
+      if (inkProblems) { inked++; found.push(...inkProblems); } else skipped++;
+    }
     for (const problem of found) problems.push(`${where} · "${button.label}" (${button.kind === "text" ? `text ${button.size ?? "?"}` : "icon"}): ${problem}`);
   }
+  if (skipped) console.log(`${where}: ink skipped on ${skipped} of ${inked + skipped} icon-and-text buttons (covered or low contrast)`);
+  // A page whose every ink reading was skipped checked no ink at all.
+  if (skipped && !inked) problems.push(`${where}: ink unreadable on every icon-and-text button (${skipped}): covered or low contrast`);
   for (const row of rows) {
     for (const line of row.lines) {
       const heights = [...new Set(line.map((control) => control.height))];
@@ -303,10 +313,15 @@ test.describe("stories", () => {
     test(title, async ({ page }) => {
       const problems: string[] = [];
       for (const story of stories) {
+        const where = `story ${title} / ${story.name}`;
         await page.goto(`${STORYBOOK}/iframe.html?id=${story.id}&viewMode=story`);
-        await page.locator("#storybook-root > *, body > [data-base-ui-portal], body > [role=dialog]").first().waitFor({ state: "attached" }).catch(() => {});
+        await page.locator("#storybook-root > *, body > [data-base-ui-portal], body > [role=dialog], body.sb-show-errordisplay").first()
+          .waitFor({ state: "attached", timeout: 15_000 })
+          .catch(() => { throw new Error(`${where}: rendered nothing within 15s`); });
+        const error = await page.evaluate(() => document.body.classList.contains("sb-show-errordisplay") ? document.querySelector("#error-message")?.textContent?.trim() || "unknown error" : null);
+        if (error) throw new Error(`${where}: the story failed to render: ${error}`);
         await page.waitForTimeout(150);
-        problems.push(...await checkPage(page, `story ${title} / ${story.name}`));
+        problems.push(...await checkPage(page, where));
       }
       report(problems);
     });
@@ -326,6 +341,8 @@ async function settle(page: Page) {
 }
 
 const ROUTES = ["/", "/trash", `/items/${SEEDED.note}`, `/items/${SEEDED.link}`, "/review"];
+/** A route's seeded content, which must show before it is measured. */
+const SHOWS: Record<string, string> = { "/review": "Example agent", [`/items/${SEEDED.note}`]: "Sample note 1", [`/items/${SEEDED.link}`]: "Design article" };
 
 for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   test.describe(`app at ${viewport.width}px`, () => {
@@ -336,8 +353,8 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       test(route, async ({ page }) => {
         await page.goto(route);
         await settle(page);
-        // /review must show the seeded suggestion, not its empty state.
-        if (route === "/review") await expect(page.getByText("Example agent").first()).toBeVisible();
+        // /review must show the seeded suggestion, not its empty state; an item page its item, not a not-found state.
+        if (SHOWS[route]) await expect(page.getByText(SHOWS[route], { exact: true }).first()).toBeVisible();
         report(await checkPage(page, `${route} at ${viewport.width}px`, { expectButtons: true }));
       });
     }
@@ -347,6 +364,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await settle(page);
       const problems: string[] = [];
       const tabs = page.getByRole("tab");
+      expect(await tabs.count(), "Settings shows its tabs").toBeGreaterThanOrEqual(4);
       for (let i = 0; i < await tabs.count(); i++) {
         const tab = tabs.nth(i);
         const name = (await tab.innerText()).trim();
