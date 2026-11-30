@@ -93,6 +93,7 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     moveToTrash: "نقل إلى سلة المهملات",
   },
   ConnectAgent: {
+    pageTitle: "توصيل وكيل",
     agentStoppedWaiting: "توقّف الوكيل عن الانتظار. اطلب منه رابطًا جديدًا.",
     relayUnreachable: "تعذّر الوصول إلى خادم الترحيل في Keepall. تحقّق من اتصالك وأعد المحاولة.",
     connectFailed: "تعذّر التوصيل. اطلب من الوكيل رابطًا جديدًا.",

@@ -33,6 +33,10 @@ export const fr: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  DocumentTitle: {
+    page: "{page} · Keepall",
+    section: "{section} · {page} · Keepall",
+  },
   Common: {
     labelValue: "{label} : {value}",
     quoted: "« {text} »",
@@ -649,6 +653,7 @@ export const fr: Messages = {
     undoUntilClose: "Annuler reste disponible jusqu’à la fermeture de cet examen.",
   },
   AgentReview: {
+    pageTitle: "Examiner les modifications de l’agent",
     untitled: "Sans titre",
     image: "Image",
     include: "Inclure « {name} »",

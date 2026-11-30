@@ -36,6 +36,10 @@ export const ar: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  DocumentTitle: {
+    page: "{page} · Keepall",
+    section: "{section} · {page} · Keepall",
+  },
   Common: {
     labelValue: "{label}: {value}",
     quoted: "«{text}»",
@@ -652,6 +656,7 @@ export const ar: Messages = {
     undoUntilClose: "يبقى التراجع متاحًا حتى تغلق هذه المراجعة.",
   },
   AgentReview: {
+    pageTitle: "مراجعة تغييرات الوكيل",
     untitled: "بلا عنوان",
     image: "صورة",
     include: "تضمين «{name}»",

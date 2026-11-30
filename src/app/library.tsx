@@ -122,6 +122,7 @@ import { LibraryItem, type PendingMutation } from "./library-item";
 import { LibraryInspect } from "./library-inspect";
 import { type BulkPanel } from "./library-bulk-bar";
 import { LibraryTopBar } from "./library-top-bar";
+import { useDocumentTitle } from "./document-title";
 import { UndoNotice } from "./undo-notice";
 import { ContextPackDialog, type ContextPackRequest } from "./context-pack-dialog";
 import { contextPackSourceForSelection, contextPackSourceForView } from "@/domain/context-pack-view";
@@ -1722,6 +1723,8 @@ export function Library() {
     typeLabel(browseType),
     browseTagName,
   );
+  // The unfiltered library keeps the bare product name its route metadata gives the tab.
+  useDocumentTitle(view.collections || view.tags || view.trash || browseCollection || browseUnsorted || browseTagName || browseType ? [viewTitle] : null);
 
   function renderLibraryItem(item: Item, placement?: MasonryPlacement) {
     return (

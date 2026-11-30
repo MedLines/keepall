@@ -93,6 +93,7 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     moveToTrash: "Placer dans la corbeille",
   },
   ConnectAgent: {
+    pageTitle: "Connecter un agent",
     agentStoppedWaiting: "L’agent a cessé d’attendre. Demandez-lui un nouveau lien.",
     relayUnreachable: "Impossible de joindre le relais Keepall. Vérifiez votre connexion et réessayez.",
     connectFailed: "Impossible de se connecter. Demandez un nouveau lien à l’agent.",

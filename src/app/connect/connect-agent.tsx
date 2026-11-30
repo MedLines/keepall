@@ -14,6 +14,7 @@ import { LogoIcon } from "@/components/ui/icons";
 import { wakeExtensionBridge } from "../extension-wake";
 import { useAccessChoices } from "../settings/agents-panel";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
+import { useDocumentTitle } from "../document-title";
 
 const CONFIRM_TIMEOUT_MS = 20_000;
 
@@ -58,6 +59,7 @@ function pair(link: PairingLink, t: Translations<"ConnectAgent">): Promise<Bytes
 
 export function ConnectAgent() {
   const t = useTranslations("ConnectAgent");
+  useDocumentTitle([t("pageTitle")]);
   const [state, setState] = useState<State>({ step: "loading" });
   const [access, setAccess] = useState<AgentAccess>("suggest");
   const accessChoices = useAccessChoices();

@@ -36,6 +36,10 @@ export const en = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  DocumentTitle: {
+    page: "{page} · Keepall",
+    section: "{section} · {page} · Keepall",
+  },
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",
@@ -652,6 +656,7 @@ export const en = {
     undoUntilClose: "Undo stays available until you close this review.",
   },
   AgentReview: {
+    pageTitle: "Review agent changes",
     untitled: "Untitled",
     image: "Image",
     include: "Include “{name}”",

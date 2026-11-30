@@ -5,19 +5,23 @@ import { ArrowLeftIcon, LinkIcon } from "@/components/ui/icons";
 import { ThemeControl } from "./theme-control";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
+import { useDocumentTitle } from "./document-title";
 
 type Props = {
   returnHref: string;
   title: string;
   sourceUrl?: string;
   titleAsHeading?: boolean;
+  /** The browser tab's name: the header title unless given, and null to leave the tab as it is (while loading). */
+  pageTitle?: string | null;
 };
 
 const CONTROL = buttonClassName({ size: "lg", className: "shrink-0" });
 
-export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = false }: Props) {
+export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = false, pageTitle = title }: Props) {
   const t = useTranslations("ItemPageHeader");
   const Title = titleAsHeading ? "h1" : "span";
+  useDocumentTitle(pageTitle === null ? null : [pageTitle]);
 
   return (
     <header className="z-10 shrink-0 border-b border-border-control bg-bg-canvas">
