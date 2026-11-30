@@ -36,6 +36,7 @@ function StripThumb({ option, selected, onSelect }: { option: StripOption; selec
   const t = useTranslations("LinkScreenshotStrip");
   const url = useThumbnailObjectUrl(option.assetId);
   const label = option.screenshot === null ? t("pagePreview") : t("screenshot", { number: option.screenshot });
+  // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a screenshot thumbnail is the hit area, not a button control
   return <button type="button" aria-pressed={selected} aria-label={label} onClick={() => onSelect(option.assetId)}
     className={`relative h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-input border bg-bg-surface transition-[border-color,opacity] ${selected ? "border-border-selected ring-1 ring-border-selected" : "border-border-control opacity-70 hover:opacity-100"}`}>
     {/* eslint-disable-next-line @next/next/no-img-element -- local IndexedDB object URL */}
