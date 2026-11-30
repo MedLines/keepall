@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { Dialog } from "@base-ui/react/dialog";
-import { Menu } from "@base-ui/react/menu";
+import { Dialog } from "@/components/ui/dialog";
+import { Menu } from "@/components/ui/menu";
 import { RowActionMenu } from "./row-action-menu";
 import {
   type ComponentPropsWithoutRef,

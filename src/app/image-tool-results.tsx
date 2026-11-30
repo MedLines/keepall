@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
-import { ContextMenu } from "@base-ui/react/context-menu";
+import { ContextMenu } from "@/components/ui/context-menu";
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
@@ -87,7 +87,7 @@ export function PaletteSwatch({ hex, copied, onCopy, allowLibrarySearch, portalC
     </Tooltip>
     <ContextMenu.Portal container={portalContainer}>
       <ContextMenu.Positioner sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[60]">
-        <ContextMenu.Popup aria-label={t("colorMenu", { hex })} className="ui-menu-popup ui-popover w-72 max-w-[calc(100vw-1rem)] outline-none">
+        <ContextMenu.Popup aria-label={t("colorMenu", { hex })} className="w-72 max-w-[calc(100vw-1rem)]">
           <ContextMenu.Group>
             <ContextMenu.GroupLabel className="px-3 py-2 text-xs text-text-secondary">{hex}</ContextMenu.GroupLabel>
             <ContextMenu.Item className={menuItem} onClick={onCopy}><CopyIcon className="size-4" />{t("copyColor")}</ContextMenu.Item>

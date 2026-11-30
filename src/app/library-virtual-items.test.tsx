@@ -5,7 +5,7 @@ import { buildNote } from "@/domain/note";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { LibraryVirtualItems } from "./library-virtual-items";
 import { LIBRARY_LIST_GAP_PX, LIBRARY_LIST_ROW_ESTIMATE_PX } from "./library-scale";
-import { ContextMenu } from "@base-ui/react/context-menu";
+import { ContextMenu } from "@/components/ui/context-menu";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 

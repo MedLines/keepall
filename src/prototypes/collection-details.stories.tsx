@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { expect, userEvent, within } from "storybook/test";
 import { CardSource } from "@/app/library-card-details";
 import { ItemTypeBadge } from "@/app/item-type-icon";

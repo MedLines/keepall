@@ -1,4 +1,4 @@
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useRef } from "react";
 import { fn, userEvent, within } from "storybook/test";

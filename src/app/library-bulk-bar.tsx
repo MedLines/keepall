@@ -2,7 +2,7 @@
 
 
 import { focusIsUnclaimed } from "./focus-handoff";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useLayoutEffect, useRef, useState } from "react";
 import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
@@ -164,7 +164,7 @@ export function LibraryBulkToolbar({
             <Menu.Popup
               ref={menuPopupRef}
               aria-label={t("selectionActions")}
-              className="ui-menu-popup ui-popover flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-48 max-w-[calc(100vw-1rem)] outline-none"
+              className="flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-48 max-w-[calc(100vw-1rem)]"
               finalFocus={() => !focusIsUnclaimed(menuPopupRef.current) ? false
                 : focusSearchAfterClose.current ? document.getElementById("library-search")
                 : restoreTriggerFocus.current ? triggerRef.current : false}

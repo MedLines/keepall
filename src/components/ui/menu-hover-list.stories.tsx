@@ -1,8 +1,8 @@
-import { Menu } from "@base-ui/react/menu";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
 import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
+import { Menu } from "./menu";
 import { MenuHoverList } from "./menu-hover-list";
 import { menuItemClassName } from "./menu-item";
 
@@ -19,7 +19,7 @@ const meta = {
       <Menu.Trigger className={iconButtonClassName()} aria-label="Item actions"><MoreIcon /></Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={8} className="z-[90]">
-          <Menu.Popup className="ui-menu-popup ui-popover min-w-48 outline-none">
+          <Menu.Popup className="min-w-48">
             <MenuHoverList>
               <Menu.Item className={menuItemClassName()}><EditIcon />Edit</Menu.Item>
               <Menu.Item className={menuItemClassName()}><PinIcon />Pin to top</Menu.Item>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useRef } from "react";
 import type { OrganizationPreview } from "@/domain/organization-preview";
 import type { LibraryLayout } from "@/domain/library-view";
@@ -36,7 +36,7 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
       disabled={busy}
       menu={() => <>
         <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} render={<a href={href} target="_blank" rel="noopener noreferrer" />}><LinkIcon />{t("openInNewTab")}</Menu.Item>
-        <Menu.Separator className="my-1 border-t border-border-edge" />
+        <Menu.Separator />
         <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} disabled={busy} onClick={onDelete}><DeleteIcon />{folder ? t("deleteFolder") : t("deleteTag")}</Menu.Item>
       </>}
     >
