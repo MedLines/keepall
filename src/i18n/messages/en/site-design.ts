@@ -1,3 +1,5 @@
+import { siteDesignComponentsTwo } from "./site-design-components-2";
+
 /**
  * English text of the design site (/design, served at design.keepall.app): its frame, page names and the
  * sample content its live examples show. The site renders in English only (LanguageOverrideContext in
@@ -6,6 +8,7 @@
  */
 export const siteDesignMessages = {
   SiteDesign: {
+    ...siteDesignComponentsTwo,
     siteName: "Keepall Design",
     metaTitle: "{page} · Keepall Design",
     metaDescription: "The colors, type and components Keepall is built from, shown live.",
