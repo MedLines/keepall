@@ -16,6 +16,7 @@ function formatTime(value: number) {
 }
 
 function PlayerControl({ label, children, onClick, disabled = false, className = "" }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
+  // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a video control on the player's own overlay styles
   return <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
     className={`${styles.control} ${className}`}>{children}</button>;
 }
@@ -125,6 +126,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
         onPause={() => { setPlaying(false); revealControls(); }} onEnded={() => { setPlaying(false); revealControls(); }}
         onRateChange={event => setRate(event.currentTarget.playbackRate)}
         onVolumeChange={event => { setVolume(event.currentTarget.volume); setMuted(event.currentTarget.muted); }} />
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the video surface is the play and pause hit area */}
       <button type="button" className={styles.playSurface} aria-label={playing ? t("pauseVideo") : t("playVideo")} onClick={() => void togglePlay()}>
         <span className={styles.playOverlay} data-playing={playing}>
           {/* eslint-disable-next-line rtl/no-physical-direction -- optical centring of the play triangle, which points right in every language. */}

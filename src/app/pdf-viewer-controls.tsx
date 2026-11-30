@@ -33,11 +33,13 @@ export function PdfViewerControls({ view = "scroll", page = 1, pageText, pageCou
   return <MediaViewerToolbar pdf
     view={<SegmentedControl label={t("view")} value={view} onChange={value => onViewChange?.(value)} disabled={loading} className="w-40" choices={[{ value: "pages", label: t("pages") }, { value: "scroll", label: t("scroll") }]} />}
     navigation={<div className="media-viewer-page-controls flex items-center gap-2">
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, not an IconButton size */}
       <button type="button" className={BUTTON} aria-label={t("previousPage")} disabled={loading || page === 1} onClick={onPreviousPage}><ArrowLeftIcon /></button>
       <label className="media-viewer-counter flex items-center gap-1.5 text-sm tabular-nums">
         {pageCount === undefined ? t.rich("pageCounterLoading", counterTags) : t.rich("pageCounter", { ...counterTags, pages: pageCount })}
       </label>
       <span className="sr-only" role="status">{loading ? t("preparing") : t("pageStatus", { page, total: pageCount })}</span>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, not an IconButton size */}
       <button type="button" className={BUTTON} aria-label={t("nextPage")} disabled={loading || page === pageCount} onClick={onNextPage}><ArrowRightIcon /></button>
     </div>}
     zoom={<div className="flex items-center gap-2 text-sm text-text-secondary"><span className="sr-only">{t("zoom")}</span>

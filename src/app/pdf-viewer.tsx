@@ -64,7 +64,7 @@ function LoadedPdf({ document, noText }: { document: PDFDocumentProxy; noText: b
       onPageFocus={() => setPageDraft(String(page))} onPageDraftChange={setPageDraft} onPageCommit={jumpToPage} />
     {layout.status === "ready" ? <PdfScroll key={zoom} document={document} sizes={layout.sizes} zoom={zoom} view={view} startPage={page} onPageChange={setPage} ref={scroll} />
       : view === "pages" ? <div ref={pageFrame} className="min-w-0"><PdfPage document={document} number={page} zoom={zoom} /></div>
-      : layout.status === "error" ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">{t("scrollFailed")}<button type="button" className={buttonClassName({ size: "sm" })} onClick={retry}>{t("retryScroll")}</button></div>
+      : layout.status === "error" ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">{t("scrollFailed")}<Button size="sm" onClick={retry}>{t("retryScroll")}</Button></div>
       : <PdfLoadingPaper />}
 
     {noText ? <p className="rounded-input border border-border-control bg-bg-raised p-3 text-sm text-text-secondary">{t("noText")}</p> : null}
