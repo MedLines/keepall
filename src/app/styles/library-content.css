@@ -20,6 +20,10 @@
 .note-markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.875rem; }
 .note-markdown :is(th, td) { border-bottom: 1px solid var(--color-border-control); padding: 0.5rem 0.75rem; text-align: start; }
 .note-markdown th { font-weight: 600; }
+/* In the app, NoteContent wraps code and tables in .note-scroll around a horizontal ScrollArea, and the wrapper takes
+   the code frame; the bare rules above stay for the extension's note preview. */
+.note-markdown .note-code { overflow: hidden; border: 1px solid var(--color-border-control); border-radius: var(--radius-control-xs); background: var(--color-bg-control); }
+.note-markdown .note-scroll :is(pre, table) { max-width: none; overflow: visible; border: 0; border-radius: 0; background: none; }
 
 .library-quick-preview { container-type: inline-size; --viewer-surface: var(--color-bg-control); }
 /* Preview's controls sit on bg-control and take primary ink. Secondary buttons already lift off bg-control with

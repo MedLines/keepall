@@ -8,6 +8,7 @@ import { remarkHighlight } from "./remark-highlight";
 import { parseNoteImageLine, toggleNoteTaskAt } from "@/domain/note";
 import { LocalAssetImage as LocalNoteImage } from "./local-asset-image";
 import { useTranslations } from "@/i18n/use-translations";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type Props = {
   content: string;
@@ -93,6 +94,9 @@ export function NoteContent({ content, format, className = "", headingStart = 3,
                 : <span className="text-text-secondary">{alt ? t("image", { alt }) : t("imageUndescribed")}</span>;
             },
             input: TaskCheckbox,
+            // Wide code and tables scroll sideways on the shared track, not a native scrollbar.
+            pre({ children }) { return <div className="note-scroll note-code"><ScrollArea orientation="horizontal"><pre>{children}</pre></ScrollArea></div>; },
+            table({ children }) { return <div className="note-scroll"><ScrollArea orientation="horizontal"><table>{children}</table></ScrollArea></div>; },
             h1({ children }) { return headingStart === 2 ? <h2>{children}</h2> : <h3>{children}</h3>; },
             h2({ children }) { return headingStart === 2 ? <h3>{children}</h3> : <h4>{children}</h4>; },
             h3({ children }) { return headingStart === 2 ? <h4>{children}</h4> : <h5>{children}</h5>; },
