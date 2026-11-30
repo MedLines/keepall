@@ -11,7 +11,10 @@ export type Namespace = NamespaceKeys<typeof en, NestedKeyOf<typeof en>>;
 // Every catalogue matches English key for key (Messages); the casts keep English's literal types for checking.
 const loaded = new Map<Language, typeof en>([["en", en]]);
 for (const [language, messages] of Object.entries(bundledCatalogues)) loaded.set(language as Language, messages as typeof en);
-const loading = new Map<Language, Promise<typeof en>>();
+// Fetches in flight. A failed one is dropped, so the next request for that language tries again.
+const fetching = new Map<Language, Promise<typeof en | undefined>>();
+// loadCatalogue's promises, kept for good: React's use() needs the same promise on every render.
+const rendering = new Map<Language, Promise<typeof en>>();
 
 /**
  * The message catalogue for a language, when it is at hand: always on the server and for English and the
@@ -31,22 +34,43 @@ export function catalogue(language: Language): typeof en {
   return loadedCatalogue(language) ?? en;
 }
 
-/**
- * Fetches a language's catalogue, always as the same promise, so React's use() can wait on it.
- * It never rejects: when the fetch fails it resolves with English, and the page stays in English.
- */
-export function loadCatalogue(language: Language): Promise<typeof en> {
-  let pending = loading.get(language);
+function fetchCatalogue(language: Language): Promise<typeof en | undefined> {
+  const ready = loadedCatalogue(language);
+  if (ready) return Promise.resolve(ready);
+  let pending = fetching.get(language);
   if (!pending) {
-    const ready = loadedCatalogue(language);
-    pending = ready ? Promise.resolve(ready) : importCatalogue(language as TranslatedLanguage).then(
+    pending = importCatalogue(language as TranslatedLanguage).then(
       (messages) => {
         loaded.set(language, messages as typeof en);
         return messages as typeof en;
       },
-      () => en,
+      () => {
+        fetching.delete(language);
+        return undefined;
+      },
     );
-    loading.set(language, pending);
+    fetching.set(language, pending);
+  }
+  return pending;
+}
+
+/**
+ * Fetches a language's catalogue for a switch of language: resolves true once it is at hand, false when the
+ * fetch failed. A call after a failure fetches again.
+ */
+export function requestCatalogue(language: Language): Promise<boolean> {
+  return fetchCatalogue(language).then((messages) => messages !== undefined);
+}
+
+/**
+ * A language's catalogue for rendering, always as the same promise, so React's use() can wait on it.
+ * It never rejects: when the fetch fails it resolves with English, and the page stays in English.
+ */
+export function loadCatalogue(language: Language): Promise<typeof en> {
+  let pending = rendering.get(language);
+  if (!pending) {
+    pending = fetchCatalogue(language).then((messages) => messages ?? en);
+    rendering.set(language, pending);
   }
   return pending;
 }

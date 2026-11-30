@@ -1,5 +1,5 @@
 import { SITE_LANGUAGE_PREFIXES, WEBSITE_ROUTES, siteLanguageOf } from "@/app/website-routes";
-import { loadCatalogue, loadedCatalogue } from "./catalogue";
+import { loadCatalogue, loadedCatalogue, requestCatalogue } from "./catalogue";
 import { AVAILABLE_LANGUAGES, BROWSER_MATCHED_LANGUAGES, DEFAULT_LANGUAGE, RTL_LANGUAGES, isLanguage, languageDirection, matchBrowserLanguage, type Language } from "./locales";
 
 export const LANGUAGE_STORAGE_KEY = "keepall-language-v1";
@@ -29,11 +29,12 @@ function applyDocumentLanguage(language: Language): void {
 
 /**
  * Runs `apply` once the language's catalogue is at hand (right away when it is), so direction and text
- * change in the same frame. A deferred `apply` runs only if `stillWanted` says nothing chose another language meanwhile.
+ * change in the same frame. A deferred `apply` runs only if `stillWanted` says nothing chose another language
+ * meanwhile. When the fetch fails, `apply` never runs: the page keeps its language, and the next call fetches again.
  */
 function whenCatalogueLoaded(language: Language, stillWanted: () => boolean, apply: () => void): void {
   if (loadedCatalogue(language)) apply();
-  else void loadCatalogue(language).then(() => { if (stillWanted()) apply(); });
+  else void requestCatalogue(language).then((ready) => { if (ready && stillWanted()) apply(); });
 }
 
 /**
@@ -97,16 +98,21 @@ export function subscribeToLanguage(onChange: () => void): () => void {
 
 let chosenLanguage: Language | undefined;
 
+/**
+ * Saves and shows the chosen interface language once its catalogue is at hand. If the fetch fails (offline),
+ * nothing changes, the saved language included, so the setting keeps showing the language on screen and a
+ * reload or another tab does not switch to a language this page could not show. Choosing it again retries.
+ */
 export function setLanguagePreference(language: Language): void {
   chosenLanguage = language;
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-  } catch {
-    // The selection still works for this page when browser storage is blocked.
-  }
   // A website page keeps its own language; the preference applies to app routes.
   const shown = siteLanguageOf(location.pathname) ?? language;
   whenCatalogueLoaded(shown, () => chosenLanguage === language, () => {
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // The selection still works for this page when browser storage is blocked.
+    }
     applyDocumentLanguage(shown);
     window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
   });
