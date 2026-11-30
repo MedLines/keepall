@@ -18,6 +18,8 @@ import { Toaster } from "@/components/ui/toaster";
 import "@fontsource-variable/inter";
 import "../globals.css";
 
+// The Open Graph and Twitter images come from src/app/opengraph-image.png and twitter-image.png (with their
+// .alt.txt). Images set here would replace them: this layout sits below those files, in the (app) group.
 export const metadata: Metadata = {
   metadataBase: new URL(WEBSITE_ORIGIN),
   applicationName: "Keepall",
@@ -28,13 +30,11 @@ export const metadata: Metadata = {
     siteName: "Keepall",
     title: "Keepall · Your personal library",
     description: "Keep links, notes, images, videos, and documents on your device. Free, with no account or automatic sync.",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Keepall personal library with a view of the app" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Keepall · Your personal library",
     description: "Keep links, notes, images, videos, and documents on your device. Free, with no account or automatic sync.",
-    images: [{ url: "/twitter-image.png", alt: "Keepall personal library" }],
   },
   appleWebApp: {
     capable: true,
