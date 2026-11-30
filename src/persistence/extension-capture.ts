@@ -9,6 +9,7 @@ import { addLinkScreenshotImage, createOrReuseImage, listItems } from "./items";
 import { linkScreenshots, MAX_LINK_SCREENSHOTS } from "@/domain/link-screenshot";
 import { getLibraryPreferences } from "./library-preferences";
 import { createCaptureUndo } from "./extension-capture-undo";
+import { findActiveLinkByUrlKey } from "./link-url-key";
 
 /** The drawer's snapshot of an existing link no longer matches Keepall. The bridge reports it as reason "link-changed". */
 export class CaptureLinkChangedError extends Error {
@@ -310,8 +311,7 @@ export async function saveExtensionLink(
 
     const organization = await selectedOrganization(db, input);
 
-    const links = await db.items.where("type").equals("link").toArray();
-    const existing = matchingLink(links, normalizedUrl);
+    const existing = await findActiveLinkByUrlKey(db, normalizedUrl);
     if (existing) return reuseLink(db, existing, input, organization);
     if (input.existingLink) throw new CaptureLinkChangedError();
 
