@@ -264,7 +264,7 @@ export function LibraryTopBar({
           ) : null}
         </div>
 
-        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)]">
+        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,max(37rem,100%_-_33.5rem),40rem)]">
           <LibraryBulkActions bulk={bulk} selection={selection} notice={notice} />
         </div>
       </div>
