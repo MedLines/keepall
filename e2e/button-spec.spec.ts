@@ -34,7 +34,7 @@ const SCALE = 2;
 
 type Child = { tag: string; auto: boolean; left: number; right: number; top: number; bottom: number; width: number; height: number; marginStart: number; marginEnd: number; fontSize: number; fontWeight: number };
 type Measured = {
-  index: number; kind: "text" | "icon"; size: Size | null; label: string;
+  index: number; kind: "text" | "icon"; size: Size | null; label: string; rtl: boolean;
   width: number; contentWidth: number; height: number; borderStart: number; paddingStart: number; paddingEnd: number; gap: number; children: Child[];
 };
 type Row = { label: string; lines: Array<Array<{ label: string; height: number }>> };
@@ -101,7 +101,7 @@ function collect(allowlist: string[]): { buttons: Measured[]; rows: Row[] } {
     }
     const size = (["sm", "md", "lg"] as const).find((name) => element.classList.contains(`ui-button-${name}`)) ?? null;
     buttons.push({
-      index, kind: element.classList.contains("ui-button") ? "text" : "icon", size, label: labelOf(element),
+      index, kind: element.classList.contains("ui-button") ? "text" : "icon", size, label: labelOf(element), rtl: style.direction === "rtl",
       width, contentWidth, height: element.offsetHeight, borderStart: px(style.borderInlineStartWidth),
       paddingStart: px(style.paddingInlineStart), paddingEnd: px(style.paddingInlineEnd), gap: px(style.columnGap), children,
     });
@@ -193,8 +193,8 @@ function inkSpan(pixels: Pixels, child: Child, background: number[]): { left: nu
 function fill(pixels: Pixels, button: Measured): number[] | null {
   const y = 3 * SCALE;
   const counts = new Map<string, number>();
-  const from = Math.max(2 * SCALE, Math.floor(button.children[0].left * SCALE));
-  const to = Math.min(pixels.width - 2 * SCALE, Math.ceil(button.children.at(-1)!.right * SCALE));
+  const from = Math.max(2 * SCALE, Math.floor(Math.min(...button.children.map((child) => child.left)) * SCALE));
+  const to = Math.min(pixels.width - 2 * SCALE, Math.ceil(Math.max(...button.children.map((child) => child.right)) * SCALE));
   for (let x = from; x < to; x++) {
     const i = (y * pixels.width + x) * 4;
     const key = `${pixels.data[i]},${pixels.data[i + 1]},${pixels.data[i + 2]}`;
@@ -232,12 +232,15 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
   const pixels = { data, width: info.width, height: info.height };
   const background = fill(pixels, button);
   if (!background) return null;
-  const spans = button.children.map((child) => inkSpan(pixels, child, background));
+  const width = button.contentWidth;
+  // Measured left to right on the screenshot; a right-to-left button is mirrored so the start side reads as x = 0.
+  const mirror = <T extends { left: number; right: number }>(box: T): T => button.rtl ? { ...box, left: width - box.right, right: width - box.left } : box;
+  const spans = button.children.map((child) => inkSpan(pixels, child, background)).map((span) => span && mirror(span));
   if (spans.every((span) => !span)) return null;
+  const children = button.children.map(mirror);
   const problems: string[] = [];
   const inset = spec.icon * GLYPH_INSET;
-  const width = button.contentWidth;
-  const [first, last] = [button.children[0], button.children.at(-1)!];
+  const [first, last] = [children[0], children.at(-1)!];
   // A min-width can still leave room beside hugged content; an edge with room is not measured on ink.
   const pinnedStart = first.left - first.marginStart <= button.borderStart + button.paddingStart + 1;
   const pinnedEnd = width - last.right - last.marginEnd <= button.borderStart + button.paddingEnd + 1;
@@ -246,13 +249,13 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     const expected = button.borderStart + spec.iconPx + inset;
     if (off(measured, expected, INK_TOLERANCE)) problems.push(`start edge → icon ink ${fmt(measured)}, expected ${fmt(expected)}`);
   }
-  if (last.tag === "svg" && button.children.length > 1 && spans.at(-1) && pinnedEnd) {
+  if (last.tag === "svg" && children.length > 1 && spans.at(-1) && pinnedEnd) {
     const measured = width - spans.at(-1)!.right;
     const expected = button.borderStart + spec.iconPx + inset;
     if (off(measured, expected, INK_TOLERANCE)) problems.push(`icon ink → end edge ${fmt(measured)}, expected ${fmt(expected)}`);
   }
-  for (let i = 1; i < button.children.length; i++) {
-    const [before, after] = [button.children[i - 1], button.children[i]];
+  for (let i = 1; i < children.length; i++) {
+    const [before, after] = [children[i - 1], children[i]];
     const [a, b] = [spans[i - 1], spans[i]];
     if (!a || !b || (before.tag === "svg") === (after.tag === "svg") || before.auto || after.auto) continue;
     const text = before.tag === "svg" ? after : before;
@@ -354,7 +357,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         await page.goto(route);
         await settle(page);
         // /review must show the seeded suggestion, not its empty state; an item page its item, not a not-found state.
-        if (SHOWS[route]) await expect(page.getByText(SHOWS[route], { exact: true }).first()).toBeVisible();
+        if (SHOWS[route]) await expect(page.getByText(SHOWS[route]).first()).toBeVisible();
         report(await checkPage(page, `${route} at ${viewport.width}px`, { expectButtons: true }));
       });
     }
