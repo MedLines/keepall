@@ -23,13 +23,13 @@
 
 .library-quick-preview { container-type: inline-size; --viewer-surface: var(--color-bg-control); }
 /* Preview's secondary controls sit on bg-control, so they take the raised surface. Ghost controls stay flush,
-   and a chosen picker chip keeps its .ui-selected state. */
-.library-quick-preview .ui-control:not(.ui-primary):not(.ui-ghost):not(.ui-selected):not(.library-review-delete) {
+   and picker chips (xs) keep their own idle and .ui-selected states, so a chosen chip still stands out. */
+.library-quick-preview .ui-control:not(.ui-primary):not(.ui-ghost):not(.ui-selected):not(.ui-button-xs):not(.library-review-delete) {
   background: var(--color-bg-raised);
   border-color: var(--color-border-edge);
   color: var(--color-text-primary);
 }
-.library-quick-preview .ui-control:not(.ui-primary):not(.ui-ghost):not(.ui-selected):not(.library-review-delete):hover:not(:disabled) {
+.library-quick-preview .ui-control:not(.ui-primary):not(.ui-ghost):not(.ui-selected):not(.ui-button-xs):not(.library-review-delete):hover:not(:disabled) {
   background: color-mix(in oklab, var(--color-bg-raised) 90%, var(--color-text-primary));
 }
 .library-preview-surface { --viewer-surface: var(--color-bg-card); }
