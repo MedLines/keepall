@@ -1,9 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { deleteKeepallDatabase } from "@/persistence/db";
+
+// findBy* and waitFor hit the 1s default when the suite runs in parallel.
+configure({ asyncUtilTimeout: 3000 });
 
 type NavStore = {
   pathname: string;

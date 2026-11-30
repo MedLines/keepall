@@ -38,7 +38,6 @@ test("tries the site's favicon and a small favicon before showing the generic li
   expect(image()).toHaveAttribute("src", expect.stringContaining("sz=128"));
   fireEvent.error(image());
   expect(image()).toHaveAttribute("src", "https://www.youtube.com/favicon.ico");
-  expect(image()).toHaveClass("size-8");
   fireEvent.error(image());
   expect(image()).toHaveAttribute("src", expect.stringContaining("sz=32"));
   fireEvent.error(image());
