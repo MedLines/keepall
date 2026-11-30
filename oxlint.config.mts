@@ -293,6 +293,8 @@ export default defineConfig(withBaseline({
       },
     }],
     "design-system/icon-button-label": "error",
+    // Each src/components/ui file needs an entry in its INDEX.md, and every entry must point at a file that exists.
+    "design-system/index-in-sync": ["error", { index: "src/components/ui/INDEX.md" }],
     "design-system/known-tokens": "error",
     // Off: shadcn/no-restyle reports the same restyling with Keepall's contracts (scroll containers take
     // spacing, shape and ui-field; src/components/ui styles itself), and this rule's messages contradict them.
