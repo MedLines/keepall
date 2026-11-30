@@ -25,8 +25,7 @@
     "src/components/ui/segmented-control.tsx": 2
   },
   "no-rebuilt-primitives": {
-    "src/app/item-route-viewer.tsx": 1,
-    "src/i18n/i18n.test.tsx": 1
+    "src/app/item-route-viewer.tsx": 1
   },
   "one-way-imports": {
     "src/components/ui/side-drawer.tsx": 1
