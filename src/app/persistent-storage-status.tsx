@@ -5,7 +5,7 @@ import {
   requestPersistentStorage,
   type PersistentStorageStatus,
 } from "@/pwa/persistent-storage";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 const STORAGE_STATUS_DISMISSED_KEY = "keepall.storage-status-dismissed";

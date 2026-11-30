@@ -7,7 +7,7 @@ import { ScrollTextarea } from "@/components/ui/scroll-textarea";
 import { useEffect, useRef, type RefObject } from "react";
 import { NoteEditorControls } from "./note-editor-controls";
 import { NoteContent } from "./note-content";
-import { ImagesIcon, GridIcon } from "./shell-icons";
+import { ImagesIcon, GridIcon } from "@/components/ui/icons";
 import { buttonClassName } from "@/components/ui/button";
 
 /* ANIMATION STORYBOARD

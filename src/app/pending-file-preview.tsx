@@ -6,7 +6,7 @@ import { pendingFileId } from "@/domain/agent-files";
 import { decodeTextDocument } from "@/domain/document";
 import type { Item } from "@/domain/item";
 import { getPendingFile } from "@/persistence/agent-files";
-import { DocumentIcon } from "./document-icon";
+import { DocumentIcon } from "@/components/ui/document-icon";
 import { ItemTypeBadge } from "./item-type-icon";
 import { LibraryTextPreview } from "./library-text-preview";
 import { NoteContent } from "./note-content";

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "@/components/ui/toaster";
 import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
-import { ArrowRightIcon } from "../shell-icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { ShellTopMenu } from "../shell-top-menu";
 import { useSitePath } from "../use-site-path";
 import { contactLimits, contactReport, contactTopics, type ContactFields, type ContactTopic } from "./contact-fields";

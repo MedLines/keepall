@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { LibraryViewState } from "@/domain/library-view";
 import { openBulkImportDialog, openCaptureDialog } from "./capture-events";
 import { LibraryFolderArtwork } from "./library-collections";
-import { SearchIcon, DeleteIcon } from "./shell-icons";
+import { SearchIcon, DeleteIcon } from "@/components/ui/icons";
 import "./library-empty-state.css";
 import { buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";

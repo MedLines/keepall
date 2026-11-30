@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 /** How long an undo offer stays on screen before it withdraws on its own. */

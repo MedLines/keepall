@@ -2,7 +2,7 @@
 
 import { useFormatLocale, useTranslations } from "@/i18n/use-translations";
 import { useEffect, useState } from "react";
-import { RefreshIcon } from "../shell-icons";
+import { RefreshIcon } from "@/components/ui/icons";
 import { buttonClassName } from "@/components/ui/button";
 
 type StorageHealthSnapshot = {

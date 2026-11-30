@@ -68,7 +68,7 @@
   .ui-button > svg { width: var(--button-icon); height: var(--button-icon); }
   /* The padding and gap above assume a usual Hugeicons glyph, whose ink reaches 1.25 of its 24 viewBox
      units from each side (21.5 wide). A narrower glyph leaves more empty box beside its ink, which reads
-     as extra padding and gap. shell-icons marks those glyphs once with their ink width (data-glyph-ink),
+     as extra padding and gap. icons.tsx marks those glyphs once with their ink width (data-glyph-ink),
      and a negative margin on each side pulls the box in by the difference, so their ink sits where a
      wide glyph's would. Horizontal ink, stroke included, from the path bounds:
      7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 and Tick02 (x 5–19),

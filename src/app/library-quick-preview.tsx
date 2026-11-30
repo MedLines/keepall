@@ -14,7 +14,7 @@ import { NoteContent } from "./note-content";
 import { DocumentContent } from "./document-content";
 import { getVideoBlob } from "@/persistence/videos";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, ExternalLinkIcon, FullScreenIcon, LinkIcon, NoteIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, ExternalLinkIcon, FullScreenIcon, LinkIcon, NoteIcon } from "@/components/ui/icons";
 import { ItemTypeIcon } from "./item-type-icon";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
 import { linkCardHost } from "@/domain/card-display";

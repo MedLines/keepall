@@ -18,7 +18,7 @@ import { LibrarySelectionControl } from "../library-selection-control";
 import { NoteCompareButton } from "../note-diff-view";
 import { itemPageHref } from "../item-page-navigation";
 import { ItemThumbnail } from "../agent-item-thumbnail";
-import { ArrowLeftIcon, EyeIcon, NoteIcon } from "../shell-icons";
+import { ArrowLeftIcon, EyeIcon, NoteIcon } from "@/components/ui/icons";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";
 

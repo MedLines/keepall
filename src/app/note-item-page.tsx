@@ -31,7 +31,7 @@ import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { NoteContent } from "./note-content";
 import { NoteItemEditDialog, type NoteDetailsDraft } from "./item-edit-dialog";
-import { PlusIcon } from "./shell-icons";
+import { PlusIcon } from "@/components/ui/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemPageLoading } from "./library-loading-content";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";

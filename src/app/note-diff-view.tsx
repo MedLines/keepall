@@ -13,7 +13,7 @@ import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 import { cn } from "@/lib/utils";
 import { NoteContent } from "./note-content";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 
 type Side = "now" | "after";
 type Mode = "source" | "rendered";

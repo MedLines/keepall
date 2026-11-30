@@ -42,13 +42,13 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
 - **Build from what exists**: components from the MCP list, colours from the semantic roles in `src/app/styles/tokens.css` (`bg-*`, `text-*`, `border-*`), sizes, spacing, radius and shadows from its tokens or Tailwind's scale. Style through `className`; an inline `style` carries only runtime values (measured geometry, motion values) behind an `eslint-disable` comment that says why.
 - **When a part is missing**, compose it from existing parts, list it as _invented_ in your report, and ask before adding a component to `src/components/ui`.
 - **Interface text** you write goes in `src/i18n/messages/en.ts` as whole ICU sentences, read through `useTranslations()`; dates and numbers take `useFormatLocale()`. Rules: "Interface text and languages" in `docs/interface-conventions.md`.
-- **Icons** come from `@/app/shell-icons` (Hugeicons; see Storybook's Foundations/Icons) and `DocumentIcon` for file types.
+- **Icons** come from `@/components/ui/icons` (Hugeicons; see Storybook's Foundations/Icons) and `DocumentIcon` (`@/components/ui/document-icon`) for file types.
 - **Imports**:
 
   ```tsx
   import { Button, IconButton } from "@/components/ui/button";
   import { Tooltip } from "@/components/ui/tooltip";
-  import { CloseIcon } from "@/app/shell-icons";
+  import { CloseIcon } from "@/components/ui/icons";
   ```
 
   Base UI parts that render their own element take `buttonClassName()`, `iconButtonClassName()` (both in `@/components/ui/button`) or `menuItemClassName()` (`@/components/ui/menu-item`) instead; the RowActionMenu and MenuHoverList stories show them in use.
@@ -57,5 +57,5 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
 - **New UI ships with a story** beside it (`*.stories.tsx`, invented fixtures on `.example` domains).
 - **Judgment calls** (spacing defaults, which of two similar components wins) follow `docs/interface-conventions.md`. When you settle a new one, add it there.
 - **The gate**: a hook lints every file you edit, and `pnpm lint` must pass. Button changes also pass `pnpm test:buttons` (rendered sizes and ink; see "Design tokens and controls" in `docs/interface-conventions.md`).
-- **Until the wrappers land**: outtrue now flags two patterns this file still describes, and both are baselined: Base UI imported outside `src/components/ui` (`wrapped-libraries`) and `src/components/ui` importing `@/app/shell-icons` (`one-way-imports`). In a new file that needs either, add `// oxlint-disable-next-line design-system/<rule> -- <reason>` and say so in your report; the icon move and Base UI wrappers will remove the need.
+- **Until the wrappers land**: outtrue now flags a pattern this file still describes, and it is baselined: Base UI imported outside `src/components/ui` (`wrapped-libraries`). In a new file that needs it, add `// oxlint-disable-next-line design-system/wrapped-libraries -- <reason>` and say so in your report; the Base UI wrappers will remove the need.
 - **The baseline**: outtrue's `design-system/*` violations that predate it are recorded in `lint/design-system-baseline.json`; a fix that lowers a file's count runs `pnpm lint:baseline` in the same change (see "outtrue and the baseline" in `docs/interface-conventions.md`).

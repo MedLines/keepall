@@ -5,7 +5,7 @@ import { linkCardHost } from "@/domain/card-display";
 import type { LinkItem } from "@/domain/link";
 import { linkCoverAssetId } from "@/domain/link-screenshot";
 import { useAssetObjectUrl } from "./use-asset-object-url";
-import { LinkIcon } from "./shell-icons";
+import { LinkIcon } from "@/components/ui/icons";
 
 export function LibraryOrganizationLinkPreview({ item, showType = false, folder = false }: { item: LinkItem; showType?: boolean; folder?: boolean }) {
   const imageUrl = useAssetObjectUrl(linkCoverAssetId(item));

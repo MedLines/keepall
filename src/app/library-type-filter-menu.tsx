@@ -16,7 +16,7 @@ import {
   PdfIcon,
   VideoIcon,
   CheckIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 import { iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";

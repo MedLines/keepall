@@ -22,7 +22,7 @@ import { registerVideoPosterMaker } from "@/persistence/agent-files";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { NoteCompareButton } from "./note-diff-view";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "@/components/ui/icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
 import { useAgentText } from "./agent-text";

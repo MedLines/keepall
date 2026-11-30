@@ -39,7 +39,7 @@ import {
   PinIcon,
   SearchIcon,
   SettingsIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 import { useAgentReviewOffer } from "./use-agent-review-offer";
 import {
   SHELL_ASIDE,

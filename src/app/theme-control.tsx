@@ -8,7 +8,7 @@ import {
   setThemePreference,
   subscribeToTheme,
 } from "./theme-preference";
-import { DarkThemeIcon, LightThemeIcon } from "./shell-icons";
+import { DarkThemeIcon, LightThemeIcon } from "@/components/ui/icons";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 

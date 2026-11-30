@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn, userEvent } from "storybook/test";
-import { ArrowRightIcon, MoreIcon, PlusIcon } from "@/app/shell-icons";
+import { ArrowRightIcon, MoreIcon, PlusIcon } from "@/components/ui/icons";
 import { Button, IconButton } from "./button";
 
 const meta = {

@@ -20,7 +20,7 @@ import { ItemTagChips } from "./item-tag-chips";
 import type { PendingMutation } from "./library-item";
 import type { OrgNameSuggestion } from "./org-name-suggest";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
-import { DeleteIcon, LayersIcon } from "./shell-icons";
+import { DeleteIcon, LayersIcon } from "@/components/ui/icons";
 import { requestManualPreviewEnrich } from "./preview-enrich-coordinator";
 import { NoteContent } from "./note-content";
 import { NoteEditor } from "./note-editor";

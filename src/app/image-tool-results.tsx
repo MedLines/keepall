@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import type { ImageAnalysis } from "@/domain/image-analysis";
-import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "./shell-icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "@/components/ui/icons";
 import styles from "./image-tools-panel.module.css";
 import { iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";

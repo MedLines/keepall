@@ -1,7 +1,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { MoreIcon } from "@/app/shell-icons";
+import { MoreIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
 import { TooltipContent } from "./tooltip";
 

@@ -3,7 +3,7 @@
 import type { Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { LibraryItemMedia } from "./library-item-media";
-import { NoteIcon } from "./shell-icons";
+import { NoteIcon } from "@/components/ui/icons";
 
 /** A 48px list thumbnail for an item an agent changed: its picture, or the note glyph. */
 export function ItemThumbnail({ item, className }: { item: Item; className?: string }) {

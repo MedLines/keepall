@@ -11,7 +11,7 @@ import { OrganizationMenu } from "./item-context-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { CaptureOrgPanel } from "./capture-org-panel";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, UndoIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, UndoIcon } from "@/components/ui/icons";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { Button } from "@/components/ui/button";

@@ -11,7 +11,7 @@ import { imageFolderImportSkippedDetail, imageFolderImportStatus } from "./image
 import { listCollections } from "@/persistence/collections";
 import { importImageFolder } from "@/persistence/image-folder-import";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
-import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "./shell-icons";
+import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { storageQuotaWarningForImport, storageQuotaWarningText, sumImportableFolderBytes } from "./storage-quota-warning";
 import { readImageDirectory, type ImageDirectoryPicker } from "./read-image-directory";
 import { buttonClassName as controlButtonClassName } from "@/components/ui/button";

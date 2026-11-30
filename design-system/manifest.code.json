@@ -260,7 +260,7 @@
     {
       "name": "DocumentIcon",
       "storybookId": "foundations-documenticon",
-      "import": "import { DocumentIcon } from \"@/app/document-icon\";",
+      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";",
       "purpose": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.",
       "description": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.",
       "props": [
@@ -1356,275 +1356,275 @@
   "icons": [
     {
       "name": "ArrowLeftIcon",
-      "import": "import { ArrowLeftIcon } from \"@/app/shell-icons\";"
+      "import": "import { ArrowLeftIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ArrowRightIcon",
-      "import": "import { ArrowRightIcon } from \"@/app/shell-icons\";"
+      "import": "import { ArrowRightIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "BackupIcon",
-      "import": "import { BackupIcon } from \"@/app/shell-icons\";"
+      "import": "import { BackupIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "CheckIcon",
-      "import": "import { CheckIcon } from \"@/app/shell-icons\";"
+      "import": "import { CheckIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ChevronDownIcon",
-      "import": "import { ChevronDownIcon } from \"@/app/shell-icons\";"
+      "import": "import { ChevronDownIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ClockIcon",
-      "import": "import { ClockIcon } from \"@/app/shell-icons\";"
+      "import": "import { ClockIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "CloseIcon",
-      "import": "import { CloseIcon } from \"@/app/shell-icons\";"
+      "import": "import { CloseIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "CollectionIcon",
-      "import": "import { CollectionIcon } from \"@/app/shell-icons\";"
+      "import": "import { CollectionIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ColumnsIcon",
-      "import": "import { ColumnsIcon } from \"@/app/shell-icons\";"
+      "import": "import { ColumnsIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "CopyIcon",
-      "import": "import { CopyIcon } from \"@/app/shell-icons\";"
+      "import": "import { CopyIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "DarkThemeIcon",
-      "import": "import { DarkThemeIcon } from \"@/app/shell-icons\";"
+      "import": "import { DarkThemeIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "DeleteIcon",
-      "import": "import { DeleteIcon } from \"@/app/shell-icons\";"
+      "import": "import { DeleteIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "DeviceIcon",
-      "import": "import { DeviceIcon } from \"@/app/shell-icons\";"
+      "import": "import { DeviceIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "DocumentIcon format=\"markdown\"",
-      "import": "import { DocumentIcon } from \"@/app/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
     },
     {
       "name": "DocumentIcon format=\"pdf\"",
-      "import": "import { DocumentIcon } from \"@/app/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
     },
     {
       "name": "DocumentIcon format=\"text\"",
-      "import": "import { DocumentIcon } from \"@/app/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
     },
     {
       "name": "DownloadIcon",
-      "import": "import { DownloadIcon } from \"@/app/shell-icons\";"
+      "import": "import { DownloadIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "EditIcon",
-      "import": "import { EditIcon } from \"@/app/shell-icons\";"
+      "import": "import { EditIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ExitFullScreenIcon",
-      "import": "import { ExitFullScreenIcon } from \"@/app/shell-icons\";"
+      "import": "import { ExitFullScreenIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ExternalLinkIcon",
-      "import": "import { ExternalLinkIcon } from \"@/app/shell-icons\";"
+      "import": "import { ExternalLinkIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "EyeIcon",
-      "import": "import { EyeIcon } from \"@/app/shell-icons\";"
+      "import": "import { EyeIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "FilterIcon",
-      "import": "import { FilterIcon } from \"@/app/shell-icons\";"
+      "import": "import { FilterIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ForwardIcon",
-      "import": "import { ForwardIcon } from \"@/app/shell-icons\";"
+      "import": "import { ForwardIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "FullScreenIcon",
-      "import": "import { FullScreenIcon } from \"@/app/shell-icons\";"
+      "import": "import { FullScreenIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "GridIcon",
-      "import": "import { GridIcon } from \"@/app/shell-icons\";"
+      "import": "import { GridIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "HashIcon",
-      "import": "import { HashIcon } from \"@/app/shell-icons\";"
+      "import": "import { HashIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "HelpIcon",
-      "import": "import { HelpIcon } from \"@/app/shell-icons\";"
+      "import": "import { HelpIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ImageIcon",
-      "import": "import { ImageIcon } from \"@/app/shell-icons\";"
+      "import": "import { ImageIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ImagesIcon",
-      "import": "import { ImagesIcon } from \"@/app/shell-icons\";"
+      "import": "import { ImagesIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "InboxIcon",
-      "import": "import { InboxIcon } from \"@/app/shell-icons\";"
+      "import": "import { InboxIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "InternetIcon",
-      "import": "import { InternetIcon } from \"@/app/shell-icons\";"
+      "import": "import { InternetIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "KeyboardIcon",
-      "import": "import { KeyboardIcon } from \"@/app/shell-icons\";"
+      "import": "import { KeyboardIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "LayersIcon",
-      "import": "import { LayersIcon } from \"@/app/shell-icons\";"
+      "import": "import { LayersIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "LibraryIcon",
-      "import": "import { LibraryIcon } from \"@/app/shell-icons\";"
+      "import": "import { LibraryIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "LightThemeIcon",
-      "import": "import { LightThemeIcon } from \"@/app/shell-icons\";"
+      "import": "import { LightThemeIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "LinkIcon",
-      "import": "import { LinkIcon } from \"@/app/shell-icons\";"
+      "import": "import { LinkIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "ListIcon",
-      "import": "import { ListIcon } from \"@/app/shell-icons\";"
+      "import": "import { ListIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "LogoIcon",
-      "import": "import { LogoIcon } from \"@/app/shell-icons\";"
+      "import": "import { LogoIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "MarkdownFileIcon",
-      "import": "import { MarkdownFileIcon } from \"@/app/shell-icons\";"
+      "import": "import { MarkdownFileIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "MarkdownIcon",
-      "import": "import { MarkdownIcon } from \"@/app/shell-icons\";"
+      "import": "import { MarkdownIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "MoreIcon",
-      "import": "import { MoreIcon } from \"@/app/shell-icons\";"
+      "import": "import { MoreIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "MuteIcon",
-      "import": "import { MuteIcon } from \"@/app/shell-icons\";"
+      "import": "import { MuteIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "NoteIcon",
-      "import": "import { NoteIcon } from \"@/app/shell-icons\";"
+      "import": "import { NoteIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "OcrIcon",
-      "import": "import { OcrIcon } from \"@/app/shell-icons\";"
+      "import": "import { OcrIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "OfflineIcon",
-      "import": "import { OfflineIcon } from \"@/app/shell-icons\";"
+      "import": "import { OfflineIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PaletteIcon",
-      "import": "import { PaletteIcon } from \"@/app/shell-icons\";"
+      "import": "import { PaletteIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PanelIcon",
-      "import": "import { PanelIcon } from \"@/app/shell-icons\";"
+      "import": "import { PanelIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PauseIcon",
-      "import": "import { PauseIcon } from \"@/app/shell-icons\";"
+      "import": "import { PauseIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PdfIcon",
-      "import": "import { PdfIcon } from \"@/app/shell-icons\";"
+      "import": "import { PdfIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PinIcon",
-      "import": "import { PinIcon } from \"@/app/shell-icons\";"
+      "import": "import { PinIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PlainTextIcon",
-      "import": "import { PlainTextIcon } from \"@/app/shell-icons\";"
+      "import": "import { PlainTextIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PlayIcon",
-      "import": "import { PlayIcon } from \"@/app/shell-icons\";"
+      "import": "import { PlayIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "PlusIcon",
-      "import": "import { PlusIcon } from \"@/app/shell-icons\";"
+      "import": "import { PlusIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "RefreshIcon",
-      "import": "import { RefreshIcon } from \"@/app/shell-icons\";"
+      "import": "import { RefreshIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "RelevanceIcon",
-      "import": "import { RelevanceIcon } from \"@/app/shell-icons\";"
+      "import": "import { RelevanceIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "RewindIcon",
-      "import": "import { RewindIcon } from \"@/app/shell-icons\";"
+      "import": "import { RewindIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SearchIcon",
-      "import": "import { SearchIcon } from \"@/app/shell-icons\";"
+      "import": "import { SearchIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SelectionCheckedIcon",
-      "import": "import { SelectionCheckedIcon } from \"@/app/shell-icons\";"
+      "import": "import { SelectionCheckedIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SelectionEmptyIcon",
-      "import": "import { SelectionEmptyIcon } from \"@/app/shell-icons\";"
+      "import": "import { SelectionEmptyIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SettingsIcon",
-      "import": "import { SettingsIcon } from \"@/app/shell-icons\";"
+      "import": "import { SettingsIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SidebarChevronIcon",
-      "import": "import { SidebarChevronIcon } from \"@/app/shell-icons\";"
+      "import": "import { SidebarChevronIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SortAscIcon",
-      "import": "import { SortAscIcon } from \"@/app/shell-icons\";"
+      "import": "import { SortAscIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SortDescIcon",
-      "import": "import { SortDescIcon } from \"@/app/shell-icons\";"
+      "import": "import { SortDescIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "TextFileIcon",
-      "import": "import { TextFileIcon } from \"@/app/shell-icons\";"
+      "import": "import { TextFileIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "UndoIcon",
-      "import": "import { UndoIcon } from \"@/app/shell-icons\";"
+      "import": "import { UndoIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "UploadIcon",
-      "import": "import { UploadIcon } from \"@/app/shell-icons\";"
+      "import": "import { UploadIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "VideoIcon",
-      "import": "import { VideoIcon } from \"@/app/shell-icons\";"
+      "import": "import { VideoIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "VolumeIcon",
-      "import": "import { VolumeIcon } from \"@/app/shell-icons\";"
+      "import": "import { VolumeIcon } from \"@/components/ui/icons\";"
     }
   ],
   "tokens": {

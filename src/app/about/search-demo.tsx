@@ -7,7 +7,7 @@ import { findSearchExcerpt, matchesSearchQuery } from "@/domain/search";
 import { ItemTypeBadge } from "../item-type-icon";
 import { NoteContent } from "../note-content";
 import { SearchHighlight, SearchResult } from "../search-highlight";
-import { ArrowLeftIcon, CloseIcon, SearchIcon } from "../shell-icons";
+import { ArrowLeftIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDemoSamples, type AboutDemoSamples } from "./content";
 import "./search-demo.css";

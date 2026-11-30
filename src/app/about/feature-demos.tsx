@@ -11,7 +11,7 @@ import { VideoPlayer } from "../video-player";
 import { DemoNoteEditor } from "./demo-note-editor";
 import { NoteContent } from "../note-content";
 import { NoteFormatControl } from "../note-format-control";
-import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "../shell-icons";
+import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "@/components/ui/icons";
 import { SamplePdf } from "./bento-pdf-demo";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDemoSamples, type AboutDemoSamples } from "./content";

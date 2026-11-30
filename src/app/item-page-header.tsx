@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftIcon, LinkIcon } from "./shell-icons";
+import { ArrowLeftIcon, LinkIcon } from "@/components/ui/icons";
 import { ThemeControl } from "./theme-control";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";

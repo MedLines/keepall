@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "./shell-icons";
+import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
