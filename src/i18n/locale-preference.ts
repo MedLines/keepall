@@ -1,4 +1,5 @@
 import { SITE_LANGUAGE_PREFIXES, WEBSITE_ROUTES, siteLanguageOf } from "@/app/website-routes";
+import { loadCatalogue, loadedCatalogue } from "./catalogue";
 import { AVAILABLE_LANGUAGES, BROWSER_MATCHED_LANGUAGES, DEFAULT_LANGUAGE, RTL_LANGUAGES, isLanguage, languageDirection, matchBrowserLanguage, type Language } from "./locales";
 
 export const LANGUAGE_STORAGE_KEY = "keepall-language-v1";
@@ -27,6 +28,15 @@ function applyDocumentLanguage(language: Language): void {
 }
 
 /**
+ * Runs `apply` once the language's catalogue is at hand (right away when it is), so direction and text
+ * change in the same frame. A deferred `apply` runs only if `stillWanted` says nothing chose another language meanwhile.
+ */
+function whenCatalogueLoaded(language: Language, stillWanted: () => boolean, apply: () => void): void {
+  if (loadedCatalogue(language)) apply();
+  else void loadCatalogue(language).then(() => { if (stillWanted()) apply(); });
+}
+
+/**
  * <html lang> (and dir) holds the language of the current route: a website page's own language (from its URL),
  * otherwise the saved interface language. The init script sets it before the first paint, and
  * DocumentLanguageSync (./site-language.tsx) after each client-side navigation.
@@ -39,14 +49,23 @@ export function documentLanguageFor(pathname: string): Language {
 export function syncDocumentLanguage(pathname: string = location.pathname): void {
   const language = documentLanguageFor(pathname);
   if (document.documentElement.lang === language) return;
-  applyDocumentLanguage(language);
-  window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
+  whenCatalogueLoaded(language, () => documentLanguageFor(location.pathname) === language, () => {
+    applyDocumentLanguage(language);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
+  });
 }
 
-/** The language for components outside a LanguageOverrideContext: the route's <html lang>. */
+let shownLanguage: Language = DEFAULT_LANGUAGE;
+
+/**
+ * The language for components outside a LanguageOverrideContext: the route's <html lang>, once its
+ * catalogue is at hand. Until then, the language shown so far, so text never drops back to English.
+ */
 export function getLanguageSnapshot(): Language {
   const current = document.documentElement.lang;
-  return isLanguage(current) ? current : DEFAULT_LANGUAGE;
+  const language = isLanguage(current) ? current : DEFAULT_LANGUAGE;
+  if (loadedCatalogue(language)) shownLanguage = language;
+  return shownLanguage;
 }
 
 export function getServerLanguageSnapshot(): Language {
@@ -58,10 +77,15 @@ export function subscribeToLanguage(onChange: () => void): () => void {
   // wrong: every component that subscribes runs this, and a dir set on purpose for the same language stays.
   const language = documentLanguageFor(location.pathname);
   if (document.documentElement.lang !== language) applyDocumentLanguage(language);
+  // The page language's catalogue may still be on its way; the snapshot changes when it arrives.
+  if (!loadedCatalogue(language)) void loadCatalogue(language).then(onChange);
   function onStorage(event: StorageEvent) {
     if (event.key !== null && event.key !== LANGUAGE_STORAGE_KEY) return;
-    applyDocumentLanguage(documentLanguageFor(location.pathname));
-    onChange();
+    const next = documentLanguageFor(location.pathname);
+    whenCatalogueLoaded(next, () => documentLanguageFor(location.pathname) === next, () => {
+      applyDocumentLanguage(next);
+      onChange();
+    });
   }
   window.addEventListener("storage", onStorage);
   window.addEventListener(LANGUAGE_CHANGED_EVENT, onChange);
@@ -71,15 +95,21 @@ export function subscribeToLanguage(onChange: () => void): () => void {
   };
 }
 
+let chosenLanguage: Language | undefined;
+
 export function setLanguagePreference(language: Language): void {
-  // A website page keeps its own language; the preference applies to app routes.
-  applyDocumentLanguage(siteLanguageOf(location.pathname) ?? language);
+  chosenLanguage = language;
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   } catch {
     // The selection still works for this page when browser storage is blocked.
   }
-  window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
+  // A website page keeps its own language; the preference applies to app routes.
+  const shown = siteLanguageOf(location.pathname) ?? language;
+  whenCatalogueLoaded(shown, () => chosenLanguage === language, () => {
+    applyDocumentLanguage(shown);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGED_EVENT));
+  });
 }
 
 // Static, trusted source only. Runs before the first paint. It sets <html lang> and dir only: on a website
