@@ -29,6 +29,18 @@ const FIXTURES: Record<string, string> = {
   iconChildOfCall: `export const A = () => <a className={buttonClassName({ size: "lg" })}><ArrowLeftIcon className="h-5 w-5" /><span>Back</span></a>;`,
   iconChildOfConst: `const B = iconButtonClassName({ size: "sm" });\nexport const A = () => <button className={B}>{open ? <CloseIcon className="size-3" /> : <MoreIcon />}</button>;`,
   iconPlacement: `export const A = () => <Button><PlusIcon className="shrink-0" /><span className="truncate">Add</span></Button>;`,
+  concatenation: `export const A = () => <Button className={"h-12 " + extra}>Save</Button>;`,
+  constString: `const TALL = "h-12 px-8";\nexport const A = () => <Button className={TALL}>Save</Button>;`,
+  constTemplate: `const PAD = \`py-2 \${x}\`;\nconst WIDE = cn("mt-1", PAD);\nexport const A = () => <Button className={WIDE}>Save</Button>;`,
+  spreadObject: `export const A = () => <Button {...{ className: "h-12" }}>Save</Button>;`,
+  constOptions: `const OPTIONS = { size: "sm", className: "gap-3 ms-1" };\nconst c = buttonClassName(OPTIONS);`,
+  shadowed: `const TALL = "h-12";\nexport function A({ TALL }) { return <Button className={TALL}>Save</Button>; }\nexport const B = (TALL) => <Button className={TALL}>Save</Button>;`,
+  letBinding: `let TALL = "h-12";\nexport const A = () => <Button className={TALL}>Save</Button>;`,
+  arbitrary: `export const A = () => <Button className="[height:48px] [font-size:15px] [padding:0_8px] [border-radius:4px] [--button-px:20px] [margin:4px]">Save</Button>;`,
+  typeLength: `export const A = () => <Button className="text-(length:--x) text-[length:15px] text-(--color-x)">Save</Button>;`,
+  iconVariant: `export const A = () => <Button className="[&>svg]:size-6">Save</Button>;`,
+  wrappedIcon: `export const A = () => <Button><span><PlusIcon className="size-4" /></span><span>Add</span></Button>;`,
+  wrappedWithText: `export const A = () => <Button><span className="inline-flex">{count}<CheckIcon className="size-4" /></span><span>Selected</span></Button>;`,
 };
 
 for (const [name, source] of Object.entries(FIXTURES)) writeFileSync(path.join(dir, `${name}.tsx`), source);
@@ -76,6 +88,38 @@ describe("keepall/button-class", () => {
     expect(classes("objectForm")).toEqual(["py-1"]);
     expect(classes("iconObjectForm")).toEqual(["size-6"]);
   });
+
+  it("reads string concatenation", () => {
+    expect(classes("concatenation")).toEqual(["h-12"]);
+  });
+
+  it("follows same-file consts, spread objects and options objects", () => {
+    expect(classes("constString")).toEqual(["h-12", "px-8"]);
+    expect(classes("constTemplate")).toEqual(["py-2"]);
+    expect(classes("spreadObject")).toEqual(["h-12"]);
+    expect(classes("constOptions")).toEqual(["gap-3"]);
+  });
+
+  it("gives up on shadowed names and let bindings", () => {
+    expect(reported("shadowed")).toEqual([]);
+    expect(reported("letBinding")).toEqual([]);
+  });
+
+  it("classes arbitrary properties by the property they set", () => {
+    expect(classes("arbitrary")).toEqual(["[--button-px:20px]", "[border-radius:4px]", "[font-size:15px]", "[height:48px]", "[padding:0_8px]"]);
+    const message = (className: string) => reported("arbitrary").find((item) => item.message.startsWith(`"${className}"`))!.message;
+    expect(message("[height:48px]")).toContain("sets the height");
+    expect(message("[font-size:15px]")).toContain("sets the type");
+    expect(message("[padding:0_8px]")).toContain("sets the padding");
+    expect(message("[border-radius:4px]")).toContain("every button is a pill");
+  });
+
+  it("names type and icon size in the message", () => {
+    const typeLength = reported("typeLength");
+    expect(typeLength.map((item) => item.message.match(/^"([^"]+)"/)?.[1]).sort()).toEqual(["text-(--color-x)", "text-(length:--x)", "text-[length:15px]"]);
+    for (const item of typeLength) expect(item.message).toContain(item.message.startsWith('"text-(--color-x)"') ? "sets the colour" : "sets the type");
+    expect(reported("iconVariant")[0].message).toContain("the size prop sets the icon size");
+  });
 });
 
 describe("keepall/button-icon-size", () => {
@@ -86,7 +130,13 @@ describe("keepall/button-icon-size", () => {
     expect(classes("iconChildOfConst")).toEqual(["size-3"]);
   });
 
-  it("allows other icon classes", () => {
+  it("rejects sizing an icon in a plain wrapper", () => {
+    expect(classes("wrappedIcon")).toEqual(["size-4"]);
+    expect(reported("wrappedIcon")[0].message).toContain("wrapped in <span>");
+  });
+
+  it("allows other icon classes, and an icon that shares its wrapper with text", () => {
     expect(reported("iconPlacement")).toEqual([]);
+    expect(reported("wrappedWithText")).toEqual([]);
   });
 });
