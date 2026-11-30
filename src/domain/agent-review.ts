@@ -1,7 +1,7 @@
 // Shapes a planned proposal for people: changes grouped by what they do, with each item's effects, so a review
 // shows "Add tag dark ui to these 21 images" once, however many agent calls suggested it. Everything here is data;
 // the review puts it in words in the interface language.
-import type { ChangeRequest, PlannedStep, RecordChange, StepEffect } from "./agent-changes";
+import type { ChangeRequest, PlannedStep, RecordChange, StepEffect, UndoKept } from "./agent-changes";
 import type { Item } from "./item";
 
 /** What a review group does, for its heading. */
@@ -269,4 +269,25 @@ export function digestChanges(changes: ReadonlyArray<readonly RecordChange[]>, n
   const { known, items, renames } = collect(changes, names);
   const digests = [...items.values()].map(({ before, after }) => ({ item: after, before, changes: itemChanges(before, after, known) })).filter((entry) => entry.changes.length);
   return { summary: summarize(digests, renames), items: digests };
+}
+
+/** Where an item stands after a review: changed, put back by Undo, or kept because it changed again since. */
+export type ChangedItem = ItemDigest & { state: "applied" | "undone" | "kept" };
+
+/** The journal entries of one review, oldest first, with what Undo did to each. */
+type JournalEntry = { records: readonly RecordChange[]; undoneAt?: number; undoKeptNotes?: ReadonlyArray<UndoKept | string> };
+
+/**
+ * Every item a review changed, across all its journal entries (items applied one at a time and the rest at once),
+ * with what happened to it. An item Undo left as it is, because it was edited since, is `kept`.
+ */
+export function reviewedItems(entries: readonly JournalEntry[], names: Names): ChangedItem[] {
+  const kept = new Set(entries.flatMap((entry) => (entry.undoKeptNotes ?? []).flatMap((note) => (typeof note !== "string" && note.kind === "itemEdited" && note.itemId ? [note.itemId] : []))));
+  return digestChanges(entries.map((entry) => entry.records), names).items.map((digest) => {
+    const owners = entries.filter((entry) => entry.records.some((record) => record.table === "items" && record.id === digest.item.id));
+    let state: ChangedItem["state"] = "applied";
+    if (kept.has(digest.item.id)) state = "kept";
+    else if (owners.length && owners.every((entry) => entry.undoneAt !== undefined)) state = "undone";
+    return { ...digest, state };
+  });
 }

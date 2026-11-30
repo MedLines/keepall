@@ -698,6 +698,9 @@ export const ar: Messages = {
     changedItems: "{count, plural, one {العنصر الذي تغيّر} other {العناصر التي تغيّرت (#)}}",
     undoneItems: "{count, plural, one {عاد هذا العنصر كما كان} other {عادت هذه العناصر (#) كما كانت}}",
     itemUndone: "تم التراجع",
+    itemKept: "محفوظ: تغيّر مرة أخرى بعد تعديل الوكيل",
+    undoneWithKept: "{count, plural, one {عاد عنصر واحد كما كان} other {عادت العناصر (#) كما كانت}}، {kept, plural, one {وحُفظ عنصر واحد} other {وحُفظت العناصر (#)}}",
+    changedItemsFailed: "تعذّر عرض العناصر التي تغيّرت. تجدها في الإعدادات، الوكلاء.",
   },
   NoteDiff: {
     compare: "مقارنة",

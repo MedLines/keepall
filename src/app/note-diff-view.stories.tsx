@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, userEvent } from "storybook/test";
 import { NoteCompareButton, NoteDiffView } from "./note-diff-view";
 
 const plan = `# Studio site refresh
@@ -45,7 +45,7 @@ type Story = StoryObj<typeof meta>;
 export const Append: Story = {
   play: async ({ args }) => {
     await expect(await screen.findByText("+4 lines")).toBeVisible();
-    await screen.getByRole("button", { name: "Leave out this change" }).click();
+    await userEvent.click(screen.getByRole("button", { name: "Leave out this change" }));
     await expect(args.onIncludedChange).toHaveBeenCalledWith(false);
   },
 };
@@ -57,7 +57,7 @@ export const EmptyBefore: Story = { args: { before: "", after: "About: colour id
 export const FromButton: Story = {
   render: (args) => <NoteCompareButton title={args.title} before={args.before} after={args.after} format={args.format} included onIncludedChange={fn()} />,
   play: async ({ canvas }) => {
-    await canvas.getByRole("button", { name: "Compare the note on “Studio site refresh”" }).click();
+    await userEvent.click(canvas.getByRole("button", { name: "Compare the note on “Studio site refresh”" }));
     await expect(await screen.findByRole("dialog", { name: "Compare note" })).toBeVisible();
   },
 };

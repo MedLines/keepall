@@ -694,6 +694,9 @@ export const es: Messages = {
     changedItems: "{count, plural, one {El elemento modificado} other {Los # elementos modificados}}",
     undoneItems: "{count, plural, one {Este elemento volvió a como estaba} other {Estos # elementos volvieron a como estaban}}",
     itemUndone: "Deshecho",
+    itemKept: "Conservado: volvió a cambiar después de la edición del agente",
+    undoneWithKept: "{count, plural, one {# elemento volvió a como estaba} other {# elementos volvieron a como estaban}}, {kept, plural, one {# conservado} other {# conservados}}",
+    changedItemsFailed: "No se pudieron mostrar los elementos modificados. Están en Configuración, Agentes.",
   },
   NoteDiff: {
     compare: "Comparar",

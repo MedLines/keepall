@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { itemNote, itemNoteFormat, type StepEffect, type StepIssue } from "@/domain/agent-changes";
 import type { KeptNote, SkippedStep } from "@/persistence/agent-changes";
 import { useAgentText } from "../agent-text";
-import { reviewSummary, type ItemDigest, type ReviewGroup } from "@/domain/agent-review";
+import { reviewSummary, type ChangedItem, type ReviewGroup } from "@/domain/agent-review";
 import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { ItemTypeBadge } from "../item-type-icon";
@@ -17,7 +17,7 @@ import { PendingFileThumbnail, pendingFileIds } from "../pending-file-preview";
 import { LibrarySelectionControl } from "../library-selection-control";
 import { NoteCompareButton } from "../note-diff-view";
 import { itemPageHref } from "../item-page-navigation";
-import { ItemThumbnail } from "../settings/agents-panel";
+import { ItemThumbnail } from "../agent-item-thumbnail";
 import { ArrowLeftIcon, EyeIcon, NoteIcon } from "../shell-icons";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";
@@ -112,16 +112,17 @@ function NoteRow({ effect, item, excluded, onToggle }: { effect: Extract<StepEff
   const appended = !before || effect.after.startsWith(before);
   const included = !excluded.has(effect.key);
   const t = useTranslations("AgentReview");
+  const name = title(t, item);
   return (
     <li className={cn("flex items-start gap-3 border-t border-border-control pt-4 first:border-t-0 first:pt-0", !included && "opacity-(--opacity-disabled)")}>
-      <LibrarySelectionControl label={t("includeNote", { title: title(t, item) })} className={ROW_CONTROL} visible selected={included} disabled={false} onToggle={() => onToggle([effect.key], !included)} />
+      <LibrarySelectionControl label={t("includeNote", { title: name })} className={ROW_CONTROL} visible selected={included} disabled={false} onToggle={() => onToggle([effect.key], !included)} />
       <div className="size-16 shrink-0 overflow-hidden rounded-control-md border border-border-control bg-bg-raised">{item ? <Thumbnail item={item} compact /> : null}</div>
       <div className="min-w-0 flex-1 text-sm leading-6">
-        <p className="font-medium text-text-primary">{title(t, item)}</p>
+        <p dir="auto" className="font-medium text-text-primary">{name}</p>
         {before ? <p className={cn("mt-1 line-clamp-2", appended ? "text-text-secondary" : "text-text-danger line-through")}>{before}</p> : null}
         <p className="mt-1 whitespace-pre-wrap rounded-control-xs bg-bg-selected px-2 py-1 text-text-primary">{appended ? effect.after.slice(before.length).trim() : effect.after}</p>
         <div className="mt-2">
-          <NoteCompareButton title={title(t, item)} before={effect.before} after={effect.after} format={item ? itemNoteFormat(item) : "plain"}
+          <NoteCompareButton title={name} before={effect.before} after={effect.after} format={item ? itemNoteFormat(item) : "plain"}
             included={included} onIncludedChange={(include) => onToggle([effect.key], include)} />
         </div>
       </div>
@@ -250,9 +251,20 @@ export type ReviewOutcome = {
   backup: { status: "saved" | "off" } | { status: "failed"; message: string };
   undone: { kept: KeptNote[] } | null;
   declined: boolean;
-  /** Every item the applied change touched or saved, from its journal entry. */
-  items?: ItemDigest[];
+  /** Every item the review changed, read from its journal entries; `failed` when they couldn't be read. */
+  changed?: ChangedList;
 };
+
+/** Items a review changed, and which of them have a page to open now (not in Trash, not gone). */
+export type ChangedList = { items: ChangedItem[]; live: ReadonlySet<string> } | { failed: true };
+
+function changedHeading(t: AgentReviewText, items: readonly ChangedItem[]) {
+  const kept = items.filter((entry) => entry.state === "kept").length;
+  const undone = items.filter((entry) => entry.state === "undone").length;
+  if (kept) return t("undoneWithKept", { count: undone, kept });
+  if (undone) return t("undoneItems", { count: undone });
+  return t("changedItems", { count: items.length });
+}
 
 function outcomeHeading(t: AgentReviewText, outcome: ReviewOutcome) {
   if (outcome.declined) return t("declined");
@@ -267,32 +279,33 @@ function appliedLine(t: AgentReviewText, backup: ReviewOutcome["backup"]) {
 }
 
 /**
- * Every item an applied change touched or saved, each with what happened to it and a link to its page. Items in
- * Trash have no page to open; after Undo, items the change saved are gone, and the rest are back as they were.
+ * Every item a review changed or saved, each with what happened to it and a link to its page while it has one (not
+ * in Trash, not gone). After Undo, rows say whether the item is back as it was or was kept because it changed again.
  */
-export function ChangedItems({ items, undone }: { items: readonly ItemDigest[]; undone: boolean }) {
+export function ChangedItems({ items, live }: { items: readonly ChangedItem[]; live: ReadonlySet<string> }) {
   const t = useTranslations("AgentReview");
   const text = useAgentText();
-  const headingId = "changed-items";
+  const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="library-panel border border-border-control bg-bg-surface p-4 sm:p-5">
-      <h2 id={headingId} className="text-base font-semibold text-text-primary">{undone ? t("undoneItems", { count: items.length }) : t("changedItems", { count: items.length })}</h2>
+      <h2 id={headingId} className="text-base font-semibold text-text-primary">{changedHeading(t, items)}</h2>
       <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map(({ item, before, changes }) => {
+        {items.map(({ item, before, changes, state }) => {
           const name = title(t, item);
-          const trashed = changes.some((change) => change.kind === "trashed");
-          const linked = undone ? before !== null : !trashed;
-          const compare = !undone && before && changes.some((change) => change.kind === "note") && itemNoteFormat(item) === "markdown";
+          const compare = state === "applied" && changes.some((change) => change.kind === "note");
+          let label = changes.map(text.itemChange).join(" · ");
+          if (state === "undone") label = t("itemUndone");
+          if (state === "kept") label = t("itemKept");
           return (
-            <li key={item.id} className={cn("flex min-w-0 items-center gap-3 py-2", undone && "opacity-(--opacity-disabled)")}>
+            <li key={item.id} className={cn("flex min-w-0 items-center gap-3 py-2", state === "undone" && "opacity-(--opacity-disabled)")}>
               <ItemThumbnail item={item} />
               <div className="min-w-0 flex-1">
-                {linked
+                {live.has(item.id)
                   ? <Link href={itemPageHref(item.id, "/")} dir="auto" className="block truncate text-sm font-medium text-text-primary underline-offset-2 hover:underline">{name}</Link>
                   : <p dir="auto" className="truncate text-sm font-medium text-text-primary">{name}</p>}
-                <p className="truncate text-xs text-text-secondary">{undone ? t("itemUndone") : changes.map(text.itemChange).join(" · ")}</p>
+                <p className={cn("truncate text-xs", state === "kept" ? "text-text-warning" : "text-text-secondary")}>{label}</p>
               </div>
-              {compare ? <NoteCompareButton title={name} before={itemNote(before)} after={itemNote(item)} format="markdown" /> : null}
+              {compare ? <NoteCompareButton title={name} before={before ? itemNote(before) : ""} after={itemNote(item)} format={itemNoteFormat(item)} /> : null}
             </li>
           );
         })}
@@ -326,7 +339,9 @@ export function AgentReviewResult({ outcome, busy, onUndo, next }: { outcome: Re
           <ul className="mt-1 text-text-secondary">{skipped.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       ) : null}
-      {outcome.items?.length && !outcome.declined ? <ChangedItems items={outcome.items} undone={!!outcome.undone} /> : null}
+      {outcome.changed && !outcome.declined ? ("failed" in outcome.changed
+        ? <p role="alert" className="text-sm text-text-danger">{t("changedItemsFailed")}</p>
+        : outcome.changed.items.length ? <ChangedItems items={outcome.changed.items} live={outcome.changed.live} /> : null) : null}
       <div className="flex flex-wrap gap-2">
         <Link href="/" className={buttonClassName({ variant: "primary" })}>{t("openLibrary")}</Link>
         {onUndo && applied && outcome.applied ? <Button disabled={busy} onClick={onUndo}>{busy ? t("undoing") : t("undo")}</Button> : null}

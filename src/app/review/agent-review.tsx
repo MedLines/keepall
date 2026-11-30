@@ -5,21 +5,23 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { issueText, type StepIssue } from "@/domain/agent-changes";
-import { agentDisplayName, digestChanges, groupEffects, type ItemDigest, type ReviewGroup } from "@/domain/agent-review";
+import { agentDisplayName, groupEffects, reviewedItems, type ReviewGroup } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
 import type { Item } from "@/domain/item";
 import {
-  AGENT_CHANGES_CHANNEL, applyAgentProposal, getAgentChange, listOpenProposals, previewAgentProposal, rejectAgentProposal, undoAgentChange,
+  AGENT_CHANGES_CHANNEL, applyAgentProposal, getAgentProposal, listOpenProposals, listProposalChanges, previewAgentProposal, rejectAgentProposal, undoAgentChange,
+  type KeptNote,
 } from "@/persistence/agent-changes";
 import { getBackupFolderSettings } from "@/persistence/backup-settings";
 import { listCollections } from "@/persistence/collections";
+import { getItem } from "@/persistence/items";
 import { listTags } from "@/persistence/tags";
 import type { Collection } from "@/domain/collection";
 import type { Tag } from "@/domain/tag";
 import { AgentChangesReview } from "../agent-changes-review";
 import { useAgentText } from "../agent-text";
 import { itemPageHref } from "../item-page-navigation";
-import { AgentReviewPanel, AgentReviewResult, ReviewHeader, type ReviewOutcome } from "./agent-review-panel";
+import { AgentReviewPanel, AgentReviewResult, ReviewHeader, type ChangedList, type ReviewOutcome } from "./agent-review-panel";
 
 type Loaded =
   | { status: "loading" }
@@ -29,12 +31,31 @@ type Loaded =
     conflicts: StepIssue[]; others: Array<{ id: string; agentName: string }>; backupFolder: boolean; collections: Collection[]; tags: Tag[];
   };
 
-/** What an applied change did to each item, read back from its journal entry. */
-async function changedItems(changeId: string | undefined): Promise<ItemDigest[]> {
-  if (!changeId) return [];
-  const [entry, tags, collections] = await Promise.all([getAgentChange(changeId), listTags(), listCollections()]);
-  return entry ? digestChanges([entry.records], nameIndex(tags, collections)).items : [];
+/**
+ * What a review did to each item, from every journal entry it made: items applied one at a time and the rest at
+ * once. Items with a page to open now are `live`.
+ */
+async function readChanged(proposalId: string): Promise<ChangedList> {
+  try {
+    const [entries, tags, collections] = await Promise.all([listProposalChanges(proposalId), listTags(), listCollections()]);
+    const items = reviewedItems(entries, nameIndex(tags, collections));
+    const current = await Promise.all(items.map((entry) => getItem(entry.item.id)));
+    return { items, live: new Set(current.flatMap((item) => (item ? [item.id] : []))) };
+  } catch {
+    return { failed: true };
+  }
 }
+
+/** Undoes every change a review applied, newest first, and returns what Undo left as it is. */
+async function undoReview(proposalId: string): Promise<KeptNote[]> {
+  const kept: KeptNote[] = [];
+  for (const entry of (await listProposalChanges(proposalId)).reverse()) {
+    if (!entry.undoneAt) kept.push(...(await undoAgentChange(entry.id)).keptNotes);
+  }
+  return kept;
+}
+
+const changeCount = (changed: ChangedList) => ("failed" in changed ? 0 : changed.items.reduce((total, entry) => total + entry.changes.length, 0));
 
 async function load(): Promise<Loaded> {
   const wanted = new URLSearchParams(window.location.search).get("proposal");
@@ -65,7 +86,7 @@ export function AgentReview() {
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ outcome: ReviewOutcome; changeId?: string } | null>(null);
+  const [done, setDone] = useState<{ outcome: ReviewOutcome; proposalId: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   // The one-at-a-time review, opened here on top of the overview rather than in the library.
@@ -98,15 +119,15 @@ export function AgentReview() {
         outcome={done.outcome}
         busy={busy}
         next={next}
-        onUndo={done.changeId ? async () => {
+        onUndo={async () => {
           setBusy(true);
           try {
-            const result = await undoAgentChange(done.changeId!);
-            setDone({ ...done, outcome: { ...done.outcome, undone: { kept: result.keptNotes } } });
+            const kept = await undoReview(done.proposalId);
+            setDone({ ...done, outcome: { ...done.outcome, undone: { kept }, changed: await readChanged(done.proposalId) } });
           } finally {
             setBusy(false);
           }
-        } : undefined}
+        }}
       />
     );
   }
@@ -123,7 +144,7 @@ export function AgentReview() {
   }
 
   const ready = loaded;
-  async function decide(action: () => Promise<{ outcome: ReviewOutcome; changeId?: string }>) {
+  async function decide(action: () => Promise<{ outcome: ReviewOutcome; proposalId: string }>) {
     setBusy(true);
     setError(null);
     finished.current = true;
@@ -138,6 +159,31 @@ export function AgentReview() {
     }
   }
 
+  /**
+   * After the one-at-a-time review closes: a review it finished (every item settled, or the rest applied or declined)
+   * shows the same result as Apply all, with every item it changed. One still open reloads the overview.
+   */
+  async function settle() {
+    const proposal = await getAgentProposal(ready.proposalId).catch(() => undefined);
+    if (proposal && proposal.status !== "open") {
+      const changed = await readChanged(ready.proposalId);
+      const applied = changeCount(changed);
+      if (applied || "failed" in changed || proposal.status === "rejected") {
+        finished.current = true;
+        setDone({
+          proposalId: ready.proposalId,
+          outcome: {
+            agentName: ready.agentName, applied, skipped: proposal.result?.skipped ?? [], backup: proposal.result?.backup ?? { status: "off" },
+            undone: null, declined: !applied && proposal.status === "rejected", changed,
+          },
+        });
+        load().then(setLoaded, () => {});
+        return;
+      }
+    }
+    load().then(show, () => show({ status: "empty" }));
+  }
+
   return (
     <>
       {error ? <p role="alert" className="mb-4 text-sm text-text-danger">{error}</p> : null}
@@ -148,7 +194,7 @@ export function AgentReview() {
           startItemId={reviewing.itemId ?? undefined}
           onClose={() => {
             setReviewing(null);
-            load().then(show, () => show({ status: "empty" }));
+            void settle();
           }}
           onOpenItem={(item) => window.open(itemPageHref(item.id, "/"), "_blank", "noopener")}
           returnFocus={() => reviewing.from}
@@ -175,15 +221,14 @@ export function AgentReview() {
       })}
       onApply={() => void decide(async () => {
         const result = await applyAgentProposal(ready.proposalId, [...excluded]);
-        const items = await changedItems(result.changeId).catch((): ItemDigest[] => []);
         return {
-          changeId: result.changeId,
-          outcome: { agentName: ready.agentName, applied: result.effects ?? result.applied.length, skipped: result.skipped, backup: result.backup, undone: null, declined: false, items },
+          proposalId: ready.proposalId,
+          outcome: { agentName: ready.agentName, applied: result.effects ?? result.applied.length, skipped: result.skipped, backup: result.backup, undone: null, declined: false, changed: await readChanged(ready.proposalId) },
         };
       })}
       onDecline={() => void decide(async () => {
         await rejectAgentProposal(ready.proposalId);
-        return { outcome: { agentName: ready.agentName, applied: 0, skipped: [], backup: { status: "off" }, undone: null, declined: true } };
+        return { proposalId: ready.proposalId, outcome: { agentName: ready.agentName, applied: 0, skipped: [], backup: { status: "off" }, undone: null, declined: true } };
       })}
       />
     </>

@@ -6,7 +6,9 @@ import { Button, iconButtonClassName } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tooltip } from "@/components/ui/tooltip";
+import type { NoteFormat } from "@/domain/agent-changes";
 import { diffLines, type NoteDiffRow } from "@/domain/note-diff";
+import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 import { cn } from "@/lib/utils";
 import { NoteContent } from "./note-content";
@@ -22,7 +24,7 @@ export type NoteDiffViewProps = {
   title: string;
   before: string;
   after: string;
-  format: "plain" | "markdown";
+  format: NoteFormat;
   /** Whether the change is part of what applies; the toggle flips it through the review's own decision. */
   included?: boolean;
   /** Leave it out for a change already applied: the view then only compares. */
@@ -66,19 +68,25 @@ function SourceCell({ cell, side, hidden }: { cell: { line: number; text: string
 /** Ties two scrollers together by how far through each one is, so rendered notes of different lengths stay level. */
 function useScrollSync() {
   const panes = useRef<Record<Side, HTMLDivElement | null>>({ now: null, after: null });
-  const driven = useRef<HTMLDivElement | null>(null);
+  // The pane this hook last scrolled, and where to. Its echo scroll event matches that position; anything else is
+  // the reader scrolling it.
+  const driven = useRef<{ pane: HTMLDivElement; top: number } | null>(null);
   function onScroll(side: Side) {
     return (event: UIEvent<HTMLDivElement>) => {
       const from = event.currentTarget;
-      if (driven.current === from) { driven.current = null; return; }
+      const echo = driven.current;
+      driven.current = null;
+      if (echo?.pane === from && Math.abs(from.scrollTop - echo.top) < 1) return;
       const to = panes.current[side === "now" ? "after" : "now"];
       if (!to) return;
       const range = from.scrollHeight - from.clientHeight;
       const ratio = range > 0 ? from.scrollTop / range : 0;
       const next = Math.round(ratio * (to.scrollHeight - to.clientHeight));
       if (Math.abs(to.scrollTop - next) < 1) return;
-      driven.current = to;
+      const previous = to.scrollTop;
       to.scrollTop = next;
+      // A clamped scroll that didn't move fires no event, so there is no echo to wait for.
+      if (to.scrollTop !== previous) driven.current = { pane: to, top: to.scrollTop };
     };
   }
   return { panes, onScroll };
@@ -136,17 +144,22 @@ export function NoteDiffView({ open, onOpenChange, title, before, after, format,
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Dialog.Root open={open} disablePointerDismissal={busy}
+      onOpenChange={(next, details) => {
+        if (!next && busy) { details.cancel(); return; }
+        onOpenChange(next);
+      }}>
       <Dialog.Portal>
+        {/* Above the one-at-a-time review (z-[80]), which it opens from. */}
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[90]" />
         <Dialog.Viewport className="fixed inset-0 z-[90] grid place-items-center p-2 sm:p-4">
           <Dialog.Popup className="confirm-dialog-popup ui-popover flex h-[min(52rem,calc(100dvh-1rem))] w-full max-w-6xl flex-col overflow-hidden p-0 outline-none sm:h-[min(52rem,calc(100dvh-2rem))]">
             <div className="flex shrink-0 items-start gap-4 border-b border-border-control px-4 py-4 sm:px-5">
               <div className="min-w-0 flex-1">
-                <Dialog.Title className="text-lg font-semibold text-text-primary">{t("title")}</Dialog.Title>
-                <Dialog.Description className="mt-0.5 line-clamp-2 wrap-anywhere text-sm text-text-secondary">{t("description", { title })}</Dialog.Description>
+                <Dialog.Title className="wrap-anywhere text-xl font-semibold text-text-primary">{t("title")}</Dialog.Title>
+                <Dialog.Description className="mt-0.5 line-clamp-2 wrap-anywhere text-sm text-text-secondary">{t("description", { title: isolate(title) })}</Dialog.Description>
               </div>
-              <Dialog.Close aria-label={dialogs("close")} className={iconButtonClassName()}><CloseIcon /></Dialog.Close>
+              <Dialog.Close aria-label={dialogs("close")} disabled={busy} className={iconButtonClassName()}><CloseIcon /></Dialog.Close>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-control px-4 py-3 sm:px-5">
               <SegmentedControl label={t("view")} value={mode} onChange={setMode} className="w-full sm:w-48"
@@ -171,7 +184,7 @@ export function NoteDiffView({ open, onOpenChange, title, before, after, format,
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-border-control px-4 py-3 sm:px-5">
               {!included ? <p role="status" className="me-auto text-sm text-text-secondary">{t("leftOut")}</p> : null}
               {onIncludedChange ? <Button disabled={busy} onClick={() => onIncludedChange(!included)}>{included ? t("leaveOut") : t("include")}</Button> : null}
-              <Dialog.Close render={<Button variant="primary">{t("done")}</Button>} />
+              <Dialog.Close disabled={busy} render={<Button variant="primary">{t("done")}</Button>} />
             </div>
           </Dialog.Popup>
         </Dialog.Viewport>

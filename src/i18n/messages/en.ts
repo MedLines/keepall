@@ -698,6 +698,9 @@ export const en = {
     changedItems: "{count, plural, one {The item this changed} other {The # items this changed}}",
     undoneItems: "{count, plural, one {This item is back as it was} other {These # items are back as they were}}",
     itemUndone: "Undone",
+    itemKept: "Kept: it changed again after the agent's edit",
+    undoneWithKept: "{count, plural, one {# item is back as it was} other {# items are back as they were}}, {kept, plural, one {# kept} other {# kept}}",
+    changedItemsFailed: "Couldn't list the changed items. They're in Settings, Agents.",
   },
   NoteDiff: {
     compare: "Compare",

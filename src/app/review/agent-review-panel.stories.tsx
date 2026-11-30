@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { planChanges } from "@/domain/agent-changes";
-import { groupEffects, type ItemDigest } from "@/domain/agent-review";
+import { groupEffects, type ChangedItem } from "@/domain/agent-review";
 import type { Item } from "@/domain/item";
-import { AgentReviewPanel, AgentReviewResult } from "./agent-review-panel";
+import { AgentReviewPanel, AgentReviewResult, type ReviewOutcome } from "./agent-review-panel";
 
 const now = Date.UTC(2026, 10, 21, 15, 0);
 const link = (id: string, title: string, url: string) =>
@@ -59,18 +59,19 @@ export const WithConflict: Story = {
 export const Applying: Story = { args: { busy: true } };
 
 const markdownNote = { ...note("plan", "Studio site refresh", "# Studio site refresh\n\n## Goals\n- [ ] Draft the palette"), format: "markdown" } as unknown as Item;
-const changed: ItemDigest[] = [
-  { item: { ...markdownNote, content: "# Studio site refresh\n\n## Goals\n- [x] Draft the palette\n\n## Update\n- Two grids use 12 columns." } as unknown as Item, before: markdownNote, changes: [{ kind: "note" }] },
-  { item: link("new", "Grid systems in practice", "https://grids.example/practice"), before: null, changes: [{ kind: "saved" }] },
-  { item: { ...items[4], deletedAt: 5 } as unknown as Item, before: items[4], changes: [{ kind: "trashed" }] },
-  ...Array.from({ length: 22 }, (_, index): ItemDigest => {
+const changed: ChangedItem[] = [
+  { item: { ...markdownNote, content: "# Studio site refresh\n\n## Goals\n- [x] Draft the palette\n\n## Update\n- Two grids use 12 columns." } as unknown as Item, before: markdownNote, changes: [{ kind: "note" }], state: "applied" },
+  { item: link("new", "Grid systems in practice", "https://grids.example/practice"), before: null, changes: [{ kind: "saved" }], state: "applied" },
+  { item: { ...items[4], deletedAt: 5 } as unknown as Item, before: items[4], changes: [{ kind: "trashed" }], state: "applied" },
+  ...Array.from({ length: 22 }, (_, index): ChangedItem => {
     const item = link(`ref-${index}`, `Interface reference ${index + 1}`, `https://ref${index}.example/`);
-    return { item, before: item, changes: [{ kind: "moved", to: "Portfolio inspo" }, ...(index % 3 ? [] : [{ kind: "tagAdded" as const, tag: "dark ui" }])] };
+    return { item, before: item, changes: [{ kind: "moved", to: "Portfolio inspo" }, ...(index % 3 ? [] : [{ kind: "tagAdded" as const, tag: "dark ui" }])], state: "applied" };
   }),
 ];
-const appliedOutcome = { agentName: "Claude Code", applied: 25, skipped: [], backup: { status: "saved" as const }, undone: null, declined: false, items: changed };
+const live = new Set(changed.filter((entry) => entry.item.id !== "junk").map((entry) => entry.item.id));
+const appliedOutcome: ReviewOutcome = { agentName: "Claude Code", applied: 25, skipped: [], backup: { status: "saved" }, undone: null, declined: false, changed: { items: changed, live } };
 
-/** After applying: every item the change touched or saved, each opening its page; Trash isn't linked. */
+/** After applying: every item the review touched or saved, each opening its page; Trash isn't linked. */
 export const AppliedWithItems: Story = {
   render: () => <AgentReviewResult busy={false} onUndo={fn()} outcome={appliedOutcome} />,
   play: async ({ canvas }) => {
@@ -80,8 +81,23 @@ export const AppliedWithItems: Story = {
     await expect(canvas.getByRole("button", { name: "Compare the note on “Studio site refresh”" })).toBeVisible();
   },
 };
+
+/** After Undo: the saved item went to Trash, and the note was kept because it was edited after the agent's change. */
 export const AppliedThenUndone: Story = {
-  render: () => <AgentReviewResult busy={false} outcome={{ ...appliedOutcome, undone: { kept: [] } }} />,
+  render: () => {
+    const items = changed.map((entry): ChangedItem => ({ ...entry, state: entry.item.id === "plan" ? "kept" : "undone" }));
+    const back = new Set(items.filter((entry) => entry.before).map((entry) => entry.item.id));
+    return <AgentReviewResult busy={false} outcome={{ ...appliedOutcome, undone: { kept: [{ kind: "itemEdited", title: "Studio site refresh", itemId: "plan" }] }, changed: { items, live: back } }} />;
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "24 items are back as they were, 1 kept" })).toBeVisible();
+    await expect(canvas.getByText("Kept: it changed again after the agent's edit")).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Grid systems in practice" })).toBeNull();
+  },
+};
+
+export const ChangedItemsUnavailable: Story = {
+  render: () => <AgentReviewResult busy={false} outcome={{ ...appliedOutcome, changed: { failed: true } }} />,
 };
 
 export const Applied: Story = {

@@ -116,6 +116,7 @@ export function NoteSuggestion({ item, effect, decision, busy, update }: { item:
   const before = effect.before.trim();
   const appends = !before || effect.after.startsWith(before);
   const included = decision.note !== null;
+  const include = (next: boolean) => update({ note: next ? effect.after : null });
   const t = useTranslations("Review");
   const agentText = useTranslations("AgentReview");
   return (
@@ -124,8 +125,8 @@ export function NoteSuggestion({ item, effect, decision, busy, update }: { item:
         <p className="text-xs font-medium text-text-secondary">{appends ? t("addToNote") : t("replaceNote")}</p>
         <div className="flex flex-wrap justify-end gap-2">
           <NoteCompareButton size="md" title={itemListTitle(item) || agentText("untitled")} before={effect.before} after={effect.after} format={itemNoteFormat(item)} busy={busy}
-            included={included} onIncludedChange={(include) => update({ note: include ? effect.after : null })} />
-          <Button disabled={busy} onClick={() => update({ note: included ? null : effect.after })}>{included ? t("leaveOut") : t("addNote")}</Button>
+            included={included} onIncludedChange={include} />
+          <Button disabled={busy} onClick={() => include(!included)}>{included ? t("leaveOut") : t("addNote")}</Button>
         </div>
       </div>
       <p className={`whitespace-pre-wrap text-sm leading-6 ${included ? "text-text-primary" : "text-text-secondary line-through"}`}>{appends ? effect.after.slice(before.length).trim() : effect.after}</p>
