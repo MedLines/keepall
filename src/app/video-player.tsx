@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useTranslations } from "@/i18n/use-translations";
 import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/icons";
 import styles from "./video-player.module.css";
@@ -161,7 +161,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
           </Menu.Trigger>
           <Menu.Portal container={playerRef}>
             <Menu.Positioner side="top" align="end" sideOffset={8} collisionPadding={8} className="z-[60]">
-              <Menu.Popup aria-label={t("speed")} className="ui-menu-popup ui-popover w-40 p-1 outline-none">
+              <Menu.Popup aria-label={t("speed")} className="w-40 p-1">
                 <p className="px-3 py-2 text-xs text-text-secondary">{t("speed")}</p>
                 <Menu.RadioGroup value={String(rate)} onValueChange={value => { if (videoRef.current) videoRef.current.playbackRate = Number(value); }}>
                   {[0.5, 0.75, 1, 1.25, 1.5, 2].map(value => <Menu.RadioItem key={value} value={String(value)} closeOnClick

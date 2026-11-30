@@ -5,7 +5,7 @@ import { srOnly } from "@/i18n/rich-tags";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
-import { Dialog } from "@base-ui/react/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { itemListTitle, type Item } from "@/domain/item";

@@ -4,8 +4,8 @@ import { useTranslations } from "@/i18n/use-translations";
 import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
-import { ContextMenu } from "@base-ui/react/context-menu";
-import { Menu } from "@base-ui/react/menu";
+import { ContextMenu } from "@/components/ui/context-menu";
+import { Menu } from "@/components/ui/menu";
 import { useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { RowActionMenu } from "./row-action-menu";
 import { motion, useReducedMotion } from "motion/react";
@@ -101,7 +101,7 @@ export function ItemContextMenu({
       }}
       menu={() => trashActions ? <>
         <Menu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(trashActions.onRestore)}><ArrowRightIcon className="size-4" /><span className="leading-none">{t("restore")}</span></Menu.Item>
-        <Menu.Separator className="my-1 border-t border-border-edge" />
+        <Menu.Separator />
         <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 outline-none" })} disabled={busy} onClick={() => openDialog(trashActions.onDelete)}><DeleteIcon className="size-4" /><span className="leading-none">{t("deletePermanently")}</span></Menu.Item>
       </> :
         <>
@@ -113,7 +113,7 @@ export function ItemContextMenu({
               <Menu.Item className={MENU_ITEM} render={<a href={openHref} target="_blank" rel="noopener noreferrer" />}>
                 <LinkIcon />{t("openInNewTab")}
               </Menu.Item>
-              <Menu.Separator className="my-1 border-t border-border-edge" />
+              <Menu.Separator />
             </>
           ) : null}
           {onPreview ? <Menu.Item className={MENU_ITEM} onClick={event => openDialog(() => onPreview(event.detail > 0))}>
@@ -127,7 +127,7 @@ export function ItemContextMenu({
           </Menu.Item> : null}
           <OrganizationMenu kind="tags" entries={tags} assignedIds={assignedTagIds} busy={busy} error={tagError} onSelect={onAddTag} onRemove={onRemoveTag} />
           <OrganizationMenu kind="collections" entries={collections} assignedIds={assignedCollectionIds} busy={busy} error={collectionError} onSelect={onMoveToCollection} onClear={onClearCollection} />
-          <ContextMenu.Separator className="my-1 border-t border-border-edge" />
+          <ContextMenu.Separator />
           {onTogglePin ? (
             <ContextMenu.Item className={MENU_ITEM} disabled={busy} onClick={onTogglePin}>
               <PinIcon />{pinned ? t("unpin") : t("pin")}
@@ -139,7 +139,7 @@ export function ItemContextMenu({
           <ContextMenu.Item className={MENU_ITEM} disabled={busy} onClick={() => openDialog(onOrganize)}>
             <LayersIcon />{t("organize")}
           </ContextMenu.Item>
-          <ContextMenu.Separator className="my-1 border-t border-border-edge" />
+          <ContextMenu.Separator />
           <ContextMenu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "items-center gap-2 outline-none hover:bg-bg-danger" })} disabled={busy} onClick={() => { movingToTrash.current = true; onDelete(); }}>
             <DeleteIcon className="size-4" /><span className="leading-none">{t("moveToTrash")}</span>
           </ContextMenu.Item>
@@ -180,7 +180,7 @@ export function OrganizationMenu({ kind, entries, assignedIds, busy, error, onSe
   const popup = (
       <Menu.Portal>
         <Menu.Positioner className={`${trigger ? "z-[90]" : "z-[61]"} data-[anchor-hidden]:invisible`} align="start" sideOffset={4} alignOffset={trigger ? 0 : -4} collisionPadding={8} positionMethod="fixed">
-          <Menu.Popup aria-label={label} className="ui-menu-popup ui-popover flex h-[min(20rem,var(--available-height))] w-64 max-w-[calc(100vw-1rem)] flex-col overflow-hidden outline-none">
+          <Menu.Popup aria-label={label} className="flex h-[min(20rem,var(--available-height))] w-64 max-w-[calc(100vw-1rem)] flex-col overflow-hidden">
             <div className="flex shrink-0 items-center gap-2 border-b border-border-edge px-3 pb-2 pt-1">
               <SearchIcon className="size-4 text-text-secondary" />
               <input

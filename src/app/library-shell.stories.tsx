@@ -59,6 +59,7 @@ const meta = {
     onDeleteTag: fn(),
   },
   decorators: [(Story) => (
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a full-viewport story frame for the sidebar, not an overlay.
     <div className="fixed inset-0 flex min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5">
       <Story />
       <main className="min-w-0 flex-1 rounded-panel bg-bg-canvas" />

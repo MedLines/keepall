@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs } from "@base-ui/react/tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";

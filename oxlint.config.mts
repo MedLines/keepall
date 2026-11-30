@@ -278,6 +278,20 @@ export default defineConfig(withBaseline({
     // Existing violations are recorded in lint/design-system-baseline.json; withBaseline below applies it.
     "design-system/classname-passthrough": "error",
     "design-system/closed-variants": "error",
+    // The parts each Base UI wrapper needs to render at all (src/components/ui/<part>.tsx): popups need their
+    // Portal, and floating ones their Positioner. Titles, backdrops and arrows stay optional.
+    "design-system/complete-composition": ["error", {
+      parts: {
+        "Dialog.Root": ["Dialog.Portal", "Dialog.Popup"],
+        "Drawer.Root": ["Drawer.Portal", "Drawer.Popup"],
+        "Menu.Root": ["Menu.Portal", "Menu.Positioner", "Menu.Popup"],
+        "Menu.SubmenuRoot": ["Menu.SubmenuTrigger", "Menu.Portal", "Menu.Positioner", "Menu.Popup"],
+        "ContextMenu.Root": ["ContextMenu.Trigger", "ContextMenu.Portal", "ContextMenu.Positioner", "ContextMenu.Popup"],
+        "Select.Root": ["Select.Trigger", "Select.Portal", "Select.Positioner", "Select.Popup"],
+        "Tabs.Root": ["Tabs.List", "Tabs.Tab"],
+        "TooltipPrimitive.Root": ["TooltipPrimitive.Trigger", "TooltipPrimitive.Portal", "TooltipPrimitive.Positioner", "TooltipPrimitive.Popup"],
+      },
+    }],
     "design-system/icon-button-label": "error",
     "design-system/known-tokens": "error",
     // Off: shadcn/no-restyle reports the same restyling with Keepall's contracts (scroll containers take

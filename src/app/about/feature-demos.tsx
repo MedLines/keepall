@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { TooltipPrimitive } from "@/components/ui/tooltip";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useCallback, useMemo, useState } from "react";
 import type { SavedArticle } from "@/domain/article";
@@ -105,7 +105,7 @@ export function ImageToolsDemo() {
         <h4 className="kd-image-heading">{t("paletteTitle")}</h4>
         <div className="kd-palette-inset">
           <div className="kd-palette-source" role="img" aria-label={t("logoLabel")}><LogoIcon className="kd-palette-logo" /></div>
-          <Tooltip.Provider delay={250}><ul className="kd-swatches" aria-label={t("logoColors")}>{sampleColors.map(hex => <li key={hex}><PaletteSwatch hex={hex} copied={copied === hex} onCopy={() => void copy(hex, hex)} allowLibrarySearch={false} portalContainer={portalContainer} /></li>)}</ul></Tooltip.Provider>
+          <TooltipPrimitive.Provider delay={250}><ul className="kd-swatches" aria-label={t("logoColors")}>{sampleColors.map(hex => <li key={hex}><PaletteSwatch hex={hex} copied={copied === hex} onCopy={() => void copy(hex, hex)} allowLibrarySearch={false} portalContainer={portalContainer} /></li>)}</ul></TooltipPrimitive.Provider>
         </div>
       </div>
     </div>

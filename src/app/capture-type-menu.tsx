@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -21,7 +21,7 @@ export function CaptureTypeMenu({ value, disabled, onChange }: Props) {
       </Menu.Trigger></Tooltip>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[80] data-[anchor-hidden]:invisible">
-          <Menu.Popup aria-label={t("saveAs")} className="ui-menu-popup ui-popover w-44 max-w-[calc(100vw-1rem)] outline-none">
+          <Menu.Popup aria-label={t("saveAs")} className="w-44 max-w-[calc(100vw-1rem)]">
             <Menu.RadioGroup value={value} onValueChange={(next) => {
               if (next === "link" || next === "note") onChange(next);
             }}>
