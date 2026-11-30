@@ -28,6 +28,8 @@ Local-first personal library. Phase 1 is a complete local product; later phases 
 - Do not add PWA, sync, tags, or collections unless the active slice authorizes them.
 - `src/domain` is pure types and rules. `src/persistence` talks to Dexie. UI must not import `dexie`. Domain must not import React or Dexie.
 - Open IndexedDB only in the browser after mount or in event handlers — never at module top level and never during Server Component render.
+- Routes live in `src/app/(app)`, under the root layout with the app's providers. `/extension-bridge` has its own bare root layout in `src/app/(bridge)`: every extension save waits for that hidden frame to load, so keep providers, styles and analytics out of it. Metadata files (`opengraph-image.png`, `icon.svg`) stay at `src/app`: inside a route group their URLs gain a suffix.
+- Translated catalogues load on demand in the browser (`src/i18n/catalogue-loader.client.ts`); only English is bundled there. Server code reads any language through `src/i18n/server.ts`.
 
 ## Architecture Decisions (CRITICAL)
 

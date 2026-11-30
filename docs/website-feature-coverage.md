@@ -128,10 +128,10 @@ Review the revised feature cards at `/about#reading`, `/about#image-tools`, `/ab
 
 | Severity | Location | Before | After | Why |
 | --- | --- | --- | --- | --- |
-| MEDIUM | `src/app/help/guides.ts:53`, `src/app/help/focused-guides.ts:14` | Multi-action paragraphs and incomplete filter explanations | Short descriptions, numbered procedures, source-checked controls | Reduces reading effort and preserves accurate actions. |
-| MEDIUM | `src/app/about/feature-bento.tsx`, `src/app/about/landing.css` | Eight oversized feature cards | Original three-card stack plus six compact tiles with padded app snippets | Restores the requested layout and keeps each additional feature brief. |
-| LOW | `src/app/blog/design-reference-library/page.tsx:32`, `src/app/blog/browser-bookmarks/page.tsx:30` | Repeated framing and long introductions | Direct workflow copy and two new use cases | Gives each article a concrete task. |
-| LOW | `src/app/help/help.css:72` | 15px body text and 12px image captions | 16px body text, 13px captions, 1.6 body line height | Improves reading on phone and desktop layouts. |
+| MEDIUM | `src/app/(app)/help/guides.ts:53`, `src/app/(app)/help/focused-guides.ts:14` | Multi-action paragraphs and incomplete filter explanations | Short descriptions, numbered procedures, source-checked controls | Reduces reading effort and preserves accurate actions. |
+| MEDIUM | `src/app/(app)/about/feature-bento.tsx`, `src/app/(app)/about/landing.css` | Eight oversized feature cards | Original three-card stack plus six compact tiles with padded app snippets | Restores the requested layout and keeps each additional feature brief. |
+| LOW | `src/app/(app)/blog/design-reference-library/page.tsx:32`, `src/app/(app)/blog/browser-bookmarks/page.tsx:30` | Repeated framing and long introductions | Direct workflow copy and two new use cases | Gives each article a concrete task. |
+| LOW | `src/app/(app)/help/help.css:72` | 15px body text and 12px image captions | 16px body text, 13px captions, 1.6 body line height | Improves reading on phone and desktop layouts. |
 
 Approve the reviewed writing and typography changes. Sentence-length checks, source-backed feature review, and separate agent browser matrices passed. Integrated build and browser results are recorded below.
 
@@ -150,9 +150,9 @@ The latest feedback is implemented on the main review branch and visible at `htt
 
 | Severity | Location | Before | After | Why |
 | --- | --- | --- | --- | --- |
-| MEDIUM | `src/app/blog/blog-article.tsx`, `src/app/blog/blog.css` | Article contents interrupted the reading column | Sticky 232px left sidebar, article on the right, and a collapsed mobile contents list | Keeps section navigation available while reading; the unnumbered textured panel and editorial headings distinguish Blog from Help. |
-| MEDIUM | `src/app/about/page.tsx`, `src/app/about/feature-bento.tsx` | Eight large cards replaced the familiar stack | Three stacked cards plus six compact visual tiles | Preserves the requested layout and gives each additional feature one short sentence. |
-| MEDIUM | `src/app/about/details/` | Search and OCR captures ended through content | Complete search result, complete recognized-text block, and inset reader/media snippets | Keeps screenshot text away from cropped edges. |
+| MEDIUM | `src/app/(app)/blog/blog-article.tsx`, `src/app/(app)/blog/blog.css` | Article contents interrupted the reading column | Sticky 232px left sidebar, article on the right, and a collapsed mobile contents list | Keeps section navigation available while reading; the unnumbered textured panel and editorial headings distinguish Blog from Help. |
+| MEDIUM | `src/app/(app)/about/page.tsx`, `src/app/(app)/about/feature-bento.tsx` | Eight large cards replaced the familiar stack | Three stacked cards plus six compact visual tiles | Preserves the requested layout and gives each additional feature one short sentence. |
+| MEDIUM | `src/app/(app)/about/details/` | Search and OCR captures ended through content | Complete search result, complete recognized-text block, and inset reader/media snippets | Keeps screenshot text away from cropped edges. |
 | LOW | `src/app/marketing-controls.css` | Native buttons inherited app squircle corners while links remained round | Website buttons and button links use round corners with matching pill radii | Gives Contact and website actions consistent shapes while preserving the requested icon padding. |
 
 Approve the reviewed layout and typography. Long-form Blog and Help text remains 16px; compact tile descriptions use 14px with 1.5 line height, short sentences, and padded frames. Wide desktop tiles measure 276px tall. Wrapped text grows naturally at narrower widths instead of being clipped.

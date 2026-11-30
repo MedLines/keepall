@@ -228,7 +228,7 @@ Built on `spike/agent-relay`. Everything runs locally: the relay under `wrangler
 | Read tools and picture resizing | `src/domain/agent-tools.ts`, `src/persistence/agent-tools.ts`, `src/persistence/agent-images.ts`, `packages/mcp/src/tools.ts` |
 | Pairings, stored only on this device and never in backups | `src/persistence/agent-pairings.ts` (database version 13) |
 | Library host, elected through a Web Lock, in the hidden bridge or an open tab | `src/app/extension-bridge/agent-host.ts`, `src/app/agent-host-runner.tsx` |
-| Approval page | `src/app/connect/` |
+| Approval page | `src/app/(app)/connect/` |
 | Relay Worker and Durable Object | `packages/relay/` |
 | Stdio MCP server and `pair`, `unpair`, `search` commands | `packages/mcp/` |
 | Extension: start the bridge on Chrome startup and after pairing | `extension/worker.js`, `extension/offscreen.js`, `externally_connectable` in the manifest |

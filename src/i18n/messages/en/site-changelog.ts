@@ -1,6 +1,6 @@
 /**
  * English text for the /changelog page: headings, labels, and metadata. The entries themselves are
- * long-form prose in src/app/changelog/entries.ts (see docs/interface-conventions.md, "Website pages").
+ * long-form prose in src/app/(app)/changelog/entries.ts (see docs/interface-conventions.md, "Website pages").
  */
 export const siteChangelogMessages = {
   SiteChangelog: {

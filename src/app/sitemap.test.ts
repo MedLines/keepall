@@ -2,10 +2,10 @@ import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { expect, test } from "vitest";
 import sitemap from "./sitemap";
-import { guidesFor } from "./help/content";
+import { guidesFor } from "./(app)/help/content";
 import { SITE_LANGUAGES, WEBSITE_ROUTES, sitePath } from "./website-routes";
 
-const appDir = join(process.cwd(), "src/app");
+const appDir = join(process.cwd(), "src/app/(app)");
 
 /** English website paths that have a page.tsx, with [slug] expanded to every help guide. */
 function routedWebsitePaths() {
