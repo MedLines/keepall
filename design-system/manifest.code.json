@@ -935,7 +935,7 @@
     {
       "name": "SettingsLink",
       "storybookId": "shell-settingslink",
-      "import": "import { SettingsLink } from \"@/app/settings/settings-link\";",
+      "import": "import { SettingsLink } from \"@/app/(app)/settings/settings-link\";",
       "purpose": "Full-width link row with a trailing arrow that leads to another settings section or page.",
       "description": "Full-width link row with a trailing arrow that leads to another settings section or page.",
       "props": [

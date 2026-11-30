@@ -6,7 +6,7 @@
     "src/components/ui/scroll-area.tsx": 1
   },
   "no-raw-values": {
-    "src/app/about/about-page.tsx": 5,
+    "src/app/(app)/about/about-page.tsx": 5,
     "src/app/agent-changes-review.stories.tsx": 1,
     "src/app/article-reader.tsx": 1,
     "src/app/capture-org-panel.tsx": 3,
