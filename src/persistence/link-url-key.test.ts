@@ -34,10 +34,13 @@ test("upgrading a version 15 library gives existing links the key and finds them
   });
   const link = buildLink({ url: "https://www.Example.com/post/", title: "Saved before the update" });
   const note = buildNote({ content: "Not a link" });
-  await legacy.table("items").bulkAdd([link, note]);
+  // A malformed link row must not stop the upgrade, or the whole library fails to open.
+  const malformed = { ...buildLink({ url: "https://example.com/broken" }), url: undefined };
+  await legacy.table("items").bulkAdd([link, note, malformed]);
   legacy.close();
 
   expect(await getDb().items.where("urlKey").equals("https://example.com/post").primaryKeys()).toEqual([link.id]);
+  expect((await storedRow(malformed.id)).urlKey).toBeUndefined();
   expect(await getDb().items.get(link.id)).toEqual(link);
   expect(await getDb().items.get(note.id)).toEqual(note);
   expect((await findLinkByNormalizedUrl("example.com/post#top"))?.id).toBe(link.id);

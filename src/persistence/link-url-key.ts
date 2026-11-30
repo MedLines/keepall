@@ -49,7 +49,8 @@ export function maintainLinkUrlKey(db: Dexie) {
 /** Version 16 upgrade: give every link saved before the index its key. */
 export async function backfillLinkUrlKeys(tx: Transaction) {
   await tx.table("items").where("type").equals("link").modify((row: LinkItem & { [LINK_URL_KEY]?: string }) => {
-    const key = normalizeLinkUrl(row.url);
+    // A malformed row must not fail the upgrade: that would stop the whole library from opening.
+    const key = typeof row.url === "string" ? normalizeLinkUrl(row.url) : null;
     if (key) row[LINK_URL_KEY] = key;
   });
 }
