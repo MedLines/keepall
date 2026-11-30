@@ -11,7 +11,7 @@ Find the part in `src/components/ui/INDEX.md` first, then build with the convent
 
 - `src/components/ui` holds the primitives, one flat folder: one kebab-case file per part (`side-drawer.tsx` exports `SideDrawer`), a `*.stories.tsx` beside each component, `INDEX.md` listing them.
 - `src/components` has no other folders. Product composites live flat in `src/app` (`row-action-menu.tsx`, `shell-top-menu.tsx`, `library-card-details.tsx`), and routes under `src/app/(app)`.
-- Imports run `src/components/ui` → `src/app`, never back. One exception exists: `side-drawer.tsx` reads `@/app/capture-styles`.
+- Imports run `src/components/ui` → `src/app`, never back, with no exceptions. Styles the app's capture drawer shares with a part live beside the part (`side-drawer-styles.ts`), and `src/app/capture-styles.ts` reads them from there.
 - Base UI enters the app only through the wrappers in `src/components/ui`; `@base-ui/react` is imported nowhere else (type-only imports pass).
 - A new file in `src/components/ui` needs Med's go-ahead first. Until then, compose it in `src/app` from existing parts and call it _invented_ in your report.
 

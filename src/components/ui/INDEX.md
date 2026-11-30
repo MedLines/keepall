@@ -58,4 +58,5 @@ Every part in `src/components/ui`, one line each: what it is for, when its neigh
 - fieldClassName: TextField's input classes and closed heights (sm, md, lg) for a bare input whose label is drawn elsewhere, sized to match the buttons in its row. `@/components/ui/text-field`
 - menuItemClassName: classes for every Menu, ContextMenu and Select item, in the default or danger tone. `@/components/ui/menu-item`
 - withBaseClass: puts a wrapper's shared classes ahead of a caller's on a Base UI part; used inside `src/components/ui` only. `@/components/ui/base-ui-class`
+- sideDrawerHeaderStyles: the class strings of SideDrawer's header, heading, title, description and close button, shared with the extension's capture drawer so both look the same. Use SideDrawer itself in the app. `@/components/ui/side-drawer-styles`
 - uiMotion: the fast, moderate and slow spring tiers for Motion, with motionCssVariables exposing them to CSS on the app body. `@/components/ui/motion-tokens`
