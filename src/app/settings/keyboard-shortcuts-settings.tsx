@@ -8,11 +8,10 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ITEMS_CHANGED_EVENT } from "../items-events";
 import { SHORTCUTS_CHANGED_EVENT } from "../use-app-shortcuts";
 import { shortcutValidationMessage } from "./shortcut-validation-message";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useSitePath } from "../use-site-path";
 
-const CONTROL = buttonClassName({ size: "lg" });
 const MODIFIER_KEYS = ["Alt", "Control", "Meta", "Shift"];
 
 function hasModifiers(event: KeyboardEvent<HTMLElement>) {
@@ -177,8 +176,7 @@ function ShortcutRecorder({ action, shortcuts, busy, saveError, onSave, onCancel
     onKeyUp={event => { if (liveModifiers !== null) setLiveModifiers(modifierLabel(event) || null); }}
     footer={<>
       <Button size="lg" disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the confirm action takes the active surface, which no Button variant has */}
-      <button type="button" className={`${CONTROL} bg-bg-active text-text-primary`} disabled={!canConfirm} onClick={() => { if (canConfirm && candidate) onSave(candidate); }}>{busy ? t("saving") : t("confirm")}</button>
+      <Button size="lg" variant="primary" disabled={!canConfirm} onClick={() => { if (canConfirm && candidate) onSave(candidate); }}>{busy ? t("saving") : t("confirm")}</Button>
     </>}
   >
     <div className="flex flex-wrap items-center justify-between gap-3">

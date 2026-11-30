@@ -167,8 +167,7 @@ export function NoteEditor({
       {error ? <p className="text-sm text-text-danger" role="alert">{error}</p> : null}
       {showActions ? <div className="flex flex-wrap justify-end gap-2">
         <Button disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
-        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 40px primary save that no Button size draws */}
-        <button type="button" className="ui-primary min-h-10 px-4 text-sm font-medium disabled:opacity-60" disabled={busy} onClick={onSave}>{saving ? t("saving") : t("save")}</button>
+        <Button variant="primary" disabled={busy} onClick={onSave}>{saving ? t("saving") : t("save")}</Button>
       </div> : null}
     </div>
   );
