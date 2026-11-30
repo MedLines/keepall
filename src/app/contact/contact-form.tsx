@@ -128,12 +128,14 @@ export function ContactForm() {
         </fieldset>}
         <div className="kc-trap" aria-hidden="true"><label htmlFor="contact-website">{t("trap")}</label><input id="contact-website" name="website" value={fields.website} maxLength={contactLimits.website} autoComplete="off" tabIndex={-1} onChange={event => updateField("website", event.target.value)} /></div>
         <p id="contact-privacy" className="kc-hint">{t.rich("privacy", { privacy: chunks => <Link href={sitePath("/privacy")}>{chunks}</Link> })}</p>
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a website button drawn by the landing page's .ka-button, not an app Button */}
         <button className="ka-button kc-send" type="submit" disabled={availability !== "ready" || status === "pending" || status === "success"}>{status === "pending" ? t("sending") : status === "success" ? t("submitted") : t("send")}<ArrowRightIcon /></button>
       </fieldset>
       {status === "error" && <p className="kc-result" role="alert">{error}</p>}
     </form>
     <aside className="kc-fallback" aria-labelledby="contact-github-title">
       <h3 id="contact-github-title">{t("githubTitle")}</h3><p>{t.rich("githubBody", { issues: chunks => <a href="https://github.com/MedLines/keepall/issues" target="_blank" rel="noreferrer">{chunks}</a> })}</p>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a website button drawn by the landing page's .ka-button, not an app Button */}
       <div className="kc-actions"><button className="ka-button" type="button" onClick={copyReport}>{t("copyReport")}</button><a className="ka-button" href={longReport ? "https://github.com/MedLines/keepall/issues/new" : githubUrl.href} target="_blank" rel="noreferrer">{longReport ? t("openIssue") : t("openDraft")} <ArrowRightIcon /></a></div>
       {longReport && <p className="kc-hint">{t("reportTooLong")}</p>}
       <p role="status" className="kc-hint">{copyStatus}</p>

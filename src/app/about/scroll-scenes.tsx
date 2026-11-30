@@ -69,10 +69,12 @@ export function FeatureGallery({ panels }: { panels: ReactNode[] }) {
   // Keep recordings mounted so a slide can reverse without remounting media.
   return <div className="ka-gallery">
     <p className="ka-gallery-hint">{t("hint")}</p>
+    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     <div className="ka-gallery-tabs" role="group" aria-label={t("tabsLabel")}>{views.map((view, index) => <button key={view.id} type="button" aria-pressed={selected === index} aria-controls="ka-gallery-panel" onClick={() => selectView(index)}><PlayIcon /><span>{name(index)}</span></button>)}</div>
     <div className="ka-gallery-window" id="ka-gallery-panel" role="region" aria-label={name(selected)}>
       {panels.map((panel, index) => <div key={views[index].id} className="ka-gallery-content" aria-hidden={selected !== index} inert={selected !== index} style={{ "--demo-offset": `${index < selected ? -105 : 105}%` } as CSSProperties}><RecordedDemo active={selected === index} name={name(index)} src={`/marketing/${views[index].recording}`} onComplete={() => selectView(current => current === index ? (index + 1) % views.length : current)} poster={panel} /></div>)}
     </div>
+    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     <div className="ka-gallery-foot"><span>{twoDigits(selected + 1)} / {twoDigits(views.length)}</span><p role="status">{t(`views.${views[selected].id}.caption`)}</p><div><button type="button" aria-label={t("previous")} onClick={() => selectView((selected + views.length - 1) % views.length)}><ArrowLeftIcon className="size-5" /></button><button type="button" aria-label={t("next")} onClick={() => selectView((selected + 1) % views.length)}><ArrowRightIcon className="size-5" /></button></div></div>
   </div>;
 }

@@ -25,15 +25,6 @@
     "src/components/ui/segmented-control.tsx": 2
   },
   "no-rebuilt-primitives": {
-    "src/app/about/agent-demo.tsx": 3,
-    "src/app/about/bento-pdf-demo.tsx": 2,
-    "src/app/about/bento-preview-demo.tsx": 4,
-    "src/app/about/capture-demo.tsx": 1,
-    "src/app/about/feature-demos.tsx": 3,
-    "src/app/about/recorded-demo.tsx": 1,
-    "src/app/about/scroll-scenes.tsx": 3,
-    "src/app/about/search-demo.tsx": 4,
-    "src/app/contact/contact-form.tsx": 2,
     "src/app/item-route-viewer.tsx": 1,
     "src/i18n/i18n.test.tsx": 1
   },

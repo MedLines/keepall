@@ -72,6 +72,7 @@ export function NotesDemo() {
   const [format, setFormat] = useState<"plain" | "markdown">("markdown");
   const [content, setContent] = useState(note);
   return <div className="kd-demo kd-notes" data-feature-demo="notes">
+    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     <div className="kd-note-heading"><NoteFormatControl format={format} onChange={value => { setFormat(value); setEditing(false); }} /><button type="button" className="ui-control kd-button" onClick={() => setEditing(value => !value)}>{editing ? t("preview") : t("edit")}</button></div>
     {editing ? <DemoNoteEditor content={content} label={t("editNoteLabel")} onChange={setContent} />
       : <ScrollPanel className="kd-note-body" viewportProps={{ tabIndex: 0, "aria-label": t("noteLabel") }}><NoteContent content={content} format={format} allowLocalImages={false} /></ScrollPanel>}
@@ -99,6 +100,7 @@ export function ImageToolsDemo() {
           <Image className="kd-ocr-source" src="/marketing/demos/reading-notes.svg" width={400} height={440} alt={t("readingNotesAlt")} unoptimized />
           <p className="kd-extracted-text" role="region" aria-label={t("extractedText", { index: 1 })}>{sampleText}</p>
         </div>
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
         <button className="ui-control kd-button" type="button" onClick={() => void copy(sampleText, "ocr")}><CopyIcon />{copied === "ocr" ? t("copied") : t("copyText")}</button>
       </div>
       <div className="kd-image-example kd-palette-result">
@@ -119,6 +121,7 @@ export function VideoDemo() {
   const [attempt, setAttempt] = useState(0);
   return <div className="kd-demo kd-video" data-feature-demo="video">
     <div className="kd-video-player"><VideoPlayer key={attempt} src="/marketing/demos/abstract-silk.mp4" poster="/marketing/demos/abstract-silk-poster.webp" title={t("videoTitle")} onError={() => setError(true)} /></div>
+    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     {error && <p className="kd-video-error" role="alert">{t("videoUnavailable")} <button className="ui-control kd-button" type="button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>{t("retryVideo")}</button></p>}
   </div>;
 }

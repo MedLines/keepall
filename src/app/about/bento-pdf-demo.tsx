@@ -16,6 +16,7 @@ function SamplePdfPages({ document, page, zoom, view, onPageChange, scrollRef }:
   const t = useTranslations("AboutFeatureDemos");
   const { layout, retry } = usePdfPageSizes(document);
   return layout.status === "ready" ? <PdfScroll key={zoom} document={document} sizes={layout.sizes} zoom={zoom} view={view} startPage={page} onPageChange={onPageChange} ref={scrollRef} />
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button
     : layout.status === "error" ? <button className="ui-control kd-button" type="button" onClick={retry}>{t("retryPages")}</button>
     : <p role="status">{t("preparingPages")}</p>;
 }
@@ -59,6 +60,7 @@ export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | 
       onPageFocus={() => setDraft(String(page))} onPageDraftChange={setDraft} onPageCommit={commitPage} />
     <ScrollPanel className="kd-pdf-pages" viewportClassName="kd-pdf-viewport" viewportProps={{ "data-document-scroll": true, tabIndex: 0, "aria-label": t("pdfPagesLabel") }}>
       {document ? <SamplePdfPages document={document} page={page} zoom={zoom} view={view} onPageChange={setPage} scrollRef={scrollRef} />
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button
         : failed ? <p role="alert">{t("pdfUnavailable")} <button type="button" className="ui-control kd-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{t("retry")}</button></p>
         : <p role="status">{t("loadingPdf")}</p>}
     </ScrollPanel>
