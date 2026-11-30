@@ -180,7 +180,7 @@ export function FocusedImageViewer({
               }}
               onPointerCancel={() => { drag.current = null; }}
             >
-              <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
+              <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
             <Dialog.Close className={iconButtonClassName({ size: "lg", variant: "overlay", className: "fixed end-3 top-3 z-10" })} aria-label={t("close")}>
               <CloseIcon />

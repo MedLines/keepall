@@ -1,17 +1,8 @@
 {
-  "no-important": {
-    "src/app/focused-image-viewer.tsx": 1,
-    "src/app/library-item.tsx": 1,
-    "src/app/pdf-scroll.tsx": 1,
-    "src/components/ui/scroll-area.tsx": 1
-  },
   "no-rebuilt-primitives": {
     "src/app/item-route-viewer.tsx": 1
   },
   "one-way-imports": {
     "src/components/ui/side-drawer.tsx": 1
-  },
-  "prefer-shorthand": {
-    "src/app/library-item.tsx": 1
   }
 }
