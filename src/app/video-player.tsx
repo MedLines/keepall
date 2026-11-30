@@ -6,6 +6,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/icons";
 import styles from "./video-player.module.css";
 import { menuItemClassName } from "@/components/ui/menu-item";
+import { IconButton } from "@/components/ui/button";
 
 function formatTime(value: number) {
   const seconds = Math.floor(Number.isFinite(value) ? Math.max(0, value) : 0);
@@ -15,10 +16,9 @@ function formatTime(value: number) {
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${remainder}` : `${minutes}:${remainder}`;
 }
 
-function PlayerControl({ label, children, onClick, disabled = false, className = "" }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
-  // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a video control on the player's own overlay styles
-  return <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
-    className={`${styles.control} ${className}`}>{children}</button>;
+// A ghost icon button on the player's dark surface: .controls points the ghost ink at the surface's foreground.
+function PlayerControl({ label, children, onClick, disabled = false, className }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
+  return <IconButton size="md" variant="ghost" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`${styles.control} ${className ?? ""}`}>{children}</IconButton>;
 }
 
 function rangeStyle(value: number, max: number): CSSProperties {
