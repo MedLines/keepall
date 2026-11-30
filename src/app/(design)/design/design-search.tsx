@@ -5,6 +5,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { SearchIcon } from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 import { DESIGN_PAGES, designPath } from "@/app/design-site";
@@ -101,7 +102,7 @@ export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChan
                 className="h-12 min-w-0 flex-1 bg-transparent text-md text-text-primary outline-none placeholder:text-text-secondary"
               />
             </div>
-            <div className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-1.5">
+            <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName="p-1.5">
               {results.length === 0 ? <p className="px-3 py-6 text-center text-sm text-text-secondary">{t("searchEmpty", { query: isolate(query.trim()) })}</p> : null}
               <div id={listId} role="listbox" aria-label={t("navigationTitle")}>
                 {results.map(({ entry, name, group }) => entry.built ? (
@@ -126,7 +127,7 @@ export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChan
                   </div>
                 ))}
               </div>
-            </div>
+            </ScrollPanel>
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>
