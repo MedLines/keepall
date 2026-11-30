@@ -113,6 +113,7 @@ export function CaptureOrgBrowser({
                     const selected = selectedNames.includes(entry.name);
                     return (
                       <li key={entry.id}>
+                        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a listbox row on ui-menu-item, not a button control */}
                         <button
                           className={`ui-menu-item flex w-full items-center justify-between text-start text-sm ${
                             selected ? "ui-selected" : ""

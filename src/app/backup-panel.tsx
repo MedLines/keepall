@@ -16,7 +16,7 @@ import { abortable } from "@/lib/abortable";
 import { formatFileSize } from "@/lib/format-file-size";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "@/components/ui/icons";
-import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { useBackupValidationReason } from "./backup-validation-reason";
 
 type ImportMode = "merge" | "replace";
@@ -245,8 +245,6 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     />
   );
 
-  const dialogButtonClass =
-    buttonClassName();
   const restoring = operation === "restore";
   const operationLabel = cancelling ? t("cancellingImport") : restoring && importMode === "merge" ? t("mergingBackup") : operation ? t(`operations.${operation}`) : null;
   const backupName = prepared?.backup.name ?? t("backupFallbackName");
@@ -258,12 +256,11 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
         description={restoring ? t("mergingDescription", { count: prepared?.backup.counts.total ?? 0, name: backupName }) : t("compareDescription")}
         onOpenChange={(open) => { if (!open) cancelImportChoice(); }}
         footer={<>
-          <button className={dialogButtonClass} type="button" disabled={restoring ? cancelling : busy}
-            onClick={restoring ? cancelRunningImport : cancelImportChoice}>{restoring ? cancelling ? t("cancelling") : t("cancelImport") : t("cancel")}</button>
-          <button className={buttonClassName({ variant: "danger" })}
-            type="button" disabled={busy} onClick={() => void reviewReplacement()}>{t("replaceLibrary")}</button>
-          <button className={buttonClassName({ variant: "primary" })} type="button" disabled={busy}
-            onClick={() => void runImport("merge")}>{restoring ? t("mergingBackup") : t("merge")}</button>
+          <Button disabled={restoring ? cancelling : busy}
+            onClick={restoring ? cancelRunningImport : cancelImportChoice}>{restoring ? cancelling ? t("cancelling") : t("cancelImport") : t("cancel")}</Button>
+          <Button variant="danger" disabled={busy} onClick={() => void reviewReplacement()}>{t("replaceLibrary")}</Button>
+          <Button variant="primary" disabled={busy}
+            onClick={() => void runImport("merge")}>{restoring ? t("mergingBackup") : t("merge")}</Button>
         </>}
       >
         {restoring ? <ImportProgress progress={importProgress} cancelling={cancelling} /> : prepared ? <div className="space-y-4 text-sm text-text-primary" aria-busy={busy}>
@@ -359,23 +356,19 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
         </h2>
       </div>
       {onClose ? (
-        <button
-          type="button"
-          className={iconButtonClassName({ size: "md", className: "shrink" })}
+        <IconButton
+          size="md" className="shrink"
           aria-label={t("closeLabel")}
           disabled={busy}
           onClick={onClose}
         >
           <CloseIcon />
-        </button>
+        </IconButton>
       ) : null}
     </div>
   );
 
-  const buttonClass =
-    variant === "sidebar"
-      ? buttonClassName({ size: "md" })
-      : buttonClassName({ size: "lg" });
+  const buttonSize = variant === "sidebar" ? "md" : "lg";
 
   const actions = (
     <div
@@ -383,24 +376,22 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
         variant === "sidebar" ? "mt-3 flex flex-col gap-2" : "mt-3 flex flex-wrap gap-3"
       }
     >
-      <button
-        className={buttonClass}
-        type="button"
+      <Button
+        size={buttonSize}
         disabled={busy}
         onClick={() => void onExport()}
       >
         {t("export")}
-      </button>
-      <button
-        className={buttonClass}
-        type="button"
+      </Button>
+      <Button
+        size={buttonSize}
         disabled={busy}
         onClick={onPickImport}
       >
         {t("import")}
-      </button>
-      <BookmarksImport buttonClassName={buttonClass} disabled={busy} onBusyChange={setBookmarksImportBusy} />
-      <ImageFolderImport buttonClassName={buttonClass} disabled={busy} onBusyChange={setImageImportBusy} onOpenFolder={openImportedFolder} />
+      </Button>
+      <BookmarksImport buttonSize={buttonSize} disabled={busy} onBusyChange={setBookmarksImportBusy} />
+      <ImageFolderImport buttonSize={buttonSize} disabled={busy} onBusyChange={setImageImportBusy} onOpenFolder={openImportedFolder} />
       {fileInput}
     </div>
   );
@@ -409,8 +400,8 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     <>
       {(operation || status) ? <p className="mt-2 text-sm text-text-primary">{operationLabel ?? status}</p> : null}
       {operation ? <progress aria-label={operationLabel ?? undefined} className="mt-2 h-2 w-full accent-action-primary" /> : null}
-      {operation === "read-backup" && prepared === null ? <button className={`mt-2 ${dialogButtonClass}`} type="button" disabled={cancelling}
-        onClick={cancelRunningImport}>{cancelling ? t("cancelling") : t("cancelReading")}</button> : null}
+      {operation === "read-backup" && prepared === null ? <Button className="mt-2" disabled={cancelling}
+        onClick={cancelRunningImport}>{cancelling ? t("cancelling") : t("cancelReading")}</Button> : null}
       {error ? (
         <p
           className={

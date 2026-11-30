@@ -14,13 +14,15 @@ import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { storageQuotaWarningForImport, storageQuotaWarningText, sumImportableFolderBytes } from "./storage-quota-warning";
 import { readImageDirectory, type ImageDirectoryPicker } from "./read-image-directory";
-import { buttonClassName as controlButtonClassName } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 
 type Operation = "read-images" | "import-images" | "open-folder";
 type ImportProgress = { done: number; total: number; currentName: string; added: number; reused: number };
 type Completion = { message: string; skippedDetail: string | null; collectionName: string | null; savedCount: number };
 type Props = {
-  buttonClassName: string;
+  /** The trigger's size; the caller's className only places it. */
+  buttonSize?: ButtonSize;
+  buttonClassName?: string;
   label?: string;
   disabled?: boolean;
   defaultCollectionName?: string | null;
@@ -28,7 +30,7 @@ type Props = {
   onOpenFolder?: (href: string) => void;
 };
 
-export function ImageFolderImport({ buttonClassName, label, disabled = false, defaultCollectionName, onBusyChange, onOpenFolder }: Props) {
+export function ImageFolderImport({ buttonSize, buttonClassName, label, disabled = false, defaultCollectionName, onBusyChange, onOpenFolder }: Props) {
   const router = useRouter();
   const t = useTranslations("ImageFolderImport");
   const quotaText = useTranslations("StorageQuotaWarning");
@@ -180,15 +182,14 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
     }
   }
 
-  const dialogButtonClass = controlButtonClassName();
   const importing = imageImportProgress !== null;
   const completed = completion !== null;
 
   return (
     <div className="min-w-0">
-      <button className={buttonClassName} type="button" disabled={disabled || busy} onClick={() => void chooseImageFolder()}>
+      <Button size={buttonSize} className={buttonClassName} disabled={disabled || busy} onClick={() => void chooseImageFolder()}>
         {label ?? t("importImages")}
-      </button>
+      </Button>
       <input
         ref={imageFolderInputRef}
         hidden aria-hidden="true" tabIndex={-1} type="file" multiple
@@ -210,17 +211,16 @@ export function ImageFolderImport({ buttonClassName, label, disabled = false, de
             : t("selected", { count: pendingImageFiles?.length ?? 0 })}
         onOpenChange={(open) => { if (!open) closeDialog(); }}
         footer={importing || readingFolder ? <span className="text-xs text-text-secondary">{readingFolder ? t("checkingFolder") : t("savingToLibrary")}</span> : <>
-          <button className={dialogButtonClass} type="button" disabled={busy} onClick={closeDialog}>
+          <Button disabled={busy} onClick={closeDialog}>
             {completed ? t("done") : t("cancel")}
-          </button>
-          <button
-            className={`${dialogButtonClass} ui-primary inline-flex items-center justify-center gap-2`}
-            type="button" disabled={busy}
+          </Button>
+          <Button
+            variant="primary" disabled={busy}
             onClick={() => void (completed ? openImportedFolder() : runImageFolderImport())}
           >
             {completed ? <CollectionIcon /> : null}
             {completed ? operation === "open-folder" ? t("openingFolder") : completion.collectionName ? t("openFolder") : t("openUnsorted") : error ? t("retry") : t("importImages")}
-          </button>
+          </Button>
         </>}
       >
         {importing || completed || readingFolder ? (
