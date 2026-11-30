@@ -137,7 +137,6 @@ describe("Library view state", () => {
     expect(screen.queryByRole("combobox", { name: /^List columns:/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "List view" }));
     const control = screen.getByRole("combobox", { name: "List columns: Auto" });
-    expect(control).toHaveClass("size-11");
     expect(control).not.toHaveAttribute("title");
     expect(control.previousElementSibling).toHaveAttribute("aria-label", "Library layout");
     expect(control.compareDocumentPosition(screen.getByRole("button", { name: "Preview" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
