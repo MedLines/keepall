@@ -41,7 +41,7 @@ test("extension registers distinct page-save and toolbar-library menu actions", 
     chrome: {
       i18n: chromeI18n(),
       storage: { local: { setAccessLevel: () => Promise.resolve() }, onChanged: event("storage") },
-      alarms: { create: () => Promise.resolve(), onAlarm: event("alarm") },
+      alarms: { create: () => Promise.resolve(), get: async () => undefined, onAlarm: event("alarm") },
       runtime: { onInstalled: event("install"), onStartup: event("startup"), onMessageExternal: event("external"), onMessage: event("message") },
       contextMenus: {
         removeAll: (done: () => void) => { clears++; menus.length = 0; done(); },
@@ -87,7 +87,7 @@ test("toolbar library menu uses the configured origin without repurposing other 
   const scope = { URL, setTimeout, clearTimeout, chrome: {
     i18n: chromeI18n(),
     storage: { local: { setAccessLevel: async () => {}, get: async () => ({ origin: configuredOrigin }) }, onChanged: event("storage") },
-    alarms: { create: async () => {}, onAlarm: event("alarm") },
+    alarms: { create: async () => {}, get: async () => undefined, onAlarm: event("alarm") },
     runtime: { onInstalled: event("install"), onStartup: event("startup"), onMessageExternal: event("external"), onMessage: event("message") },
     contextMenus: { onClicked: event("menu") }, action: { onClicked: event("toolbar"), setBadgeBackgroundColor: async () => {}, setTitle: async () => {}, setBadgeText: async (value: object) => { calls.push(["badge", value]); } }, commands: { onCommand: event("command") },
     tabs: { onUpdated: event("tab"), onRemoved: event("removed"), query: async () => { if (failQuery) throw new Error("Browser unavailable"); return tabs; },
