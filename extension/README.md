@@ -211,7 +211,9 @@ choice is stored in the extension and does not change the Keepall app's theme.
 When the user connects an AI agent in Keepall (Settings, Agents), the app sends the
 extension an `agent-host` message through `externally_connectable` and the worker stores
 `agentHost: true`. From then on the worker loads the offscreen bridge at browser startup,
-so agents reach the library while Chrome runs, with no Keepall tab open. The bridge page
+after the extension is installed, updated, reloaded or re-enabled, and checks it every
+minute, reloading a bridge that failed to load or was closed. Agents reach the library
+while Chrome runs, with no Keepall tab open. The bridge page
 (capability `agent-host-v1`) holds the encrypted relay connection and answers from
 IndexedDB; the extension never sees requests or answers. Without the extension, any open
 Keepall tab hosts agents instead.
