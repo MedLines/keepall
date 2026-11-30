@@ -37,7 +37,7 @@ import { ShellPanelIcon } from "./shell-panel-icon";
 import { ShellTopMenu } from "./shell-top-menu";
 import { ThemeControl } from "./theme-control";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Button, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
@@ -117,18 +117,15 @@ export function LibraryTopBar({
       <div data-toolbar-row className="flex flex-wrap items-center justify-between gap-3 @min-[44rem]/toolbar:flex-nowrap">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
-            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the sidebar toggle takes the heading's primary text colour, which no IconButton variant has */}
-            <button
-              type="button"
-              // eslint-disable-next-line keepall/button-class -- the sidebar toggle leads the page heading and takes its primary text colour
-              className={iconButtonClassName({ size: "lg", className: "text-text-primary" })}
+            <IconButton
+              size="lg"
               aria-label={panelOpen ? t("collapse") : t("expand")}
               aria-expanded={panelOpen}
               aria-controls="library-sidebar"
               onClick={() => onPanelOpenChange(!panelOpen)}
             >
               <ShellPanelIcon open={panelOpen} />
-            </button>
+            </IconButton>
           </Tooltip>
           <div className="relative min-w-35 flex-1 sm:max-w-62.5">
             <label className="sr-only" htmlFor="library-search">{t("search")}</label>
