@@ -10,15 +10,16 @@ import { SEEDED, seedLibrary } from "./seed-library";
 
 /** Documented exceptions. A button inside (or matching) a selector here is not measured. */
 const ALLOWLIST: Array<{ selector: string; reason: string }> = [
-  { selector: "[class*='--viewer-control-size']", reason: "Viewer controls take their square from --viewer-control-size (44px on item pages, 36px in Preview and the About demos)." },
   { selector: ".ui-icon-button.size-14", reason: "The focused image viewer's 56px slide arrows, large touch targets at the screen edges with a 24px glyph." },
   { selector: ".ui-icon-button.size-6", reason: "The 24px remove-image button on a draft thumbnail's corner, too small for a 32px square." },
   { selector: ".ui-icon-button.w-auto", reason: "The type filter trigger with two or more types chosen widens to show each type glyph." },
   { selector: "label.ui-control, .ui-control:has(> input[type='radio'])", reason: "Radio cards use .ui-control for their surface, not a button size." },
+  { selector: "[data-row-part]", reason: "Row parts: the 28px remove in a card's tag row, the 24px remove in a capture tag chip and the 28px sidebar row action are sized by the row or chip they sit in, not standalone buttons." },
 ];
 
-type Size = "sm" | "md" | "lg";
+type Size = "xs" | "sm" | "md" | "lg";
 const TEXT: Record<Size, { height: number; px: number; iconPx: number; gap: number; font: number; icon: number }> = {
+  xs: { height: 28, px: 10, iconPx: 8, gap: 4, font: 12, icon: 14 },
   sm: { height: 32, px: 12, iconPx: 10, gap: 6, font: 14, icon: 16 },
   md: { height: 36, px: 12, iconPx: 10, gap: 6, font: 14, icon: 16 },
   lg: { height: 44, px: 16, iconPx: 12, gap: 6, font: 16, icon: 18 },
@@ -99,7 +100,7 @@ function collect(allowlist: string[]): { buttons: Measured[]; rows: Row[] } {
       if (saved === null) element.removeAttribute("style");
       else element.setAttribute("style", saved);
     }
-    const size = (["sm", "md", "lg"] as const).find((name) => element.classList.contains(`ui-button-${name}`)) ?? null;
+    const size = (["xs", "sm", "md", "lg"] as const).find((name) => element.classList.contains(`ui-button-${name}`)) ?? null;
     buttons.push({
       index, kind: element.classList.contains("ui-button") ? "text" : "icon", size, label: labelOf(element), rtl: style.direction === "rtl",
       width, contentWidth, height: element.offsetHeight, borderStart: px(style.borderInlineStartWidth),
@@ -137,7 +138,7 @@ function geometry(button: Measured): string[] {
     for (const icon of icons) if (off(icon.width, ICON_GLYPH) || off(icon.height, ICON_GLYPH)) problems.push(`icon ${fmt(icon.width)}×${fmt(icon.height)}, expected ${ICON_GLYPH}px`);
     return problems;
   }
-  if (!button.size) return ["no ui-button-sm, -md or -lg class: use buttonClassName({ size }) or <Button size>"];
+  if (!button.size) return ["no ui-button-xs, -sm, -md or -lg class: use buttonClassName({ size }) or <Button size>"];
   const spec = TEXT[button.size];
   if (off(button.height, spec.height)) problems.push(`height ${fmt(button.height)}, expected ${spec.height}px`);
   for (const icon of icons) if (off(icon.width, spec.icon) || off(icon.height, spec.icon)) problems.push(`icon ${fmt(icon.width)}×${fmt(icon.height)}, expected ${spec.icon}px`);
@@ -166,8 +167,11 @@ function inkSpan(pixels: Pixels, child: Child, background: number[]): { left: nu
   const { data, width, height } = pixels;
   // The child's own columns, so a neighbour's antialiasing can't leak in. Text rows stay in the middle band, clear of
   // the pill's curved border at the ends; an icon's rows are its box.
-  const x0 = Math.max(2 * SCALE, Math.round(child.left * SCALE));
-  const x1 = Math.min(width - 2 * SCALE, Math.round(child.right * SCALE));
+  // An icon skips the one device pixel at each edge of its box: at xs a narrow glyph's pulled-in box abuts the label
+  // (4px gap, -4px margin), and the label's antialiasing would read as icon ink. A glyph's own ink starts further in.
+  const edge = child.tag === "svg" ? 1 : 0;
+  const x0 = Math.max(2 * SCALE, Math.round(child.left * SCALE) + edge);
+  const x1 = Math.min(width - 2 * SCALE, Math.round(child.right * SCALE) - edge);
   const y0 = Math.max(3 * SCALE, Math.round(child.tag === "svg" ? child.top * SCALE : height * 0.3));
   const y1 = Math.min(height - 3 * SCALE, Math.round(child.tag === "svg" ? child.bottom * SCALE : height * 0.7));
   const diff = (x: number, y: number) => {
@@ -263,7 +267,7 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     const bearing = before.tag === "svg" ? textInk.left - text.left : text.right - textInk.right;
     const measured = b.left - a.right;
     const expected = spec.gap + inset + bearing;
-    if (off(measured, expected, INK_TOLERANCE)) problems.push(`${before.tag === "svg" ? "icon → text" : "text → icon"} ink ${fmt(measured)}, expected ${fmt(expected)} (6px gap)`);
+    if (off(measured, expected, INK_TOLERANCE)) problems.push(`${before.tag === "svg" ? "icon → text" : "text → icon"} ink ${fmt(measured)}, expected ${fmt(expected)} (${spec.gap}px gap)`);
   }
   return problems;
 }

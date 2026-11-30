@@ -380,14 +380,15 @@ export default defineConfig(withBaseline({
           contracts: [
             {
               // Text buttons may take a width (w-full, min-w-0 for a truncating label); the size sets the height.
+              // ui-selected is the chosen state of a picker chip or toggle, not a restyle.
               pattern: "^Button$",
-              allow: ["layout"],
+              allow: ["layout", "ui-selected"],
               deny: [...SIZE_DENY.filter((name) => !/^(min-|max-)?w-/.test(name)), ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
             {
               pattern: "^IconButton$",
-              allow: ["layout"],
+              allow: ["layout", "ui-selected"],
               deny: [...SIZE_DENY, ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
