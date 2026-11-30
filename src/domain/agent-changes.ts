@@ -392,6 +392,12 @@ export function itemNote(item: Item): string {
   return String((item as Record<string, unknown>)[NOTE_FIELD[item.type]] ?? "");
 }
 
+/** Whether an item's note is Markdown: `format` on notes, `captionFormat` on images, `noteFormat` on the rest. */
+export function itemNoteFormat(item: Item): NoteFormat {
+  const field = item.type === "note" ? "format" : item.type === "image" ? "captionFormat" : "noteFormat";
+  return (item as Record<string, unknown>)[field] === "markdown" ? "markdown" : "plain";
+}
+
 type Targets = { found: Item[]; issues: StepIssue[] };
 
 /** Sets a step's summary and its English text together. */

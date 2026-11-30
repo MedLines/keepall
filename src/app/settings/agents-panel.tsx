@@ -77,7 +77,8 @@ function Proposal({ proposal, now }: { proposal: ProposalView } & Pick<AgentsPan
 
 const STRIP_LIMIT = 8;
 
-function ItemThumbnail({ item, className }: { item: Item; className?: string }) {
+/** A 48px list thumbnail: the item's picture, or the note glyph. */
+export function ItemThumbnail({ item, className }: { item: Item; className?: string }) {
   return (
     <div data-kind={item.type} className={cn("library-list-thumbnail media-squircle relative shrink-0 overflow-hidden bg-bg-reading", className)}>
       {item.type === "note"

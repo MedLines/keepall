@@ -121,6 +121,7 @@ const TRANSLATED_FILES = [
   "src/app/missing-origin-configuration-warning.tsx",
   "src/app/non-canonical-origin-warning.tsx",
   "src/app/note-content.tsx",
+  "src/app/note-diff-view.tsx",
   "src/app/note-editor-controls.tsx",
   "src/app/note-editor.tsx",
   "src/app/note-format-control.tsx",

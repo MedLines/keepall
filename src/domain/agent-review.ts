@@ -186,7 +186,8 @@ export type DigestLine =
   | { kind: "trashed"; count: number }
   | { kind: "renamed"; from: string; to: string };
 
-export type ItemDigest = { item: Item; changes: ItemChange[] };
+/** An item as the changes left it, what happened to it, and how it was before them (null for one they saved). */
+export type ItemDigest = { item: Item; before: Item | null; changes: ItemChange[] };
 /** A change described for people: one line per kind of effect, and each item with what happened to it. */
 export type ChangeDigest = { summary: DigestLine[]; items: ItemDigest[] };
 type Names = { tags: ReadonlyMap<string, string>; collections: ReadonlyMap<string, string> };
@@ -266,6 +267,6 @@ function summarize(digests: readonly ItemDigest[], renames: readonly DigestLine[
  */
 export function digestChanges(changes: ReadonlyArray<readonly RecordChange[]>, names: Names): ChangeDigest {
   const { known, items, renames } = collect(changes, names);
-  const digests = [...items.values()].map(({ before, after }) => ({ item: after, changes: itemChanges(before, after, known) })).filter((entry) => entry.changes.length);
+  const digests = [...items.values()].map(({ before, after }) => ({ item: after, before, changes: itemChanges(before, after, known) })).filter((entry) => entry.changes.length);
   return { summary: summarize(digests, renames), items: digests };
 }

@@ -490,6 +490,11 @@ export async function listOpenProposals(): Promise<AgentProposal[]> {
   return (await getDb().agentProposals.where("status").equals("open").toArray()).sort((left, right) => left.createdAt - right.createdAt);
 }
 
+/** One applied change from the journal, with the before-copies of everything it touched. */
+export async function getAgentChange(changeId: string): Promise<AgentChangeEntry | undefined> {
+  return getDb().agentChanges.get(changeId);
+}
+
 export async function listAgentChanges(limit = 30): Promise<AgentChangeEntry[]> {
   return getDb().agentChanges.orderBy("createdAt").reverse().limit(limit).toArray();
 }

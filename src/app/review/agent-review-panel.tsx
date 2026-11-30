@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { StepEffect, StepIssue } from "@/domain/agent-changes";
+import { itemNote, itemNoteFormat, type StepEffect, type StepIssue } from "@/domain/agent-changes";
 import type { KeptNote, SkippedStep } from "@/persistence/agent-changes";
 import { useAgentText } from "../agent-text";
-import { reviewSummary, type ReviewGroup } from "@/domain/agent-review";
+import { reviewSummary, type ItemDigest, type ReviewGroup } from "@/domain/agent-review";
 import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { ItemTypeBadge } from "../item-type-icon";
@@ -15,6 +15,9 @@ import { LibraryItemMedia } from "../library-item-media";
 import { LibraryTextPreview } from "../library-text-preview";
 import { PendingFileThumbnail, pendingFileIds } from "../pending-file-preview";
 import { LibrarySelectionControl } from "../library-selection-control";
+import { NoteCompareButton } from "../note-diff-view";
+import { itemPageHref } from "../item-page-navigation";
+import { ItemThumbnail } from "../settings/agents-panel";
 import { ArrowLeftIcon, EyeIcon, NoteIcon } from "../shell-icons";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../use-ago";
@@ -117,6 +120,10 @@ function NoteRow({ effect, item, excluded, onToggle }: { effect: Extract<StepEff
         <p className="font-medium text-text-primary">{title(t, item)}</p>
         {before ? <p className={cn("mt-1 line-clamp-2", appended ? "text-text-secondary" : "text-text-danger line-through")}>{before}</p> : null}
         <p className="mt-1 whitespace-pre-wrap rounded-control-xs bg-bg-selected px-2 py-1 text-text-primary">{appended ? effect.after.slice(before.length).trim() : effect.after}</p>
+        <div className="mt-2">
+          <NoteCompareButton title={title(t, item)} before={effect.before} after={effect.after} format={item ? itemNoteFormat(item) : "plain"}
+            included={included} onIncludedChange={(include) => onToggle([effect.key], include)} />
+        </div>
       </div>
     </li>
   );
@@ -243,6 +250,8 @@ export type ReviewOutcome = {
   backup: { status: "saved" | "off" } | { status: "failed"; message: string };
   undone: { kept: KeptNote[] } | null;
   declined: boolean;
+  /** Every item the applied change touched or saved, from its journal entry. */
+  items?: ItemDigest[];
 };
 
 function outcomeHeading(t: AgentReviewText, outcome: ReviewOutcome) {
@@ -255,6 +264,41 @@ function appliedLine(t: AgentReviewText, backup: ReviewOutcome["backup"]) {
   if (backup.status === "saved") return t("backupSaved");
   if (backup.status === "failed") return t("backupFailed", { message: backup.message });
   return t("undoLater");
+}
+
+/**
+ * Every item an applied change touched or saved, each with what happened to it and a link to its page. Items in
+ * Trash have no page to open; after Undo, items the change saved are gone, and the rest are back as they were.
+ */
+export function ChangedItems({ items, undone }: { items: readonly ItemDigest[]; undone: boolean }) {
+  const t = useTranslations("AgentReview");
+  const text = useAgentText();
+  const headingId = "changed-items";
+  return (
+    <section aria-labelledby={headingId} className="library-panel border border-border-control bg-bg-surface p-4 sm:p-5">
+      <h2 id={headingId} className="text-base font-semibold text-text-primary">{undone ? t("undoneItems", { count: items.length }) : t("changedItems", { count: items.length })}</h2>
+      <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map(({ item, before, changes }) => {
+          const name = title(t, item);
+          const trashed = changes.some((change) => change.kind === "trashed");
+          const linked = undone ? before !== null : !trashed;
+          const compare = !undone && before && changes.some((change) => change.kind === "note") && itemNoteFormat(item) === "markdown";
+          return (
+            <li key={item.id} className={cn("flex min-w-0 items-center gap-3 py-2", undone && "opacity-(--opacity-disabled)")}>
+              <ItemThumbnail item={item} />
+              <div className="min-w-0 flex-1">
+                {linked
+                  ? <Link href={itemPageHref(item.id, "/")} dir="auto" className="block truncate text-sm font-medium text-text-primary underline-offset-2 hover:underline">{name}</Link>
+                  : <p dir="auto" className="truncate text-sm font-medium text-text-primary">{name}</p>}
+                <p className="truncate text-xs text-text-secondary">{undone ? t("itemUndone") : changes.map(text.itemChange).join(" · ")}</p>
+              </div>
+              {compare ? <NoteCompareButton title={name} before={itemNote(before)} after={itemNote(item)} format="markdown" /> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 /** What happened, with Undo right where the change was made. */
@@ -282,6 +326,7 @@ export function AgentReviewResult({ outcome, busy, onUndo, next }: { outcome: Re
           <ul className="mt-1 text-text-secondary">{skipped.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       ) : null}
+      {outcome.items?.length && !outcome.declined ? <ChangedItems items={outcome.items} undone={!!outcome.undone} /> : null}
       <div className="flex flex-wrap gap-2">
         <Link href="/" className={buttonClassName({ variant: "primary" })}>{t("openLibrary")}</Link>
         {onUndo && applied && outcome.applied ? <Button disabled={busy} onClick={onUndo}>{busy ? t("undoing") : t("undo")}</Button> : null}

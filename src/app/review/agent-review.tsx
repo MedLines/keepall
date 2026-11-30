@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { issueText, type StepIssue } from "@/domain/agent-changes";
-import { agentDisplayName, groupEffects, type ReviewGroup } from "@/domain/agent-review";
+import { agentDisplayName, digestChanges, groupEffects, type ItemDigest, type ReviewGroup } from "@/domain/agent-review";
+import { nameIndex } from "@/domain/agent-tools";
 import type { Item } from "@/domain/item";
 import {
-  AGENT_CHANGES_CHANNEL, applyAgentProposal, listOpenProposals, previewAgentProposal, rejectAgentProposal, undoAgentChange,
+  AGENT_CHANGES_CHANNEL, applyAgentProposal, getAgentChange, listOpenProposals, previewAgentProposal, rejectAgentProposal, undoAgentChange,
 } from "@/persistence/agent-changes";
 import { getBackupFolderSettings } from "@/persistence/backup-settings";
 import { listCollections } from "@/persistence/collections";
@@ -27,6 +28,13 @@ type Loaded =
     status: "ready"; proposalId: string; agentName: string; createdAt: number; groups: ReviewGroup[]; items: Record<string, Item>;
     conflicts: StepIssue[]; others: Array<{ id: string; agentName: string }>; backupFolder: boolean; collections: Collection[]; tags: Tag[];
   };
+
+/** What an applied change did to each item, read back from its journal entry. */
+async function changedItems(changeId: string | undefined): Promise<ItemDigest[]> {
+  if (!changeId) return [];
+  const [entry, tags, collections] = await Promise.all([getAgentChange(changeId), listTags(), listCollections()]);
+  return entry ? digestChanges([entry.records], nameIndex(tags, collections)).items : [];
+}
 
 async function load(): Promise<Loaded> {
   const wanted = new URLSearchParams(window.location.search).get("proposal");
@@ -167,9 +175,10 @@ export function AgentReview() {
       })}
       onApply={() => void decide(async () => {
         const result = await applyAgentProposal(ready.proposalId, [...excluded]);
+        const items = await changedItems(result.changeId).catch((): ItemDigest[] => []);
         return {
           changeId: result.changeId,
-          outcome: { agentName: ready.agentName, applied: result.effects ?? result.applied.length, skipped: result.skipped, backup: result.backup, undone: null, declined: false },
+          outcome: { agentName: ready.agentName, applied: result.effects ?? result.applied.length, skipped: result.skipped, backup: result.backup, undone: null, declined: false, items },
         };
       })}
       onDecline={() => void decide(async () => {
