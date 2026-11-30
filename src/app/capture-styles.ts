@@ -11,8 +11,8 @@ export const captureStyles = {
   body: "flex flex-col gap-4 px-6 pb-5 pt-3",
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",
   // The extension drawer looks these up by name (drawerUi.className → captureStyles[name]): primary,
-  // secondary, bulk-import, file-add, org-create, discard-draft, browse-trigger, choice-idle and file-remove have
-  // no direct import in src but are in use.
+  // secondary, bulk-import, file-add, org-create, discard-draft, browse-trigger, choice-idle, pick-chip,
+  // pick-chip-selected and file-remove have no direct import in src but are in use.
   primary: buttonClassName({ variant: "primary" }),
   secondary: buttonClassName(),
   "bulk-import": buttonClassName({ className: "me-auto" }),
@@ -28,12 +28,15 @@ export const captureStyles = {
   "org-section": "flex flex-col gap-2 rounded-panel border border-border-control p-3",
   "org-head": "flex min-h-6 items-center justify-between gap-3",
   "org-title": "flex items-center gap-2 text-sm font-semibold text-text-primary",
-  "browse-trigger": "min-h-7 px-2 text-xs font-medium text-text-secondary hover:bg-bg-raised hover:text-text-primary",
+  "browse-trigger": buttonClassName({ size: "xs", variant: "ghost" }),
   "org-search-wrap": "flex min-h-7 min-w-0 items-center gap-2 text-text-secondary focus-within:text-text-primary",
   "org-search": "min-h-7 min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary disabled:opacity-60",
   choice: "control-squircle inline-flex min-h-7 max-w-full shrink-0 items-center gap-1 border px-2 py-0.5 text-xs disabled:opacity-60",
   "choice-idle": "border-border-control bg-bg-control text-text-secondary hover:bg-bg-raised hover:text-text-primary",
   "choice-selected": "border-border-control bg-bg-active text-text-primary",
+  // The app's picker chips: Button size="xs", with .ui-selected when chosen.
+  "pick-chip": buttonClassName({ size: "xs", className: "max-w-full shrink-0" }),
+  "pick-chip-selected": "ui-selected",
   "remove-tag": "flex size-6 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger disabled:opacity-60",
   browse: "confirm-dialog-popup ui-popover flex h-[min(80dvh,36rem)] w-full max-w-[28rem] flex-col overflow-hidden p-0 outline-none",
   "browse-header": "flex shrink-0 items-start gap-4 border-b border-border-control px-5 py-4",

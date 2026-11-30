@@ -1578,7 +1578,7 @@ test("extension picker browses the full list and accepts new names", async ({ pa
     const host = document.querySelector("#picker-host") as HTMLElement;
     const shadow = host.attachShadow({ mode: "open" });
     const style = document.createElement("style");
-    style.textContent = ".choices{display:flex;flex-wrap:wrap;gap:4px;width:180px}.choice{min-height:28px;padding:4px 8px}.choice[hidden]{display:none}";
+    style.textContent = ".choices{display:flex;flex-wrap:wrap;gap:4px;width:180px}.pick-chip{min-height:28px;padding:4px 8px}.pick-chip[hidden]{display:none}";
     shadow.append(style);
     const createPicker = (globalThis as typeof globalThis & {
       __keepallCreateOrgPicker: (root: ShadowRoot) => {

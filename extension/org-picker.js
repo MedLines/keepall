@@ -58,7 +58,8 @@ if (!globalThis.__keepallCreateOrgPicker) {
       input.setAttribute("aria-label", inputLabel);
       heading.htmlFor = `${kind}-capture-input`;
       input.id = heading.htmlFor;
-      const browse = button(browseLabel, "browse-trigger", () => openBrowser(kind, browse));
+      const browse = button("", "browse-trigger", () => openBrowser(kind, browse));
+      browse.append(element("span", "", browseLabel));
       browse.hidden = true;
       head.append(heading, browse);
       const searchWrap = element("div", "org-search-wrap");
@@ -95,8 +96,9 @@ if (!globalThis.__keepallCreateOrgPicker) {
     panel.append(collection.root, tags.root, status, retry);
 
     function chip(name, selected, onClick) {
-      const node = button("", `choice ${selected ? "choice-selected" : "choice-idle"}`, onClick);
-      if (selected && name !== unsorted) node.append(icon("check"));
+      const node = button("", selected ? "pick-chip pick-chip-selected" : "pick-chip", onClick);
+      // A bare svg, as the app's Button draws it, so the xs icon size and icon-side padding apply.
+      if (selected && name !== unsorted && globalThis.__keepallDrawerUi) node.insertAdjacentHTML("beforeend", globalThis.__keepallDrawerUi.icon("check", ""));
       node.append(element("span", "choice-label", name));
       node.title = name;
       node.setAttribute("aria-pressed", String(selected));
