@@ -40,24 +40,10 @@ Local-first personal library. Phase 1 is a complete local product; later phases 
 
 Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-storybook` MCP server in `.mcp.json` reads it.
 
+- **Find the part** in `src/components/ui/INDEX.md`: every component, when its neighbour fits better, and its import path.
+- **Read the `keepall-design-system` skill** before you build or edit UI: structure, conventions, rules and full assemblies of Menu, Select, Dialog, Tabs and the rest.
 - **Before writing UI**, call `docs-list` once, then `docs-show` only for the components you will use. Use only the props and values it documents.
-- **Build from what exists**: components from the MCP list, colours from the semantic roles in `src/app/styles/tokens.css` (`bg-*`, `text-*`, `border-*`), sizes, spacing, radius and shadows from its tokens or Tailwind's scale. Style through `className`; an inline `style` carries only runtime values (measured geometry, motion values) behind an `eslint-disable` comment that says why.
-- **When a part is missing**, compose it from existing parts, list it as _invented_ in your report, and ask before adding a component to `src/components/ui`.
 - **Interface text** you write goes in `src/i18n/messages/en.ts` as whole ICU sentences, read through `useTranslations()`; dates and numbers take `useFormatLocale()`. Rules: "Interface text and languages" in `docs/interface-conventions.md`.
-- **Icons** come from `@/components/ui/icons` (Hugeicons; see Storybook's Foundations/Icons) and `DocumentIcon` (`@/components/ui/document-icon`) for file types.
-- **Imports**:
-
-  ```tsx
-  import { Button, IconButton } from "@/components/ui/button";
-  import { Tooltip } from "@/components/ui/tooltip";
-  import { CloseIcon } from "@/components/ui/icons";
-  import { Menu } from "@/components/ui/menu"; // also context-menu, select, dialog, drawer, tabs, direction-provider
-  ```
-
-  Base UI parts come from `@/components/ui/<part>` (`Menu`, `ContextMenu`, `Select`, `Dialog`, `Drawer`, `Tabs`, `DirectionProvider`, and `TooltipPrimitive` from `@/components/ui/tooltip`), never from `@base-ui/react` (lint: `wrapped-libraries`). Their popups already carry the shared menu surface. Base UI parts that render their own element take `buttonClassName()`, `iconButtonClassName()` (both in `@/components/ui/button`) or `menuItemClassName()` (`@/components/ui/menu-item`) instead; the RowActionMenu and MenuHoverList stories show them in use.
-- **Button sizes are closed**: `size` (`sm` 32px, `md` 36px, `lg` 44px) sets a button's height, padding, gap, type and icon size; a `className` only places it (margin, width, flex/grid placement, alignment, position), never `px-*`, `gap-*`, `h-*`, `text-*` or `font-*`. Fields match the row with `fieldClassName({ size })`. Text beside an icon must be an element (`Button` wraps bare strings itself). Lint enforces both.
-- **Retired patterns**: a native `title` (use `Tooltip`), a hand-built `<button>` (use `Button` or `IconButton`), `ScrollArea` inside `role="menu"` (use a native `ui-scrollbar` scroller), Tailwind palette colours such as `bg-sky-50` (the palette is closed; use a role).
-- **New UI ships with a story** beside it (`*.stories.tsx`, invented fixtures on `.example` domains).
-- **Judgment calls** (spacing defaults, which of two similar components wins) follow `docs/interface-conventions.md`. When you settle a new one, add it there.
 - **The gate**: a hook lints every file you edit, and `pnpm lint` must pass. Button changes also pass `pnpm test:buttons` (rendered sizes and ink; see "Design tokens and controls" in `docs/interface-conventions.md`).
 - **The baseline**: outtrue's `design-system/*` violations that predate it are recorded in `lint/design-system-baseline.json`; a fix that lowers a file's count runs `pnpm lint:baseline` in the same change (see "outtrue and the baseline" in `docs/interface-conventions.md`).
+- **The visual check**: UI work is checked with screenshots at 390 and 1280 px wide, in both the light and dark theme, or reported as "unverified".
