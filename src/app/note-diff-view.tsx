@@ -1,5 +1,6 @@
 "use client";
 
+// oxlint-disable-next-line design-system/wrapped-libraries -- the compare view needs a wide side-by-side dialog; switch to the Dialog wrapper when the Base UI wrappers land
 import { Dialog } from "@base-ui/react/dialog";
 import { useMemo, useRef, useState, type UIEvent } from "react";
 import { Button, iconButtonClassName } from "@/components/ui/button";
