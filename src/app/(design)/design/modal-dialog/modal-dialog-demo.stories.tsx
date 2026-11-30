@@ -1,0 +1,22 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { userEvent, within } from "storybook/test";
+import { ModalDialogDemo } from "./modal-dialog-demo";
+
+const meta = {
+  title: "Design site/ModalDialogDemo",
+  component: ModalDialogDemo,
+  parameters: { layout: "centered" },
+  args: { size: "compact" },
+  argTypes: { size: { control: "inline-radio", options: ["compact", "editor"] } },
+} satisfies Meta<typeof ModalDialogDemo>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Closed: Story = {};
+export const CompactOpen: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button"));
+  },
+};
+export const EditorOpen: Story = { ...CompactOpen, args: { size: "editor" } };
