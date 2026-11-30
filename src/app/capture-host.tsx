@@ -1244,7 +1244,7 @@ export function CaptureHost() {
             disabled={composeLocked}
             onClick={() => fileInputRef.current?.click()}
           >
-            <UploadIcon className="size-4" />{t("addFiles")}
+            <UploadIcon className="size-4" /><span>{t("addFiles")}</span>
           </button>
           {videoDraft ? (
             <button className={IMAGE_ACTION_BTN} type="button" disabled={composeLocked} onClick={() => { setVideoDraft(null); if (documentDraft) { dispatch({ type: "input", text: videoNoteDraft }); setVideoNoteDraft(""); } }}>{t("removeVideo")}</button>
