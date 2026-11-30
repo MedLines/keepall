@@ -34,7 +34,10 @@ function sendToOffscreen(message) {
 }
 
 void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-void chrome.alarms.create("pending-cleanup", { periodInMinutes: 1 });
+// Create only when missing: re-creating restarts the countdown, so a worker woken more than once a minute would never fire it.
+void chrome.alarms.get("pending-cleanup")
+  .then((alarm) => alarm ?? chrome.alarms.create("pending-cleanup", { periodInMinutes: 1 }))
+  .catch(() => {});
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "pending-cleanup") {
     void pendingCapture("", "", "").catch(() => {});

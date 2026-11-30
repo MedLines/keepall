@@ -8,10 +8,11 @@ const ORIGIN = "https://www.keepall.app";
 
 type Listener = (...args: unknown[]) => unknown;
 
-function worker({ stored = {}, offscreenOpen = false, hasAccess = true }: {
+function worker({ stored = {}, offscreenOpen = false, hasAccess = true, alarmScheduled = false }: {
   stored?: Record<string, unknown>;
   offscreenOpen?: boolean;
   hasAccess?: boolean;
+  alarmScheduled?: boolean;
 } = {}) {
   const listeners: Record<string, Listener> = {};
   const on = (name: string) => ({ addListener: vi.fn((listener: Listener) => { listeners[name] = listener; }) });
@@ -27,7 +28,11 @@ function worker({ stored = {}, offscreenOpen = false, hasAccess = true }: {
       session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) },
       onChanged: on("storage"),
     },
-    alarms: { create: vi.fn(), onAlarm: on("alarm") },
+    alarms: {
+      create: vi.fn(),
+      get: vi.fn(async (name: string) => (alarmScheduled && name === "pending-cleanup" ? { name, periodInMinutes: 1 } : undefined)),
+      onAlarm: on("alarm"),
+    },
     runtime: {
       onInstalled: on("installed"), onStartup: on("startup"), onMessageExternal: on("external"), onMessage: on("message"),
       getURL: (path: string) => `chrome-extension://test/${path}`,
@@ -54,6 +59,16 @@ function worker({ stored = {}, offscreenOpen = false, hasAccess = true }: {
   const checkLibraryConnection = context.checkLibraryConnection as () => Promise<unknown>;
   return { chrome, listeners, hostMessages, checkLibraryConnection };
 }
+
+test.each([
+  { alarmScheduled: false, created: 1 },
+  { alarmScheduled: true, created: 0 },
+])("a worker restart keeps the minute alarm's schedule (scheduled: $alarmScheduled)", async ({ alarmScheduled, created }) => {
+  // Re-creating an alarm restarts its countdown, so a worker woken more often than once a minute would starve it.
+  const { chrome } = worker({ alarmScheduled });
+  await flush();
+  expect(chrome.alarms.create).toHaveBeenCalledTimes(created);
+});
 
 async function flush() {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));

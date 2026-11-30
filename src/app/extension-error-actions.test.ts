@@ -23,7 +23,7 @@ function worker({ request = true, contains = true, messages = {} as ExtensionCat
   const chrome = {
     i18n: chromeI18n({ messages }),
     storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), onAlarm: { addListener: vi.fn() } },
+    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
     runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: (fn: Listener) => { listeners.push(fn); } }, getURL: (path: string) => `chrome-extension://test/${path}`, getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn() },
     contextMenus: { onClicked: { addListener: vi.fn() }, update: vi.fn(async () => {}) },
     permissions: { contains: vi.fn(async () => contains), request: vi.fn(async () => request) },
