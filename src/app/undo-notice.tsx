@@ -74,6 +74,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       }}
     >
       <p className="min-w-0 truncate text-text-secondary" role="status">{message}</p>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- undo sits flush in the top-bar notice without the control surface */}
       <button
         type="button"
         className="inline-flex h-8 shrink-0 items-center px-2.5 font-medium text-text-primary hover:bg-bg-raised disabled:opacity-50"
@@ -83,6 +84,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       >
         {t("undo")}
       </button>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- dismiss sits flush in the top-bar notice without the control surface */}
       <button
         type="button"
         className="inline-flex size-8 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-raised hover:text-text-primary"

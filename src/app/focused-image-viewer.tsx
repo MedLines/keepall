@@ -20,6 +20,7 @@ export function MediaViewerTrigger({ item, assetId, label, onOpen }: {
   onOpen: () => void;
 }) {
   return (
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the image itself is the hit area that opens the viewer
     <button
       type="button"
       className="control-shape-none image-viewer-trigger group relative flex size-full min-h-0 min-w-0 items-center justify-center overflow-hidden p-3 sm:p-5"
@@ -144,6 +145,7 @@ export function FocusedImageViewer({
             }}
           >
             <Dialog.Title className="sr-only">{t("title")}</Dialog.Title>
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the zoomable image is the hit area, not a button control */}
             <button
               ref={imageButtonRef}
               type="button"
@@ -192,12 +194,12 @@ export function FocusedImageViewer({
             ) : null}
             {slideCount > 1 ? (
               <>
-                {/* eslint-disable-next-line keepall/button-class -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
+                {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
                 <button className={iconButtonClassName({ size: "md", className: "fixed start-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("previous")} disabled={currentSlide === 0} onClick={() => changeSlide(currentSlide - 1)}>
                   {/* eslint-disable-next-line keepall/button-icon-size -- the 56px slide arrows carry a 24px glyph */}
                   <ArrowLeftIcon className="size-6" />
                 </button>
-                {/* eslint-disable-next-line keepall/button-class -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
+                {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
                 <button className={iconButtonClassName({ size: "md", className: "fixed end-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("next")} disabled={currentSlide === slideCount - 1} onClick={() => changeSlide(currentSlide + 1)}>
                   {/* eslint-disable-next-line keepall/button-icon-size -- the 56px slide arrows carry a 24px glyph */}
                   <ArrowRightIcon className="size-6" />

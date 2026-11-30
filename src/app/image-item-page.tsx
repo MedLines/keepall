@@ -733,6 +733,7 @@ function ImageWorkspace({
                 <MediaViewerTrigger item={item} assetId={currentAssetId} label={t("viewFullScreen")} onOpen={() => onViewerOpenChange(true)} />
                 {item.assetIds.length > 1 ? (
                   <>
+                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- floats over the image on an opaque, blurred surface no IconButton variant has */}
                     <button
                       // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
                       className={iconButtonClassName({ size: "lg", className: "absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
@@ -743,6 +744,7 @@ function ImageWorkspace({
                     >
                       <ArrowLeftIcon />
                     </button>
+                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- floats over the image on an opaque, blurred surface no IconButton variant has */}
                     <button
                       // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
                       className={iconButtonClassName({ size: "lg", className: "absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
@@ -882,6 +884,7 @@ function GalleryControls({
     <nav className="flex h-14 min-w-0 shrink-0 items-center gap-3" aria-label={t("slidesNavigation")}>
       {slideCount > 1 ? <div className="ui-scrollbar-hidden scroll-fade-x flex min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto p-1 sm:gap-2">
         {visibleSlides.map((index) => (
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a gallery thumbnail is the hit area, not a button control
           <button
             key={index}
             type="button"

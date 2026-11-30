@@ -59,6 +59,7 @@ export function PersistentStorageStatusLine({
       data-testid="persistent-storage-status"
     >
       <p>{t(`storage.${storageStatus}`)}</p>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 40px dismiss control without the control surface */}
       <button
         type="button"
         aria-label={

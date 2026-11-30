@@ -49,6 +49,7 @@ export function CaptureFileList({ files, results, disabled, onRemove }: Props) {
               {fileStatus(t, tError, file, result)}
             </p>
           </div>
+          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the remove control keeps its 16px close glyph, which IconButton would draw at 18px */}
           <button type="button" className={captureStyles["file-remove"]} aria-label={t("removeFile", { name: file.name })} disabled={disabled} onClick={() => onRemove(index)}><CloseIcon className="size-4" /></button>
         </li>;
       })}

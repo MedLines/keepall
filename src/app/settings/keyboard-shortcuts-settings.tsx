@@ -8,7 +8,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { ITEMS_CHANGED_EVENT } from "../items-events";
 import { SHORTCUTS_CHANGED_EVENT } from "../use-app-shortcuts";
 import { shortcutValidationMessage } from "./shortcut-validation-message";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useSitePath } from "../use-site-path";
 
@@ -101,7 +101,7 @@ export function KeyboardShortcutsSettings() {
   return <section className="library-panel border border-border-control bg-bg-surface p-5 sm:p-6" aria-labelledby="keyboard-shortcuts-heading">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="keyboard-shortcuts-heading" className="text-lg font-semibold text-text-primary">{t("heading")}</h2>
-      <button type="button" disabled={!ready || busy || editing !== null} className={CONTROL} onClick={() => void save(async () => { await putKeyboardShortcuts(DEFAULT_SHORTCUTS); return { ...DEFAULT_SHORTCUTS }; }, t("resetDone"))}>{t("reset")}</button>
+      <Button disabled={!ready || busy || editing !== null} size="lg" onClick={() => void save(async () => { await putKeyboardShortcuts(DEFAULT_SHORTCUTS); return { ...DEFAULT_SHORTCUTS }; }, t("resetDone"))}>{t("reset")}</Button>
     </div>
     <p className="mt-2 text-sm leading-6 text-text-secondary">{t("intro")}</p>
     <div className="mt-4 divide-y divide-border-control">
@@ -111,7 +111,7 @@ export function KeyboardShortcutsSettings() {
             <p className="text-sm text-text-primary">{t(`actions.${action}`)}</p>
             <div className="flex flex-wrap items-center gap-2">
               <kbd className="min-w-28 text-center text-sm font-normal text-text-secondary">{shortcutLabel(shortcuts[action])}</kbd>
-              <button ref={node => { if (node) changeButtons.current[action] = node; }} type="button" className={CONTROL} aria-label={t("changeShortcut", { action: t(`actions.${action}`) })} disabled={!ready || busy || editing !== null} onClick={() => { setEditing(action); setError(null); setNotice(""); }}>{t("change")}</button>
+              <Button ref={node => { if (node) changeButtons.current[action] = node; }} size="lg" aria-label={t("changeShortcut", { action: t(`actions.${action}`) })} disabled={!ready || busy || editing !== null} onClick={() => { setEditing(action); setError(null); setNotice(""); }}>{t("change")}</Button>
             </div>
           </div>
         </div>
@@ -176,7 +176,8 @@ function ShortcutRecorder({ action, shortcuts, busy, saveError, onSave, onCancel
     onKeyDown={record}
     onKeyUp={event => { if (liveModifiers !== null) setLiveModifiers(modifierLabel(event) || null); }}
     footer={<>
-      <button type="button" className={CONTROL} disabled={busy} onClick={onCancel}>{t("cancel")}</button>
+      <Button size="lg" disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the confirm action takes the active surface, which no Button variant has */}
       <button type="button" className={`${CONTROL} bg-bg-active text-text-primary`} disabled={!canConfirm} onClick={() => { if (canConfirm && candidate) onSave(candidate); }}>{busy ? t("saving") : t("confirm")}</button>
     </>}
   >
@@ -185,7 +186,7 @@ function ShortcutRecorder({ action, shortcuts, busy, saveError, onSave, onCancel
         <p className="text-sm font-medium text-text-primary">{t("current")}</p>
         <kbd className="block text-sm font-normal text-text-secondary">{shortcutLabel(shortcuts[action])}</kbd>
       </div>
-      <button type="button" className={CONTROL} disabled={busy} onClick={() => { chooseShortcut(DEFAULT_SHORTCUTS[action]); input.current?.focus(); }}>{t("useDefault", { shortcut: shortcutLabel(DEFAULT_SHORTCUTS[action]) })}</button>
+      <Button size="lg" disabled={busy} onClick={() => { chooseShortcut(DEFAULT_SHORTCUTS[action]); input.current?.focus(); }}>{t("useDefault", { shortcut: shortcutLabel(DEFAULT_SHORTCUTS[action]) })}</Button>
     </div>
     <div className="space-y-2" data-shortcut-recording="">
       <label htmlFor={inputId} className="block text-sm font-medium text-text-primary">{t("newShortcut")}</label>

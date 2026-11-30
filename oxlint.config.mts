@@ -313,6 +313,12 @@ export default defineConfig(withBaseline({
   },
   overrides: [
     {
+      // The website pages (About and its demos, Contact) are drawn by the landing styles (ka-/kd- classes),
+      // not the app's Button, so the design system's rebuilt-primitive check doesn't apply to them.
+      files: ["src/app/about/**", "src/app/contact/**"],
+      rules: { "design-system/no-rebuilt-primitives": "off" },
+    },
+    {
       files: ["**/*.{ts,tsx,mts,cts}"],
       rules: {
         "no-var": "error",

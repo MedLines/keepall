@@ -98,6 +98,7 @@ function Tile({ item, itemId, keys, excluded, onToggle, saved, review, focus }: 
       <div className={cn("library-card group relative flex flex-col rounded-card p-2", !included && "opacity-(--opacity-disabled)")}>
         <LibrarySelectionControl label={t("include", { name })} className={TILE_CONTROL} visible selected={included} disabled={false} onToggle={() => onToggle(keys, !included)} />
         {saved ? (
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a whole-card hit area around the card's content, not a button control
           <button type="button" className="library-card-open control-shape-none block text-start" aria-label={t("review", { name })} aria-keyshortcuts="Space"
             onClick={(event) => review(itemId, event.currentTarget)} onFocus={(event) => focus(itemId, event.currentTarget)}>{media}</button>
         ) : media}
@@ -219,10 +220,10 @@ export function AgentReviewPanel(props: AgentReviewPanelProps) {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Tooltip content={t("reviewTooltip")} describe={false}>
-            <button type="button" aria-keyshortcuts="Space" aria-haspopup="dialog" className={buttonClassName({ size: "lg" })}
+            <Button aria-keyshortcuts="Space" aria-haspopup="dialog" size="lg"
               onClick={(event) => onReview(focused.current?.itemId ?? null, event.currentTarget)}>
               <EyeIcon /><span>{t("reviewOneAtATime")}</span>
-            </button>
+            </Button>
           </Tooltip>
         </div>
       </ReviewHeader>

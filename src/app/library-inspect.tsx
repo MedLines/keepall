@@ -271,6 +271,7 @@ export function LibraryInspect({
               </motion.div>
               {item.type === "image" && imageSlideCount > 1 ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-3">
+                  {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                   <button
                     type="button"
                     className={`${BTN} pointer-events-auto bg-bg-surface/95 backdrop-blur-sm`}
@@ -283,6 +284,7 @@ export function LibraryInspect({
                   <span className="rounded-md bg-bg-overlay/70 px-2 py-1 text-xs font-medium text-text-on-media">
                     {t("slidePosition", { current: imageSlide + 1, total: imageSlideCount })}
                   </span>
+                  {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                   <button
                     type="button"
                     className={`${BTN} pointer-events-auto bg-bg-surface/95 backdrop-blur-sm`}
@@ -296,6 +298,7 @@ export function LibraryInspect({
                   </button>
                 </div>
               ) : null}
+              {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
               <button
                 type="button"
                 className={`${BTN} absolute end-3 top-3 bg-bg-surface/95 backdrop-blur-sm`}
@@ -437,6 +440,7 @@ export function LibraryInspect({
                   ) : null}
                   {item.type === "link" && linkCanManualPreviewFetch(item) ? (
                     <div className="mt-3">
+                      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                       <button
                         type="button"
                         className={BTN}
@@ -455,6 +459,7 @@ export function LibraryInspect({
 
                   {pinVisible ? (
                     <div className="mt-3">
+                      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                       <button
                         className={BTN}
                         type="button"
@@ -537,6 +542,7 @@ export function LibraryInspect({
                           event.target.value = "";
                         }}
                       />
+                      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                       <button
                         type="button"
                         className={BTN}
@@ -548,6 +554,7 @@ export function LibraryInspect({
                           ? t("adding")
                           : t("addImages")}
                       </button>
+                      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                       <button
                         type="button"
                         className={BTN}
@@ -568,6 +575,7 @@ export function LibraryInspect({
                   ) : null}
 
                   <div className="mt-4 flex flex-wrap gap-2">
+                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
                     <button
                       type="button"
                       className={BTN}
@@ -691,6 +699,7 @@ function EditLink({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a square-padded inspector save action that no Button size draws */}
         <button
           className="bg-action-primary px-3 py-1.5 text-sm font-medium text-text-on-action disabled:opacity-60"
           type="button"
@@ -701,6 +710,7 @@ function EditLink({
             ? t("saving")
             : t("saveLink")}
         </button>
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
         <button
           className={BTN}
           type="button"
@@ -800,6 +810,7 @@ function EditImage({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a square-padded inspector save action that no Button size draws */}
         <button
           className="bg-action-primary px-3 py-1.5 text-sm font-medium text-text-on-action disabled:opacity-60"
           type="button"
@@ -810,6 +821,7 @@ function EditImage({
             ? t("saving")
             : t("saveImage")}
         </button>
+        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- inspector control on its own surface (border-edge, bg-surface, 1.5 block padding) that no Button variant draws */}
         <button
           className={BTN}
           type="button"

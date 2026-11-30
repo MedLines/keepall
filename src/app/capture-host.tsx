@@ -83,10 +83,9 @@ import { CAPTURE_FILE_ACCEPT, classifyCaptureFile } from "@/domain/capture-file"
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { CaptureImportProgressDialog, type CaptureImportProgress } from "./capture-import-progress";
 import { DocumentText } from "./document-content";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, iconButtonClassName } from "@/components/ui/button";
 
 
-const IMAGE_ACTION_BTN = captureStyles["file-add"];
 const CAPTURE_PREVIEW_CLASS = "flex min-h-0 max-h-36 shrink-0 flex-col rounded-input border border-border-control bg-bg-control";
 const FILE_PREVIEW_CLASS = "flex min-h-0 shrink-0 flex-col rounded-input border border-border-control bg-bg-control";
 /** Longest wait for a clipboard read before the drawer opens without a prefill. */
@@ -1080,6 +1079,7 @@ export function CaptureHost() {
                       className="media-outline size-full object-cover"
                       src={draft.previewUrl}
                     />
+                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 24px remove control on a thumbnail corner; IconButton's smallest square is 32px */}
                     <button
                       type="button"
                       aria-label={t("removeImage", { number: index + 1 })}
@@ -1095,14 +1095,13 @@ export function CaptureHost() {
                 </li>
               ))}
             </ul>
-            <button
-              className={IMAGE_ACTION_BTN}
-              type="button"
+            <Button
+              size="sm"
               disabled={composeLocked}
               onClick={() => { clearImageDrafts(); setPreviewKind(null); }}
             >
               {t("removeAllImages")}
-            </button>
+            </Button>
           </div>
         ) : null}
         {imageUploadError ? (
@@ -1111,16 +1110,15 @@ export function CaptureHost() {
               <p className="text-sm font-medium text-text-danger">{imageUploadError}</p>
               <p className="mt-1 text-xs text-text-secondary">{t("noImagesAdded")}</p>
             </div>
-            <button
-              className={buttonClassName({ size: "sm", className: "shrink-0" })}
-              type="button"
+            <Button
+              size="sm" className="shrink-0"
               onClick={() => {
                 imageUploadErrorRef.current = null;
                 setImageUploadError(null);
               }}
             >
               {t("dismiss")}
-            </button>
+            </Button>
           </div>
         ) : null}
         {imageUpload ? (
@@ -1238,16 +1236,15 @@ export function CaptureHost() {
               event.target.value = "";
             }}
           />
-          <button
-            className={IMAGE_ACTION_BTN}
-            type="button"
+          <Button
+            size="sm"
             disabled={composeLocked}
             onClick={() => fileInputRef.current?.click()}
           >
-            <UploadIcon className="size-4" />{t("addFiles")}
-          </button>
+            <UploadIcon /><span>{t("addFiles")}</span>
+          </Button>
           {videoDraft ? (
-            <button className={IMAGE_ACTION_BTN} type="button" disabled={composeLocked} onClick={() => { setVideoDraft(null); if (documentDraft) { dispatch({ type: "input", text: videoNoteDraft }); setVideoNoteDraft(""); } }}>{t("removeVideo")}</button>
+            <Button size="sm" disabled={composeLocked} onClick={() => { setVideoDraft(null); if (documentDraft) { dispatch({ type: "input", text: videoNoteDraft }); setVideoNoteDraft(""); } }}>{t("removeVideo")}</Button>
           ) : null}
           {!savingImage && !videoDraft && !documentDraft && !hasFileBatch ? (
             state.input.trim() ? <div className="ms-auto flex items-center gap-2">
@@ -1305,17 +1302,14 @@ export function CaptureHost() {
               inert={saved}
               className={`col-start-1 row-start-1 flex w-full flex-wrap items-center justify-end gap-2 transition-[opacity,translate] duration-(--motion-moderate-exit) ease-standard motion-reduce:transition-opacity ${saved ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100"}`}
             >
-              <button
-                className={captureStyles["bulk-import"]}
-                type="button"
+              <Button
+                className="me-auto"
                 disabled={bulkImportLocked}
                 onClick={openBulkImport}
               >
                 {t("bulkImport")}
-              </button>
-              <button
-                className={captureStyles["secondary"]}
-                type="button"
+              </Button>
+              <Button
                 disabled={dismissLocked}
                 onClick={() => {
                   resetSession();
@@ -1323,9 +1317,9 @@ export function CaptureHost() {
                 }}
               >
                 {fileResults.some((result) => result.status === "saved") ? t("done") : t("cancel")}
-              </button>
-              <button
-                className={captureStyles["primary"]}
+              </Button>
+              <Button
+                variant="primary"
                 type="submit"
                 disabled={
                   state.status === "saving" ||
@@ -1340,7 +1334,7 @@ export function CaptureHost() {
                 }
               >
                 {state.status === "saving" ? t("saving") : fileResults.some((result) => result.status === "cancelled") ? t("continueImport") : fileResults.some((result) => result.status === "failed") ? t("retryFailed") : t("save")}
-              </button>
+              </Button>
               <p className={captureStyles["footer-hint"]}>{t("saveHint")}</p>
             </div>
             <div
@@ -1368,14 +1362,12 @@ export function CaptureHost() {
           description={t("bulkImportDescription")}
           busy={folderImportBusy || bookmarksImportBusy}
           footer={(
-            <button
-              className={buttonClassName()}
-              type="button"
+            <Button
               disabled={folderImportBusy || bookmarksImportBusy}
               onClick={() => setBulkImportOpen(false)}
             >
               {t("done")}
-            </button>
+            </Button>
           )}
         >
           <div className="space-y-3">
@@ -1387,13 +1379,13 @@ export function CaptureHost() {
                 setFileQuotaWarning(quotaWarning);
                 void stageFiles(files, true);
               }}
-              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-start" })}
+              buttonSize="lg" buttonClassName="inline-block w-full text-start"
               disabled={composeLocked}
               defaultCollectionName={draftCollectionName ?? collectionInput.trim()}
               onBusyChange={setFolderImportBusy}
             />
             <BookmarksImport
-              buttonClassName={buttonClassName({ size: "lg", className: "inline-block w-full text-start" })}
+              buttonSize="lg" buttonClassName="inline-block w-full text-start"
               label={t("importBookmarks")}
               description={t("importBookmarksDescription")}
               disabled={composeLocked}

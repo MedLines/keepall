@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { CaptureOrgBrowser } from "./capture-org-browser";
 import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "@/components/ui/icons";
 import type { OrgNameSuggestion } from "./org-name-suggest";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   tagNames: string[];
@@ -116,6 +117,7 @@ function SectionHeader({
         </label>
       </h3>
       {browseControl ?? (showBrowse ? (
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 28px text-xs browse trigger that no Button size draws
         <button
           className={captureStyles["browse-trigger"]}
           type="button"
@@ -235,9 +237,8 @@ function CreateButton({
   const namedKey = kind === "collection" ? "createNamedCollection" : "createNamedTag";
   const named = t(namedKey, { name: query });
   return (
-    <button
-      type="button"
-      className={captureStyles["org-create"]}
+    <Button
+      size="sm" className="max-w-full self-start justify-start text-start"
       aria-label={inline ? named : undefined}
       title={inline ? named : undefined}
       disabled={disabled}
@@ -245,7 +246,7 @@ function CreateButton({
     >
       <PlusIcon />
       <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : <IsolatedText message={t(namedKey, { name: USER_TEXT })} text={query} />}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -321,6 +322,7 @@ function CollectionSection({
         {variant === "review" && canCreate ? <li><CreateButton inline query={query} matchesExisting={false} kind="collection" disabled={disabled} onCreate={createCollection} /></li> : <>
         {selectedCollection ? (
           <li>
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a capture picker chip (28px, text-xs) that no Button size draws */}
             <button className={`${PICK_CHIP} ${PICK_CHIP_SELECTED}`} type="button" disabled={disabled} aria-pressed="true" onClick={() => onSetCollection(selectedCollection.name)}>
               <CheckIcon className="size-3.25" />
               <span className="max-w-48 truncate">{selectedCollection.name}</span>
@@ -328,10 +330,12 @@ function CollectionSection({
           </li>
         ) : null}
         {variant !== "review" || !query ? <li>
+          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a capture picker chip (28px, text-xs) that no Button size draws */}
           <button className={`${PICK_CHIP} ${collectionName === null && !selection?.collectionMixed ? PICK_CHIP_SELECTED : PICK_CHIP_OUTLINE}`} type="button" disabled={disabled} aria-pressed={collectionName === null && !selection?.collectionMixed} onClick={onClearCollection}>{t("unsorted")}</button>
         </li> : null}
         {otherCollections.slice(0, Math.max(0, visibleCount - prefixCount)).map(entry => (
           <li key={entry.id}>
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a capture picker chip (28px, text-xs) that no Button size draws */}
             <button className={`${PICK_CHIP} ${PICK_CHIP_OUTLINE}`} type="button" disabled={disabled} aria-pressed="false" onClick={() => onSetCollection(entry.name)}>
               <span className="max-w-48 truncate">{entry.name}</span>
             </button>
@@ -384,6 +388,7 @@ function SelectedTag({ name, disabled, selection, onAdd, onRemove }: {
   return (
     <li className={`${PICK_CHIP} ${PICK_CHIP_SELECTED} pe-0.5`}>
       {partial ? (
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the label half of a partial tag chip, not a button control
         <button type="button" className="inline-flex min-h-6 min-w-0 items-center gap-1 text-start disabled:opacity-60"
           aria-label={t("applyTagToAll", { name })} aria-pressed="mixed" disabled={disabled} onClick={onAdd}>
           <PlusIcon className="size-3.5 shrink-0" />
@@ -396,6 +401,7 @@ function SelectedTag({ name, disabled, selection, onAdd, onRemove }: {
           <span className="max-w-40 truncate" dir="auto">{name}</span>
         </>
       )}
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 24px remove control inside a tag chip, smaller than any IconButton */}
       <button className={captureStyles["remove-tag"]}
         type="button" disabled={disabled} aria-label={t(selection ? "removeTagFromSelection" : "removeTag", { name })} onClick={onRemove}>
         <CloseIcon className="size-4" />
@@ -505,6 +511,7 @@ function TagSection({
         </ul>
       ) : null}
       {selection && tagNames.length > 0 ? (
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- an underlined inline danger text link, not a button control
         <button type="button" className="min-h-7 self-start text-xs font-medium text-text-danger hover:underline disabled:opacity-60"
           disabled={disabled} onClick={selection.onRemoveAllTags}>{t("removeAllTags")}</button>
       ) : null}
@@ -514,6 +521,7 @@ function TagSection({
           {variant === "review" ? selectedNames.slice(0, visibleCount).map(name => <SelectedTag key={name} name={name} disabled={disabled} selection={selection} onAdd={() => onAddTag(name)} onRemove={() => onRemoveTag(name)} />) : null}
           {visible.slice(0, Math.max(0, visibleCount - (variant === "review" ? selectedNames.length : 0))).map((entry) => (
             <li key={entry.id}>
+              {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a capture picker chip (28px, text-xs) that no Button size draws */}
               <button
                 className={`${PICK_CHIP} ${PICK_CHIP_OUTLINE}`}
                 type="button"

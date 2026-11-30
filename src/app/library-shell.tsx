@@ -459,6 +459,7 @@ function SidebarBrand({ expanded, mobileSidebarOpen, onClose, onGoHome }: {
         </Link>
       </LogoContextMenu>
       {mobileSidebarOpen ? (
+        // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 32px sidebar close control without the control surface
         <Tooltip content={t("closeSidebar")} describe={false}><button type="button" aria-label={t("closeNavigation")} className="ms-auto flex size-8 shrink-0 items-center justify-center hover:bg-bg-raised" onClick={onClose}>
           <ShellPanelIcon open />
         </button></Tooltip>
@@ -892,6 +893,7 @@ function SidebarMenuRow({ anchor, active, label, labelDir, labelTitle, icon, cou
       {...rowProps}
       className={cn(`group ${SHELL_NAV_SURFACE} min-h-10 w-full min-w-0 text-sm ${active ? SHELL_NAV_ITEM_ACTIVE : `${SHELL_NAV_ITEM_IDLE} focus-within:bg-bg-raised`}`, className)}
     >
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a sidebar navigation row, not a button control */}
       <button
         type="button"
         aria-label={label}
@@ -944,6 +946,7 @@ function SidebarRowMenu({
   const actionsLabel = t("rowActions", { label });
 
   const trigger = (
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 28px sidebar row action that shows on hover
     <button
       type="button"
       className="absolute end-0 flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-raised/70 focus-visible:bg-bg-raised/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[popup-open]:bg-bg-raised data-[popup-open]:opacity-100 disabled:cursor-default"
@@ -1024,6 +1027,7 @@ function ShellNavItem({
 }) {
   return (
 <Tooltip content={label} disabled={expanded} side="inline-end" describe={false}>
+    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a sidebar navigation row, not a button control */}
     <button
       type="button"
       className={cn(`${SHELL_NAV_ITEM} ${

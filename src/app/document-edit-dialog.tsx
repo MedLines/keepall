@@ -12,7 +12,7 @@ import { DocumentText } from "./document-content";
 import { NoteFormatControl } from "./note-format-control";
 import { useDocumentText } from "./use-document-text";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 
 type Props = {
@@ -20,7 +20,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   onSave: (draft: DocumentDetailsDraft) => void;
 };
-const BUTTON = buttonClassName({ size: "lg" });
 
 export function DocumentEditDialog(props: Props) {
   const t = useTranslations("DocumentEditDialog");
@@ -28,10 +27,10 @@ export function DocumentEditDialog(props: Props) {
   if (state.status === "ready") return <LoadedDocumentEditor key={`${props.item.id}:${props.item.assetId}`} {...props} initialContent={state.text} />;
   return <ModalDialog open={props.open} busy={props.busy} title={t("title")} size="editor"
     description={t("description")}
-    onOpenChange={props.onOpenChange} footer={<button type="button" className={BUTTON} onClick={() => props.onOpenChange(false)}>{t("close")}</button>}>
+    onOpenChange={props.onOpenChange} footer={<Button size="lg" onClick={() => props.onOpenChange(false)}>{t("close")}</Button>}>
     {state.status === "loading" ? <p role="status">{t("loading")}</p> : <div className="grid justify-items-start gap-3">
       <p role="alert">{t("loadFailed")}</p>
-      <button type="button" className={BUTTON} onClick={retry}>{t("retry")}</button>
+      <Button size="lg" onClick={retry}>{t("retry")}</Button>
     </div>}
   </ModalDialog>;
 }
@@ -51,14 +50,14 @@ function LoadedDocumentEditor({ item, initialContent, open, busy, error, onOpenC
       onOpenChange={onOpenChange} onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
       onSubmit={() => onSave({ title, content, expectedAssetId: item.assetId, noteContent: notes, noteFormat })}
       footer={<>
-        <button type="button" className={BUTTON} disabled={busy} onClick={() => dismissal.requestDismiss({ cancel: () => {} })}>{t("cancel")}</button>
-        <button type="submit" className={buttonClassName({ variant: "primary", size: "lg" })} disabled={busy}>{busy ? t("saving") : t("save")}</button>
+        <Button size="lg" disabled={busy} onClick={() => dismissal.requestDismiss({ cancel: () => {} })}>{t("cancel")}</Button>
+        <Button type="submit" variant="primary" size="lg" disabled={busy}>{busy ? t("saving") : t("save")}</Button>
       </>}>
       <TextField label={t("titleLabel")} value={title} disabled={busy} onChange={(event) => setTitle(event.target.value)} />
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
           <label htmlFor="document-edit-content" className="text-sm font-medium">{item.format === "markdown" ? t("markdownContent") : t("textContent")}</label>
-          <button type="button" className={BUTTON} disabled={busy} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? t("editText") : t("preview")}</button>
+          <Button size="lg" disabled={busy} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? t("editText") : t("preview")}</Button>
         </div>
         {preview ? <section aria-label={t("filePreview")} className="rounded-input border border-border-control p-4"><DocumentText text={content} format={item.format} /></section>
           : <ScrollTextarea id="document-edit-content" className="ui-field min-h-64 resize-y px-3 py-3 text-sm" value={content} disabled={busy} onChange={(event) => setContent(event.target.value)} />}

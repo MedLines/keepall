@@ -15,7 +15,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { fieldClassName } from "@/components/ui/text-field";
 
 export type OrgNameSuggestion = { id: string; name: string };
@@ -157,7 +157,6 @@ export function OrgNameSuggest({
 
   // The field and its Add button share one height: md in a compact row, lg otherwise.
   const inputClass = fieldClassName({ size: compact ? "md" : "lg", className: compact ? "min-w-0 flex-1 disabled:opacity-60" : "disabled:opacity-60" });
-  const buttonClass = buttonClassName({ size: compact ? "md" : "lg", className: "shrink-0" });
 
   const fields = (
     <>
@@ -203,6 +202,7 @@ export function OrgNameSuggest({
               >
                 {filtered.map((entry) => (
                   <li key={entry.id} role="presentation">
+                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a listbox option on ui-menu-item, not a button control */}
                     <button
                       className="ui-menu-item block w-full text-start text-sm text-text-primary"
                       type="button"
@@ -225,8 +225,9 @@ export function OrgNameSuggest({
           )
             : null}
         </div>
-        <button
-          className={buttonClass}
+        <Button
+          size={compact ? "md" : "lg"}
+          className="shrink-0"
           disabled={disabled}
           type={embedded ? "button" : "submit"}
           onClick={
@@ -238,7 +239,7 @@ export function OrgNameSuggest({
           }
         >
           {pending ? "…" : submitLabel ?? t("add")}
-        </button>
+        </Button>
       </div>
       {error ? (
         <p

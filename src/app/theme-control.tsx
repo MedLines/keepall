@@ -9,7 +9,7 @@ import {
   subscribeToTheme,
 } from "./theme-preference";
 import { DarkThemeIcon, LightThemeIcon } from "@/components/ui/icons";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 /**
@@ -21,19 +21,21 @@ export function ThemeControl({ compact = false }: { compact?: boolean }) {
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const dark = theme === "dark";
   const t = useTranslations("ThemeControl");
+  const toggle = () => setThemePreference(dark ? "light" : "dark");
 
   return (
     <Tooltip content={t(dark ? "switchToLight" : "switchToDark")}>
-      <button
-        type="button"
-        aria-label={t("label")}
-        aria-pressed={dark}
-        className={compact ? iconButtonClassName({ size: "lg", className: "theme-control" }) : buttonClassName({ size: "lg", className: "theme-control" })}
-        onClick={() => setThemePreference(dark ? "light" : "dark")}
-      >
-        {dark ? <LightThemeIcon /> : <DarkThemeIcon />}
-        <span className={compact ? "sr-only" : undefined}>{t(dark ? "dark" : "light")}</span>
-      </button>
+      {compact ? (
+        <IconButton size="lg" aria-label={t("label")} aria-pressed={dark} onClick={toggle}>
+          {dark ? <LightThemeIcon /> : <DarkThemeIcon />}
+          <span className="sr-only">{t(dark ? "dark" : "light")}</span>
+        </IconButton>
+      ) : (
+        <Button size="lg" aria-label={t("label")} aria-pressed={dark} onClick={toggle}>
+          {dark ? <LightThemeIcon /> : <DarkThemeIcon />}
+          <span>{t(dark ? "dark" : "light")}</span>
+        </Button>
+      )}
     </Tooltip>
   );
 }

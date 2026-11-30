@@ -4,6 +4,7 @@ import { DEFAULT_SHORTCUTS } from "@/domain/keyboard-shortcuts";
 import type { ShortcutAction } from "@/domain/keyboard-shortcuts";
 import { putKeyboardShortcuts } from "@/persistence/library-preferences";
 import { SHORTCUTS_CHANGED_EVENT, useAppShortcuts } from "./use-app-shortcuts";
+import { Button } from "@/components/ui/button";
 
 function Harness({ action }: { action: () => void }) {
   const shortcuts = useAppShortcuts({ capture: action });
@@ -33,7 +34,7 @@ describe("app shortcut handling", () => {
     const navigate = vi.fn();
     function ArrowHarness() {
       const shortcuts = useAppShortcuts({ capture });
-      return <button onKeyDown={event => { if (!event.defaultPrevented) navigate(); }}>{shortcuts.capture}</button>;
+      return <Button onKeyDown={event => { if (!event.defaultPrevented) navigate(); }}>{shortcuts.capture}</Button>;
     }
     render(<ArrowHarness />);
     const target = await screen.findByRole("button", { name: "ArrowDown" });
@@ -46,7 +47,7 @@ describe("app shortcut handling", () => {
     const capture = vi.fn();
     function SpaceHarness() {
       const shortcuts = useAppShortcuts({ capture });
-      return <button>{shortcuts.capture}</button>;
+      return <Button>{shortcuts.capture}</Button>;
     }
     render(<SpaceHarness />);
     const target = await screen.findByRole("button", { name: "Space" });

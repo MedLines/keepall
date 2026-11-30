@@ -5,7 +5,7 @@ import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { useState } from "react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { RadioCard } from "@/components/ui/radio-card";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export type CaptureLinkConflict = {
   itemId: string;
@@ -56,13 +56,13 @@ function LinkConflictChoices({
       description={t("conflictDescription")}
       onOpenChange={(open) => { if (!open) onCancel(); }}
       footer={<>
-        <button className={buttonClassName()} type="button" disabled={busy} onClick={onCancel}>{t("cancel")}</button>
-        <button className={buttonClassName({ variant: "primary" })} type="button" disabled={busy}
+        <Button disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
+        <Button variant="primary" disabled={busy}
           onClick={() => onConfirm({
             collectionChoice: conflict.askCollection ? collectionChoice : "keep",
             tagChoice: conflict.askTags ? tagChoice : "merge",
           })}
-        >{busy ? t("saving") : t("confirm")}</button>
+        >{busy ? t("saving") : t("confirm")}</Button>
       </>}
     >
           {conflict.askCollection ? (

@@ -56,6 +56,7 @@ export function CardNote({ content, format, title, openHref, onOpen, readOnly = 
   </span>{iconOnly ? null : <span className="truncate" dir="auto"><SearchHighlight text={text} query={query} /></span>}</>;
   const className = `${iconOnly ? "library-attached-note-icon" : "library-attached-note"} library-card-hit-area`;
   const trigger = readOnly ? <div className={className} tabIndex={iconOnly ? 0 : undefined} aria-label={t("notesFor", { title })}>{body}</div> : openHref ? <Link href={openHref} prefetch={false} aria-label={t("openNotesFor", { title })} className={className}>{body}</Link>
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the notes preview is the open target, not a button control
     : <button type="button" onClick={onOpen} aria-label={t("openNotesFor", { title })} className={className}>{body}</button>;
   return iconOnly ? <NoteExcerptTooltip trigger={trigger} text={text} format={format} /> : trigger;
 }
