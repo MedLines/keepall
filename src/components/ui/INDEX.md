@@ -40,7 +40,7 @@ Every part in `src/components/ui`, one line each: what it is for, when its neigh
 
 ## Media and structure
 
-- ScrollArea: scrolling box with Keepall's thin overlay scrollbar (native scrolling on touch), for drawer, dialog and panel bodies and Select lists. Use ScrollPanel when code needs the viewport element, and a native `ui-scrollbar` box inside an action menu. `@/components/ui/scroll-area`
+- ScrollArea: scrolling box with Keepall's thin overlay scrollbar (native scrolling on touch), for drawer, dialog and panel bodies and Select lists. Use ScrollPanel when code needs the viewport element, and a native `ui-scrollbar` box only inside an action menu (`keepall/scroll-container` fails a native scroller anywhere else). `@/components/ui/scroll-area`
 - ScrollPanel: ScrollArea that hands out its real viewport element, for virtualized lists, reading position and media viewers. Use ScrollArea when nothing reads the viewport. `@/components/ui/scroll-panel`
 - ScrollBar: the shared scrollbar track inside ScrollArea, ScrollPanel and ScrollTextarea. App code composes one of those three instead. `@/components/ui/scroll-area`
 - Icons: every interface glyph as a named component (CloseIcon, MoreIcon, ArrowLeftIcon, …), drawn from Hugeicons; directional ones mirror in right-to-left layouts. Use DocumentIcon for a file type. `@/components/ui/icons`

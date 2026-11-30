@@ -83,7 +83,8 @@ Dialog, for a surface `ModalDialog` and `ConfirmDialog` do not cover:
 <Dialog.Root open={open} onOpenChange={onOpenChange}>
   <Dialog.Portal>
     <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
-    <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+    <Dialog.Viewport className="fixed inset-0 z-[80]">
+      <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid min-h-full place-items-center p-4">
       <Dialog.Popup className="confirm-dialog-popup ui-popover flex w-full max-w-xl flex-col overflow-hidden p-0 outline-none">
         <div className="flex items-start gap-4 border-b border-border-control px-6 py-5">
           <div className="min-w-0 flex-1">
@@ -94,6 +95,7 @@ Dialog, for a surface `ModalDialog` and `ConfirmDialog` do not cover:
         </div>
         {body}
       </Dialog.Popup>
+      </ScrollPanel>
     </Dialog.Viewport>
   </Dialog.Portal>
 </Dialog.Root>
@@ -168,7 +170,7 @@ Tooltip around a trigger, and the primitive pair for a trigger that is itself a 
 - Not a native `title`: `Tooltip`.
 - Not `@base-ui/react/<part>`: `@/components/ui/<part>`.
 - Not a hand-built `fixed inset-0` layer: `ModalDialog`, `ConfirmDialog`, `SideDrawer` or the `Dialog` parts.
-- Not `ScrollArea` inside `role="menu"`: a native `ui-scrollbar overflow-y-auto` box, as in `row-action-menu.tsx`. Select popups keep `ScrollArea`.
+- Scroll with `ScrollArea`, `ScrollPanel` (when code needs the viewport element) or `ScrollTextarea`, never an `overflow-auto` or `overflow-y-auto` box: the browser would draw its own scrollbar. The one native scroller is inside a `Menu` or `ContextMenu` popup, `ui-scrollbar overflow-y-auto` as in `row-action-menu.tsx`, because ScrollArea's focusable viewport would sit between `role="menu"` and its items. Select popups keep `ScrollArea`. `keepall/scroll-container` enforces this; anything else native takes `oxlint-disable-next-line keepall/scroll-container -- <why>`.
 - Not a toast or inline banner for undo and status in the library: `LibraryTopBar`'s `notice` slot, as `UndoNotice` does.
 - Not a type word or `DocumentIcon` for an item's type: `ItemTypeIcon` and `ItemTypeBadge` from `@/app/item-type-icon`.
 - Not an icon from `@hugeicons/*` directly: a named export of `@/components/ui/icons`. A missing glyph is added there as one `ShellIcon` line, with `directional` if it points along the line. Exception: the website illustrations in `about-page.tsx` and `help/guide-visual.tsx`.
