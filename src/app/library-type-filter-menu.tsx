@@ -1,9 +1,8 @@
 "use client";
 
 import { Fragment, useId, type ReactNode } from "react";
-import { Select } from "@base-ui/react/select";
-import { Tooltip } from "@base-ui/react/tooltip";
-import { TooltipContent } from "@/components/ui/tooltip";
+import { Select } from "@/components/ui/select";
+import { TooltipContent, TooltipPrimitive } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MenuHoverList } from "@/components/ui/menu-hover-list";
 import { parseLibraryType, selectedLibraryTypes, type LibraryTypeFilter, type LibraryTypeSelection } from "@/domain/library-view";
@@ -85,14 +84,14 @@ export function LibraryTypeFilterMenu({
   ];
 
   return (
-    <Tooltip.Root>
+    <TooltipPrimitive.Root>
       <Select.Root<MenuValue, true>
         multiple
         value={selected.length ? selected : ["all"]}
         onValueChange={(next) => onChange(next.includes("all") && selected.length ? null : parseLibraryType(next.filter(type => type !== "all").join(",")))}
       >
         <Select.Trigger
-          render={<Tooltip.Trigger delay={350} />}
+          render={<TooltipPrimitive.Trigger delay={350} />}
           aria-label={label}
           aria-describedby={tooltipId}
           // eslint-disable-next-line keepall/button-class -- with two or more types chosen the trigger widens to show each type glyph
@@ -103,7 +102,7 @@ export function LibraryTypeFilterMenu({
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner align="end" alignItemWithTrigger={false} sideOffset={8} collisionPadding={8} positionMethod="fixed" className="z-[90] data-[anchor-hidden]:invisible">
-            <Select.Popup className="shell-select-popup ui-menu-popup ui-popover flex max-h-[min(24rem,var(--available-height))] min-w-[max(12rem,var(--anchor-width))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden outline-none">
+            <Select.Popup className="shell-select-popup flex max-h-[min(24rem,var(--available-height))] min-w-[max(12rem,var(--anchor-width))] max-w-[calc(100vw-1rem)] flex-col overflow-hidden">
               <ScrollArea className="flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1">
                 <Select.List aria-label={t("filter")}>
                   <MenuHoverList>
@@ -121,6 +120,6 @@ export function LibraryTypeFilterMenu({
         </Select.Portal>
       </Select.Root>
       <TooltipContent id={tooltipId} collisionPadding={8}>{label}</TooltipContent>
-    </Tooltip.Root>
+    </TooltipPrimitive.Root>
   );
 }

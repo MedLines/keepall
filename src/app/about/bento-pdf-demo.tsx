@@ -1,7 +1,7 @@
 "use client";
 
 import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { TooltipPrimitive } from "@/components/ui/tooltip";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { PdfScroll, type PdfScrollHandle } from "../pdf-scroll";
@@ -53,7 +53,7 @@ export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | 
     if (draft?.trim() && Number.isInteger(number)) goToPage(Math.max(1, Math.min(2, number)));
     else setDraft(null);
   }
-  return <Tooltip.Provider><div className="kd-pdf">
+  return <TooltipPrimitive.Provider><div className="kd-pdf">
     <PdfViewerControls portalContainer={portalContainer} view={view} page={page} pageText={draft ?? String(page)} pageCount={document?.numPages} zoom={zoom}
       onViewChange={setView} onZoomChange={setZoom} onPreviousPage={() => goToPage(page - 1)} onNextPage={() => goToPage(page + 1)}
       onPageFocus={() => setDraft(String(page))} onPageDraftChange={setDraft} onPageCommit={commitPage} />
@@ -62,5 +62,5 @@ export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | 
         : failed ? <p role="alert">{t("pdfUnavailable")} <button type="button" className="ui-control kd-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{t("retry")}</button></p>
         : <p role="status">{t("loadingPdf")}</p>}
     </ScrollPanel>
-  </div></Tooltip.Provider>;
+  </div></TooltipPrimitive.Provider>;
 }

@@ -75,3 +75,10 @@ export function Tooltip({ content, children, delay = 350, closeDelay, disabled, 
  * @import import { TooltipProvider } from "@/components/ui/tooltip";
  */
 export const TooltipProvider = BaseTooltip.Provider;
+
+/**
+ * Base UI's Tooltip parts, for a trigger that composes its own tooltip root (a Select trigger, a custom popup); prefer Tooltip and TooltipContent.
+ *
+ * @import import { TooltipPrimitive } from "@/components/ui/tooltip";
+ */
+export { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";

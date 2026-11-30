@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { TooltipPrimitive } from "@/components/ui/tooltip";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { motion, useAnimate, useReducedMotion, useSpring } from "motion/react";
 import { useTranslations } from "@/i18n/use-translations";
@@ -42,8 +42,8 @@ function HeroWord({ kind, children }: { kind: HeroKind; children: ReactNode }) {
   }
 
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger className="ka-hero-word" type="button" aria-describedby={tooltipId} onPointerMove={tilt} onPointerLeave={settle} onPointerCancel={settle} onBlur={settle} onClick={play}>
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger className="ka-hero-word" type="button" aria-describedby={tooltipId} onPointerMove={tilt} onPointerLeave={settle} onPointerCancel={settle} onBlur={settle} onClick={play}>
         {children}
         <span className="ka-hero-toy-anchor" data-hero-icon={kind}>
           {/* eslint-disable-next-line shadcn/no-inline-styles -- Motion values tilt the hero icon with the pointer. */}
@@ -53,22 +53,22 @@ function HeroWord({ kind, children }: { kind: HeroKind; children: ReactNode }) {
             </span>
           </motion.span>
         </span>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Positioner side="top" sideOffset={12} className="ka-hero-tooltip-positioner">
-          <Tooltip.Popup id={tooltipId} role="tooltip" className="ka-hero-tooltip">
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Positioner side="top" sideOffset={12} className="ka-hero-tooltip-positioner">
+          <TooltipPrimitive.Popup id={tooltipId} role="tooltip" className="ka-hero-tooltip">
             {t.rich("toyHint", { motion: kind === "links" || kind === "videos" ? "spin" : "wiggle", word: (chunks) => <span>{chunks}</span> })}
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+          </TooltipPrimitive.Popup>
+        </TooltipPrimitive.Positioner>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   );
 }
 
 export function HeroHeading() {
   const t = useTranslations("AboutHero");
   return (
-    <Tooltip.Provider delay={100}>
+    <TooltipPrimitive.Provider delay={100}>
       <h1 id="ka-title" className="ka-hero-heading">
         {t.rich("heading", {
           phrase: (chunks) => <span className="ka-hero-term ka-hero-phrase">{chunks}</span>,
@@ -80,6 +80,6 @@ export function HeroHeading() {
           br: () => <br className="ka-hero-heading-break" />,
         })}
       </h1>
-    </Tooltip.Provider>
+    </TooltipPrimitive.Provider>
   );
 }
