@@ -20,7 +20,7 @@ const List = () => (
 );
 
 const Wide = () => (
-  <div className="flex w-[48rem] gap-3 p-4">
+  <div className="flex w-192 gap-3 p-4">
     {rows.slice(0, 12).map(row => (
       <div key={row} className="h-24 w-32 shrink-0 rounded-control-sm bg-bg-raised p-2 text-xs text-text-secondary">{row}</div>
     ))}
@@ -37,7 +37,7 @@ export const Horizontal: Story = { args: { orientation: "horizontal", className:
 export const Both: Story = {
   args: {
     orientation: "both",
-    children: <div className="w-[40rem]"><List /></div>,
+    children: <div className="w-160"><List /></div>,
   },
 };
 

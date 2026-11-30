@@ -68,7 +68,7 @@ export function ItemLibraryDetails({
             )) : <Link href="/?unsorted=1" className={`${ORGANIZATION_LINK} w-full justify-between font-medium`}>{t("unsorted")}<ArrowRightIcon className="size-4 text-text-secondary" /></Link>}
           </div>
           <h3 className="flex min-h-8 items-center text-xs text-text-secondary" title={t("tags")}><HashIcon className="size-4" /><span className="sr-only">{t("tags")}</span></h3>
-          <div className="flex max-h-[4.375rem] flex-wrap gap-1.5 overflow-hidden">
+          <div className="flex max-h-17.5 flex-wrap gap-1.5 overflow-hidden">
             {tags.length ? tags.map((tag) => (
               <Link key={tag.id} href={`/?tag=${encodeURIComponent(tag.id)}`} title={tag.name} className="inline-flex h-8 max-w-full shrink-0 items-center rounded-control-xs bg-bg-control px-2.5 py-1 text-xs text-text-secondary hover:bg-bg-raised hover:text-text-primary focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-border-focus"><span className="truncate">{tag.name}</span></Link>
             )) : <p className="flex min-h-8 items-center py-1 text-xs text-text-secondary">{t("noTags")}</p>}

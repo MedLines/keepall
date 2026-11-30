@@ -315,7 +315,7 @@ function CollectionSection({
   }
 
   const choices = (
-      <ul ref={suggestionsRef} className={`flex gap-1.5 ${variant === "review" ? "w-max flex-nowrap" : "max-h-[3.875rem] flex-wrap overflow-hidden"}`} aria-label={t("collections")}>
+      <ul ref={suggestionsRef} className={`flex gap-1.5 ${variant === "review" ? "w-max flex-nowrap" : "max-h-15.5 flex-wrap overflow-hidden"}`} aria-label={t("collections")}>
         {variant === "review" && canCreate ? <li><CreateButton inline query={query} matchesExisting={false} kind="collection" disabled={disabled} onCreate={createCollection} /></li> : <>
         {selectedCollection ? (
           <li>
@@ -510,7 +510,7 @@ function TagSection({
           disabled={disabled} onClick={selection.onRemoveAllTags}>{t("removeAllTags")}</button>
       ) : null}
       {variant === "review" || visible.length > 0 ? (
-        <ul ref={suggestionsRef} className={`flex flex-wrap gap-1.5 overflow-hidden ${variant === "review" ? "h-[4.125rem] content-start items-start" : "max-h-[3.875rem]"}`} aria-label={variant === "review" ? t("tags") : t("existingTags")}>
+        <ul ref={suggestionsRef} className={`flex flex-wrap gap-1.5 overflow-hidden ${variant === "review" ? "h-16.5 content-start items-start" : "max-h-15.5"}`} aria-label={variant === "review" ? t("tags") : t("existingTags")}>
           {variant === "review" && canCreate ? <li><CreateButton inline query={query} matchesExisting={false} kind="tag" disabled={disabled} onCreate={createTag} /></li> : <>
           {variant === "review" ? selectedNames.slice(0, visibleCount).map(name => <SelectedTag key={name} name={name} disabled={disabled} selection={selection} onAdd={() => onAddTag(name)} onRemove={() => onRemoveTag(name)} />) : null}
           {visible.slice(0, Math.max(0, visibleCount - (variant === "review" ? selectedNames.length : 0))).map((entry) => (
