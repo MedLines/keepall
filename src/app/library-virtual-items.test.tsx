@@ -24,6 +24,7 @@ test.each([1, 2, 3])("fast scroll jumps cover every column synchronously in a %i
     const [loaded, setLoaded] = useState(false);
     useEffect(() => { setLoaded(true); }, []);
     return <ScrollPanel viewportRef={scrollRef} viewportProps={{ "data-testid": "library-viewport" }}>
+      {/* oxlint-disable-next-line design-system/complete-composition -- the test needs only the trigger's row; no menu opens. */}
       {loaded ? <LibraryVirtualItems label="Library items" columns={columns} items={items} scrollRef={scrollRef} focusedIndex={0} renderItem={(item, placement) => <ContextMenu.Root key={item.id}><ContextMenu.Trigger render={<li tabIndex={0} data-index={placement.index} ref={placement.measureElement} style={placement.style}>{item.title}</li>} /></ContextMenu.Root>} /> : null}
     </ScrollPanel>;
   }

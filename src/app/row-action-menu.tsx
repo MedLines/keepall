@@ -48,6 +48,7 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
   );
 
   return (
+    // oxlint-disable-next-line design-system/complete-composition -- popup() renders the Portal, Positioner and Popup for both menus.
     <ContextMenu.Root disabled={disabled} open={contextOpen} onOpenChange={(open, details) => {
       restoreContextFocus.current = !["outside-press", "focus-out", "sibling-open"].includes(details.reason);
       if (open) { restoreButtonFocus.current = false; setButtonOpen(false); onOpen?.(); }
