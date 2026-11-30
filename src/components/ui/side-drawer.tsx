@@ -1,6 +1,6 @@
 "use client";
 
-import { captureStyles } from "@/app/capture-styles";
+import { sideDrawerHeaderStyles } from "./side-drawer-styles";
 import type { ComponentProps, ReactNode } from "react";
 import {
   Drawer,
@@ -69,13 +69,13 @@ export function SideDrawer({
             }`}
           >
             <Drawer.Content className="flex min-h-0 flex-1 flex-col">
-              <div data-drawer-header className={captureStyles["header"]}>
-                <div className={captureStyles["heading"]}>
-                  <Drawer.Title className={captureStyles["title"]}>
+              <div data-drawer-header className={sideDrawerHeaderStyles["header"]}>
+                <div className={sideDrawerHeaderStyles["heading"]}>
+                  <Drawer.Title className={sideDrawerHeaderStyles["title"]}>
                     {title}
                   </Drawer.Title>
                   {description ? (
-                    <Drawer.Description className={captureStyles["description"]}>
+                    <Drawer.Description className={sideDrawerHeaderStyles["description"]}>
                       {description}
                     </Drawer.Description>
                   ) : null}
@@ -83,7 +83,7 @@ export function SideDrawer({
                 <Drawer.Close
                   aria-label={t("closeDrawer")}
                   disabled={closeDisabled}
-                  className={captureStyles["close"]}
+                  className={sideDrawerHeaderStyles["close"]}
                 >
                   <CloseIcon />
                 </Drawer.Close>

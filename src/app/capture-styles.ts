@@ -1,12 +1,10 @@
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { sideDrawerHeaderStyles } from "@/components/ui/side-drawer-styles";
 
 /** Shared by the app and the isolated extension drawer. */
 export const captureStyles = {
-  header: "flex shrink-0 items-start gap-4 px-7 py-6",
-  heading: "min-w-0 flex-1",
-  title: "wrap-anywhere text-heading font-semibold tracking-tight",
-  description: "mt-1 wrap-anywhere text-sm leading-relaxed text-text-secondary",
-  close: iconButtonClassName({ className: "disabled:cursor-not-allowed" }),
+  // header, heading, title, description and close: the drawer header SideDrawer draws.
+  ...sideDrawerHeaderStyles,
   form: "flex min-h-0 flex-1 flex-col overflow-hidden",
   body: "flex flex-col gap-4 px-6 pb-5 pt-3",
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",

@@ -1,8 +1,5 @@
 {
   "no-rebuilt-primitives": {
     "src/app/item-route-viewer.tsx": 1
-  },
-  "one-way-imports": {
-    "src/components/ui/side-drawer.tsx": 1
   }
 }
