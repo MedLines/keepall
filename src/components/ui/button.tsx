@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Visual role, layered on .ui-control (globals.css):
- * - secondary: bg-control surface, border-control hairline, text-secondary; hover bg-raised + text-primary.
+ * - secondary: .ui-secondary. bg-button-secondary fill and border-button-secondary edge, text-secondary; hover lays
+ *   bg-active over the fill + text-primary. Picker chips (xs) keep the bg-control surface, so .ui-selected stands out.
  * - primary: .ui-primary. One per surface. White in the dark theme — never a mid-grey.
  * - danger: the confirm action of a destructive dialog.
  * - danger-ghost: a destructive entry point on a neutral surface, such as Empty Trash.
@@ -33,7 +34,7 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export type IconButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  secondary: "ui-control",
+  secondary: "ui-control ui-secondary",
   primary: "ui-control ui-primary",
   danger: "ui-control border-border-danger bg-bg-danger text-text-danger",
   "danger-ghost": "ui-control text-text-danger",

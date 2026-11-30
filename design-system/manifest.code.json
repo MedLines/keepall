@@ -1682,6 +1682,10 @@
         "value": "var(--theme-bg-active)",
         "source": "@theme inline"
       },
+      "--color-bg-button-secondary": {
+        "value": "var(--theme-bg-button-secondary)",
+        "source": "@theme inline"
+      },
       "--color-bg-canvas": {
         "value": "var(--theme-bg-canvas)",
         "source": "@theme inline"
@@ -1792,6 +1796,10 @@
       },
       "--color-border-active": {
         "value": "var(--theme-border-active)",
+        "source": "@theme inline"
+      },
+      "--color-border-button-secondary": {
+        "value": "var(--theme-border-button-secondary)",
         "source": "@theme inline"
       },
       "--color-border-control": {
@@ -2165,6 +2173,11 @@
         "dark": "oklch(1 0 0 / 0.121568627)",
         "source": ":root"
       },
+      "--theme-bg-button-secondary": {
+        "light": "oklch(0.906054722 0.000997878 127.104076127)",
+        "dark": "oklch(0.313955537 0.001930906 242.041655432)",
+        "source": ":root"
+      },
       "--theme-bg-canvas": {
         "light": "var(--neutral-50)",
         "dark": "var(--neutral-975)",
@@ -2293,6 +2306,11 @@
       "--theme-border-active": {
         "light": "oklch(1 0 0 / 0.8)",
         "dark": "oklch(1 0 0 / 0.058823529)",
+        "source": ":root"
+      },
+      "--theme-border-button-secondary": {
+        "light": "oklch(0.262806549 0.003482183 228.926903774 / 0.09)",
+        "dark": "oklch(0.960592553 0.002653442 106.449449342 / 0.09)",
         "source": ":root"
       },
       "--theme-border-control": {

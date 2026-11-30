@@ -131,6 +131,24 @@
   .ui-icon-button > svg { width: calc(var(--spacing) * 4.5); height: calc(var(--spacing) * 4.5); }
   .ui-control:not(.ui-primary):hover:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { background: var(--color-bg-raised); color: var(--color-text-primary); }
   .ui-control:active:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { transform: scale(0.96); }
+  /* Secondary (variant "secondary"): a fill lifted 12% toward the foreground and a 9% foreground edge, so it reads
+     as the same size as a primary beside it on any surface. Hover lays the bg-active tint over that fill, since
+     bg-raised would sit at or below it. Picker chips (xs) keep the control surface and the hover above, so a chosen
+     chip (.ui-selected) still stands out from its idle neighbours. */
+  .ui-control.ui-secondary:not(.ui-selected, .ui-button-xs) {
+    border-color: var(--color-border-button-secondary);
+    background: var(--color-bg-button-secondary);
+    color: var(--color-text-button-secondary);
+  }
+  /* A selected secondary toggle (an active filter, an emphasized trigger) adds the active tint over the same fill,
+     so it stands out from idle neighbours; bg-active alone is translucent and would sit at or below the fill. */
+  .ui-control.ui-secondary.ui-selected:not(.ui-button-xs) {
+    border-color: var(--color-border-button-secondary);
+    background: linear-gradient(var(--color-bg-active), var(--color-bg-active)), var(--color-bg-button-secondary);
+  }
+  .ui-control.ui-secondary:not(.ui-selected, .ui-button-xs):hover:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) {
+    background: linear-gradient(var(--color-bg-active), var(--color-bg-active)), var(--color-bg-button-secondary);
+  }
   /* Ghost (variant "ghost"): no border or fill at rest, text-secondary; hover and keyboard focus take the raised
      role, press keeps .ui-control's scale. A dark media surface sets --button-ghost-ink: currentColor and
      --button-ghost-hover (a tint of its own foreground) so the control inherits the surface's ink. */
