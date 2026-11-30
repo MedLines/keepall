@@ -268,7 +268,7 @@ function changedHeading(t: AgentReviewText, items: readonly ChangedItem[]) {
 
 function outcomeHeading(t: AgentReviewText, outcome: ReviewOutcome) {
   if (outcome.declined) return t("declined");
-  if (outcome.undone) return t("undone");
+  if (outcome.undone) return outcome.undone.kept.length ? t("undonePartly") : t("undone");
   return t("applied", { count: outcome.applied });
 }
 

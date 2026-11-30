@@ -682,6 +682,7 @@ export const en = {
     apply: "{count, plural, one {Apply # change} other {Apply # changes}}",
     declined: "Declined. Nothing changed.",
     undone: "Undone. Your library is back as it was.",
+    undonePartly: "Undone, except the items you changed since.",
     applied: "{count, plural, one {Applied # change} other {Applied # changes}}",
     backupSaved: "Saved a backup to your folder first. You can undo this here or later in Settings, Agents.",
     backupFailed: "The folder backup failed ({message}), but Keepall kept a copy of everything it changed. You can undo this here or later in Settings, Agents.",

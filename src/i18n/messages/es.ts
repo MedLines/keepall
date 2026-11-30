@@ -678,6 +678,7 @@ export const es: Messages = {
     apply: "{count, plural, one {Aplicar # cambio} other {Aplicar # cambios}}",
     declined: "Rechazado. No cambió nada.",
     undone: "Deshecho. Su biblioteca volvió a como estaba.",
+    undonePartly: "Deshecho, excepto los elementos que cambió desde entonces.",
     applied: "{count, plural, one {Se aplicó # cambio} other {Se aplicaron # cambios}}",
     backupSaved: "Antes se guardó una copia de seguridad en su carpeta. Puede deshacer esto aquí o más tarde en Configuración, Agentes.",
     backupFailed: "Falló la copia de seguridad en carpeta ({message}), pero Keepall guardó una copia de todo lo que cambió. Puede deshacer esto aquí o más tarde en Configuración, Agentes.",

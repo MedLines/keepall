@@ -679,6 +679,7 @@ export const fr: Messages = {
     apply: "{count, plural, one {Appliquer # modification} other {Appliquer # modifications}}",
     declined: "Refusé. Rien n’a changé.",
     undone: "Annulé. Votre bibliothèque est revenue à son état précédent.",
+    undonePartly: "Annulé, sauf les éléments que vous avez modifiés depuis.",
     applied: "{count, plural, one {# modification appliquée} other {# modifications appliquées}}",
     backupSaved: "Une sauvegarde a d’abord été enregistrée dans votre dossier. Vous pouvez annuler ici, ou plus tard dans Paramètres, Agents.",
     backupFailed: "La sauvegarde dans le dossier a échoué ({message}), mais Keepall a gardé une copie de tout ce qui a été modifié. Vous pouvez annuler ici, ou plus tard dans Paramètres, Agents.",
