@@ -75,26 +75,16 @@
 }
 
 .controls > * { pointer-events: auto; }
+/* The ghost IconButtons (PlayerControl) take the player's foreground and a tint of it on hover, the same
+   text-on-media mix as the play overlay, so they read on the dark video surface. */
+.controls {
+  --button-ghost-ink: currentColor;
+  --button-ghost-hover: color-mix(in oklch, var(--color-text-on-media) 15%, transparent);
+}
 
 .player[data-idle="true"] .controls { opacity: 0; visibility: hidden; pointer-events: none; }
 .player[data-idle="true"] .playOverlay { opacity: 0; }
 
-.control {
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 8px;
-  corner-shape: round;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.control:hover { background: color-mix(in oklch, var(--color-text-on-media) 15%, transparent); }
-.control:disabled { cursor: default; opacity: 0.4; }
 .control:focus-visible, .speed:focus-visible { outline: 2px solid var(--color-text-on-media); outline-offset: 2px; }
 .skip { display: none; }
 
@@ -107,7 +97,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
+  height: 36px;
   min-width: 0;
   margin-inline-start: auto;
   padding-inline: 6px;

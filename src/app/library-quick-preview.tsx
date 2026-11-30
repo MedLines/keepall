@@ -24,7 +24,7 @@ import { LinkScreenshotStrip, linkStripOptions } from "./link-screenshot-strip";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { VideoPlayer } from "./video-player";
 import { ItemPreviewContentTransition, ItemPreviewTransition, ItemViewTransition } from "./item-view-transition";
-import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton, buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { inlineArrowStep } from "@/lib/reading-direction";
 
 type Props = {
@@ -203,7 +203,7 @@ function PreviewContent({ item, onGalleryStep, reviewing }: { item: Item; onGall
     </ScrollPanel> : null}
   </div>;
   if (item.type === "document") return <ScrollPanel className="h-full min-h-0" viewportClassName="overscroll-contain px-4 pb-4" viewportProps={{ "data-preview-scroll": "", "data-document-scroll": "", tabIndex: 0 }}>
-    <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source preview><div className={item.format === "pdf" ? "min-w-0" : "library-preview-document mx-auto max-w-prose"}><DocumentContent item={item} /></div></ItemViewTransition>
+    <ItemViewTransition itemId={item.id} assetId={item.assetId} kind="document" source preview><div className={item.format === "pdf" ? "min-w-0" : "library-preview-document mx-auto max-w-prose"}><DocumentContent item={item} controlSize="md" /></div></ItemViewTransition>
     {item.noteContent ? <section aria-label={t("documentNotes")} className="mx-auto mt-5 max-w-prose border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />{t("notes")}</p><NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
   </ScrollPanel>;
   return <LinkPreview key={item.id} item={item} reviewing={reviewing} />;
@@ -236,11 +236,9 @@ function ImagePreview({ item, onGalleryStep }: { item: Extract<Item, { type: "im
     <MediaViewerToolbar view={<SegmentedControl label={t("imageSizing")} value={imageSizing} onChange={setImageSizing} className="w-40"
       choices={[{ value: "fit", label: t("fit"), ariaLabel: t("fitImage") }, { value: "scroll", label: t("scroll"), ariaLabel: t("scrollImage") }]} />}
       navigation={item.assetIds.length === 1 ? null : <div className="flex items-center justify-center gap-1.5">
-        {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
-        <Tooltip content={t("previousGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon /></button></Tooltip>
+        <Tooltip content={t("previousGalleryImage")} describe={false}><IconButton size="md" aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon /></IconButton></Tooltip>
         <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary">{t.rich("galleryPosition", { index: slide + 1, total: item.assetIds.length, sr: srOnly })}</span>
-        {/* eslint-disable-next-line keepall/button-class, design-system/no-rebuilt-primitives -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
-        <Tooltip content={t("nextGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon /></button></Tooltip>
+        <Tooltip content={t("nextGalleryImage")} describe={false}><IconButton size="md" aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon /></IconButton></Tooltip>
       </div>} />
     <ScrollPanel key={slide} orientation="both" className="min-h-[min(6rem,20dvh)] min-w-0 flex-1"
       viewportProps={{ "data-preview-media": "", "data-image-sizing": imageSizing, "data-preview-scroll": imageSizing === "scroll" ? "" : undefined, tabIndex: imageSizing === "scroll" ? 0 : -1, role: "region", "aria-label": t("imageViewport") }}>

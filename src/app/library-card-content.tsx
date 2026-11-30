@@ -47,7 +47,7 @@ function TagPopover({ id, tags, onBrowseTag, onRemoveTag }: {
             {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a tag row in the card's tag list, drawn as a menu item */}
             <button type="button" className="ui-menu-item min-w-0 flex-1 truncate text-start text-sm text-text-primary hover:bg-transparent" onClick={() => onBrowseTag(tag.id)}><span dir="auto">{tag.name}</span></button>
             {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a 28px remove control in a tag row, smaller than any IconButton */}
-            <button type="button" aria-label={t("removeTag", { name: tag.name })} className="library-tag-remove flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger focus-visible:bg-bg-danger focus-visible:text-text-danger" onClick={() => onRemoveTag(tag.id)}><CloseIcon className="size-4" /></button>
+            <button type="button" data-row-part aria-label={t("removeTag", { name: tag.name })} className="library-tag-remove flex size-7 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-danger hover:text-text-danger focus-visible:bg-bg-danger focus-visible:text-text-danger" onClick={() => onRemoveTag(tag.id)}><CloseIcon className="size-4" /></button>
           </li>;
         })}
       </ul>

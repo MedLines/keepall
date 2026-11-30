@@ -182,13 +182,11 @@ export function FocusedImageViewer({
             >
               <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
-            {/* eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has */}
-            <Dialog.Close className={iconButtonClassName({ size: "lg", className: "fixed end-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" })} aria-label={t("close")}>
+            <Dialog.Close className={iconButtonClassName({ size: "lg", variant: "overlay", className: "fixed end-3 top-3 z-10" })} aria-label={t("close")}>
               <CloseIcon />
             </Dialog.Close>
             {zoom ? (
-              // eslint-disable-next-line keepall/button-class, shadcn/no-restyle -- floats over the image, so it needs an opaque, blurred surface that no variant has
-              <Button size="lg" className="fixed start-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" onClick={() => setZoom(null)}>
+              <Button size="lg" variant="overlay" className="fixed start-3 top-3 z-10" onClick={() => setZoom(null)}>
                 {t("zoomOut")}
               </Button>
             ) : null}
