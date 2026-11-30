@@ -22,7 +22,6 @@ export function CaptureDemo() {
   return <div className="ka-demo">
     <div className="ka-demo-topline">
       <div className="ka-demo-choices" role="group" aria-label={t("choicesLabel")}>
-        {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
         {examples.map((item, index) => <button key={item.id} type="button" className="control-shape-none" aria-pressed={selected === index} onClick={() => setSelected(index)}><item.icon />{t(`examples.${item.id}.label`)}</button>)}
       </div>
     </div>

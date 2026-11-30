@@ -52,7 +52,6 @@ export function AgentDemo() {
             <span className="ka-agent-demo-copy"><span className="ka-agent-demo-title">{collection}</span><span className="ka-agent-demo-change">{t("newCollection", { count: accepted.length })}</span></span>
           </div>
           <p role="status"><CheckIcon />{t("applied")}</p>
-          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
           <button type="button" className="ka-agent-demo-action" onClick={() => setApplied(false)}>{t("undo")}</button>
         </motion.div> : <motion.div key="review" {...fade}>
           <ul className="ka-agent-demo-items">{suggestions.map(item => {
@@ -60,11 +59,9 @@ export function AgentDemo() {
             return <li key={item.id} data-skipped={!isAccepted || undefined}>
               <Image className="ka-agent-demo-thumb" src={item.src} width={96} height={96} alt={item.alt} unoptimized={item.src.endsWith(".svg")} />
               <span className="ka-agent-demo-copy"><span className="ka-agent-demo-title">{item.title}</span><span className="ka-agent-demo-change">{t("change", { accepted: String(isAccepted), collection, kind: item.kind })}</span></span>
-              {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
               <button type="button" className="ka-agent-demo-toggle" aria-pressed={isAccepted} aria-label={t("toggleLabel", { accepted: String(isAccepted), title: item.title })} onClick={() => toggle(item.id)}>{t("toggle", { accepted: String(isAccepted) })}</button>
             </li>;
           })}</ul>
-          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
           <button type="button" className="ka-agent-demo-action ka-agent-demo-apply" disabled={!accepted.length} onClick={() => setApplied(true)}>
             {t("apply", { count: accepted.length })}
           </button>

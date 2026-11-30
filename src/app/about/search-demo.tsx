@@ -39,15 +39,12 @@ export function SearchDemo() {
       <SearchIcon />
       <label className="sr-only" htmlFor={id}>{t("fieldLabel")}</label>
       <input id={id} type="search" value={query} maxLength={120} placeholder={t("placeholder")} onChange={event => { setQuery(event.target.value); setOpened(null); }} />
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
       {query && <button type="button" aria-label={t("clear")} onClick={() => { setQuery(""); setOpened(null); }}><CloseIcon /></button>}
     </div>
-    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     <div className="ka-search-demo-suggestions" aria-label={t("suggestions")}>{search.suggestions.map(term => <button type="button" key={term} aria-pressed={query === term} onClick={() => { setQuery(term); setOpened(null); }}>{term}</button>)}</div>
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={opened ?? "results"} className="ka-search-demo-body" role="region" aria-label={selected ? t("previewRegion") : t("resultsRegion")} tabIndex={0} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .16 }}>
         {selected ? <div className="ka-search-demo-preview">
-          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
           <button type="button" className="ka-search-demo-back" onClick={() => setOpened(null)}><ArrowLeftIcon />{t("backToResults")}</button>
           <h4>{selected.item.title}</h4>
           <NoteContent content={selected.item.type === "note" ? selected.item.content : selected.text} format={selected.item.type === "note" ? "markdown" : "plain"} allowLocalImages={false} />
@@ -55,7 +52,6 @@ export function SearchDemo() {
           <p className="ka-search-demo-count" role="status">{t("resultCount", { count: results.length })}</p>
           <ul className="ka-search-demo-results">{results.map(({ item, text }) => <li key={item.id}>
             <SearchResult item={item} query={query} excerpt={findSearchExcerpt(item, query, [], text)}>
-              {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
               <button type="button" className="ka-search-demo-open" onClick={() => setOpened(item.id)} aria-label={t("preview", { title: item.title })}><ItemTypeBadge item={item} variant="list" /><span><SearchHighlight text={item.title} query={query} /></span></button>
             </SearchResult>
           </li>)}</ul>

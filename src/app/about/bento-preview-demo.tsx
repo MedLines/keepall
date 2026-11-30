@@ -36,7 +36,6 @@ function PreviewImage({ sample }: { sample: Sample }) {
 function SampleCard({ sample, onOpen }: { sample: Sample; onOpen: () => void }) {
   const t = useTranslations("AboutPreviewDemo");
   return <div className="library-card kd-sample-card">
-    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
     {sample.image && <div className="library-card-media"><button type="button" className="kd-preview-media-open" aria-label={t("preview", { title: sample.item.title })} onClick={onOpen}><PreviewImage sample={sample} /></button><ItemTypeBadge item={sample.item} /></div>}
     <div className={`library-card-footer ${sample.image ? "library-card-footer-with-media" : "kd-preview-note-card"}`}><LibraryCardContent item={sample.item} onOpen={onOpen} /></div>
   </div>;
@@ -58,12 +57,9 @@ export function PreviewDemo() {
         : <SampleCard sample={sample} onOpen={() => setOpened(true)} />}
     </div>
     <div className="kd-preview-controls">
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
       <button type="button" className="ui-control kd-button" aria-label={t("previous")} onClick={() => move(-1)}><ArrowLeftIcon /></button>
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
       {opened ? <button type="button" className="ui-control kd-button" onClick={() => setOpened(false)}>{t("backToCard")}</button> : <span className="kd-caption" aria-hidden="true">{t("position", { type: sample.item.type, index: index + 1, total: samples.length })}</span>}
       <span className="kd-live" role="status">{t("status", { index: index + 1, total: samples.length, name: (sample.item.type === "image" ? sample.item.sourceFileName : undefined) ?? sample.item.title })}</span>
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
       <button type="button" className="ui-control kd-button" aria-label={t("next")} onClick={() => move(1)}><ArrowRightIcon /></button>
     </div>
   </div>;

@@ -95,7 +95,6 @@ export function RecordedDemo({ active, name, src, poster, onComplete }: { active
       <source src={`${src}.mp4`} type="video/mp4" />
     </video>
     <div className="ka-recording-controls">
-      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an About-page demo control drawn by the landing CSS, not an app Button */}
       <button type="button" className="ui-control ui-primary" onClick={togglePlayback} aria-busy={state === "loading"} aria-label={t("actionLabel", { action, name })}>
         {playing ? <PauseIcon /> : <PlayIcon />}
         {state === "loading" ? t("loading") : t("action", { action })}
