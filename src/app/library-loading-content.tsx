@@ -73,7 +73,7 @@ export function LibraryStartupContent({ children, loading, placeholder, ...skele
 export function ItemPageLoading({ returnHref = "/" }: { returnHref?: string }) {
   const t = useTranslations("LibraryLoadingContent");
   return <div className="flex h-dvh min-h-0 flex-col bg-bg-canvas">
-    <ItemPageHeader returnHref={returnHref} title={t("loadingItemProgress")} />
+    <ItemPageHeader returnHref={returnHref} title={t("loadingItemProgress")} pageTitle={null} />
     <main role="status" aria-label={t("loadingItem")} className="library-loading-content min-h-0 flex-1 overflow-hidden">
       <span className="sr-only">{t("loadingItemProgress")}</span>
       <div aria-hidden="true" className={`library-loading-placeholders ${ITEM_PAGE_GRID}`}>

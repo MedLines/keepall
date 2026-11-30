@@ -93,6 +93,7 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     moveToTrash: "Mover a la papelera",
   },
   ConnectAgent: {
+    pageTitle: "Conectar un agente",
     agentStoppedWaiting: "El agente dejó de esperar. Pídale un enlace nuevo.",
     relayUnreachable: "No se pudo conectar con el relé de Keepall. Revise su conexión y vuelva a intentarlo.",
     connectFailed: "No se pudo conectar. Pídale al agente un enlace nuevo.",

@@ -141,7 +141,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   };
 
   return <div className={`${initialSnapshot ? "" : "item-startup-content"} flex h-full min-h-0 flex-col overflow-hidden bg-bg-canvas text-text-primary`}>
-    <ItemPageHeader returnHref={returnHref} title={item.title} titleAsHeading />
+    <ItemPageHeader returnHref={returnHref} title={item.title} pageTitle={item.title || titles.text({ untitled: "video" })} titleAsHeading />
     <ScrollPanel role="main" className="min-h-0 flex-1" viewportClassName={ITEM_PAGE_SCROLL} viewportProps={{ "data-testid": "item-page-scroll" }}>
       <div className={`${ITEM_PAGE_GRID} ${ITEM_MEDIA_HEIGHT}`}>
         <div className="row-start-2 min-w-0 lg:col-start-1 lg:row-start-1">

@@ -32,6 +32,10 @@ export const es: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  DocumentTitle: {
+    page: "{page} · Keepall",
+    section: "{section} · {page} · Keepall",
+  },
   Common: {
     labelValue: "{label}: {value}",
     quoted: "“{text}”",
@@ -648,6 +652,7 @@ export const es: Messages = {
     undoUntilClose: "Deshacer sigue disponible hasta que cierre esta revisión.",
   },
   AgentReview: {
+    pageTitle: "Revisar los cambios del agente",
     untitled: "Sin título",
     image: "Imagen",
     include: "Incluir “{name}”",

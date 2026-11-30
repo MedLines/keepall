@@ -9,6 +9,7 @@ import { useShellMobile } from "../use-shell-mobile";
 import { buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "../use-site-path";
+import { useDocumentTitle } from "../document-title";
 
 const sections = [
   { value: "general", icon: SettingsIcon },
@@ -43,6 +44,7 @@ export function SettingsTabs({ footer, ...content }: Record<Section, ReactNode> 
   const section = Object.hasOwn(hashSections, hash) ? hashSections[hash] : "general";
   const mobile = useShellMobile();
   const t = useTranslations("SettingsPage");
+  useDocumentTitle([t(`tabs.${section}`), t("title")]);
   const contentRef = useRef<HTMLDivElement>(null);
   const tabListRef = useRef<HTMLDivElement>(null);
   const transitionRef = useRef<ViewTransition | null>(null);

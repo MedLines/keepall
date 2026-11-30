@@ -90,6 +90,7 @@ export const editingMiscMessages = {
     moveToTrash: "Move to Trash",
   },
   ConnectAgent: {
+    pageTitle: "Connect an agent",
     agentStoppedWaiting: "The agent stopped waiting. Ask it for a new link.",
     relayUnreachable: "Couldn't reach the Keepall relay. Check your connection and try again.",
     connectFailed: "Couldn't connect. Ask the agent for a new link.",

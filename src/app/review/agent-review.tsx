@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
+import { useDocumentTitle } from "../document-title";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
@@ -82,6 +83,7 @@ async function load(): Promise<Loaded> {
 
 export function AgentReview() {
   const t = useTranslations("AgentReview");
+  useDocumentTitle([t("pageTitle")]);
   const text = useAgentText();
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
