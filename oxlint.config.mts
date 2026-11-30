@@ -1,5 +1,7 @@
 import { defineConfig } from "oxlint";
+import { withBaseline } from "outtrue";
 import { readdirSync, readFileSync } from "node:fs";
+import baseline from "./lint/design-system-baseline.json" with { type: "json" };
 
 // Design-system gate. Theme and component discovery come from components.json
 // (src/app/globals.css, @/components/ui). Keepall's own rules live in lint/.
@@ -172,7 +174,9 @@ const TRANSLATED_FILES = [
 const SOURCE = ["src/**/*.{js,jsx,ts,tsx}"];
 const TESTS = ["**/*.test.*", "**/*.spec.*"];
 
-export default defineConfig({
+// withBaseline gives each design-system/* rule its per-file allowance from the baseline. Rewrite it with
+// `pnpm lint:baseline` whenever a change fixes or adds violations: a file under its count fails too.
+export default defineConfig(withBaseline({
   plugins: ["react", "nextjs", "typescript", "jsx-a11y", "import"],
   // Only the rules listed here run; Oxlint's default category is off so the gate stays exactly this list.
   categories: { correctness: "off" },
@@ -181,7 +185,14 @@ export default defineConfig({
     { name: "rtl", specifier: "./lint/rtl-plugin.mjs" },
     { name: "shadcn", specifier: "@shadcn/lint" },
     { name: "sonarjs", specifier: "eslint-plugin-sonarjs" },
+    { name: "design-system", specifier: "outtrue" },
   ],
+  settings: {
+    "design-system": {
+      primitives: "src/components/ui",
+      functions: ["cn", "buttonClassName", "iconButtonClassName", "menuItemClassName", "fieldClassName"],
+    },
+  },
   options: { reportUnusedDisableDirectives: "warn" },
   rules: {
     // Next.js core web vitals, React, React Compiler and accessibility (the rules eslint-config-next turned on).
@@ -262,6 +273,28 @@ export default defineConfig({
     "no-array-constructor": "error",
     "no-unused-expressions": ["warn", { allowShortCircuit: false, allowTaggedTemplates: false, allowTernary: false }],
     "no-unused-vars": "warn",
+    // outtrue's recommended set (design-system/*), see "Design-system gate" in docs/interface-conventions.md.
+    // Existing violations are recorded in lint/design-system-baseline.json; withBaseline below applies it.
+    "design-system/classname-passthrough": "error",
+    "design-system/closed-variants": "error",
+    "design-system/icon-button-label": "error",
+    "design-system/known-tokens": "error",
+    // Off: shadcn/no-restyle reports the same restyling with Keepall's contracts (scroll containers take
+    // spacing, shape and ui-field; src/components/ui styles itself), and this rule's messages contradict them.
+    "design-system/layout-only-classname": "off",
+    "design-system/no-duplicate-primitives": "error",
+    "design-system/no-important": "error",
+    "design-system/no-raw-values": "error",
+    "design-system/no-reach-in-selectors": "error",
+    "design-system/no-rebuilt-primitives": "error",
+    // Off: a style preference (template literals vs cn()) with many hits and little design value.
+    "design-system/no-template-classname": "off",
+    "design-system/one-way-imports": ["error", { layers: ["src/components/ui", "src/components", "src/app"] }],
+    // zIndex off: overlay z layers are arbitrary values on purpose (shadcn/no-arbitrary-values allows them),
+    // and "use a step such as z-10" would break their stacking order.
+    "design-system/prefer-shorthand": ["error", { zIndex: false }],
+    "design-system/primitive-naming": "error",
+    "design-system/wrapped-libraries": "error",
   },
   overrides: [
     {
@@ -385,4 +418,4 @@ export default defineConfig({
     "public/pdfjs/**",
     "public/ocr/**",
   ],
-});
+}, baseline));
