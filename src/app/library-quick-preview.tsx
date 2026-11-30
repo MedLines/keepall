@@ -24,7 +24,7 @@ import { LinkScreenshotStrip, linkStripOptions } from "./link-screenshot-strip";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { VideoPlayer } from "./video-player";
 import { ItemPreviewContentTransition, ItemPreviewTransition, ItemViewTransition } from "./item-view-transition";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { inlineArrowStep } from "@/lib/reading-direction";
 
 type Props = {
@@ -119,10 +119,10 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
             <footer className={review ? "shrink-0" : "library-preview-footer shrink-0"}>
               {review ? review.footer : <>
               <div className="library-preview-navigation flex items-center gap-2">
-                <Tooltip content={t("previousItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label={t("previousItem")} disabled={index <= 0} onClick={() => onMove(-1)}><ArrowLeftIcon className="size-4" />{t("back")}</button></Tooltip>
+                <Tooltip content={t("previousItem")} describe={false}><Button className="shrink-0" aria-label={t("previousItem")} disabled={index <= 0} onClick={() => onMove(-1)}><ArrowLeftIcon />{t("back")}</Button></Tooltip>
               </div>
-              <div className="library-preview-confirm"><button type="button" className={buttonClassName({ variant: "primary", size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={event => openFullItem(event.detail > 0)}><FullScreenIcon className="size-4" />{t("openFullItem")}</button></div>
-              <div className="library-preview-next"><Tooltip content={t("nextItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 shrink-0 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label={t("nextItem")} disabled={index >= count - 1} onClick={() => onMove(1)}>{t("next")}<ArrowRightIcon className="size-4" /></button></Tooltip></div>
+              <div className="library-preview-confirm"><Button variant="primary" onClick={event => openFullItem(event.detail > 0)}><FullScreenIcon />{t("openFullItem")}</Button></div>
+              <div className="library-preview-next"><Tooltip content={t("nextItem")} describe={false}><Button className="shrink-0" aria-label={t("nextItem")} disabled={index >= count - 1} onClick={() => onMove(1)}>{t("next")}<ArrowRightIcon /></Button></Tooltip></div>
               </>}
             </footer>
           </> : review ? <>
@@ -215,7 +215,7 @@ function LinkPreview({ item, reviewing }: { item: LinkItem; reviewing: boolean }
   const [selected, setSelected] = useState(cover);
   const shown = selected && linkStripOptions(item, true).some(option => option.assetId === selected) ? selected : cover;
   const details = <ItemPreviewContentTransition itemId={item.id} source><div className={`flex w-full flex-col gap-4 ${reviewing ? "" : "mx-auto max-w-prose"}`}>
-    <a href={item.url} target="_blank" rel="noreferrer" data-preview-source aria-label={t("openSource", { url: item.url })} className={buttonClassName({ size: "none", className: "min-h-11 max-w-full self-start gap-2 px-3 text-sm text-text-secondary justify-start" })}><LinkIcon className="size-4" /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon className="size-4" /></a>
+    <a href={item.url} target="_blank" rel="noreferrer" data-preview-source aria-label={t("openSource", { url: item.url })} className={buttonClassName({ className: "max-w-full self-start justify-start" })}><LinkIcon /><span className="truncate">{linkCardHost(item)}</span><ExternalLinkIcon /></a>
     {item.previewDescription ? <p className="whitespace-pre-wrap break-words text-text-secondary">{item.previewDescription}</p> : null}
     {item.noteContent ? <section aria-label={t("linkNotes")} className="border-t border-border-control pt-4"><p className="mb-3 flex items-center gap-2 text-xs font-medium text-text-secondary"><NoteIcon className="size-4" />{t("notes")}</p><NoteContent className="library-preview-document" content={item.noteContent} format={item.noteFormat ?? "plain"} /></section> : null}
   </div></ItemPreviewContentTransition>;
@@ -236,9 +236,11 @@ function ImagePreview({ item, onGalleryStep }: { item: Extract<Item, { type: "im
     <MediaViewerToolbar view={<SegmentedControl label={t("imageSizing")} value={imageSizing} onChange={setImageSizing} className="w-40"
       choices={[{ value: "fit", label: t("fit"), ariaLabel: t("fitImage") }, { value: "scroll", label: t("scroll"), ariaLabel: t("scrollImage") }]} />}
       navigation={item.assetIds.length === 1 ? null : <div className="flex items-center justify-center gap-1.5">
-        <Tooltip content={t("previousGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon className="size-4" /></button></Tooltip>
+        {/* eslint-disable-next-line keepall/button-class -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
+        <Tooltip content={t("previousGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("previousGalleryImage")} disabled={slide === 0} onClick={() => { onGalleryStep(); setSlide(slide - 1); }}><ArrowLeftIcon /></button></Tooltip>
         <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary">{t.rich("galleryPosition", { index: slide + 1, total: item.assetIds.length, sr: srOnly })}</span>
-        <Tooltip content={t("nextGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "md", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon className="size-4" /></button></Tooltip>
+        {/* eslint-disable-next-line keepall/button-class -- viewer controls take their square from --viewer-control-size, which Preview sets to 36px */}
+        <Tooltip content={t("nextGalleryImage")} describe={false}><button type="button" className={iconButtonClassName({ size: "lg", className: "size-[var(--viewer-control-size,2.75rem)] disabled:opacity-40" })} aria-label={t("nextGalleryImage")} disabled={slide >= item.assetIds.length - 1} onClick={() => { onGalleryStep(); setSlide(slide + 1); }}><ArrowRightIcon /></button></Tooltip>
       </div>} />
     <ScrollPanel key={slide} orientation="both" className="min-h-[min(6rem,20dvh)] min-w-0 flex-1"
       viewportProps={{ "data-preview-media": "", "data-image-sizing": imageSizing, "data-preview-scroll": imageSizing === "scroll" ? "" : undefined, tabIndex: imageSizing === "scroll" ? 0 : -1, role: "region", "aria-label": t("imageViewport") }}>

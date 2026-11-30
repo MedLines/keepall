@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { useLayoutEffect, useRef, useState } from "react";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, iconButtonClassName } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
@@ -11,8 +11,6 @@ import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "./shel
 import { useTranslations } from "@/i18n/use-translations";
 import { inlineArrowStep } from "@/lib/reading-direction";
 
-const CONTROL =
-  buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:cursor-default disabled:opacity-40" });
 
 /** The clickable stage image inside ItemMediaFrame; opens FocusedImageViewer. */
 export function MediaViewerTrigger({ item, assetId, label, onOpen }: {
@@ -182,20 +180,26 @@ export function FocusedImageViewer({
             >
               <LibraryItemMedia item={item} variant="viewer" assetId={assetId} className={zoom ? "!w-full" : "max-h-[calc(100dvh-5rem)] object-contain"} />
             </button>
-            <Dialog.Close className={`${CONTROL} fixed end-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} aria-label={t("close")}>
+            {/* eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has */}
+            <Dialog.Close className={iconButtonClassName({ size: "lg", className: "fixed end-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" })} aria-label={t("close")}>
               <CloseIcon />
             </Dialog.Close>
             {zoom ? (
-              <button className={`${CONTROL} fixed start-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm`} type="button" onClick={() => setZoom(null)}>
+              // eslint-disable-next-line keepall/button-class, shadcn/no-restyle -- floats over the image, so it needs an opaque, blurred surface that no variant has
+              <Button size="lg" className="fixed start-3 top-3 z-10 bg-bg-surface/95 backdrop-blur-sm" onClick={() => setZoom(null)}>
                 {t("zoomOut")}
-              </button>
+              </Button>
             ) : null}
             {slideCount > 1 ? (
               <>
+                {/* eslint-disable-next-line keepall/button-class -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
                 <button className={iconButtonClassName({ size: "md", className: "fixed start-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("previous")} disabled={currentSlide === 0} onClick={() => changeSlide(currentSlide - 1)}>
+                  {/* eslint-disable-next-line keepall/button-icon-size -- the 56px slide arrows carry a 24px glyph */}
                   <ArrowLeftIcon className="size-6" />
                 </button>
+                {/* eslint-disable-next-line keepall/button-class -- the focused viewer's 56px slide arrows sit at the screen edges as large touch targets; floats over the image, so it needs an opaque, blurred surface that no variant has */}
                 <button className={iconButtonClassName({ size: "md", className: "fixed end-3 top-1/2 z-10 size-14 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm disabled:cursor-default disabled:opacity-40 shrink" })} type="button" aria-label={t("next")} disabled={currentSlide === slideCount - 1} onClick={() => changeSlide(currentSlide + 1)}>
+                  {/* eslint-disable-next-line keepall/button-icon-size -- the 56px slide arrows carry a 24px glyph */}
                   <ArrowRightIcon className="size-6" />
                 </button>
               </>

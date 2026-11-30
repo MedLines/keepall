@@ -114,12 +114,13 @@ export function LibraryTopBar({
 
   return (
     <header className="library-top-bar @container/toolbar relative z-40 flex shrink-0 flex-col gap-3 px-3 pb-6 pt-4 sm:px-6 sm:pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 @min-[44rem]/toolbar:flex-nowrap">
+      <div data-toolbar-row className="flex flex-wrap items-center justify-between gap-3 @min-[44rem]/toolbar:flex-nowrap">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
             <button
               type="button"
-              className={iconButtonClassName({ className: "text-text-primary" })}
+              // eslint-disable-next-line keepall/button-class -- the sidebar toggle leads the page heading and takes its primary text colour
+              className={iconButtonClassName({ size: "lg", className: "text-text-primary" })}
               aria-label={panelOpen ? t("collapse") : t("expand")}
               aria-expanded={panelOpen}
               aria-controls="library-sidebar"
@@ -136,7 +137,7 @@ export function LibraryTopBar({
               <span className="sr-only">{searchPending ? t("searching") : ""}</span>
             </span>
             <input
-              className="ui-field h-10 w-full ps-10 pe-11 text-sm"
+              className="ui-field ui-field-lg w-full ps-10 pe-11 text-sm"
               aria-keyshortcuts={shortcuts.search.replace(/Key|Digit/g, "").replace("Slash", "/")}
               id="library-search"
               type="search"
@@ -199,27 +200,27 @@ export function LibraryTopBar({
             /> : null}
             {!trash && !collectionsView && !tagsView && onPreview ? <Tooltip content={withShortcut(t("previewTooltip"), shortcuts.preview)}>
               <button type="button" aria-keyshortcuts={shortcuts.preview.replace(/Key|Digit/g, "").replace("Slash", "/")} aria-label={t("preview")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
+                className={buttonClassName({ size: "lg", className: "shrink-0" })}
                 disabled={previewDisabled} onClick={onPreview}>
-                <EyeIcon className="size-4" /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
+                <EyeIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
               </button>
             </Tooltip> : null}
             {!trash && !collectionsView && !tagsView && onExport ? <Tooltip content={t("exportTooltip")}>
               <button type="button" aria-label={t("export")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "toolbar", className: "button-px-3" })}
+                className={buttonClassName({ size: "lg", className: "shrink-0" })}
                 disabled={previewDisabled} onClick={onExport}>
-                <DownloadIcon className="size-4" /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
+                <DownloadIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
               </button>
             </Tooltip> : null}
           </div>
         </div>
         <div className="flex w-full shrink-0 items-center justify-end gap-3 @min-[44rem]/toolbar:w-auto">
           <ThemeControl compact />
-          {trash ? <button type="button" disabled={trashEmptyDisabled} onClick={onEmptyTrash} className={buttonClassName({ variant: "danger-ghost", size: "toolbar" })}><DeleteIcon className="size-4" /><span className="leading-none">{t("emptyTrash")}</span></button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
+          {trash ? <button type="button" disabled={trashEmptyDisabled} onClick={onEmptyTrash} className={buttonClassName({ variant: "danger-ghost", size: "lg", className: "shrink-0" })}><DeleteIcon /><span>{t("emptyTrash")}</span></button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
             <button
               type="button"
               aria-keyshortcuts={shortcuts.capture.replace(/Key|Digit/g, "").replace("Slash", "/")}
-              className={buttonClassName({ variant: "primary", size: "toolbar", className: "font-medium" })}
+              className={buttonClassName({ variant: "primary", size: "lg", className: "shrink-0" })}
               onClick={() => openCaptureDialog()}
             >
               <PlusIcon />
@@ -244,18 +245,18 @@ export function LibraryTopBar({
             <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
           <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
           {hasSearchFilter ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
-              <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
+              <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
             </button>
           ) : null}
           {typeFilterName ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
-              <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
+              <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
             </button>
           ) : null}
           {tagFilterName ? (
-            <button type="button" className={buttonClassName({ size: "none", className: "h-8 min-w-0 max-w-full gap-1.5 px-2.5 text-xs text-text-secondary sm:max-w-[320px] justify-start" })} aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
-              <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon className="size-4 shrink-0" />
+            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
+              <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
             </button>
           ) : null}
           <button type="button" className="px-2.5 py-1.5 text-xs font-medium text-text-primary underline-offset-4 hover:underline" onClick={() => clearWithSearchFocus(onClearFilters)}>{t("clearFilters")}</button>

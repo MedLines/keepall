@@ -9,7 +9,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { CaptureOrgBrowser } from "./capture-org-browser";
 import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "./shell-icons";
 import type { OrgNameSuggestion } from "./org-name-suggest";
-import { buttonClassName } from "@/components/ui/button";
 
 type Props = {
   tagNames: string[];
@@ -238,13 +237,13 @@ function CreateButton({
   return (
     <button
       type="button"
-      className={inline ? buttonClassName({ size: "none", className: "h-7 max-w-full gap-1.5 ps-1.5 pe-2 text-xs font-medium justify-start" }) : captureStyles["org-create"]}
+      className={captureStyles["org-create"]}
       aria-label={inline ? named : undefined}
       title={inline ? named : undefined}
       disabled={disabled}
       onClick={onCreate}
     >
-      <PlusIcon className={`${inline ? "size-3.5" : "size-4"} shrink-0`} />
+      <PlusIcon />
       <span className="break-words">{inline ? t(kind === "collection" ? "createCollection" : "createTag") : <IsolatedText message={t(namedKey, { name: USER_TEXT })} text={query} />}</span>
     </button>
   );

@@ -12,7 +12,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useSitePath } from "../use-site-path";
 
-const CONTROL = buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium disabled:opacity-50" });
+const CONTROL = buttonClassName({ size: "lg" });
 const MODIFIER_KEYS = ["Alt", "Control", "Meta", "Shift"];
 
 function hasModifiers(event: KeyboardEvent<HTMLElement>) {

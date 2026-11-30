@@ -34,10 +34,10 @@ import { NoteItemEditDialog, type NoteDetailsDraft } from "./item-edit-dialog";
 import { PlusIcon } from "./shell-icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemPageLoading } from "./library-loading-content";
-import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL, ITEM_DETAILS_CONTROL } from "./item-page-styles";
+import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
@@ -112,7 +112,7 @@ export function NoteItemPage({
           <p className="text-text-secondary">{message}</p>
           <Link
             href={returnHref}
-            className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}
+            className={buttonClassName({ size: "lg", className: "mt-5" })}
           >
             {t("returnToLibrary")}
           </Link>
@@ -328,9 +328,9 @@ export function NoteItemPage({
             }}
             onDelete={() => setDeleteOpen(true)}
             mediaAction={
-              <button className={ITEM_DETAILS_CONTROL} type="button" disabled={editing || saving || deleting || organizeBusy} onClick={beginEdit}>
-                <PlusIcon className="size-4" />{t("addImage")}
-              </button>
+              <Button className="min-w-0" disabled={editing || saving || deleting || organizeBusy} onClick={beginEdit}>
+                <PlusIcon />{t("addImage")}
+              </Button>
             }
           />
         </div>

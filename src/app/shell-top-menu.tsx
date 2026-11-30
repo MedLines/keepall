@@ -7,11 +7,6 @@ import { TooltipContent } from "@/components/ui/tooltip";
 import { useId, type ReactNode } from "react";
 import { MenuHoverList } from "@/components/ui/menu-hover-list";
 import { CheckIcon, ChevronDownIcon } from "./shell-icons";
-import {
-  SHELL_TOP_BTN,
-  SHELL_TOP_BTN_ACTIVE,
-  SHELL_TOP_BTN_IDLE,
-} from "./shell-styles";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
@@ -40,7 +35,7 @@ type Props<T extends string> = {
   /** Associate a visible <label htmlFor> with a full-width form field. */
   id?: string;
   /**
-   * - toolbar: 40px top-bar trigger.
+   * - toolbar: an lg icon square with iconOnly, otherwise an md text trigger (36px).
    * - field: full-width form control paired with a visible label.
    * - control: 44px settings-row trigger, the same button as the Theme control beside it.
    */
@@ -71,8 +66,8 @@ export function ShellTopMenu<T extends string>({
   const common = useTranslations("Common");
   const field = variant === "field";
   const triggerClassName = variant === "control"
-    ? buttonClassName({ size: "toolbar", className: `button-px-2 ${className}` })
-    : `${iconOnly ? iconButtonClassName({ size: "lg", className: emphasized ? "ui-selected" : "" }) : `${SHELL_TOP_BTN} ${emphasized ? SHELL_TOP_BTN_ACTIVE : SHELL_TOP_BTN_IDLE}`} ${className}`;
+    ? buttonClassName({ size: "lg", className })
+    : iconOnly ? iconButtonClassName({ size: "lg", className: `${emphasized ? "ui-selected" : ""} ${className}` }) : buttonClassName({ variant: emphasized ? "primary" : "secondary", className });
   const activeOption =
     options.find((option) => option.value === value) ?? options[0];
 

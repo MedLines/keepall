@@ -5,11 +5,11 @@ import type { ImageItem } from "@/domain/image";
 import { ImageAnalysisError, type ImageAnalysis } from "@/domain/image-analysis";
 import { saveImageAnalysis } from "@/persistence/image-analysis";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
-import { ITEM_DETAILS_CONTROL } from "./item-page-styles";
 import { PaletteSection, ScreenshotTextSection } from "./image-tool-results";
 import { CloseIcon } from "./shell-icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
+import { Button } from "@/components/ui/button";
 
 type Tool = "palette" | "ocr";
 type Job = { kind: Tool; status: string; progress: number };
@@ -143,7 +143,7 @@ function AnalysisProgress({ job, onCancel }: { job: Job; onCancel: () => void })
           <div className="h-full origin-left rtl:origin-right rounded-full bg-text-secondary" style={{ transform: `scaleX(${job.progress})` }} />
         </div>
       </div>
-      <button type="button" className={ITEM_DETAILS_CONTROL} onClick={onCancel}><CloseIcon className="size-3.5" />{t("cancel")}</button>
+      <Button className="min-w-0" onClick={onCancel}><CloseIcon />{t("cancel")}</Button>
     </div>
   );
 }

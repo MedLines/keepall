@@ -5,7 +5,8 @@ const origin = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "./e2e",
-  testIgnore: "**/pwa-update.spec.ts",
+  // The button spec check has its own config (playwright.button-spec.config.ts): it also needs Storybook.
+  testIgnore: ["**/pwa-update.spec.ts", "**/button-spec.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

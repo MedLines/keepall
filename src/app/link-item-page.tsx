@@ -308,7 +308,7 @@ function LinkPageUnavailable({ status, returnHref }: { status: "loading" | "miss
   return <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
     <div className="text-center">
       <p className="text-text-secondary">{message}</p>
-      <Link href={returnHref} className={buttonClassName({ size: "none", className: "mt-5 min-h-10 px-4 justify-start" })}>{t("returnToLibrary")}</Link>
+      <Link href={returnHref} className={buttonClassName({ size: "lg", className: "mt-5" })}>{t("returnToLibrary")}</Link>
     </div>
   </main>;
 }

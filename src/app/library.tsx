@@ -2036,11 +2036,11 @@ export function Library() {
         <div data-library-panel className="library-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-bg-canvas shadow-panel">
         {topBar}
         {agentReview.offer && !view.trash && !view.collections && !view.tags ? <div className="px-3 pb-4 sm:px-6">
-          <Link href="/review" className={buttonClassName({ size: "none", className: "inline-flex min-h-11 items-center px-4 text-sm" })}>{tView("reviewAgentChanges", { agent: agentReview.offer.agentName })}</Link>
+          <Link href="/review" className={buttonClassName({ size: "lg" })}>{tView("reviewAgentChanges", { agent: agentReview.offer.agentName })}</Link>
           <p className="mt-2 text-xs text-text-secondary">{tView("agentSuggested", { agent: agentReview.offer.agentName, count: agentReview.offer.items })}</p>
         </div> : null}
         {browseUnsorted && !view.trash && !view.collections && !view.tags ? <div className="px-3 pb-4 sm:px-6">
-          <button ref={reviewButtonRef} type="button" aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} className={buttonClassName({ size: "none", className: "inline-block min-h-11 px-4 text-sm disabled:opacity-50" })} onClick={() => setReviewOpen(true)}>{tView("reviewUnsorted")}</button>
+          <button ref={reviewButtonRef} type="button" aria-haspopup="dialog" disabled={loadState !== "ready" || mutationBusy || previewOpen || items.every(item => item.collectionIds.length > 0)} className={buttonClassName({ size: "lg" })} onClick={() => setReviewOpen(true)}>{tView("reviewUnsorted")}</button>
           <p className="mt-2 text-xs text-text-secondary">{tView("reviewUnsortedHint")}</p>
         </div> : null}
         {reviewOpen ? <UnsortedReview items={items} collections={collections} tags={tags} onClose={() => setReviewOpen(false)} onOpenItem={openInspect} returnFocus={() => reviewButtonRef.current ?? libraryHeadingRef.current} /> : null}
@@ -2052,14 +2052,14 @@ export function Library() {
           {loadState === "error" ? (
             <p className="text-sm text-text-danger" role="alert">
               {tView("loadError")}
-              {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-10 px-4 justify-start" })} onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</button>
+              {" "}<button type="button" className={buttonClassName({ size: "sm" })} onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</button>
             </p>
           ) : (
             <LibraryLayoutTransition><LibraryStartupContent loading={loadState === "loading"} layout={browseLayout} columns={view.listColumns ?? "auto"}
               kind={view.collections ? "collections" : view.tags ? "tags" : "items"}>
               {documentSearch.error || documentSearch.unavailable > 0 ? <p role="status" className="mb-3 text-sm text-text-secondary">
                 {documentSearch.error ? tView("searchFailed") : tView("searchUnavailable", { count: documentSearch.unavailable })}
-                {" "}<button type="button" className={buttonClassName({ size: "none", className: "min-h-8 px-2 text-sm justify-start" })} onClick={documentSearch.retry}>{tView("retrySearch")}</button>
+                {" "}<button type="button" className={buttonClassName({ size: "sm" })} onClick={documentSearch.retry}>{tView("retrySearch")}</button>
               </p> : null}
               {trashActions.notice ? <p role="status" className="mb-3 text-sm text-text-secondary">{trashActions.notice}</p> : null}
               {trashActions.error ? <p role="alert" className="mb-3 text-sm text-text-danger">{trashActions.error}</p> : null}

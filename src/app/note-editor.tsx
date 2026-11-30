@@ -53,7 +53,7 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
       <span className="min-w-0 flex-1 text-sm">{t("image", { number: index + 1 })}</span>
       <button
         type="button"
-        className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3 text-sm" })}
+        className={buttonClassName()}
         aria-label={t("removeImage", { number: index + 1 })}
         disabled={busy}
         onClick={onRemove}
@@ -115,7 +115,7 @@ export function NoteEditor({
           />
           <button
             type="button"
-            className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3 text-sm" })}
+            className={buttonClassName()}
             disabled={busy || showPreview}
             onClick={() => {
               const textarea = textareaRef.current;

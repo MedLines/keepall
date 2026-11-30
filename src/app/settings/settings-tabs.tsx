@@ -38,7 +38,7 @@ function currentHash() {
   return window.location.hash.slice(1);
 }
 
-export function SettingsTabs(content: Record<Section, ReactNode>) {
+export function SettingsTabs({ footer, ...content }: Record<Section, ReactNode> & { footer?: ReactNode }) {
   const hash = useSyncExternalStore(subscribeToSection, currentHash, () => "");
   const section = Object.hasOwn(hashSections, hash) ? hashSections[hash] : "general";
   const mobile = useShellMobile();
@@ -100,8 +100,13 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
       };
       void transition.finished.then(cleanup, cleanup);
     }}
-    className="grid items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6"
+    className="grid items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-x-6 md:gap-y-0"
   >
+    {/* The tab column spans the footer row too: the tabs stick to its top and the Help link to its
+        bottom, so at the end of the page the Help link rests on the footer links' row. Tab rows and the
+        Help link hang outward by their padding and border (13px), so their icons start on the
+        heading's edge. */}
+    <div className="contents md:row-span-2 md:flex md:flex-col md:self-stretch">
     <div className="sticky top-0 z-10 border-b border-border-control bg-bg-canvas py-3 md:top-6 md:border-b-0 md:border-e md:py-0 md:pe-4">
       <Tabs.List ref={tabListRef} aria-label={t("tabsLabel")} activateOnFocus className="settings-tab-list relative isolate grid grid-cols-3 gap-1 md:flex md:flex-col">
         {sections.map(({ value, icon: Icon }) => <Tabs.Tab
@@ -112,30 +117,32 @@ export function SettingsTabs(content: Record<Section, ReactNode>) {
             requestRef.current += 1;
             transitionRef.current.skipTransition();
           }}
-          className="settings-tab relative z-10 flex min-h-11 items-center justify-center gap-2 border border-transparent px-2 py-2 text-center text-xs font-medium text-text-secondary hover:text-text-primary data-[active]:text-text-primary sm:text-sm md:justify-start md:px-3 md:text-start"
+          className="settings-tab relative z-10 flex min-h-11 items-center justify-center gap-2 border border-transparent px-2 py-2 text-center text-xs font-medium text-text-secondary hover:text-text-primary data-[active]:text-text-primary sm:text-sm md:-ms-[calc(var(--spacing)*3+1px)] md:justify-start md:px-3 md:text-start"
         >
           <Icon className="hidden size-4 shrink-0 md:block" />
           <span className="md:whitespace-nowrap">{t(`tabs.${value}`)}</span>
         </Tabs.Tab>)}
         <Tabs.Indicator renderBeforeHydration className="settings-tab-indicator" />
       </Tabs.List>
-      <div className="fixed bottom-6 hidden w-52 md:block"><HelpLink /></div>
+    </div>
+      <div className="sticky bottom-6 mt-auto hidden border-e border-transparent pe-4 pt-6 md:block"><HelpLink className="-ms-[calc(var(--spacing)*3+1px)]" /></div>
     </div>
     <div ref={contentRef} data-testid="settings-content" className="min-w-0">
       {sections.map(({ value }) => <Tabs.Panel key={value} value={value} keepMounted hidden={section !== value} aria-hidden={section !== value || undefined} className="settings-panel space-y-4">
         {content[value]}
       </Tabs.Panel>)}
     </div>
+    {footer}
     <div className="fixed inset-x-6 bottom-6 z-20 md:hidden"><HelpLink /></div>
   </Tabs.Root>;
 }
 
-function HelpLink() {
+function HelpLink({ className = "" }: { className?: string }) {
   const t = useTranslations("SettingsPage");
   const sitePath = useSitePath();
-  return <Link href={sitePath("/help")} className={buttonClassName({ size: "none", className: "flex min-h-11 w-full items-center gap-2 px-3 py-2 text-sm font-medium justify-start" })}>
-    <HelpIcon className="size-4" />
+  return <Link href={sitePath("/help")} className={buttonClassName({ size: "lg", className: `flex justify-start ${className}` })}>
+    <HelpIcon />
     <span>{t("helpAndGuides")}</span>
-    <ArrowRightIcon className="ms-auto size-4" />
+    <ArrowRightIcon className="ms-auto" />
   </Link>;
 }

@@ -19,10 +19,11 @@ export function SettingsPageContent() {
       <div className="library-panel min-h-full bg-bg-canvas px-4 py-4 pb-24 sm:px-7 sm:pt-6 md:pb-6">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
           <LogoContextMenu>
+            {/* -ms-2 hangs the link outward by its padding, so the mark starts on the heading's edge. */}
             <Link
               href="/"
               aria-label={t("homeLabel")}
-              className="keepall-logo-link flex min-h-11 items-center gap-0 rounded-control-lg px-2 text-text-primary"
+              className="keepall-logo-link -ms-2 flex min-h-11 items-center gap-0 rounded-control-lg px-2 text-text-primary"
             >
               <LogoIcon className="size-8" />
               {/* The wordmark is the product name, the same in every language. */}
@@ -31,9 +32,9 @@ export function SettingsPageContent() {
             </Link>
           </LogoContextMenu>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href="/" aria-label={t("backToLibrary")} className={buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium justify-start" })}>
-              <ArrowLeftIcon className="size-4" />
-              <span className="hidden sm:inline">{t("backToLibrary")}</span>
+            <Link href="/" aria-label={t("backToLibrary")} className={buttonClassName({ size: "lg" })}>
+              <ArrowLeftIcon />
+              <span className="max-sm:sr-only">{t("backToLibrary")}</span>
             </Link>
             <SettingsLink href="/about">{t("about")}</SettingsLink>
           </div>
@@ -54,13 +55,12 @@ export function SettingsPageContent() {
             storage={<StorageSettings />}
             installation={<InstallationSettings />}
             agents={<AgentsSettings />}
+            footer={<nav aria-label={t("supportNav")} className="mt-5 flex flex-wrap gap-2 border-t border-border-control pt-5 md:col-start-2 md:mt-8">
+              <SettingsLink href="/contact">{t("contact")}</SettingsLink>
+              <SettingsLink href="/changelog">{t("changelog")}</SettingsLink>
+              <SettingsLink href="/privacy">{t("privacy")}</SettingsLink>
+            </nav>}
           />
-          {/* md:ms-62 starts the links at the content column (14rem tabs + 1.5rem gap), clear of the fixed Help link. */}
-          <nav aria-label={t("supportNav")} className="mt-8 flex flex-wrap gap-2 border-t border-border-control pt-5 md:ms-62">
-            <SettingsLink href="/contact">{t("contact")}</SettingsLink>
-            <SettingsLink href="/changelog">{t("changelog")}</SettingsLink>
-            <SettingsLink href="/privacy">{t("privacy")}</SettingsLink>
-          </nav>
         </div>
       </div>
     </ScrollPanel>

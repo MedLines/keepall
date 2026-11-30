@@ -98,7 +98,7 @@ function ActivityItems({ activity, undone, busy, onUndo }: { activity: ActivityV
   const text = useAgentText();
   return (
     <details className="group mt-3">
-      <summary className={buttonClassName({ size: "none", className: "inline-flex min-h-9 cursor-pointer list-none px-3 text-xs font-medium" })}>
+      <summary className={buttonClassName({ size: "sm", className: "cursor-pointer list-none" })}>
         <span className="group-open:hidden">{t("showItems", { count: activity.items.length })}</span>
         <span className="hidden group-open:inline">{t("hideItems")}</span>
       </summary>

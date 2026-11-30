@@ -3,21 +3,33 @@ import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PlusIcon } from "@/app/shell-icons";
-import { Button, buttonClassName } from "./button";
+import { Button, buttonClassName, iconButtonClassName } from "./button";
 
 const componentsCss = readFileSync(path.join(process.cwd(), "src/app/styles/components.css"), "utf8");
 
 describe("icon-side button padding", () => {
-  it("gives md, lg and toolbar buttons the .ui-button padding rule, and leaves caller-sized buttons alone", () => {
-    for (const size of ["md", "lg", "toolbar"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
-    expect(buttonClassName({ size: "none" }).split(" ")).not.toContain("ui-button");
+  it("gives every size the .ui-button padding rule, and has no caller-sized escape hatch", () => {
+    for (const size of ["sm", "md", "lg"] as const) expect(buttonClassName({ size }).split(" ")).toContain("ui-button");
+    expect(componentsCss).not.toContain("@utility button-px");
   });
 
-  it("trims the side with an icon to three quarters of --button-px", () => {
-    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*padding-inline: var\(--button-px\);/);
-    expect(componentsCss).toContain(".ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: calc(var(--button-px) * 0.75); }");
-    expect(componentsCss).toContain(".ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: calc(var(--button-px) * 0.75); }");
-    expect(componentsCss).toMatch(/@utility button-px-\* \{\s*--button-px: --spacing\(--value\(integer\)\);/);
+  it("sets text-side padding, icon-side padding and the gap as three per-size values", () => {
+    expect(componentsCss).toMatch(/\.ui-button \{\s*--button-height: calc\(var\(--spacing\) \* 9\);\s*--button-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon-px: calc\(var\(--spacing\) \* 2\.5\);\s*--button-gap: calc\(var\(--spacing\) \* 1\.5\);\s*--button-icon: calc\(var\(--spacing\) \* 4\);[^}]*padding-inline: var\(--button-px\);\s*padding-block: calc\(var\(--spacing\) \* 1\.25\);\s*column-gap: var\(--button-gap\);/);
+    expect(componentsCss).toContain(".ui-button-sm { --button-height: calc(var(--spacing) * 8); }");
+    expect(componentsCss).toContain(".ui-button-md { --button-height: calc(var(--spacing) * 9); }");
+    expect(componentsCss).toMatch(/\.ui-button-lg \{\s*--button-height: calc\(var\(--spacing\) \* 11\);\s*--button-px: calc\(var\(--spacing\) \* 4\);\s*--button-icon-px: calc\(var\(--spacing\) \* 3\);\s*--button-icon: calc\(var\(--spacing\) \* 4\.5\);\s*font-size: var\(--text-base\);/);
+    expect(componentsCss).toContain(".ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }");
+    expect(componentsCss).toContain(".ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }");
+  });
+
+  it("scales the narrow-glyph margin with the icon size", () => {
+    expect(componentsCss).toContain("round(calc((var(--glyph-ink) - 21.5) / 48 * var(--button-icon)), 1px)");
+  });
+
+  it("makes icon buttons squares at the text heights", () => {
+    expect(iconButtonClassName({ size: "sm" }).split(" ")).toContain("size-8");
+    expect(iconButtonClassName({ size: "md" }).split(" ")).toContain("size-9");
+    expect(iconButtonClassName({ size: "lg" }).split(" ")).toContain("size-11");
   });
 
   it("wraps bare text so the rule can see which side the icon is on", () => {

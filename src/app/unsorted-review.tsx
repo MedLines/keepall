@@ -14,8 +14,7 @@ import { CaptureOrgPanel } from "./capture-org-panel";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, UndoIcon } from "./shell-icons";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
-import { SHELL_DESTRUCTIVE_BTN } from "./shell-styles";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 import { isItemError, useItemErrorMessage } from "./item-error-message";
@@ -115,21 +114,21 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
     <p className="sr-only">{t("unsortedHint")}</p>
   </ScrollPanel> : null;
   const footer = <div aria-busy={busy}>
-    <div className="library-review-controls">
+    <div data-toolbar-row className="library-review-controls">
       <div className="library-review-navigation" role="group" aria-label={t("navigation")}>
-        <button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} aria-label={t("previousItem")} disabled={busy || neighbor(-1) === null} onClick={() => move(-1)}><ArrowLeftIcon className="size-4" />{t("back")}</button>
-        <Tooltip content={t("nextItem")} describe={false}><button type="button" className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-3 pe-2 text-sm disabled:opacity-50" })} aria-label={t("nextItem")} disabled={busy || neighbor(1) === null} onClick={() => move(1)}>{t("next")}<ArrowRightIcon className="size-4" /></button></Tooltip>
+        <Button aria-label={t("previousItem")} disabled={busy || neighbor(-1) === null} onClick={() => move(-1)}><ArrowLeftIcon />{t("back")}</Button>
+        <Tooltip content={t("nextItem")} describe={false}><Button aria-label={t("nextItem")} disabled={busy || neighbor(1) === null} onClick={() => move(1)}>{t("next")}<ArrowRightIcon /></Button></Tooltip>
       </div>
       <div className="library-review-confirm">
-        {item ? <button type="button" disabled={busy || !collectionName} className={buttonClassName({ variant: "primary", size: "none", className: "library-review-file min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })}
+        {item ? <Button variant="primary" disabled={busy || !collectionName}
           onClick={() => {
             if (collectionName) void apply(async () => ({ kind: "file", collectionId: (await createCollection({ name: collectionName })).id }), t("filed"), true);
-          }}><CheckIcon className="size-4" strokeWidth={3} />{t("applyChanges")}</button> : null}
-        {done ? <button type="button" disabled={busy} className={buttonClassName({ variant: "primary", size: "none", className: "library-review-file min-h-11 gap-2 ps-2 pe-3 text-sm font-medium" })} onClick={onClose}><ArrowLeftIcon className="size-4" />{t("backToUnsorted")}</button> : null}
+          }}><CheckIcon strokeWidth={3} />{t("applyChanges")}</Button> : null}
+        {done ? <Button variant="primary" disabled={busy} onClick={onClose}><ArrowLeftIcon />{t("backToUnsorted")}</Button> : null}
       </div>
       <div className="library-review-actions" role="group" aria-label={t("itemActions")}>
-        <Tooltip content={history.at(-1)?.notice} disabled={!history.length}><button type="button" disabled={busy || history.length === 0} className={buttonClassName({ size: "none", className: "min-h-11 gap-2 ps-2 pe-3 text-sm disabled:opacity-50" })} onClick={() => void undo()}><UndoIcon className="size-4" />{t("undo")}</button></Tooltip>
-        {item ? <Tooltip content={t("moveItemToTrash")}><button ref={deleteTrigger} type="button" disabled={busy} className={buttonClassName({ size: "none", className: `library-review-delete min-h-11 gap-2 ps-2 pe-3 text-sm font-medium ${SHELL_DESTRUCTIVE_BTN}` })} onClick={() => { setError(null); setDeleteTarget(item); }}><DeleteIcon className="size-4" />{t("delete")}</button></Tooltip> : null}
+        <Tooltip content={history.at(-1)?.notice} disabled={!history.length}><Button disabled={busy || history.length === 0} onClick={() => void undo()}><UndoIcon />{t("undo")}</Button></Tooltip>
+        {item ? <Tooltip content={t("moveItemToTrash")}><Button ref={deleteTrigger} variant="danger-ghost" className="library-review-delete" disabled={busy} onClick={() => { setError(null); setDeleteTarget(item); }}><DeleteIcon />{t("delete")}</Button></Tooltip> : null}
       </div>
     </div>
     <p role="status" aria-live="polite" className="sr-only">{notice}</p>

@@ -76,7 +76,7 @@ export function CaptureImageLayout({ mode, disabled, value, format, preview, lab
       aria-hidden={stage === 0} inert={stage === 0} style={layer(stage === 1)}>
       <div className="flex min-h-8 items-center justify-between gap-2">
         <label htmlFor="capture-image-caption" className="text-sm font-medium">{t("captionOptional")}</label>
-        <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-8 shrink-0 px-2 text-xs" })} disabled={disabled} onClick={() => changeMode(null)}>{t("changeLayout")}</button>
+        <button type="button" className={buttonClassName({ size: "sm", className: "shrink-0" })} disabled={disabled} onClick={() => changeMode(null)}>{t("changeLayout")}</button>
       </div>
       <NoteEditorControls format={format} preview={preview} disabled={disabled} onFormatChange={onFormatChange} onPreviewChange={onPreviewChange} />
       {preview ? <ScrollArea role="region" aria-label={t("imageNotePreview")} className="ui-field min-h-0 flex-1 rounded-input" viewportClassName="scroll-fade"><div className="p-3"><NoteContent content={value} format={format} /></div></ScrollArea>

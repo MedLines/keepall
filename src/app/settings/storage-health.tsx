@@ -102,13 +102,13 @@ export function StorageHealth() {
           {t("heading")}
         </p>
         <button
-          className={buttonClassName({ size: "none", className: "min-h-11 gap-2 px-3 text-sm font-medium justify-start" })}
+          className={buttonClassName({ size: "lg" })}
           type="button"
           disabled={loading}
           onClick={() => void refresh()}
         >
-          <RefreshIcon className="size-4" />
-          {loading && snapshot ? t("refreshing") : t("refresh")}
+          <RefreshIcon />
+          <span>{loading && snapshot ? t("refreshing") : t("refresh")}</span>
         </button>
       </div>
       <dl className="mt-4 grid gap-4 sm:grid-cols-3" aria-live="polite" aria-busy={loading}>

@@ -83,7 +83,7 @@ export function PdfPage({ document, number, zoom, viewportSize }: { document: PD
 
   const error = rendered?.key === key && rendered.error;
   return <div ref={frame} data-pdf-ready={rendered && !rendered.error ? number : undefined} className="relative min-w-0">
-    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">{t("renderFailed")} <button type="button" className={buttonClassName({ size: "none", className: "inline-block min-h-9 px-3" })} onClick={() => setAttempt(value => value + 1)}>{t("retry")}</button></div> : null}
+    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">{t("renderFailed")} <button type="button" className={buttonClassName({ size: "sm" })} onClick={() => setAttempt(value => value + 1)}>{t("retry")}</button></div> : null}
     <ScrollPanel orientation="both" className="max-w-full rounded-input border border-border-control bg-bg-raised" aria-busy={rendered?.key !== key}>
       {!rendered && !viewportSize ? <PdfLoadingPaper /> : null}
       {/* eslint-disable-next-line shadcn/no-inline-styles -- Size of the rendered PDF page. */}

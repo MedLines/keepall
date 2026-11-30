@@ -16,7 +16,7 @@ import { abortable } from "@/lib/abortable";
 import { formatFileSize } from "@/lib/format-file-size";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "./shell-icons";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { useBackupValidationReason } from "./backup-validation-reason";
 
 type ImportMode = "merge" | "replace";
@@ -260,9 +260,9 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
         footer={<>
           <button className={dialogButtonClass} type="button" disabled={restoring ? cancelling : busy}
             onClick={restoring ? cancelRunningImport : cancelImportChoice}>{restoring ? cancelling ? t("cancelling") : t("cancelImport") : t("cancel")}</button>
-          <button className={`${dialogButtonClass} border-border-danger bg-bg-danger text-text-danger`}
+          <button className={buttonClassName({ variant: "danger" })}
             type="button" disabled={busy} onClick={() => void reviewReplacement()}>{t("replaceLibrary")}</button>
-          <button className={`${dialogButtonClass} ui-primary`} type="button" disabled={busy}
+          <button className={buttonClassName({ variant: "primary" })} type="button" disabled={busy}
             onClick={() => void runImport("merge")}>{restoring ? t("mergingBackup") : t("merge")}</button>
         </>}
       >
@@ -361,12 +361,12 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
       {onClose ? (
         <button
           type="button"
-          className={iconButtonClassName({ size: "md", className: "size-9 shrink" })}
+          className={iconButtonClassName({ size: "md", className: "shrink" })}
           aria-label={t("closeLabel")}
           disabled={busy}
           onClick={onClose}
         >
-          <CloseIcon className="size-4" />
+          <CloseIcon />
         </button>
       ) : null}
     </div>
@@ -374,8 +374,8 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
 
   const buttonClass =
     variant === "sidebar"
-      ? buttonClassName({ size: "none", className: "inline-block min-h-10 px-3 py-2 text-sm font-medium" })
-      : buttonClassName({ size: "lg", className: "gap-2 py-2" });
+      ? buttonClassName({ size: "md" })
+      : buttonClassName({ size: "lg" });
 
   const actions = (
     <div
@@ -475,22 +475,14 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
           {t.rich("intro", { file: BACKUP_FILE, code: (chunks) => <code>{chunks}</code> })}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <button
-            className={`${buttonClass} ui-primary`}
-            type="button"
-            disabled={busy}
-            onClick={() => void onExport()}
-          >
-            <DownloadIcon className="size-4" /> {t("exportBackup")}
-          </button>
-          <button
-            className={buttonClass}
-            type="button"
-            disabled={busy}
-            onClick={onPickImport}
-          >
-            <UploadIcon className="size-4" /> {t("importBackup")}
-          </button>
+          <Button variant="primary" size="lg" disabled={busy} onClick={() => void onExport()}>
+            <DownloadIcon />
+            <span>{t("exportBackup")}</span>
+          </Button>
+          <Button size="lg" disabled={busy} onClick={onPickImport}>
+            <UploadIcon />
+            <span>{t("importBackup")}</span>
+          </Button>
           {fileInput}
         </div>
         <p className="mt-3 text-xs leading-5 text-text-secondary">{t("keepOutside")}</p>

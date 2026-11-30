@@ -162,8 +162,8 @@ export function ReviewHeader({ children }: { children: ReactNode }) {
   const t = useTranslations("AgentReview");
   return (
     <header>
-      <Link href="/settings#agents-connect-heading" className={buttonClassName({ size: "none", className: "min-h-10 gap-2 px-3 text-sm font-medium justify-start" })}>
-        <ArrowLeftIcon className="size-4" />
+      <Link href="/settings#agents-connect-heading" className={buttonClassName({ size: "lg" })}>
+        <ArrowLeftIcon />
         <span>{t("agents")}</span>
       </Link>
       {children}
@@ -211,9 +211,9 @@ export function AgentReviewPanel(props: AgentReviewPanelProps) {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Tooltip content={t("reviewTooltip")} describe={false}>
-            <button type="button" aria-keyshortcuts="Space" aria-haspopup="dialog" className={buttonClassName({ size: "none", className: "min-h-10 gap-2 ps-3 pe-4 text-sm font-medium" })}
+            <button type="button" aria-keyshortcuts="Space" aria-haspopup="dialog" className={buttonClassName({ size: "lg" })}
               onClick={(event) => onReview(focused.current?.itemId ?? null, event.currentTarget)}>
-              <EyeIcon className="size-4" /><span>{t("reviewOneAtATime")}</span>
+              <EyeIcon /><span>{t("reviewOneAtATime")}</span>
             </button>
           </Tooltip>
         </div>

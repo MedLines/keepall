@@ -1,18 +1,26 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Single-line .ui-field input: 44px, 12px padding, text-sm. */
-export const FIELD_CLASS = "ui-field min-h-11 px-3 text-sm font-normal";
+/**
+ * Field heights, the text button heights, so a field and the buttons in its row line up
+ * (components.css .ui-field-sm/md/lg): sm 32px, md 36px, lg 44px.
+ */
+export type FieldSize = "sm" | "md" | "lg";
 
-export function fieldClassName(className?: string) {
-  return cn(FIELD_CLASS, className);
+const FIELD_SIZE_CLASSES: Record<FieldSize, string> = { sm: "ui-field-sm", md: "ui-field-md", lg: "ui-field-lg" };
+
+/** Single-line .ui-field input: a closed height (lg 44px by default), 12px padding, text-sm. */
+export function fieldClassName({ size = "lg", className }: { size?: FieldSize; className?: string } = {}) {
+  return cn("ui-field", FIELD_SIZE_CLASSES[size], "px-3 text-sm font-normal", className);
 }
 
-type Props = Omit<ComponentProps<"input">, "className"> & {
+type Props = Omit<ComponentProps<"input">, "className" | "size"> & {
   /** Visible label; it is also the input's accessible name. */
   label: ReactNode;
   /** Helper text under the input, announced as its description. */
   hint?: ReactNode;
+  /** Field height, matching the buttons beside it. Defaults to lg (44px). */
+  size?: FieldSize;
   className?: string;
   inputClassName?: string;
 };
@@ -25,11 +33,11 @@ type Props = Omit<ComponentProps<"input">, "className"> & {
  *
  * @import import { TextField } from "@/components/ui/text-field";
  */
-export function TextField({ label, hint, className, inputClassName, ...input }: Props) {
+export function TextField({ label, hint, size, className, inputClassName, ...input }: Props) {
   const hintId = useId();
   return <label className={cn("grid gap-2 text-sm font-medium text-text-primary", className)}>
     {label}
-    <input className={fieldClassName(inputClassName)} aria-describedby={hint ? hintId : undefined} {...input} />
+    <input className={fieldClassName({ size, className: inputClassName })} aria-describedby={hint ? hintId : undefined} {...input} />
     {hint ? <span id={hintId} className="text-sm font-normal text-text-secondary">{hint}</span> : null}
   </label>;
 }

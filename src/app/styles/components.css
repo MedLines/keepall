@@ -23,19 +23,101 @@
   }
   /* Controls take the pill shape below; fields keep a rounded rectangle unless they sit in the top bar. */
   .ui-field { border-radius: var(--radius-control-md); }
+  /* Field heights (fieldClassName sm, md, lg) are the text button heights, so a field lines up with
+     the buttons in its row. */
+  .ui-field-sm { min-height: calc(var(--spacing) * 8); }
+  .ui-field-md { min-height: calc(var(--spacing) * 9); }
+  .ui-field-lg { min-height: calc(var(--spacing) * 11); }
   .ui-control {
     color: var(--color-text-secondary);
     transition: transform var(--motion-quick) ease-out, opacity var(--motion-moderate-enter) ease-out;
   }
-  /* Text buttons (buttonClassName md, lg, toolbar) take their side padding from --button-px; set it
-     with button-px-*. The side with an icon gets three quarters of it, so the icon sits optically
-     centred against the text. Text beside an icon must be an element; Button wraps bare strings. */
+  /* Text buttons (buttonClassName sm, md, lg). Each size sets three spacing variables: --button-px on
+     the text side, --button-icon-px on the side with an icon,
+     and --button-gap between icon and text, a fixed value of its own. The size also sets the height,
+     type and --button-icon, the icon size. Values tuned by eye against interfaces.dev's measured buttons.
+     Text beside an icon must be an element; Button wraps bare strings. padding-block keeps a label
+     that wraps to two lines off the border; min-height still sets a one-line button's height. 5px is
+     the most a truncated sm label (20px line box, 1px border each side) leaves room for in 32px. */
   .ui-button {
-    --button-px: calc(var(--spacing) * 4);
+    --button-height: calc(var(--spacing) * 9);
+    --button-px: calc(var(--spacing) * 3);
+    --button-icon-px: calc(var(--spacing) * 2.5);
+    --button-gap: calc(var(--spacing) * 1.5);
+    --button-icon: calc(var(--spacing) * 4);
+    min-height: var(--button-height);
     padding-inline: var(--button-px);
+    padding-block: calc(var(--spacing) * 1.25);
+    column-gap: var(--button-gap);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
   }
-  .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: calc(var(--button-px) * 0.75); }
-  .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: calc(var(--button-px) * 0.75); }
+  /* sm 32px and md 36px: 12px text side, 10px icon side, 6px gap, 14px type, 16px icon. */
+  .ui-button-sm { --button-height: calc(var(--spacing) * 8); }
+  .ui-button-md { --button-height: calc(var(--spacing) * 9); }
+  /* lg 44px: 16px text side, 12px icon side, 6px gap, 16px type, 18px icon. */
+  .ui-button-lg {
+    --button-height: calc(var(--spacing) * 11);
+    --button-px: calc(var(--spacing) * 4);
+    --button-icon-px: calc(var(--spacing) * 3);
+    --button-icon: calc(var(--spacing) * 4.5);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  .ui-button > svg { width: var(--button-icon); height: var(--button-icon); }
+  /* The padding and gap above assume a usual Hugeicons glyph, whose ink reaches 1.25 of its 24 viewBox
+     units from each side (21.5 wide). A narrower glyph leaves more empty box beside its ink, which reads
+     as extra padding and gap. shell-icons marks those glyphs once with their ink width (data-glyph-ink),
+     and a negative margin on each side pulls the box in by the difference, so their ink sits where a
+     wide glyph's would. Horizontal ink, stroke included, from the path bounds:
+     7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 and Tick02 (x 5–19),
+     17 = Tick02 at stroke 3, 17.5 = Link04 (x 4–20), 19.5 = Sorting01 (x 3–21). e2e/button-spec.spec.ts measures the result on pixels.
+     The margin scales with --button-icon and rounds to whole pixels (-5, -3, -2px at 16px and 18px):
+     Chrome paints an svg on whole pixels, so a fractional margin would move its ink by up to half a
+     pixel depending on where the button sits. */
+  .ui-button > svg[data-glyph-ink] { margin-inline: round(calc((var(--glyph-ink) - 21.5) / 48 * var(--button-icon)), 1px); }
+  .ui-button > svg[data-glyph-ink="7.5"] { --glyph-ink: 7.5; }
+  .ui-button > svg[data-glyph-ink="13.5"] { --glyph-ink: 13.5; }
+  .ui-button > svg[data-glyph-ink="15.5"] { --glyph-ink: 15.5; }
+  .ui-button > svg[data-glyph-ink="17"] { --glyph-ink: 17; }
+  .ui-button > svg[data-glyph-ink="17.5"] { --glyph-ink: 17.5; }
+  .ui-button > svg[data-glyph-ink="19.5"] { --glyph-ink: 19.5; }
+  /* Centre the label on cap height to baseline, not on its line box, which also reserves descender
+     space and so sets a label without descenders high. Firefox ignores text-box and keeps the line box.
+     A clipping label (truncate) keeps its line box, or the trim would cut its ascenders and descenders. */
+  .ui-button > :not(svg, .truncate, [class*="overflow-"], [class*="line-clamp-"]) { text-box: trim-both cap alphabetic; }
+  .ui-button:has(> svg:first-child + :not(.sr-only, .hidden)) { padding-inline-start: var(--button-icon-px); }
+  .ui-button:has(> :not(.sr-only, .hidden) + svg:last-child) { padding-inline-end: var(--button-icon-px); }
+  /* A label that shows only from a toolbar width (hidden @min-[54rem]/toolbar:inline) leaves an
+     icon-only square below that width, and counts as a label once it shows. */
+  .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline:last-child) {
+    width: var(--button-height);
+    padding-inline: 0;
+  }
+  @container toolbar (width >= 54rem) {
+    .ui-button:has(> svg:first-child + .\@min-\[54rem\]\/toolbar\:inline:last-child) {
+      width: auto;
+      padding-inline: var(--button-icon-px) var(--button-px);
+    }
+  }
+  /* A label that hides below the sm or xl breakpoint (max-sm:sr-only, max-xl:sr-only) leaves an
+     icon-only square there. */
+  @media (width < 40rem) {
+    .ui-button:has(> svg:first-child + .max-sm\:sr-only:last-child) {
+      width: var(--button-height);
+      padding-inline: 0;
+    }
+  }
+  @media (width < 80rem) {
+    .ui-button:has(> svg:first-child + .max-xl\:sr-only:last-child) {
+      width: var(--button-height);
+      padding-inline: 0;
+    }
+  }
+  /* Icon-only buttons (iconButtonClassName): the square comes from size-* (32, 36, 44px, the text
+     button heights), the 18px glyph from here. */
+  .ui-icon-button > svg { width: calc(var(--spacing) * 4.5); height: calc(var(--spacing) * 4.5); }
   .ui-control:not(.ui-primary):hover:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { background: var(--color-bg-raised); color: var(--color-text-primary); }
   .ui-control:active:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { transform: scale(0.96); }
   .ui-primary {
@@ -258,10 +340,5 @@
   #library-sidebar :is(input, a, form, .library-sidebar-interactive) {
     border-radius: 999px;
   }
-}
-
-/* Side padding for text buttons (.ui-button). Use it instead of px-*, so the icon-side rule above applies. */
-@utility button-px-* {
-  --button-px: --spacing(--value(integer));
 }
 

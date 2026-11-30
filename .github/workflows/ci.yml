@@ -46,3 +46,47 @@ jobs:
           pnpm --filter @keepall/relay test
           pnpm --filter @keepall/mcp typecheck
           pnpm --filter @keepall/mcp test
+
+  # The rendering half of the button spec (e2e/button-spec.spec.ts): every Storybook story and the main app routes,
+  # measured in Chromium. A separate job so "CI checks" stays the quick gate; require both in branch protection.
+  button-spec:
+    name: Button spec
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Chromium is cached per Playwright version; its system packages are installed on every run.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - run: pnpm build
+      - run: pnpm build-storybook --quiet
+      # The config serves storybook-static and starts `next start`, as test:e2e does.
+      - run: pnpm test:buttons
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: button-spec-report
+          path: test-results/
+          retention-days: 7

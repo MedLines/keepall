@@ -143,7 +143,7 @@ function FolderBackupDetails({ settings, hasPendingChanges }: { settings: Backup
   </dl>;
 }
 
-const buttonClass = buttonClassName({ className: "py-2" });
+const buttonClass = buttonClassName();
 
 function FolderBackupButtons({ settings, needsAccess, disabled, actions }: {
   settings?: BackupFolderSettings;
@@ -154,7 +154,7 @@ function FolderBackupButtons({ settings, needsAccess, disabled, actions }: {
   const busy = actions.action !== null || actions.turningOff;
   const t = useTranslations("BackupFolder");
   if (!settings) return <div className="mt-4">
-    <button type="button" className={`${buttonClass} ui-primary`} disabled={disabled || busy} onClick={actions.choose}>{t("choose")}</button>
+    <button type="button" className={buttonClassName({ variant: "primary" })} disabled={disabled || busy} onClick={actions.choose}>{t("choose")}</button>
   </div>;
   return <div className="mt-4 flex flex-wrap gap-2">
     {settings.enabled && !needsAccess ? <button type="button" className={buttonClass} disabled={disabled || busy} onClick={actions.save}>{t("backUpNow")}</button> :

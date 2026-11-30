@@ -17,7 +17,7 @@ export function CaptureTypeMenu({ value, disabled, onChange }: Props) {
   return (
     <Menu.Root modal={false} disabled={disabled}>
       <Tooltip content={t("changeType")} describe={false}><Menu.Trigger className={iconButtonClassName({ size: "sm" })} aria-label={t("changeType")}>
-        <ChevronDownIcon className="size-4" />
+        <ChevronDownIcon />
       </Menu.Trigger></Tooltip>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[80] data-[anchor-hidden]:invisible">

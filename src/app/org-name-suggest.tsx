@@ -16,6 +16,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { buttonClassName } from "@/components/ui/button";
+import { fieldClassName } from "@/components/ui/text-field";
 
 export type OrgNameSuggestion = { id: string; name: string };
 
@@ -154,13 +155,9 @@ export function OrgNameSuggest({
     }
   }
 
-  const inputClass = compact
-    ? "ui-field min-h-10 min-w-0 flex-1 px-3 py-2 text-sm disabled:opacity-60"
-    : "ui-field min-h-11 px-3 py-2 disabled:opacity-60";
-
-  const buttonClass = compact
-    ? buttonClassName({ size: "none", className: "relative flex h-10 min-w-10 shrink-0 items-center justify-center px-3 text-xs font-medium" })
-    : buttonClassName({ size: "none", className: "inline-block min-h-11 px-3 py-2 text-sm font-medium" });
+  // The field and its Add button share one height: md in a compact row, lg otherwise.
+  const inputClass = fieldClassName({ size: compact ? "md" : "lg", className: compact ? "min-w-0 flex-1 disabled:opacity-60" : "disabled:opacity-60" });
+  const buttonClass = buttonClassName({ size: compact ? "md" : "lg", className: "shrink-0" });
 
   const fields = (
     <>

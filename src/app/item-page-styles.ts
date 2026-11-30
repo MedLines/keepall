@@ -7,4 +7,4 @@ export const ITEM_MEDIA_HEIGHT = "[--item-viewer-height:max(24rem,min(76dvh,54re
 
 export const ITEM_DETAILS_POSITION = "row-start-1 lg:sticky lg:col-start-2 lg:row-start-1 lg:top-3 lg:ms-6";
 
-export const ITEM_DETAILS_CONTROL = buttonClassName({ size: "none", className: "min-h-11 min-w-0 gap-1.5 px-2.5 text-xs font-medium" });
+export const ITEM_DETAILS_CONTROL = buttonClassName({ className: "min-w-0" });

@@ -4,8 +4,8 @@ import { useTranslations } from "@/i18n/use-translations";
 import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { useState } from "react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SHELL_TOP_BTN, SHELL_TOP_BTN_ACTIVE, SHELL_TOP_BTN_IDLE } from "./shell-styles";
 import { RadioCard } from "@/components/ui/radio-card";
+import { buttonClassName } from "@/components/ui/button";
 
 export type CaptureLinkConflict = {
   itemId: string;
@@ -56,8 +56,8 @@ function LinkConflictChoices({
       description={t("conflictDescription")}
       onOpenChange={(open) => { if (!open) onCancel(); }}
       footer={<>
-        <button className={`${SHELL_TOP_BTN} ${SHELL_TOP_BTN_IDLE} px-4 disabled:opacity-60`} type="button" disabled={busy} onClick={onCancel}>{t("cancel")}</button>
-        <button className={`${SHELL_TOP_BTN} ${SHELL_TOP_BTN_ACTIVE} px-4 disabled:opacity-60`} type="button" disabled={busy}
+        <button className={buttonClassName()} type="button" disabled={busy} onClick={onCancel}>{t("cancel")}</button>
+        <button className={buttonClassName({ variant: "primary" })} type="button" disabled={busy}
           onClick={() => onConfirm({
             collectionChoice: conflict.askCollection ? collectionChoice : "keep",
             tagChoice: conflict.askTags ? tagChoice : "merge",

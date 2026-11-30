@@ -1083,10 +1083,12 @@ export function CaptureHost() {
                     <button
                       type="button"
                       aria-label={t("removeImage", { number: index + 1 })}
+                      // eslint-disable-next-line keepall/button-class -- the 24px remove button sits on a draft thumbnail's corner, too small for a 32px square
                       className={iconButtonClassName({ size: "md", className: "absolute end-0.5 top-0.5 size-6 rounded-full shadow-sm shrink" })}
                       disabled={composeLocked}
                       onClick={() => removeImageDraft(draft)}
                     >
+                      {/* eslint-disable-next-line keepall/button-icon-size -- the 24px remove button carries a 14px glyph */}
                       <CloseIcon className="size-3.5" />
                     </button>
                   </div>
@@ -1110,7 +1112,7 @@ export function CaptureHost() {
               <p className="mt-1 text-xs text-text-secondary">{t("noImagesAdded")}</p>
             </div>
             <button
-              className={buttonClassName({ size: "none", className: "inline-block shrink-0 px-2 py-1 text-xs" })}
+              className={buttonClassName({ size: "sm", className: "shrink-0" })}
               type="button"
               onClick={() => {
                 imageUploadErrorRef.current = null;
