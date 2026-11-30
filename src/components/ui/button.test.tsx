@@ -34,6 +34,12 @@ describe("icon-side button padding", () => {
     expect(componentsCss).toContain("background: color-mix(in oklab, var(--color-bg-surface) 95%, transparent);");
   });
 
+  it("gives secondary its own fill and edge, leaving a chosen chip's state alone", () => {
+    expect(buttonClassName().split(" ")).toEqual(expect.arrayContaining(["ui-control", "ui-secondary"]));
+    expect(iconButtonClassName({ variant: "ghost" }).split(" ")).not.toContain("ui-secondary");
+    expect(componentsCss).toMatch(/\.ui-control\.ui-secondary:not\(\.ui-selected, \.ui-button-xs\) \{\s*border-color: var\(--color-border-button-secondary\);\s*background: var\(--color-bg-button-secondary\);/);
+  });
+
   it("scales the narrow-glyph margin with the icon size", () => {
     expect(componentsCss).toContain("round(calc((var(--glyph-ink) - 21.5) / 48 * var(--button-icon)), 1px)");
   });

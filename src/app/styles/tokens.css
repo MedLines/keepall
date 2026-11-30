@@ -100,6 +100,12 @@
   --theme-border-media: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.08));
   --theme-border-media-chrome: light-dark(oklch(0 0 0 / 0.14), oklch(1 0 0 / 0.14));
   --theme-border-control: light-dark(oklch(0 0 0 / 0.078431373), oklch(1 0 0 / 0.078431373));
+  /* Secondary buttons: a fill 12% of the way from bg-control to text-primary (color-mix in oklab) and an edge of
+     text-primary at 9%, so a secondary reads as the same size as the primary beside it. */
+  --theme-bg-button-secondary: light-dark(oklch(0.906054722 0.000997878 127.104076127), oklch(0.313955537 0.001930906 242.041655432));
+  /* Secondary button label: text-primary in light (text-secondary on the lifted fill is 4.42:1, under AA), text-secondary in dark (5.82:1). */
+  --theme-text-button-secondary: light-dark(var(--neutral-800), var(--neutral-400));
+  --theme-border-button-secondary: light-dark(oklch(0.262806549 0.003482183 228.926903774 / 0.09), oklch(0.960592553 0.002653442 106.449449342 / 0.09));
   --theme-border-focus: light-dark(oklch(0.52 0 0), oklch(0.60 0 0));
   --theme-border-selected: light-dark(oklch(0.478112036 0.021030497 253.478913982), oklch(0.839078171 0.013548353 251.578187792));
   --theme-action-primary: light-dark(var(--neutral-800), var(--white));
@@ -203,6 +209,9 @@
   --color-border-media: var(--theme-border-media);
   --color-border-media-chrome: var(--theme-border-media-chrome);
   --color-border-control: var(--theme-border-control);
+  --color-bg-button-secondary: var(--theme-bg-button-secondary);
+  --color-border-button-secondary: var(--theme-border-button-secondary);
+  --color-text-button-secondary: var(--theme-text-button-secondary);
   --color-border-focus: var(--theme-border-focus);
   --color-border-selected: var(--theme-border-selected);
   --color-action-primary: var(--theme-action-primary);
