@@ -17,6 +17,9 @@ import { ItemTypeBadge, ItemTypeIcon } from "@/app/item-type-icon";
 const noop = () => {};
 // A fixed date keeps the server and the browser rendering the same "Edited …" line.
 const EDITED = Date.UTC(2026, 9, 14, 12);
+// The card shows the host and its favicon. A URL with user info never loads a favicon (linkFaviconUrls),
+// so the card draws its link icon and the page asks no outside service for one.
+const SAMPLE_LINK = "https://reader@tidepools.example/guide";
 
 /**
  * The introduction's sample screen: a library view composed from the real components (buttons, field,
@@ -30,7 +33,7 @@ export function IntroScene() {
   const base = { tagIds: [], collectionIds: [], createdAt: EDITED, updatedAt: EDITED };
   const note: NoteItem = { ...base, id: "design-note", type: "note", title: t("intro.noteTitle"), content: t("intro.noteContent") };
   const link: LinkItem = {
-    ...base, id: "design-link", type: "link", title: t("intro.linkTitle"), url: "https://tidepools.example/guide",
+    ...base, id: "design-link", type: "link", title: t("intro.linkTitle"), url: SAMPLE_LINK,
     previewStatus: "ready", previewTitle: t("intro.linkTitle"), previewDescription: t("intro.linkDescription"),
     previewImageUrl: "", previewAssetId: null, previewRetry: null, previewAttemptedAt: null,
   };

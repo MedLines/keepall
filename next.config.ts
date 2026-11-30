@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { version as pdfVersion } from "pdfjs-dist/package.json";
+import { DESIGN_HOST, DESIGN_PAGES } from "./src/app/design-site";
+import { WEBSITE_ORIGIN } from "./src/app/website-routes";
 
 const pdfAssetPath = join(process.cwd(), "public", "pdfjs", pdfVersion);
 const pdfPrecacheEntries = readdirSync(pdfAssetPath, { recursive: true, encoding: "utf8" })
@@ -28,7 +30,9 @@ const CATALOGUE_LOADER = "@/i18n/catalogue-loader";
 const CLIENT_CATALOGUE_LOADER = "./src/i18n/catalogue-loader.client.ts";
 
 /** The design site's own host; see rewrites() and src/app/design-site.ts. */
-const ON_DESIGN_HOST = { type: "host", value: "design.keepall.app" } as const;
+const ON_DESIGN_HOST = { type: "host", value: DESIGN_HOST } as const;
+/** The design site's page slugs, built or planned, which stay on the design host. */
+const DESIGN_SLUGS = DESIGN_PAGES.map((page) => page.slug).filter(Boolean).join("|");
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
@@ -68,6 +72,15 @@ const nextConfig: NextConfig = {
       // On the design host the site sits at the root, so its /design paths drop the prefix.
       { source: "/design", has: [ON_DESIGN_HOST], destination: "/", permanent: false },
       { source: "/design/:page*", has: [ON_DESIGN_HOST], destination: "/:page*", permanent: false },
+      // Anything else on the design host belongs to the product: send it to www with its path and query.
+      // Kept on the design host: its pages, and Next's assets and files (/_next, /_vercel, anything with
+      // an extension in its last segment, such as /favicon.ico or /icons/keepall-top.svg).
+      {
+        source: `/:path((?!_|(?:${DESIGN_SLUGS})$)(?!.*\\.[^/]*$).+)`,
+        has: [ON_DESIGN_HOST],
+        destination: `${WEBSITE_ORIGIN}/:path`,
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
