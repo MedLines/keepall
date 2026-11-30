@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, buttonClassName, IconButton } from "@/components/ui/button";
 import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { useTranslations } from "@/i18n/use-translations";
@@ -48,9 +49,11 @@ export function DesignChrome({ current, children }: { current: string; children:
             <Brand />
             <SearchTrigger onOpen={() => setSearchOpen(true)} />
           </div>
-          <nav aria-label={t("navLabel")} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-            <Navigation current={current} />
-          </nav>
+          <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName="px-3 pb-6">
+            <nav aria-label={t("navLabel")}>
+              <Navigation current={current} />
+            </nav>
+          </ScrollPanel>
           <SidebarFooter />
         </aside>
       </div>
@@ -65,9 +68,11 @@ export function DesignChrome({ current, children }: { current: string; children:
         {children}
       </div>
       <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen} side="left" title={t("navigationTitle")} widthClassName="w-[min(20rem,100vw)]">
-        <nav aria-label={t("navLabel")} className="ui-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-          <Navigation current={current} onNavigate={() => setDrawerOpen(false)} />
-        </nav>
+        <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName="px-3 pb-6">
+          <nav aria-label={t("navLabel")}>
+            <Navigation current={current} onNavigate={() => setDrawerOpen(false)} />
+          </nav>
+        </ScrollPanel>
         <SidebarFooter />
       </SideDrawer>
       <DesignSearch open={searchOpen} onOpenChange={setSearchOpen} />
