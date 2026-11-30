@@ -14,6 +14,8 @@ type SortValue = (typeof VALUES)[number];
 
 /** Held open in the page flow, the popup keeps its side instead of flipping near the viewport edge. */
 const HOLD_SIDE = { side: "none", align: "none" } as const;
+/** A held-open Select ignores requests to close. */
+const HOLD_OPEN = () => {};
 
 function useOptions() {
   const t = useTranslations("SiteDesign");
@@ -27,16 +29,16 @@ export function SortSelect({ size = "md", defaultValue = "newest", disabled = fa
   disabled?: boolean;
   /** Holds the popup open, for SelectSpecimen. */
   open?: boolean;
-  /** Where the popup is portalled; the body by default. */
+  /** Where the popup is portalled; the body by default. Given, the trigger leaves the tab order, as SelectSpecimen is a picture. */
   container?: HTMLElement;
 }) {
   const t = useTranslations("SiteDesign");
   const options = useOptions();
   return (
-    <Select.Root defaultValue={defaultValue} items={options} disabled={disabled} modal={false} open={open}>
+    <Select.Root defaultValue={defaultValue} items={options} disabled={disabled} modal={false} open={open} onOpenChange={container ? HOLD_OPEN : undefined}>
       <div className="grid justify-items-start gap-2 text-sm font-medium text-text-primary">
         <Select.Label>{t("select.sortLabel")}</Select.Label>
-        <Select.Trigger className={buttonClassName({ size, className: "min-w-40 justify-between" })}>
+        <Select.Trigger tabIndex={container ? -1 : undefined} className={buttonClassName({ size, className: "min-w-40 justify-between" })}>
           <Select.Value />
           <ChevronDownIcon />
         </Select.Trigger>
@@ -65,21 +67,24 @@ export function SortSelect({ size = "md", defaultValue = "newest", disabled = fa
 
 /**
  * The real Select held open for the page: the same assembly as SortSelect, with the popup portalled into
- * this example instead of the body so it sits in the page flow. Inert, so it is a picture, not a control.
- * It opens once the whole example is on screen: an open Select scrolls its chosen item into view, which
- * would otherwise scroll the page on load.
+ * an inert box in this example instead of the body, so it sits in the page flow and can't be used. The
+ * trigger stays hit-testable for the button spec (e2e/button-spec.spec.ts), hidden from assistive tech and
+ * out of the tab order like the intro scene's Save button. The popup opens once the whole example is on
+ * screen: an open Select scrolls its chosen item into view, which would otherwise scroll the page on load.
  */
 export function SelectSpecimen() {
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    if (!container || visible) return;
+    if (!frame || visible) return;
     const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) setVisible(true); }, { threshold: 1 });
-    observer.observe(container);
+    observer.observe(frame);
     return () => observer.disconnect();
-  }, [container, visible]);
+  }, [frame, visible]);
   return (
-    <div ref={setContainer} inert className="relative h-64 w-full max-w-60">
+    <div ref={setFrame} aria-hidden="true" className="relative h-64 w-full max-w-60">
+      <div ref={setContainer} inert className="absolute start-0 top-0" />
       {container ? <SortSelect open={visible} container={container} /> : null}
     </div>
   );
