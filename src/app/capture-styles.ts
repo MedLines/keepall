@@ -9,7 +9,7 @@ export const captureStyles = {
   body: "flex flex-col gap-4 px-6 pb-5 pt-3",
   footer: "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-control bg-bg-canvas px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5",
   // The extension drawer looks these up by name (drawerUi.className → captureStyles[name]): primary,
-  // secondary, bulk-import, file-add, org-create, discard-draft, browse-trigger, choice-idle, pick-chip,
+  // secondary, bulk-import, file-add, org-create, discard-draft, browse-trigger, pick-chip,
   // pick-chip-selected and file-remove have no direct import in src but are in use.
   primary: buttonClassName({ variant: "primary" }),
   secondary: buttonClassName(),
@@ -30,7 +30,6 @@ export const captureStyles = {
   "org-search-wrap": "flex min-h-7 min-w-0 items-center gap-2 text-text-secondary focus-within:text-text-primary",
   "org-search": "min-h-7 min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary disabled:opacity-60",
   choice: "control-squircle inline-flex min-h-7 max-w-full shrink-0 items-center gap-1 border px-2 py-0.5 text-xs disabled:opacity-60",
-  "choice-idle": "border-border-control bg-bg-control text-text-secondary hover:bg-bg-raised hover:text-text-primary",
   "choice-selected": "border-border-control bg-bg-active text-text-primary",
   // The app's picker chips: Button size="xs", with .ui-selected when chosen.
   "pick-chip": buttonClassName({ size: "xs", className: "max-w-full shrink-0" }),
