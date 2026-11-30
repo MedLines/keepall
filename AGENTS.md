@@ -57,3 +57,4 @@ Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-sto
 - **New UI ships with a story** beside it (`*.stories.tsx`, invented fixtures on `.example` domains).
 - **Judgment calls** (spacing defaults, which of two similar components wins) follow `docs/interface-conventions.md`. When you settle a new one, add it there.
 - **The gate**: a hook lints every file you edit, and `pnpm lint` must pass. Button changes also pass `pnpm test:buttons` (rendered sizes and ink; see "Design tokens and controls" in `docs/interface-conventions.md`).
+- **The baseline**: outtrue's `design-system/*` violations that predate it are recorded in `lint/design-system-baseline.json`; a fix that lowers a file's count runs `pnpm lint:baseline` in the same change (see "outtrue and the baseline" in `docs/interface-conventions.md`).
