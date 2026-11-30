@@ -29,6 +29,8 @@ Action menus (`role="menu"`) scroll in a native `ui-scrollbar` container, not th
 
 Headers inside dialogs, drawers and previews are plain `div`s, so the library top bar stays the page's only banner landmark.
 
+The note compare view (`src/app/note-diff-view.tsx`) is composed in the app, not a `src/components/ui` component: a wide Base UI dialog with ModalDialog's header, title size and footer, sitting at `z-[90]` above the one-at-a-time review it opens from. Its line tints use the diff roles `bg-bg-diff-added` / `bg-bg-diff-removed`, with `text-text-diff-added` / `text-text-diff-removed` for the +/− signs and line counts; use them only for added and removed text.
+
 # Library cards and media controls
 
 Use `ItemTypeIcon` for item identity and `ItemTypeBadge` for grid previews. Put the badge at the bottom-end of the preview: bottom-right in English, matching the image-count badge. Use one glyph; do not repeat PDF, TXT, MD, or another type as adjacent text. A gallery count is the exception: show its number beside the images glyph. Keep selection and action buttons at the top of the card.
