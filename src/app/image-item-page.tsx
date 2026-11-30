@@ -64,7 +64,7 @@ type LoadState =
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton, buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
@@ -733,28 +733,26 @@ function ImageWorkspace({
                 <MediaViewerTrigger item={item} assetId={currentAssetId} label={t("viewFullScreen")} onOpen={() => onViewerOpenChange(true)} />
                 {item.assetIds.length > 1 ? (
                   <>
-                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- floats over the image on an opaque, blurred surface no IconButton variant has */}
-                    <button
-                      // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
-                      className={iconButtonClassName({ size: "lg", className: "absolute start-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
-                      type="button"
+                    <IconButton
+                      size="lg"
+                      variant="overlay"
+                      className="absolute start-4 top-1/2 z-10 -translate-y-1/2"
                       aria-label={t("previousImage")}
                       disabled={currentSlide === 0}
                       onClick={() => onSlideChange(currentSlide - 1)}
                     >
                       <ArrowLeftIcon />
-                    </button>
-                    {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- floats over the image on an opaque, blurred surface no IconButton variant has */}
-                    <button
-                      // eslint-disable-next-line keepall/button-class -- floats over the image, so it needs an opaque, blurred surface that no variant has
-                      className={iconButtonClassName({ size: "lg", className: "absolute end-4 top-1/2 z-10 -translate-y-1/2 bg-bg-surface/95 backdrop-blur-sm" })}
-                      type="button"
+                    </IconButton>
+                    <IconButton
+                      size="lg"
+                      variant="overlay"
+                      className="absolute end-4 top-1/2 z-10 -translate-y-1/2"
                       aria-label={t("nextImage")}
                       disabled={currentSlide === item.assetIds.length - 1}
                       onClick={() => onSlideChange(currentSlide + 1)}
                     >
                       <ArrowRightIcon />
-                    </button>
+                    </IconButton>
                   </>
                 ) : null}
               </ItemMediaFrame>
