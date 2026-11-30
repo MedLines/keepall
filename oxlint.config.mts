@@ -290,8 +290,8 @@ export default defineConfig(withBaseline({
     // Off: a style preference (template literals vs cn()) with many hits and little design value.
     "design-system/no-template-classname": "off",
     "design-system/one-way-imports": ["error", { layers: ["src/components/ui", "src/components", "src/app"] }],
-    // zIndex off: overlay z layers are arbitrary values on purpose (shadcn/no-arbitrary-values allows them),
-    // and "use a step such as z-10" would break their stacking order.
+    // zIndex off: overlay z layers (z-[70], z-[80], z-[90]) are arbitrary values on purpose and
+    // shadcn/no-arbitrary-values allows them; moving them to bare steps is a separate change.
     "design-system/prefer-shorthand": ["error", { zIndex: false }],
     "design-system/primitive-naming": "error",
     "design-system/wrapped-libraries": "error",

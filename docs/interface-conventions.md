@@ -171,12 +171,11 @@ Arabic text falls back from Inter to "Keepall Arabic" (`src/app/styles/arabic-fo
 - Files in `TRANSLATED_FILES` (`oxlint.config.mts`) may not write text straight into JSX or into text attributes such as `aria-label` and `placeholder`. Add a file to the list when its strings move to the catalogue, so it cannot slip back.
 - In `src/app/styles/`, only `tokens.css` may write literal colours; mask properties are exempt because black and transparent there set alpha.
 
-
 ## outtrue and the baseline
 
 [outtrue](https://github.com/jakubkrehel/outtrue) adds design-system rules as the `design-system/*` JS plugin. The settings name `src/components/ui` as the primitives folder and `cn`, `buttonClassName`, `iconButtonClassName`, `menuItemClassName` and `fieldClassName` as class functions. Its `recommended` set is on as errors, with these changes:
 
-- `no-rebuilt-primitives` reports a raw `<button>`, `<input>` or `<textarea>` where a primitive exists. It is the lint form of the retired hand-built button.
+- `no-rebuilt-primitives` reports a raw `<button>` where `Button` exists. It is the lint form of the retired hand-built button. It names primitives by fixed names (`Input`, `Textarea`, `Dialog`) that Keepall's parts don't use (`TextField`, `ScrollTextarea`, `ModalDialog`), so raw inputs, textareas and hand-built overlays are not checked by it.
 - `wrapped-libraries` reports Base UI imported outside `src/components/ui`; `one-way-imports` keeps imports flowing `src/components/ui` → `src/components` → `src/app`.
 - `no-raw-values` reports a hardcoded length or colour and names the spacing step to use (`max-w-[46rem]` is `max-w-184`). It is stricter than `shadcn/no-arbitrary-values`, which allows layout lengths; follow its suggestion.
 - `no-important`, `prefer-shorthand`, `icon-button-label`, `known-tokens`, `classname-passthrough`, `closed-variants`, `no-reach-in-selectors`, `primitive-naming` and `no-duplicate-primitives` are on as shipped, except that `prefer-shorthand` leaves z-index alone: overlay layers use arbitrary `z-[n]` values on purpose.
