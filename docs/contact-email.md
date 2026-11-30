@@ -57,9 +57,9 @@ The same-origin check uses the existing reverse-proxy convention (`x-forwarded-h
 ## Verification
 
 ```sh
-pnpm exec vitest run src/server/contact.test.ts src/server/contact-identity.test.ts src/server/contact-store.test.ts src/server/contact-input.test.ts src/app/contact/contact-form.test.tsx
+pnpm exec vitest run src/server/contact.test.ts src/server/contact-identity.test.ts src/server/contact-store.test.ts src/server/contact-input.test.ts "src/app/(app)/contact/contact-form.test.tsx"
 pnpm typecheck
-pnpm exec oxlint src/app/contact src/app/api/contact src/server/contact*.ts scripts/test-contact-postgres.mjs
+pnpm exec oxlint "src/app/(app)/contact" src/app/api/contact src/server/contact*.ts scripts/test-contact-postgres.mjs
 
 # Disposable local PostgreSQL only; this script truncates its Contact tables.
 TEST_CONTACT_DATABASE_URL=postgresql://user@127.0.0.1:5432/keepall_contact_test pnpm test:contact-db

@@ -1,6 +1,6 @@
 # Maintaining the changelog
 
-The public Changelog records completed user-facing changes in Keepall. Entry data lives in `src/app/changelog/entries.ts`; `page.tsx` renders dated sections with New, Improved, and Fixed lists. `changelog.css` styles the timeline within the shared website shell.
+The public Changelog records completed user-facing changes in Keepall. Entry data lives in `src/app/(app)/changelog/entries.ts`; `page.tsx` renders dated sections with New, Improved, and Fixed lists. `changelog.css` styles the timeline within the shared website shell.
 
 Keep notes newest first. Use a stable entry ID and a `YYYY-MM-DD` date. Describe what someone can do, the problem a fix resolves, and material limits. Group related changes that reached main on the same day. Add Help links for instructions, with existing section IDs. Omit internal refactors, test-only changes, plans, and package versions that are not public release versions.
 
@@ -47,4 +47,4 @@ There is no image cropping tool in the audited code. References to a closer crop
 
 ## Verification before landing
 
-Run `pnpm exec oxlint src/app/changelog` and `pnpm typecheck`. Open `/changelog` at phone and desktop widths, check the date/category hierarchy, and follow month links and Help anchors. Confirm its title, description, canonical, and social metadata remain present. Keep source evidence in this document when adding historical entries.
+Run `pnpm exec oxlint "src/app/(app)/changelog"` and `pnpm typecheck`. Open `/changelog` at phone and desktop widths, check the date/category hierarchy, and follow month links and Help anchors. Confirm its title, description, canonical, and social metadata remain present. Keep source evidence in this document when adding historical entries.
