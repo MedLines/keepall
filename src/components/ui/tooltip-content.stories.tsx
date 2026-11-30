@@ -1,9 +1,8 @@
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { MoreIcon } from "@/app/shell-icons";
+import { MoreIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
-import { TooltipContent } from "./tooltip";
+import { TooltipContent, TooltipPrimitive } from "./tooltip";
 
 // TooltipContent supplies the portal, positioner and shared surface; the caller owns Root and Trigger.
 const meta = {
@@ -12,10 +11,10 @@ const meta = {
   args: { children: "More actions" },
   argTypes: { side: { control: "inline-radio", options: ["top", "bottom", "left", "right"] }, children: { control: "text" } },
   render: (args) => (
-    <BaseTooltip.Root>
-      <BaseTooltip.Trigger delay={0} className={iconButtonClassName()} aria-label="More actions"><MoreIcon /></BaseTooltip.Trigger>
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger delay={0} className={iconButtonClassName()} aria-label="More actions"><MoreIcon /></TooltipPrimitive.Trigger>
       <TooltipContent {...args} />
-    </BaseTooltip.Root>
+    </TooltipPrimitive.Root>
   ),
   play: async () => {
     await userEvent.tab();

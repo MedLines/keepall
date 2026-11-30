@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
-import { PdfViewerControls } from "./pdf-viewer-controls";
+import { PdfViewerControls, type ViewerControlSize } from "./pdf-viewer-controls";
 
 export function PdfLoadingPaper() {
   const t = useTranslations("DocumentLoadingContent");
@@ -10,9 +10,9 @@ export function PdfLoadingPaper() {
   </div>;
 }
 
-export function PdfViewerLoading() {
+export function PdfViewerLoading({ controlSize }: { controlSize?: ViewerControlSize }) {
   const t = useTranslations("DocumentLoadingContent");
-  return <section aria-label={t("pdfViewer")} className="media-viewer-frame grid gap-4"><PdfViewerControls /><PdfLoadingPaper /></section>;
+  return <section aria-label={t("pdfViewer")} className="media-viewer-frame grid gap-4"><PdfViewerControls controlSize={controlSize} /><PdfLoadingPaper /></section>;
 }
 
 export function TextDocumentLoading({ compact = false }: { compact?: boolean }) {

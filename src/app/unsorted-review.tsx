@@ -11,7 +11,7 @@ import { OrganizationMenu } from "./item-context-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { CaptureOrgPanel } from "./capture-org-panel";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, UndoIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, UndoIcon } from "@/components/ui/icons";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { Button } from "@/components/ui/button";
@@ -98,7 +98,7 @@ export function UnsortedReview({ items, collections, tags, onClose, onOpenItem, 
   }
   const chooseCollection = (name: string) => { setCollectionName(name); setCollectionInput(""); };
   const clearCollection = () => { setCollectionName(null); setCollectionInput(""); };
-  const browseButton = (label: string) => <button type="button" disabled={busy} className="min-h-7 px-2 text-xs font-medium text-text-secondary hover:bg-bg-raised hover:text-text-primary">{label}</button>;
+  const browseButton = (label: string) => <Button size="xs" variant="ghost" disabled={busy}>{label}</Button>;
   const addTag = (name: string) => void apply(async () => ({ kind: "tag", tagId: (await createTag({ name })).id }), t("tagAdded"), false);
   const removeTag = (tagId: string) => void apply(async () => ({ kind: "remove-tag", tagId }), t("tagRemoved"), false);
   const organization = item ? <ScrollPanel className="library-review-organizer flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "" }} aria-label={t("organizeItem")} role="group" aria-busy={busy}>

@@ -40,6 +40,7 @@ export function ItemTagChips({
             key={tag.id}
             className="control-squircle inline-flex min-w-0 max-w-full items-center bg-bg-raised text-xs text-text-secondary"
           >
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- a segment of a joined tag chip, not a standalone button */}
             <button
               type="button"
               title={tag.name}
@@ -52,6 +53,7 @@ export function ItemTagChips({
               {tag.name}
             </button>
             {confirming ? (
+              // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a segment of a joined tag chip, not a standalone button
               <button
                 type="button"
                 className="min-h-8 shrink-0 border-s border-border-edge px-2 font-medium text-text-primary transition-colors hover:bg-bg-raised"
@@ -65,6 +67,7 @@ export function ItemTagChips({
                 {CONFIRM_MARK}
               </button>
             ) : (
+              // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a segment of a joined tag chip, not a standalone button
               <button
                 type="button"
                 className="min-h-8 shrink-0 border-s border-border-edge px-2 transition-colors hover:bg-bg-raised"

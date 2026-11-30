@@ -2,13 +2,13 @@
 
 
 import { focusIsUnclaimed } from "./focus-handoff";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useLayoutEffect, useRef, useState } from "react";
 import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { OrgNameSuggestion } from "./org-name-suggest";
-import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "./shell-icons";
+import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { languageDirection } from "@/i18n/locales";
@@ -164,7 +164,7 @@ export function LibraryBulkToolbar({
             <Menu.Popup
               ref={menuPopupRef}
               aria-label={t("selectionActions")}
-              className="ui-menu-popup ui-popover flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-48 max-w-[calc(100vw-1rem)] outline-none"
+              className="flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-48 max-w-[calc(100vw-1rem)]"
               finalFocus={() => !focusIsUnclaimed(menuPopupRef.current) ? false
                 : focusSearchAfterClose.current ? document.getElementById("library-search")
                 : restoreTriggerFocus.current ? triggerRef.current : false}

@@ -490,6 +490,16 @@ export async function listOpenProposals(): Promise<AgentProposal[]> {
   return (await getDb().agentProposals.where("status").equals("open").toArray()).sort((left, right) => left.createdAt - right.createdAt);
 }
 
+/** Every change applied from one suggestion, oldest first: items applied one at a time, then the rest at once. */
+export async function listProposalChanges(proposalId: string): Promise<AgentChangeEntry[]> {
+  const entries = await getDb().agentChanges.filter((entry) => entry.proposalId === proposalId).toArray();
+  return entries.sort((left, right) => left.createdAt - right.createdAt);
+}
+
+export async function getAgentProposal(proposalId: string): Promise<AgentProposal | undefined> {
+  return getDb().agentProposals.get(proposalId);
+}
+
 export async function listAgentChanges(limit = 30): Promise<AgentChangeEntry[]> {
   return getDb().agentChanges.orderBy("createdAt").reverse().limit(limit).toArray();
 }

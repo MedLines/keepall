@@ -46,9 +46,14 @@ describe("item error messages", () => {
     expect(errors.length).toBeGreaterThan(80);
   });
 
-  test.each(errors)("$name $code shows the English it logs", ({ name, code, message }) => {
-    const ErrorClass = classes[name] as unknown as new (code: string, message: string) => ItemError;
-    expect(itemErrorMessage(t, new ErrorClass(code, message))).toBe(message);
+  test("every coded error shows the English it logs", () => {
+    const mismatches = errors.flatMap(({ name, code, message }) => {
+      const ErrorClass = classes[name] as unknown as new (code: string, message: string) => ItemError;
+      let got: string;
+      try { got = itemErrorMessage(t, new ErrorClass(code, message)); } catch (error) { got = `throws ${String(error)}`; }
+      return got === message ? [] : [`${name} ${code}: got ${JSON.stringify(got)} / expected ${JSON.stringify(message)}`];
+    });
+    expect(mismatches).toEqual([]);
   });
 
   test("article service codes from /api/article show the English the service sends", () => {

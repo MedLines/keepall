@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 import {
   Drawer,
   type DrawerRootChangeEventDetails,
-} from "@base-ui/react/drawer";
-import { CloseIcon } from "@/app/shell-icons";
+} from "./drawer";
+import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 type SideDrawerProps = {

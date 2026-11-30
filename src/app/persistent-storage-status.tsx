@@ -5,7 +5,8 @@ import {
   requestPersistentStorage,
   type PersistentStorageStatus,
 } from "@/pwa/persistent-storage";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 const STORAGE_STATUS_DISMISSED_KEY = "keepall.storage-status-dismissed";
@@ -59,14 +60,15 @@ export function PersistentStorageStatusLine({
       data-testid="persistent-storage-status"
     >
       <p>{t(`storage.${storageStatus}`)}</p>
-      <button
-        type="button"
+      <IconButton
+        size="sm"
+        variant="ghost"
         aria-label={
           storageStatus === "granted"
             ? t("dismissStorageMessage")
             : t("dismissStorageWarning")
         }
-        className="absolute end-0 top-0 flex size-10 items-center justify-center text-text-secondary transition-[color,scale] duration-(--motion-quick) ease-out hover:text-text-primary active:scale-96 focus-visible:outline-1 focus-visible:-outline-offset-3 focus-visible:outline-border-focus motion-reduce:transition-colors motion-reduce:active:scale-100"
+        className="absolute end-1 top-1"
         onClick={() => {
           setDismissed(true);
           try {
@@ -76,8 +78,8 @@ export function PersistentStorageStatusLine({
           }
         }}
       >
-        <CloseIcon className="size-4" />
-      </button>
+        <CloseIcon />
+      </IconButton>
     </div>
   );
 }

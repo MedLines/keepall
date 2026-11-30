@@ -2,13 +2,13 @@
 
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useEffect, useRef, useState } from "react";
-import { BackupIcon, ClockIcon, EditIcon } from "../shell-icons";
+import { BackupIcon, ClockIcon, EditIcon } from "@/components/ui/icons";
 import {
   backupFailureReason, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
   observeBackupFolderStatus, saveFolderBackup, supportsFolderBackups,
   type BackupFolderHandle, type BackupFolderSettings,
 } from "@/persistence/backup-settings";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type View = { supported: boolean; settings?: BackupFolderSettings; permission: PermissionState; hasPendingChanges?: boolean };
 type Action = "choose" | "save" | "reconnect";
@@ -143,8 +143,6 @@ function FolderBackupDetails({ settings, hasPendingChanges }: { settings: Backup
   </dl>;
 }
 
-const buttonClass = buttonClassName();
-
 function FolderBackupButtons({ settings, needsAccess, disabled, actions }: {
   settings?: BackupFolderSettings;
   needsAccess: boolean;
@@ -154,13 +152,13 @@ function FolderBackupButtons({ settings, needsAccess, disabled, actions }: {
   const busy = actions.action !== null || actions.turningOff;
   const t = useTranslations("BackupFolder");
   if (!settings) return <div className="mt-4">
-    <button type="button" className={buttonClassName({ variant: "primary" })} disabled={disabled || busy} onClick={actions.choose}>{t("choose")}</button>
+    <Button variant="primary" disabled={disabled || busy} onClick={actions.choose}>{t("choose")}</Button>
   </div>;
   return <div className="mt-4 flex flex-wrap gap-2">
-    {settings.enabled && !needsAccess ? <button type="button" className={buttonClass} disabled={disabled || busy} onClick={actions.save}>{t("backUpNow")}</button> :
-      <button type="button" className={buttonClass} disabled={disabled || busy} onClick={() => actions.reconnect(settings.directory)}>{settings.enabled ? t("reconnect") : t("enable")}</button>}
-    <button type="button" className={buttonClass} disabled={disabled || busy} onClick={actions.choose}>{t("changeFolder")}</button>
-    {settings.enabled ? <button type="button" className={buttonClass} disabled={disabled || actions.turningOff} onClick={() => void actions.turnOff()}>{t("turnOff")}</button> : null}
+    {settings.enabled && !needsAccess ? <Button disabled={disabled || busy} onClick={actions.save}>{t("backUpNow")}</Button> :
+      <Button disabled={disabled || busy} onClick={() => actions.reconnect(settings.directory)}>{settings.enabled ? t("reconnect") : t("enable")}</Button>}
+    <Button disabled={disabled || busy} onClick={actions.choose}>{t("changeFolder")}</Button>
+    {settings.enabled ? <Button disabled={disabled || actions.turningOff} onClick={() => void actions.turnOff()}>{t("turnOff")}</Button> : null}
   </div>;
 }
 

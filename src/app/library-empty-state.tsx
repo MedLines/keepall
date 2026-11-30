@@ -4,9 +4,9 @@ import Link from "next/link";
 import type { LibraryViewState } from "@/domain/library-view";
 import { openBulkImportDialog, openCaptureDialog } from "./capture-events";
 import { LibraryFolderArtwork } from "./library-collections";
-import { SearchIcon, DeleteIcon } from "./shell-icons";
+import { SearchIcon, DeleteIcon } from "@/components/ui/icons";
 import "./library-empty-state.css";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "./use-site-path";
@@ -58,11 +58,11 @@ export function LibraryEmptyState({ kind, message, query, scope, onClearFilters,
       {query?.trim() && scope ? <p className="library-empty-scope text-text-secondary">{t("searching", { scope })}</p> : null}
       <p className="library-empty-description text-text-secondary">{description}</p>
       <div className="library-empty-actions">
-        {canSave ? <button type="button" className={buttonClassName({ variant: "primary", className: "library-empty-action" })} onClick={openCaptureDialog}>{firstSave ? t("saveFirstItem") : t("saveItem")}</button> : null}
-        {firstSave ? <Tooltip content={t("importTooltip")}><button type="button" className={buttonClassName({ className: "library-empty-action" })} onClick={openBulkImportDialog}>{t("importItems")}</button></Tooltip> : null}
+        {canSave ? <Button variant="primary" className="library-empty-action" onClick={openCaptureDialog}>{firstSave ? t("saveFirstItem") : t("saveItem")}</Button> : null}
+        {firstSave ? <Tooltip content={t("importTooltip")}><Button className="library-empty-action" onClick={openBulkImportDialog}>{t("importItems")}</Button></Tooltip> : null}
         {kind === "filtered" ? <>
-          {onSearchEntireLibrary ? <button type="button" className={buttonClassName({ variant: "primary", className: "library-empty-action" })} onClick={onSearchEntireLibrary}>{t("searchEverywhere")}</button> : null}
-          <button type="button" className={buttonClassName({ className: "library-empty-action" })} onClick={onClearFilters}>{t("clearFilters")}</button>
+          {onSearchEntireLibrary ? <Button variant="primary" className="library-empty-action" onClick={onSearchEntireLibrary}>{t("searchEverywhere")}</Button> : null}
+          <Button className="library-empty-action" onClick={onClearFilters}>{t("clearFilters")}</Button>
         </> : null}
       </div>
       {firstSave ? <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-text-secondary">

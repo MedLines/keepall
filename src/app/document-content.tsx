@@ -7,7 +7,7 @@ import type { DocumentItem } from "@/domain/document";
 import { useTranslations } from "@/i18n/use-translations";
 import { NoteContent } from "./note-content";
 import { useDocumentText } from "./use-document-text";
-import { PdfViewerControls } from "./pdf-viewer-controls";
+import { PdfViewerControls, type ViewerControlSize } from "./pdf-viewer-controls";
 import { PdfViewerLoading, TextDocumentLoading } from "./document-loading-content";
 import { LibraryStartupContent } from "./library-loading-content";
 import { peekPdfThumbnail } from "@/persistence/pdf-thumbnail";
@@ -16,7 +16,9 @@ import { Button, buttonClassName } from "@/components/ui/button";
 
 // Bound Markdown's DOM size; the original download always includes the entire file.
 const PREVIEW_CHARACTERS = 200_000;
-const PdfViewer = dynamic(() => import("./pdf-viewer").then(module => module.PdfViewer), { ssr: false, loading: PdfViewerLoading });
+// One loader per control size, so the placeholder toolbar already has the surface's control size.
+const PdfViewer = dynamic(() => import("./pdf-viewer").then(module => module.PdfViewer), { ssr: false, loading: () => <PdfViewerLoading controlSize="lg" /> });
+const PreviewPdfViewer = dynamic(() => import("./pdf-viewer").then(module => module.PdfViewer), { ssr: false, loading: () => <PdfViewerLoading controlSize="md" /> });
 
 export function DocumentText({ text, format }: { text: string; format: DocumentItem["format"] }) {
   const t = useTranslations("DocumentContent");
@@ -29,11 +31,13 @@ export function DocumentText({ text, format }: { text: string; format: DocumentI
   </>;
 }
 
-export function DocumentContent({ item, initialPreview }: { item: DocumentItem; initialPreview?: { text?: string; pdfImage?: string } }) {
-  return item.format === "pdf" ? <PdfDocumentContent key={`${item.id}:${item.assetId}`} item={item} preview={initialPreview?.pdfImage ?? peekPdfThumbnail(item.assetId)} /> : <TextDocumentContent key={`${item.id}:${item.assetId}`} item={item} initialText={initialPreview?.text} />;
+/** controlSize: the PDF toolbar's page buttons, lg (44px) on the item page, md (36px) in Preview. */
+export function DocumentContent({ item, initialPreview, controlSize = "lg" }: { item: DocumentItem; initialPreview?: { text?: string; pdfImage?: string }; controlSize?: ViewerControlSize }) {
+  return item.format === "pdf" ? <PdfDocumentContent key={`${item.id}:${item.assetId}`} item={item} controlSize={controlSize} preview={initialPreview?.pdfImage ?? peekPdfThumbnail(item.assetId)} /> : <TextDocumentContent key={`${item.id}:${item.assetId}`} item={item} initialText={initialPreview?.text} />;
 }
 
-function PdfDocumentContent({ item, preview }: { item: DocumentItem; preview?: string | null }) {
+function PdfDocumentContent({ item, preview, controlSize }: { item: DocumentItem; preview?: string | null; controlSize: ViewerControlSize }) {
+  const Viewer = controlSize === "md" ? PreviewPdfViewer : PdfViewer;
   const t = useTranslations("DocumentContent");
   const frame = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"preview" | "revealing" | "ready">("preview");
@@ -65,17 +69,17 @@ function PdfDocumentContent({ item, preview }: { item: DocumentItem; preview?: s
   }, [preview, item.id, item.assetId]);
   const dimensions = peekPreviewLayout(item.assetId);
   const placeholderStyle = dimensions ? { "--pdf-loading-aspect-ratio": `${dimensions.width} / ${dimensions.height}` } as CSSProperties : undefined;
-  if (!preview) return <div className="media-viewer-frame" style={placeholderStyle}><PdfViewer item={item} /></div>;
+  if (!preview) return <div className="media-viewer-frame" style={placeholderStyle}><Viewer item={item} controlSize={controlSize} /></div>;
   return <div ref={frame} data-document-pdf-shell className="media-viewer-frame relative" style={placeholderStyle}>
     {phase !== "ready" ? <div className="grid gap-4" data-pdf-opening-preview aria-hidden={phase === "revealing"}>
-      <PdfViewerControls />
+      <PdfViewerControls controlSize={controlSize} />
       {/* eslint-disable-next-line @next/next/no-img-element -- reuse the decoded local first-page thumbnail */}
       <img src={preview} alt={t("firstPage", { title: item.title || item.sourceFileName })} className="media-outline block h-auto w-full rounded-input bg-white" />
     </div> : null}
     <div inert={phase === "preview"} className={phase === "ready" ? "" : `absolute inset-x-0 top-0 ${phase === "preview" ? "invisible" : "pdf-preview-reveal"}`}
       onAnimationEnd={event => {
         if (event.target === event.currentTarget && event.animationName === "pdf-preview-reveal") setPhase("ready");
-      }}><PdfViewer item={item} /></div>
+      }}><Viewer item={item} controlSize={controlSize} /></div>
   </div>;
 }
 

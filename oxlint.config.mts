@@ -1,5 +1,7 @@
 import { defineConfig } from "oxlint";
+import { withBaseline } from "outtrue";
 import { readdirSync, readFileSync } from "node:fs";
+import baseline from "./lint/design-system-baseline.json" with { type: "json" };
 
 // Design-system gate. Theme and component discovery come from components.json
 // (src/app/globals.css, @/components/ui). Keepall's own rules live in lint/.
@@ -55,7 +57,6 @@ const TRANSLATED_FILES = [
   "src/app/context-pack-dialog.tsx",
   "src/app/document-content.tsx",
   "src/app/document-edit-dialog.tsx",
-  "src/app/document-icon.tsx",
   "src/app/document-item-page.tsx",
   "src/app/document-loading-content.tsx",
   "src/app/es/**",
@@ -121,6 +122,7 @@ const TRANSLATED_FILES = [
   "src/app/missing-origin-configuration-warning.tsx",
   "src/app/non-canonical-origin-warning.tsx",
   "src/app/note-content.tsx",
+  "src/app/note-diff-view.tsx",
   "src/app/note-editor-controls.tsx",
   "src/app/note-editor.tsx",
   "src/app/note-format-control.tsx",
@@ -152,7 +154,6 @@ const TRANSLATED_FILES = [
   "src/app/settings/settings-sections.tsx",
   "src/app/settings/settings-tabs.tsx",
   "src/app/settings/storage-health.tsx",
-  "src/app/shell-icons.tsx",
   "src/app/shell-top-menu.tsx",
   "src/app/sidebar-resize-handle.tsx",
   "src/app/theme-control.tsx",
@@ -163,6 +164,8 @@ const TRANSLATED_FILES = [
   "src/app/video-player.tsx",
   "src/app/website-page.tsx",
   "src/components/ui/confirm-dialog.tsx",
+  "src/components/ui/document-icon.tsx",
+  "src/components/ui/icons.tsx",
   "src/components/ui/modal-dialog.tsx",
   "src/components/ui/segmented-control.tsx",
   "src/components/ui/side-drawer.tsx",
@@ -172,7 +175,9 @@ const TRANSLATED_FILES = [
 const SOURCE = ["src/**/*.{js,jsx,ts,tsx}"];
 const TESTS = ["**/*.test.*", "**/*.spec.*"];
 
-export default defineConfig({
+// withBaseline gives each design-system/* rule its per-file allowance from the baseline. Rewrite it with
+// `pnpm lint:baseline` whenever a change fixes or adds violations: a file under its count fails too.
+export default defineConfig(withBaseline({
   plugins: ["react", "nextjs", "typescript", "jsx-a11y", "import"],
   // Only the rules listed here run; Oxlint's default category is off so the gate stays exactly this list.
   categories: { correctness: "off" },
@@ -181,7 +186,14 @@ export default defineConfig({
     { name: "rtl", specifier: "./lint/rtl-plugin.mjs" },
     { name: "shadcn", specifier: "@shadcn/lint" },
     { name: "sonarjs", specifier: "eslint-plugin-sonarjs" },
+    { name: "design-system", specifier: "outtrue" },
   ],
+  settings: {
+    "design-system": {
+      primitives: "src/components/ui",
+      functions: ["cn", "buttonClassName", "iconButtonClassName", "menuItemClassName", "fieldClassName"],
+    },
+  },
   options: { reportUnusedDisableDirectives: "warn" },
   rules: {
     // Next.js core web vitals, React, React Compiler and accessibility (the rules eslint-config-next turned on).
@@ -262,8 +274,50 @@ export default defineConfig({
     "no-array-constructor": "error",
     "no-unused-expressions": ["warn", { allowShortCircuit: false, allowTaggedTemplates: false, allowTernary: false }],
     "no-unused-vars": "warn",
+    // outtrue's recommended set (design-system/*), see "Design-system gate" in docs/interface-conventions.md.
+    // Existing violations are recorded in lint/design-system-baseline.json; withBaseline below applies it.
+    "design-system/classname-passthrough": "error",
+    "design-system/closed-variants": "error",
+    // The parts each Base UI wrapper needs to render at all (src/components/ui/<part>.tsx): popups need their
+    // Portal, and floating ones their Positioner. Titles, backdrops and arrows stay optional.
+    "design-system/complete-composition": ["error", {
+      parts: {
+        "Dialog.Root": ["Dialog.Portal", "Dialog.Popup"],
+        "Drawer.Root": ["Drawer.Portal", "Drawer.Popup"],
+        "Menu.Root": ["Menu.Portal", "Menu.Positioner", "Menu.Popup"],
+        "Menu.SubmenuRoot": ["Menu.SubmenuTrigger", "Menu.Portal", "Menu.Positioner", "Menu.Popup"],
+        "ContextMenu.Root": ["ContextMenu.Trigger", "ContextMenu.Portal", "ContextMenu.Positioner", "ContextMenu.Popup"],
+        "Select.Root": ["Select.Trigger", "Select.Portal", "Select.Positioner", "Select.Popup"],
+        "Tabs.Root": ["Tabs.List", "Tabs.Tab"],
+        "TooltipPrimitive.Root": ["TooltipPrimitive.Trigger", "TooltipPrimitive.Portal", "TooltipPrimitive.Positioner", "TooltipPrimitive.Popup"],
+      },
+    }],
+    "design-system/icon-button-label": "error",
+    "design-system/known-tokens": "error",
+    // Off: shadcn/no-restyle reports the same restyling with Keepall's contracts (scroll containers take
+    // spacing, shape and ui-field; src/components/ui styles itself), and this rule's messages contradict them.
+    "design-system/layout-only-classname": "off",
+    "design-system/no-duplicate-primitives": "error",
+    "design-system/no-important": "error",
+    "design-system/no-raw-values": "error",
+    "design-system/no-reach-in-selectors": "error",
+    "design-system/no-rebuilt-primitives": "error",
+    // Off: a style preference (template literals vs cn()) with many hits and little design value.
+    "design-system/no-template-classname": "off",
+    "design-system/one-way-imports": ["error", { layers: ["src/components/ui", "src/components", "src/app"] }],
+    // zIndex off: overlay z layers (z-[70], z-[80], z-[90]) are arbitrary values on purpose and
+    // shadcn/no-arbitrary-values allows them; moving them to bare steps is a separate change.
+    "design-system/prefer-shorthand": ["error", { zIndex: false }],
+    "design-system/primitive-naming": "error",
+    "design-system/wrapped-libraries": "error",
   },
   overrides: [
+    {
+      // The website pages (About and its demos, Contact) are drawn by the landing styles (ka-/kd- classes),
+      // not the app's Button, so the design system's rebuilt-primitive check doesn't apply to them.
+      files: ["src/app/about/**", "src/app/contact/**"],
+      rules: { "design-system/no-rebuilt-primitives": "off" },
+    },
     {
       files: ["**/*.{ts,tsx,mts,cts}"],
       rules: {
@@ -326,14 +380,15 @@ export default defineConfig({
           contracts: [
             {
               // Text buttons may take a width (w-full, min-w-0 for a truncating label); the size sets the height.
+              // ui-selected is the chosen state of a picker chip or toggle, not a restyle.
               pattern: "^Button$",
-              allow: ["layout"],
+              allow: ["layout", "ui-selected"],
               deny: [...SIZE_DENY.filter((name) => !/^(min-|max-)?w-/.test(name)), ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
             {
               pattern: "^IconButton$",
-              allow: ["layout"],
+              allow: ["layout", "ui-selected"],
               deny: [...SIZE_DENY, ...PADDING_DENY, "px"],
               message: { default: BUTTON_MESSAGE },
             },
@@ -385,4 +440,4 @@ export default defineConfig({
     "public/pdfjs/**",
     "public/ocr/**",
   ],
-});
+}, baseline));

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { PanelIcon } from "./shell-icons";
+import { PanelIcon } from "@/components/ui/icons";
 
 type Props = {
   open: boolean;

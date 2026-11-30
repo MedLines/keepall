@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { StepEffect } from "@/domain/agent-changes";
+import { itemNoteFormat, type StepEffect } from "@/domain/agent-changes";
 import { agentDisplayName, effectsByItem, groupEffects, suggestedDecision, type ItemDecision, type ReviewGroupTitle } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
 import type { Collection } from "@/domain/collection";
-import type { Item } from "@/domain/item";
+import { itemListTitle, type Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import {
   AGENT_CHANGES_CHANNEL, applyAgentItemDecision, applyAgentProposal, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
@@ -21,7 +21,8 @@ import { PendingFileContent, pendingFileIds } from "./pending-file-preview";
 import { registerVideoPosterMaker } from "@/persistence/agent-files";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "./shell-icons";
+import { NoteCompareButton } from "./note-diff-view";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "@/components/ui/icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
 import { useAgentText } from "./agent-text";
@@ -111,16 +112,22 @@ export function SuggestionSummary({ agentName, effects, reasons }: Pick<CardsPro
   );
 }
 
-export function NoteSuggestion({ effect, decision, busy, update }: { effect: Extract<StepEffect, { kind: "note" }> } & Pick<CardsProps, "decision" | "busy" | "update">) {
+export function NoteSuggestion({ item, effect, decision, busy, update }: { item: Item; effect: Extract<StepEffect, { kind: "note" }> } & Pick<CardsProps, "decision" | "busy" | "update">) {
   const before = effect.before.trim();
   const appends = !before || effect.after.startsWith(before);
   const included = decision.note !== null;
+  const include = (next: boolean) => update({ note: next ? effect.after : null });
   const t = useTranslations("Review");
+  const agentText = useTranslations("AgentReview");
   return (
     <section className={captureStyles["org-section"]} aria-label={t("suggestedNote")}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-medium text-text-secondary">{appends ? t("addToNote") : t("replaceNote")}</p>
-        <Button disabled={busy} onClick={() => update({ note: included ? null : effect.after })}>{included ? t("leaveOut") : t("addNote")}</Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <NoteCompareButton size="md" title={itemListTitle(item) || agentText("untitled")} before={effect.before} after={effect.after} format={itemNoteFormat(item)} busy={busy}
+            included={included} onIncludedChange={include} />
+          <Button disabled={busy} onClick={() => include(!included)}>{included ? t("leaveOut") : t("addNote")}</Button>
+        </div>
       </div>
       <p className={`whitespace-pre-wrap text-sm leading-6 ${included ? "text-text-primary" : "text-text-secondary line-through"}`}>{appends ? effect.after.slice(before.length).trim() : effect.after}</p>
     </section>
@@ -317,7 +324,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const effects = item ? loaded!.effects.get(item.id) ?? [] : [];
   const noteEffect = effects.find((effect): effect is Extract<StepEffect, { kind: "note" }> => effect.kind === "note");
   const suggestedTrash = effects.some((effect) => effect.kind === "trash");
-  const browseButton = (text: string) => <button type="button" disabled={busy} className="min-h-7 px-2 text-xs font-medium text-text-secondary hover:bg-bg-raised hover:text-text-primary">{text}</button>;
+  const browseButton = (text: string) => <Button size="xs" variant="ghost" disabled={busy}>{text}</Button>;
 
   const organization = item && decision ? (
     <ScrollPanel className="library-review-organizer flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "" }} aria-label={t("reviewItemChanges")} role="group" aria-busy={busy}>
@@ -337,7 +344,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
           collectionBrowseControl={<OrganizationMenu kind="collections" entries={collections} assignedIds={collections.filter((entry) => entry.name === decision.collection).map((entry) => entry.id)} busy={busy} error={error} onSelect={(name) => update({ collection: name })} onClear={() => update({ collection: null })} trigger={browseButton(t("browseFolders"))} />}
           tagBrowseControl={<OrganizationMenu kind="tags" entries={tags} assignedIds={tags.filter((entry) => decision.tags.includes(entry.name)).map((entry) => entry.id)} busy={busy} error={error} onSelect={(name) => update({ tags: [...new Set([...decision.tags, name])] })} onRemove={(tagId) => update({ tags: decision.tags.filter((tag) => tag !== tags.find((entry) => entry.id === tagId)?.name) })} trigger={browseButton(t("browseTags"))} />}
         />
-        {noteEffect ? <NoteSuggestion effect={noteEffect} decision={decision} busy={busy} update={update} /> : null}
+        {noteEffect ? <NoteSuggestion item={item} effect={noteEffect} decision={decision} busy={busy} update={update} /> : null}
         {suggestedTrash ? <TrashSuggestion agentName={loaded!.agentName} decision={decision} busy={busy} update={update} /> : null}
       </div>
       <p className="sr-only">{t("agentHint")}</p>

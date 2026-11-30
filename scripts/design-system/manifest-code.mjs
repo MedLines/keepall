@@ -135,12 +135,12 @@ for (const [name, value] of Object.entries(tailwindTheme)) {
   }
 }
 
-// The closed icon set: every *Icon export of shell-icons.tsx, plus DocumentIcon's formats.
-const shellIcons = [...readFileSync(path.join(root, "src/app/shell-icons.tsx"), "utf8").matchAll(/^export function (\w+Icon)\b/gm)].map(([, name]) => name);
+// The closed icon set: every *Icon export of src/components/ui/icons.tsx, plus DocumentIcon's formats.
+const shellIcons = [...readFileSync(path.join(root, "src/components/ui/icons.tsx"), "utf8").matchAll(/^export function (\w+Icon)\b/gm)].map(([, name]) => name);
 const documentFormats = /DocumentFormat = ([^;]+);/.exec(readFileSync(path.join(root, "src/domain/document.ts"), "utf8"))[1].split("|").map((v) => unquote(v.trim()));
 const icons = [
-  ...shellIcons.map((name) => ({ name, import: `import { ${name} } from "@/app/shell-icons";` })),
-  ...documentFormats.map((format) => ({ name: `DocumentIcon format="${format}"`, import: 'import { DocumentIcon } from "@/app/document-icon";' })),
+  ...shellIcons.map((name) => ({ name, import: `import { ${name} } from "@/components/ui/icons";` })),
+  ...documentFormats.map((format) => ({ name: `DocumentIcon format="${format}"`, import: 'import { DocumentIcon } from "@/components/ui/document-icon";' })),
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 const out = {

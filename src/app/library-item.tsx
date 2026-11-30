@@ -23,7 +23,7 @@ import { prepareDocumentNavigationPreview } from "./item-navigation-snapshot";
 import { usePreviewEnrichViewport } from "./use-preview-enrich-viewport";
 import { LibrarySelectionControl } from "./library-selection-control";
 import { LibraryCardContent, LibraryCardMetadata } from "./library-card-content";
-import { DeleteIcon, MoreIcon, PlayIcon } from "./shell-icons";
+import { DeleteIcon, MoreIcon, PlayIcon } from "@/components/ui/icons";
 import { ItemTypeBadge } from "./item-type-icon";
 import type { OrgNameSuggestion } from "./org-name-suggest";
 import type { MasonryPlacement } from "./library-masonry";
@@ -311,6 +311,7 @@ export function LibraryItem({
   );
 
   const cardActions = !inspected && !editing && !pendingDelete ? (
+    // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
     <button type="button"
       ref={actionsRef}
       aria-label={t("actionsFor", { title: actionLabel })}
@@ -527,6 +528,7 @@ export function LibraryItem({
             {mediaSlot}
           </Link>
         ) : (
+          // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the list row's media is the preview hit area
           <button type="button" onClick={onOpenInspect} aria-label={t("preview", { title })} className="library-list-media-open shrink-0">{mediaSlot}</button>
         )
       ) : null : hasMedia ? (

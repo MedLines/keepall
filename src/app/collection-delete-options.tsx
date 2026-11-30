@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { CollectionDeleteDestination } from "@/persistence/collections";
-import { DeleteIcon, InboxIcon } from "./shell-icons";
+import { DeleteIcon, InboxIcon } from "@/components/ui/icons";
 import { RadioCard } from "@/components/ui/radio-card";
 import { useTranslations } from "@/i18n/use-translations";
 

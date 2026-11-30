@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { TooltipPrimitive } from "@/components/ui/tooltip";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useCallback, useMemo, useState } from "react";
 import type { SavedArticle } from "@/domain/article";
@@ -11,7 +11,7 @@ import { VideoPlayer } from "../video-player";
 import { DemoNoteEditor } from "./demo-note-editor";
 import { NoteContent } from "../note-content";
 import { NoteFormatControl } from "../note-format-control";
-import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "../shell-icons";
+import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "@/components/ui/icons";
 import { SamplePdf } from "./bento-pdf-demo";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDemoSamples, type AboutDemoSamples } from "./content";
@@ -105,7 +105,7 @@ export function ImageToolsDemo() {
         <h4 className="kd-image-heading">{t("paletteTitle")}</h4>
         <div className="kd-palette-inset">
           <div className="kd-palette-source" role="img" aria-label={t("logoLabel")}><LogoIcon className="kd-palette-logo" /></div>
-          <Tooltip.Provider delay={250}><ul className="kd-swatches" aria-label={t("logoColors")}>{sampleColors.map(hex => <li key={hex}><PaletteSwatch hex={hex} copied={copied === hex} onCopy={() => void copy(hex, hex)} allowLibrarySearch={false} portalContainer={portalContainer} /></li>)}</ul></Tooltip.Provider>
+          <TooltipPrimitive.Provider delay={250}><ul className="kd-swatches" aria-label={t("logoColors")}>{sampleColors.map(hex => <li key={hex}><PaletteSwatch hex={hex} copied={copied === hex} onCopy={() => void copy(hex, hex)} allowLibrarySearch={false} portalContainer={portalContainer} /></li>)}</ul></TooltipPrimitive.Provider>
         </div>
       </div>
     </div>

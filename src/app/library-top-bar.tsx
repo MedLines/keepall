@@ -30,14 +30,14 @@ import {
   SearchIcon,
   SortAscIcon,
   SortDescIcon,
-} from "./shell-icons";
+} from "@/components/ui/icons";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
 import { LibraryTypeFilterMenu } from "./library-type-filter-menu";
 import { ShellPanelIcon } from "./shell-panel-icon";
 import { ShellTopMenu } from "./shell-top-menu";
 import { ThemeControl } from "./theme-control";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
@@ -117,17 +117,15 @@ export function LibraryTopBar({
       <div data-toolbar-row className="flex flex-wrap items-center justify-between gap-3 @min-[44rem]/toolbar:flex-nowrap">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
-            <button
-              type="button"
-              // eslint-disable-next-line keepall/button-class -- the sidebar toggle leads the page heading and takes its primary text colour
-              className={iconButtonClassName({ size: "lg", className: "text-text-primary" })}
+            <IconButton
+              size="lg"
               aria-label={panelOpen ? t("collapse") : t("expand")}
               aria-expanded={panelOpen}
               aria-controls="library-sidebar"
               onClick={() => onPanelOpenChange(!panelOpen)}
             >
               <ShellPanelIcon open={panelOpen} />
-            </button>
+            </IconButton>
           </Tooltip>
           <div className="relative min-w-35 flex-1 sm:max-w-62.5">
             <label className="sr-only" htmlFor="library-search">{t("search")}</label>
@@ -147,6 +145,7 @@ export function LibraryTopBar({
               onChange={(event) => onSearchChange(event.target.value)}
             />
             {!searchQuery ? <kbd aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 max-w-[40%] -translate-y-1/2 truncate text-2xs text-text-secondary">{shortcutLabel(shortcuts.search)}</kbd> : null}
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the search field's clear control sits inside the field */}
             {searchQuery ? <button type="button" aria-label={t("clearSearch")}
               className="control-shape-none group absolute end-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-none text-text-secondary focus-visible:outline-1 focus-visible:-outline-offset-4 focus-visible:outline-border-focus"
               onClick={() => clearWithSearchFocus(() => onSearchChange(""))}>
@@ -199,33 +198,32 @@ export function LibraryTopBar({
               onChange={onListColumnsChange}
             /> : null}
             {!trash && !collectionsView && !tagsView && onPreview ? <Tooltip content={withShortcut(t("previewTooltip"), shortcuts.preview)}>
-              <button type="button" aria-keyshortcuts={shortcuts.preview.replace(/Key|Digit/g, "").replace("Slash", "/")} aria-label={t("preview")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "lg", className: "shrink-0" })}
+              <Button aria-keyshortcuts={shortcuts.preview.replace(/Key|Digit/g, "").replace("Slash", "/")} aria-label={t("preview")} aria-haspopup="dialog"
+                size="lg" className="shrink-0"
                 disabled={previewDisabled} onClick={onPreview}>
                 <EyeIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("preview")}</span>
-              </button>
+              </Button>
             </Tooltip> : null}
             {!trash && !collectionsView && !tagsView && onExport ? <Tooltip content={t("exportTooltip")}>
-              <button type="button" aria-label={t("export")} aria-haspopup="dialog"
-                className={buttonClassName({ size: "lg", className: "shrink-0" })}
+              <Button aria-label={t("export")} aria-haspopup="dialog"
+                size="lg" className="shrink-0"
                 disabled={previewDisabled} onClick={onExport}>
                 <DownloadIcon /><span className="hidden @min-[54rem]/toolbar:inline">{t("export")}</span>
-              </button>
+              </Button>
             </Tooltip> : null}
           </div>
         </div>
         <div className="flex w-full shrink-0 items-center justify-end gap-3 @min-[44rem]/toolbar:w-auto">
           <ThemeControl compact />
-          {trash ? <button type="button" disabled={trashEmptyDisabled} onClick={onEmptyTrash} className={buttonClassName({ variant: "danger-ghost", size: "lg", className: "shrink-0" })}><DeleteIcon /><span>{t("emptyTrash")}</span></button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
-            <button
-              type="button"
+          {trash ? <Button disabled={trashEmptyDisabled} onClick={onEmptyTrash} variant="danger-ghost" size="lg" className="shrink-0"><DeleteIcon /><span>{t("emptyTrash")}</span></Button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
+            <Button
               aria-keyshortcuts={shortcuts.capture.replace(/Key|Digit/g, "").replace("Slash", "/")}
-              className={buttonClassName({ variant: "primary", size: "lg", className: "shrink-0" })}
+              variant="primary" size="lg" className="shrink-0"
               onClick={() => openCaptureDialog()}
             >
               <PlusIcon />
               <span>{t("saveItem")}</span>
-            </button>
+            </Button>
           </Tooltip>}
         </div>
       </div>
@@ -245,26 +243,30 @@ export function LibraryTopBar({
             <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
           <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
           {hasSearchFilter ? (
-            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
               <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
-            </button>
+            </Button>
           ) : null}
           {typeFilterName ? (
-            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
               <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
-            </button>
+            </Button>
           ) : null}
           {tagFilterName ? (
-            <button type="button" className={buttonClassName({ size: "sm", className: "min-w-0 max-w-full sm:max-w-[320px] justify-start" })} aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
+            <Button size="sm" className="min-w-0 max-w-full sm:max-w-[320px] justify-start" aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
               <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
-            </button>
+            </Button>
           ) : null}
+          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an underlined inline text link, not a button control */}
           <button type="button" className="px-2.5 py-1.5 text-xs font-medium text-text-primary underline-offset-4 hover:underline" onClick={() => clearWithSearchFocus(onClearFilters)}>{t("clearFilters")}</button>
             </div>
           ) : null}
         </div>
 
-        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)]">
+        {/* The full bulk row (library-bulk-bar.tsx) measures about 623px with size="sm" buttons and falls back to its
+            compact menu when the slot is narrower. The slot grows to 40rem (the row plus ~17px) only from a 74rem toolbar
+            (40rem + 0.5rem gap + 33.5rem), so the filters keep 33.5rem and narrower rows keep min(55%, 37rem). */}
+        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)] @min-[74rem]/toolbar:w-160">
           <LibraryBulkActions bulk={bulk} selection={selection} notice={notice} />
         </div>
       </div>

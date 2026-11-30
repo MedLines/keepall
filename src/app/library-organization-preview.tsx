@@ -3,7 +3,7 @@
 import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { LibraryOrganizationLinkPreview } from "./library-organization-link-preview";
-import { NoteIcon } from "./shell-icons";
+import { NoteIcon } from "@/components/ui/icons";
 import { useItemTitles } from "./use-item-titles";
 
 export function LibraryOrganizationPreview({ item }: { item: Item }) {

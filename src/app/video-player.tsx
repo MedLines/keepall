@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useTranslations } from "@/i18n/use-translations";
-import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "./shell-icons";
+import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/icons";
 import styles from "./video-player.module.css";
 import { menuItemClassName } from "@/components/ui/menu-item";
+import { IconButton } from "@/components/ui/button";
 
 function formatTime(value: number) {
   const seconds = Math.floor(Number.isFinite(value) ? Math.max(0, value) : 0);
@@ -15,9 +16,9 @@ function formatTime(value: number) {
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${remainder}` : `${minutes}:${remainder}`;
 }
 
-function PlayerControl({ label, children, onClick, disabled = false, className = "" }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
-  return <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
-    className={`${styles.control} ${className}`}>{children}</button>;
+// A ghost icon button on the player's dark surface: .controls points the ghost ink at the surface's foreground.
+function PlayerControl({ label, children, onClick, disabled = false, className }: { label: string; children: ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
+  return <IconButton size="md" variant="ghost" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`${styles.control} ${className ?? ""}`}>{children}</IconButton>;
 }
 
 function rangeStyle(value: number, max: number): CSSProperties {
@@ -125,6 +126,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
         onPause={() => { setPlaying(false); revealControls(); }} onEnded={() => { setPlaying(false); revealControls(); }}
         onRateChange={event => setRate(event.currentTarget.playbackRate)}
         onVolumeChange={event => { setVolume(event.currentTarget.volume); setMuted(event.currentTarget.muted); }} />
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- the video surface is the play and pause hit area */}
       <button type="button" className={styles.playSurface} aria-label={playing ? t("pauseVideo") : t("playVideo")} onClick={() => void togglePlay()}>
         <span className={styles.playOverlay} data-playing={playing}>
           {/* eslint-disable-next-line rtl/no-physical-direction -- optical centring of the play triangle, which points right in every language. */}
@@ -161,7 +163,7 @@ export function VideoPlayer({ src, poster, title, onError }: { src: string; post
           </Menu.Trigger>
           <Menu.Portal container={playerRef}>
             <Menu.Positioner side="top" align="end" sideOffset={8} collisionPadding={8} className="z-[60]">
-              <Menu.Popup aria-label={t("speed")} className="ui-menu-popup ui-popover w-40 p-1 outline-none">
+              <Menu.Popup aria-label={t("speed")} className="w-40 p-1">
                 <p className="px-3 py-2 text-xs text-text-secondary">{t("speed")}</p>
                 <Menu.RadioGroup value={String(rate)} onValueChange={value => { if (videoRef.current) videoRef.current.playbackRate = Number(value); }}>
                   {[0.5, 0.75, 1, 1.25, 1.5, 2].map(value => <Menu.RadioItem key={value} value={String(value)} closeOnClick

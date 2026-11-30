@@ -116,6 +116,11 @@
   /* ==Highlighted== Markdown text: Keepall's rose, as a soft mark that reads in both themes. */
   --theme-bg-note-highlight: light-dark(oklch(0.93 0.055 12), oklch(0.40 0.11 12));
   --theme-text-note-highlight: light-dark(oklch(0.38 0.13 12), oklch(0.95 0.035 12));
+  /* Note compare: lines a change adds or removes, and their counts. */
+  --theme-bg-diff-added: light-dark(oklch(0.955 0.045 150), oklch(0.31 0.06 150));
+  --theme-bg-diff-removed: light-dark(oklch(0.955 0.03 22), oklch(0.30 0.06 18));
+  --theme-text-diff-added: light-dark(oklch(0.45 0.12 150), oklch(0.83 0.12 150));
+  --theme-text-diff-removed: light-dark(oklch(0.50 0.18 29.5), oklch(0.81 0.10 19.6));
   /* Overlay tints: black in light, white in dark. Scrollbar thumbs and the sidebar resize rule. */
   --theme-bg-scrollbar-thumb: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.08));
   --theme-bg-scrollbar-thumb-hover: light-dark(oklch(0 0 0 / 0.12), oklch(1 0 0 / 0.12));
@@ -213,6 +218,10 @@
   --color-text-search-match: var(--theme-text-search-match);
   --color-bg-note-highlight: var(--theme-bg-note-highlight);
   --color-text-note-highlight: var(--theme-text-note-highlight);
+  --color-bg-diff-added: var(--theme-bg-diff-added);
+  --color-bg-diff-removed: var(--theme-bg-diff-removed);
+  --color-text-diff-added: var(--theme-text-diff-added);
+  --color-text-diff-removed: var(--theme-text-diff-removed);
   --color-collection-marker: oklch(var(--collection-marker-lightness, 0.68) 0.15 var(--collection-marker-hue, 0));
   --color-bg-scrollbar-thumb: var(--theme-bg-scrollbar-thumb);
   --color-bg-scrollbar-thumb-hover: var(--theme-bg-scrollbar-thumb-hover);

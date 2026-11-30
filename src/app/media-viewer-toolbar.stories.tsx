@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button, IconButton } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
-import { ArrowLeftIcon, ArrowRightIcon } from "./shell-icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
 
 function ImageSizing() {
   const [value, setValue] = useState<"fit" | "scroll">("fit");

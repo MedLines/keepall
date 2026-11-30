@@ -5,17 +5,19 @@ import { CAPTURE_FILE_ACCEPT, classifyCaptureFile } from "@/domain/capture-file"
 import { readImageDirectory as readDirectory, type ImageDirectoryPicker } from "./read-image-directory";
 import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 import { abortable } from "@/lib/abortable";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
-  buttonClassName: string;
+  /** The trigger's size; the caller's className only places it. */
+  buttonSize?: ButtonSize;
+  buttonClassName?: string;
   disabled?: boolean;
   defaultCollectionName?: string;
   onBusyChange: (busy: boolean) => void;
   onSelect: (files: File[], collectionName: string, quotaWarning: string | null) => void;
 };
-export function BulkFileImport({ buttonClassName, disabled = false, defaultCollectionName = "", onBusyChange, onSelect }: Props) {
+export function BulkFileImport({ buttonSize, buttonClassName, disabled = false, defaultCollectionName = "", onBusyChange, onSelect }: Props) {
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const readingRef = useRef(false);
@@ -104,8 +106,8 @@ export function BulkFileImport({ buttonClassName, disabled = false, defaultColle
 
   return (
     <div className="grid gap-3">
-      <button type="button" className={buttonClassName} disabled={disabled || locked} onClick={() => filesInput.current?.click()}>{t("importFiles")}</button>
-      <button type="button" className={buttonClassName} disabled={disabled || locked} onClick={() => void chooseFolder()}>{t("importFolder")}</button>
+      <Button size={buttonSize} className={buttonClassName} disabled={disabled || locked} onClick={() => filesInput.current?.click()}>{t("importFiles")}</Button>
+      <Button size={buttonSize} className={buttonClassName} disabled={disabled || locked} onClick={() => void chooseFolder()}>{t("importFolder")}</Button>
       <input
         ref={filesInput} hidden aria-hidden="true" tabIndex={-1} type="file" multiple accept={CAPTURE_FILE_ACCEPT} data-bulk-files
         onChange={(event) => { void onFiles(event.target.files, false); event.target.value = ""; }}

@@ -53,6 +53,17 @@
     line-height: var(--text-sm--line-height);
     font-weight: var(--font-weight-medium);
   }
+  /* xs 28px: 10px text side, 8px icon side, 4px gap, 12px type, 14px icon. 5px block padding still fits a
+     truncated label (16px line box, 1px border each side). Picker chips and browse triggers in dense panels. */
+  .ui-button-xs {
+    --button-height: calc(var(--spacing) * 7);
+    --button-px: calc(var(--spacing) * 2.5);
+    --button-icon-px: calc(var(--spacing) * 2);
+    --button-gap: var(--spacing);
+    --button-icon: calc(var(--spacing) * 3.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
   /* sm 32px and md 36px: 12px text side, 10px icon side, 6px gap, 14px type, 16px icon. */
   .ui-button-sm { --button-height: calc(var(--spacing) * 8); }
   .ui-button-md { --button-height: calc(var(--spacing) * 9); }
@@ -68,12 +79,12 @@
   .ui-button > svg { width: var(--button-icon); height: var(--button-icon); }
   /* The padding and gap above assume a usual Hugeicons glyph, whose ink reaches 1.25 of its 24 viewBox
      units from each side (21.5 wide). A narrower glyph leaves more empty box beside its ink, which reads
-     as extra padding and gap. shell-icons marks those glyphs once with their ink width (data-glyph-ink),
+     as extra padding and gap. icons.tsx marks those glyphs once with their ink width (data-glyph-ink),
      and a negative margin on each side pulls the box in by the difference, so their ink sits where a
      wide glyph's would. Horizontal ink, stroke included, from the path bounds:
      7.5 = ArrowLeft01/ArrowRight01 (x 9–15), 13.5 = ArrowDown01 (x 6–18), 15.5 = Add01 and Tick02 (x 5–19),
      17 = Tick02 at stroke 3, 17.5 = Link04 (x 4–20), 19.5 = Sorting01 (x 3–21). e2e/button-spec.spec.ts measures the result on pixels.
-     The margin scales with --button-icon and rounds to whole pixels (-5, -3, -2px at 16px and 18px):
+     The margin scales with --button-icon and rounds to whole pixels (-5, -3, -2px at 16px and 18px; -4, -2, -2px at xs's 14px):
      Chrome paints an svg on whole pixels, so a fractional margin would move its ink by up to half a
      pixel depending on where the button sits. */
   .ui-button > svg[data-glyph-ink] { margin-inline: round(calc((var(--glyph-ink) - 21.5) / 48 * var(--button-icon)), 1px); }
@@ -120,6 +131,25 @@
   .ui-icon-button > svg { width: calc(var(--spacing) * 4.5); height: calc(var(--spacing) * 4.5); }
   .ui-control:not(.ui-primary):hover:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { background: var(--color-bg-raised); color: var(--color-text-primary); }
   .ui-control:active:not(:disabled):not([data-disabled]):not([aria-disabled="true"]) { transform: scale(0.96); }
+  /* Ghost (variant "ghost"): no border or fill at rest, text-secondary; hover and keyboard focus take the raised
+     role, press keeps .ui-control's scale. A dark media surface sets --button-ghost-ink: currentColor and
+     --button-ghost-hover (a tint of its own foreground) so the control inherits the surface's ink. */
+  .ui-control.ui-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--button-ghost-ink, var(--color-text-secondary));
+  }
+  .ui-control.ui-ghost:is(:hover, :focus-visible):not(:disabled):not([data-disabled]):not([aria-disabled="true"]) {
+    background: var(--button-ghost-hover, var(--color-bg-raised));
+    color: var(--button-ghost-ink, var(--color-text-primary));
+  }
+  /* Overlay (variant "overlay"): a control floating over an image. bg-surface at 95% under an 8px backdrop blur,
+     with .ui-control's hairline; hover takes the raised role from the .ui-control hover rule above. */
+  .ui-control.ui-overlay {
+    background: color-mix(in oklab, var(--color-bg-surface) 95%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
   .ui-primary {
     border: 1px solid transparent;
     background: var(--color-action-primary);

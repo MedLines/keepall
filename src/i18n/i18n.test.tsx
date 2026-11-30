@@ -1,4 +1,4 @@
-import { useDirection } from "@base-ui/react/direction-provider";
+import { useDirection } from "@/components/ui/direction-provider";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "use-intl/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
 import { LanguageDirectionProvider } from "./site-language";
 import { IsolatedText, USER_TEXT } from "./isolated-text";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
+import { Button } from "@/components/ui/button";
 
 const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -81,7 +82,7 @@ describe("right-to-left pseudo-locale", () => {
 describe("IsolatedText", () => {
   it("puts the user text in a <bdi> and leaves the sentence's text and accessible name unmarked", () => {
     const t = createTranslator({ locale: "en", messages: en, namespace: "ItemMenu" });
-    render(<button type="button"><IsolatedText message={t("createNamed", { name: USER_TEXT })} text="مشاريع" /></button>);
+    render(<Button><IsolatedText message={t("createNamed", { name: USER_TEXT })} text="مشاريع" /></Button>);
     const button = screen.getByRole("button", { name: "Create “مشاريع”" });
     expect(button.textContent).toBe("Create “مشاريع”");
     expect(button.querySelector("bdi")).toHaveTextContent("مشاريع");

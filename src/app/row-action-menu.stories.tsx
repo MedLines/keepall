@@ -1,10 +1,10 @@
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useRef } from "react";
 import { fn, userEvent, within } from "storybook/test";
 import { IconButton } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
-import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "./shell-icons";
+import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
 import { RowActionMenu } from "./row-action-menu";
 
 const actions = () => <>

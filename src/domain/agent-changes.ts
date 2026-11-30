@@ -33,7 +33,7 @@ export type ChangeRequest =
   | { kind: "save_file"; files: AgentFile[]; gallery: boolean; itemIds: string[]; title?: string; note?: string; format?: NoteFormat; collection?: string; tags: string[] }
   | { kind: "trash"; itemIds: string[] };
 
-type NoteFormat = "plain" | "markdown";
+export type NoteFormat = "plain" | "markdown";
 
 /** `format` as agents send it: markdown, md, plain, text, or nothing (Keepall decides from the text). */
 function noteFormat(value: unknown): NoteFormat | undefined {
@@ -377,11 +377,12 @@ function same(left: string, right: string) {
 }
 
 const NOTE_FIELD = { note: "content", image: "caption", link: "noteContent", video: "noteContent", document: "noteContent" } as const;
+const NOTE_FORMAT_FIELD = { note: "format", image: "captionFormat", link: "noteFormat", video: "noteFormat", document: "noteFormat" } as const;
 
 /** Sets the format of an item's note: `format` on notes, `captionFormat` on images, `noteFormat` on the rest. */
 function withNoteFormat(item: Item, format: NoteFormat | undefined): Item {
   if (!format) return item;
-  const field = item.type === "note" ? "format" : item.type === "image" ? "captionFormat" : "noteFormat";
+  const field = NOTE_FORMAT_FIELD[item.type];
   const next = { ...item } as Record<string, unknown>;
   if (format === "markdown") next[field] = "markdown";
   else delete next[field];
@@ -390,6 +391,11 @@ function withNoteFormat(item: Item, format: NoteFormat | undefined): Item {
 
 export function itemNote(item: Item): string {
   return String((item as Record<string, unknown>)[NOTE_FIELD[item.type]] ?? "");
+}
+
+/** Whether an item's note is Markdown: `format` on notes, `captionFormat` on images, `noteFormat` on the rest. */
+export function itemNoteFormat(item: Item): NoteFormat {
+  return (item as Record<string, unknown>)[NOTE_FORMAT_FIELD[item.type]] === "markdown" ? "markdown" : "plain";
 }
 
 type Targets = { found: Item[]; issues: StepIssue[] };
@@ -785,7 +791,8 @@ function fieldsMatch(left: Item, right: Item) {
 
 /** A part of a change that Undo left as it is, and why. `keptText` gives the US English for agents. */
 export type UndoKept =
-  | { kind: "itemEdited"; title: QuotedTitle }
+  /** `itemId` is missing on entries undone before Keepall kept it. */
+  | { kind: "itemEdited"; title: QuotedTitle; itemId?: string }
   | { kind: "collectionInUse"; name: Quoted }
   | { kind: "collectionRenamed"; name: Quoted }
   | { kind: "nameTaken"; name: Quoted; previous: Quoted }
@@ -819,7 +826,7 @@ function undoItem(change: Extract<RecordChange, { table: "items" }>, state: Undo
     return;
   }
   if (!fieldsMatch(current, change.after)) {
-    state.kept.push({ kind: "itemEdited", title: titleOf(current) });
+    state.kept.push({ kind: "itemEdited", title: titleOf(current), itemId: current.id });
     return;
   }
   const next = { ...current, updatedAt } as Record<string, unknown>;

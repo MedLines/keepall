@@ -156,6 +156,9 @@ importers:
       jsdom:
         specifier: ^30.0.1
         version: 30.0.1
+      outtrue:
+        specifier: 0.3.0
+        version: 0.3.0(oxlint@1.94.0)
       oxlint:
         specifier: 1.94.0
         version: 1.94.0
@@ -3086,6 +3089,7 @@ packages:
   eslint@9.39.5:
     resolution: {integrity: sha512-DgZS62aPLXKlnxILS/AYCoRvHaZeXceIzlXPkkGGzJWSow1aEk0lbTlxUSlyjC8jcaKxAdOnTDz+o1JFSBsyjw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -4169,6 +4173,13 @@ packages:
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
+
+  outtrue@0.3.0:
+    resolution: {integrity: sha512-tXIUQVr9OKqP1OmaxCXV4GONTUUC9qchzscByVpQoAP+iAVDBAxdNGIusAu6CxsuP+TiOTsfEwizIyonExhv4Q==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
+    peerDependencies:
+      oxlint: '>=1.92.0 <2'
 
   oxc-parser@0.127.0:
     resolution: {integrity: sha512-bkgD4qHlN7WxLdX8bLXdaU54TtQtAIg/ZBAfm0aje/mo3MRDo3P0hZSgr4U7O3xfX+fQmR5AP04JS/TGcZLcFA==}
@@ -8802,6 +8813,10 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
       word-wrap: 1.2.5
+
+  outtrue@0.3.0(oxlint@1.94.0):
+    dependencies:
+      oxlint: 1.94.0
 
   oxc-parser@0.127.0:
     dependencies:

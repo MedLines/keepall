@@ -90,7 +90,7 @@ describe("agent changes", () => {
 
     const undo = await undoAgentChange(applied.changeId);
     expect(undo.kept).toEqual(['"Note 1" was changed again after the agent\'s edit, so it was left as it is']);
-    expect(undo.keptNotes).toEqual([{ kind: "itemEdited", title: "Note 1" }]);
+    expect(undo.keptNotes).toEqual([{ kind: "itemEdited", title: "Note 1", itemId: expect.any(String) }]);
     expect((await getItem(items[0].id))?.collectionIds).toEqual([]);
     expect((await listCollections()).map((collection) => collection.name)).toEqual(["Keep"]);
     expect(await undoAgentChange(applied.changeId)).toEqual({ restored: 0, kept: undo.kept, keptNotes: undo.keptNotes });

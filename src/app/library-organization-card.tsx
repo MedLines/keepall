@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
+import { Menu } from "@/components/ui/menu";
 import { useRef } from "react";
 import type { OrganizationPreview } from "@/domain/organization-preview";
 import type { LibraryLayout } from "@/domain/library-view";
@@ -8,7 +8,7 @@ import { LibraryFolderArtwork } from "./library-collections";
 import { LibraryTagArtwork } from "./library-tags";
 import { LibrarySelectionControl } from "./library-selection-control";
 import { RowActionMenu } from "./row-action-menu";
-import { DeleteIcon, LinkIcon, MoreIcon } from "./shell-icons";
+import { DeleteIcon, LinkIcon, MoreIcon } from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 
@@ -32,11 +32,12 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
   return (
     <RowActionMenu
       label={t("actionsFor", { name: organization.name })}
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
       trigger={<button type="button" aria-label={t("actions", { name: organization.name })} className="organization-actions library-card-actions library-card-media-chrome absolute end-4 top-4 z-30 flex size-11 items-center justify-center"><MoreIcon className="size-4" /></button>} triggerRef={triggerRef}
       disabled={busy}
       menu={() => <>
         <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} render={<a href={href} target="_blank" rel="noopener noreferrer" />}><LinkIcon />{t("openInNewTab")}</Menu.Item>
-        <Menu.Separator className="my-1 border-t border-border-edge" />
+        <Menu.Separator />
         <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} disabled={busy} onClick={onDelete}><DeleteIcon />{folder ? t("deleteFolder") : t("deleteTag")}</Menu.Item>
       </>}
     >

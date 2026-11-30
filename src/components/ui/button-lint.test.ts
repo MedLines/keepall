@@ -70,9 +70,9 @@ describe("keepall/button-class", () => {
   });
 
   it("rejects height, padding, gap, type, radius and colour, naming the fix", () => {
-    expect(reported("height")[0].message).toContain("the size prop sets the height (sm 32px, md 36px or lg 44px)");
+    expect(reported("height")[0].message).toContain("the size prop sets the height (text xs 28px, sm 32px, md 36px or lg 44px; icon sm, md or lg)");
     expect(reported("padding")[0].message).toContain("the size prop sets the padding");
-    expect(reported("gap")[0].message).toContain("the size prop sets the 6px icon gap");
+    expect(reported("gap")[0].message).toContain("the size prop sets the icon gap (xs 4px, sm, md and lg 6px)");
     expect(classes("type")).toEqual(["font-semibold", "text-sm"]);
     expect(reported("type")[0].message).toContain("the size prop sets the type");
     expect(reported("radius")[0].message).toContain("every button is a pill");

@@ -45,6 +45,7 @@ export function LibraryListContent({ item, pinned, onOpen, openHref, query = "",
         <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={t("open", { title: titles.listTitle(item) })} className={openClass}>{text}</a>
       ) : openHref ? (
         <ItemOpenLink href={openHref} aria-label={t("open", { title: titles.listTitle(item) })} className={openClass}>{text}</ItemOpenLink>
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the list row's text is the open target, not a button control
       ) : <button type="button" onClick={onOpen} aria-label={t("open", { title: titles.listTitle(item) })} className={openClass}>{text}</button>}
     </div>
     <div className="library-list-secondary">

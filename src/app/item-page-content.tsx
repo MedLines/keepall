@@ -12,7 +12,7 @@ import { DocumentItemPage } from "./document-item-page";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { ItemPageLoading } from "./library-loading-content";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 export function ItemPageContent({ itemId, returnHref }: { itemId: string; returnHref: string }) {
@@ -67,7 +67,7 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
     <main className="grid min-h-dvh place-items-center bg-bg-canvas p-5">
       <div className="text-center">
         <p role={type === "error" ? "alert" : "status"} className="text-text-secondary">{message}</p>
-        {type === "error" ? <button type="button" className={buttonClassName({ size: "lg", className: "mt-5" })} onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>{t("retry")}</button> : null}
+        {type === "error" ? <Button size="lg" className="mt-5" onClick={() => { setType("loading"); setLoadAttempt(attempt => attempt + 1); }}>{t("retry")}</Button> : null}
         <Link
           href={returnHref}
           className={buttonClassName({ size: "lg", className: "mt-5" })}

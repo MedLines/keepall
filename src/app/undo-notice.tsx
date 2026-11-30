@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon } from "./shell-icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
+import { Button, IconButton } from "@/components/ui/button";
 
 /** How long an undo offer stays on screen before it withdraws on its own. */
 export const UNDO_NOTICE_TIMEOUT_MS = 6000;
@@ -74,24 +75,25 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       }}
     >
       <p className="min-w-0 truncate text-text-secondary" role="status">{message}</p>
-      <button
-        type="button"
-        className="inline-flex h-8 shrink-0 items-center px-2.5 font-medium text-text-primary hover:bg-bg-raised disabled:opacity-50"
+      <Button
+        size="sm"
+        variant="ghost"
+        className="shrink-0"
         aria-label={undoLabel}
         disabled={busy}
         onClick={onUndo}
       >
         {t("undo")}
-      </button>
-      <button
-        type="button"
-        className="inline-flex size-8 shrink-0 items-center justify-center text-text-secondary hover:bg-bg-raised hover:text-text-primary"
+      </Button>
+      <IconButton
+        size="sm"
+        variant="ghost"
         aria-label={t("dismissTrashNotice")}
         title={t("dismiss")}
         onClick={onDismiss}
       >
-        <CloseIcon className="size-4" />
-      </button>
+        <CloseIcon />
+      </IconButton>
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-bg-raised motion-reduce:hidden">
         <span
           className="undo-notice-timer block h-full bg-text-secondary"

@@ -7,7 +7,7 @@ import type { PDFDocumentProxy, PDFPageProxy, RenderTask, TextLayer } from "pdfj
 import "./pdf-viewer.css";
 import { useTranslations } from "@/i18n/use-translations";
 import { PdfLoadingPaper } from "./document-loading-content";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export function PdfPage({ document, number, zoom, viewportSize }: { document: PDFDocumentProxy; number: number; zoom: string; viewportSize?: { width: number; height: number } }) {
   const t = useTranslations("PdfPage");
@@ -83,7 +83,7 @@ export function PdfPage({ document, number, zoom, viewportSize }: { document: PD
 
   const error = rendered?.key === key && rendered.error;
   return <div ref={frame} data-pdf-ready={rendered && !rendered.error ? number : undefined} className="relative min-w-0">
-    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">{t("renderFailed")} <button type="button" className={buttonClassName({ size: "sm" })} onClick={() => setAttempt(value => value + 1)}>{t("retry")}</button></div> : null}
+    {error ? <div role="alert" className="mb-3 text-sm text-text-danger">{t("renderFailed")} <Button size="sm" onClick={() => setAttempt(value => value + 1)}>{t("retry")}</Button></div> : null}
     <ScrollPanel orientation="both" className="max-w-full rounded-input border border-border-control bg-bg-raised" aria-busy={rendered?.key !== key}>
       {!rendered && !viewportSize ? <PdfLoadingPaper /> : null}
       {/* eslint-disable-next-line shadcn/no-inline-styles -- Size of the rendered PDF page. */}
