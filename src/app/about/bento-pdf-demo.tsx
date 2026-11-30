@@ -54,7 +54,7 @@ export function SamplePdf({ portalContainer }: { portalContainer: HTMLElement | 
     else setDraft(null);
   }
   return <TooltipPrimitive.Provider><div className="kd-pdf">
-    <PdfViewerControls portalContainer={portalContainer} view={view} page={page} pageText={draft ?? String(page)} pageCount={document?.numPages} zoom={zoom}
+    <PdfViewerControls controlSize="md" portalContainer={portalContainer} view={view} page={page} pageText={draft ?? String(page)} pageCount={document?.numPages} zoom={zoom}
       onViewChange={setView} onZoomChange={setZoom} onPreviousPage={() => goToPage(page - 1)} onNextPage={() => goToPage(page + 1)}
       onPageFocus={() => setDraft(String(page))} onPageDraftChange={setDraft} onPageCommit={commitPage} />
     <ScrollPanel className="kd-pdf-pages" viewportClassName="kd-pdf-viewport" viewportProps={{ "data-document-scroll": true, tabIndex: 0, "aria-label": t("pdfPagesLabel") }}>
