@@ -16,6 +16,6 @@ type Story = StoryObj<typeof meta>;
 export const Open: Story = {};
 /** Typing filters by page name, or by group when the query starts a group's name. */
 export const Filtered: Story = { play: async () => { await userEvent.keyboard("co"); } };
-/** Arrow keys move the highlight between pages that exist; unbuilt pages are skipped. */
+/** Arrow keys move the highlight between pages. */
 export const KeyboardHighlight: Story = { play: async () => { await userEvent.keyboard("{ArrowDown}"); } };
 export const NoMatches: Story = { play: async () => { await userEvent.keyboard("zzz"); } };

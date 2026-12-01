@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Button, IconButton, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { ArrowRightIcon, CloseIcon, DeleteIcon, MoreIcon, PlusIcon } from "@/components/ui/icons";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("button", getTranslations("en", "SiteDesign")("button.lede"));
+  return designMetadata("button", getDesignTranslations()("button.lede"));
 }
 
 const SIZES: readonly ButtonSize[] = ["xs", "sm", "md", "lg"];
@@ -27,7 +27,7 @@ function OverPicture({ children }: { children: ReactNode }) {
 }
 
 export default function ButtonPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const variantLabel: Record<ButtonVariant, string> = {
     secondary: t("button.saveChanges"),
     primary: t("button.saveChanges"),

@@ -56,11 +56,11 @@ test("full item action menus use the available viewport without unnecessary scro
   await expect(popup.getByRole("menuitem", { name: "Pin", exact: true })).toBeVisible();
   await expect(popup.getByRole("menuitem", { name: "Move to Trash", exact: true })).toBeVisible();
   expect(await popup.evaluate(node => {
-    const scroll = node.querySelector(".ui-scrollbar") ?? node;
+    const scroll = node.querySelector(".row-action-scroll") ?? node;
     return scroll.scrollHeight - scroll.clientHeight;
   })).toBeLessThanOrEqual(1);
   await expect(popup.getByRole("menuitem", { name: "Move to Trash", exact: true })).toBeInViewport({ ratio: 1 });
-  await expect(popup.locator(".ui-scrollbar")).toHaveCSS("scrollbar-gutter", "auto");
+  await expect(popup.locator(".row-action-scroll")).toHaveCSS("scrollbar-width", "none");
   expect(await popup.getByRole("menuitem", { name: "Refresh preview", exact: true }).evaluate(node => {
     const row = node.getBoundingClientRect();
     const content = node.parentElement!.getBoundingClientRect();
@@ -73,7 +73,7 @@ test("full item action menus use the available viewport without unnecessary scro
   const bounds = (await popup.boundingBox())!;
   expect(bounds.y).toBeGreaterThanOrEqual(8);
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(352);
-  const scroll = popup.locator(".ui-scrollbar");
+  const scroll = popup.locator(".row-action-scroll");
   await expect(scroll).toHaveCount(1);
   expect(await scroll.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
   expect(await scroll.evaluate(node => {

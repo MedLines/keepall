@@ -41,6 +41,7 @@ import {
   SettingsIcon,
 } from "@/components/ui/icons";
 import { useAgentReviewOffer } from "./use-agent-review-offer";
+import { useLibraryFixture } from "./library-fixture";
 import {
   SHELL_ASIDE,
   SHELL_NAV_GUTTER,
@@ -144,6 +145,7 @@ export function LibraryShell({
   const [jumpOpen, setJumpOpen] = useState(false);
   const [jumpFilter, setJumpFilter] = useState<JumpFilter>("all");
   const isMobile = useShellMobile();
+  const fixture = useLibraryFixture() !== null;
   const mobileSidebarOpen = isMobile && expanded && !previewOpen;
   useEffect(() => {
     if (isMobile && expanded && previewOpen) onPanelOpenChange(false);
@@ -170,6 +172,7 @@ export function LibraryShell({
   }, []);
 
   useEffect(() => {
+    if (fixture) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.code !== "KeyK" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.repeat || event.isComposing) return;
       if (!jumpOpen && document.querySelector('[role="dialog"]:not([data-ending-style]), [role="alertdialog"]:not([data-ending-style])')) return;
@@ -178,7 +181,7 @@ export function LibraryShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [jumpOpen, openJump]);
+  }, [fixture, jumpOpen, openJump]);
 
   const pinnedCollections = useMemo(() => {
     const byId = new Map(collections.map(collection => [collection.id, collection]));
@@ -440,11 +443,13 @@ function SidebarBrand({ expanded, mobileSidebarOpen, onClose, onGoHome }: {
   onGoHome: () => void;
 }) {
   const t = useTranslations("LibraryShell");
+  const fixture = useLibraryFixture() !== null;
   return (
     <div data-sidebar-brand className={`mb-5 mt-4.5 flex h-10 shrink-0 items-center ${expanded ? "mx-4" : "mx-2"}`}>
       <LogoContextMenu>
         <Link
           href="/"
+          prefetch={fixture ? false : undefined}
           onNavigate={(event) => {
             event.preventDefault();
             onGoHome();
@@ -476,10 +481,12 @@ function ShellNavLink({ expanded, label, href, icon, count }: {
   count?: number;
 }) {
   const sitePath = useSitePath();
+  const fixture = useLibraryFixture() !== null;
   return (
 <Tooltip content={label} disabled={expanded} side="inline-end" describe={false}>
     <Link
       href={sitePath(href)}
+      prefetch={fixture ? false : undefined}
       className={cn(`${SHELL_NAV_ITEM} ${SHELL_NAV_ITEM_IDLE} ${
         expanded
           ? "min-h-10 w-full gap-2.5 px-3 py-2 text-start text-sm"

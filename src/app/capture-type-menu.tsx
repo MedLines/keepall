@@ -5,22 +5,26 @@ import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "@/com
 import { iconButtonClassName } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
+import { heldPositionerProps } from "./held-in-place";
 
 type Props = {
   value: "link" | "note";
   disabled: boolean;
   onChange: (value: "link" | "note") => void;
+  /** Holds the menu open in place and draws it into `portalContainer`, for the design site. Left out, the chevron opens it. */
+  open?: boolean;
+  portalContainer?: HTMLElement | null;
 };
 
-export function CaptureTypeMenu({ value, disabled, onChange }: Props) {
+export function CaptureTypeMenu({ value, disabled, onChange, open, portalContainer }: Props) {
   const t = useTranslations("Capture");
   return (
-    <Menu.Root modal={false} disabled={disabled}>
+    <Menu.Root modal={false} disabled={disabled} {...(open === undefined ? {} : { open, onOpenChange: () => {} })}>
       <Tooltip content={t("changeType")} describe={false}><Menu.Trigger className={iconButtonClassName({ size: "sm" })} aria-label={t("changeType")}>
         <ChevronDownIcon />
       </Menu.Trigger></Tooltip>
-      <Menu.Portal>
-        <Menu.Positioner align="end" sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[80] data-[anchor-hidden]:invisible">
+      <Menu.Portal container={portalContainer}>
+        <Menu.Positioner align="end" sideOffset={4} collisionPadding={8} positionMethod="fixed" {...heldPositionerProps(open)} className={`z-[80] ${open === undefined ? "data-[anchor-hidden]:invisible" : ""}`}>
           <Menu.Popup aria-label={t("saveAs")} className="w-44 max-w-[calc(100vw-1rem)]">
             <Menu.RadioGroup value={value} onValueChange={(next) => {
               if (next === "link" || next === "note") onChange(next);

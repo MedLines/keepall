@@ -42,3 +42,20 @@ test("editor content scrolls independently of actions and keeps keyboard submiss
   await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
   expect(textarea).toHaveValue("Updated note");
 });
+
+test("a container draws the dialog inside it, not modal, so the page outside stays reachable", async () => {
+  const outside = document.createElement("button");
+  const host = document.createElement("div");
+  document.body.append(outside, host);
+  const props = { open: true, onOpenChange: vi.fn(), title: "Rename collection", description: "Pick a name.", footer: <button type="button">Save</button> };
+  const { unmount } = render(<ModalDialog {...props} container={host} />);
+  expect(host.contains(screen.getByRole("dialog", { name: "Rename collection" }))).toBe(true);
+  await waitFor(() => expect(outside).not.toHaveAttribute("aria-hidden"));
+  expect(outside.hasAttribute("inert")).toBe(false);
+  unmount();
+  // The default stays modal: the same page outside is hidden while it is open.
+  render(<ModalDialog {...props} />);
+  await waitFor(() => expect(outside.getAttribute("aria-hidden") === "true" || outside.hasAttribute("inert") || outside.hasAttribute("data-base-ui-inert")).toBe(true));
+  outside.remove();
+  host.remove();
+});

@@ -331,7 +331,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
       </>}
     >
       <NoteEditor
-        itemId={item.id} content={content} format={format} error={imageError ?? error}
+        content={content} format={format} error={imageError ?? error}
         busy={disabled} saving={busy} showActions={false}
         setFirstEditField={() => {}} onContentChange={setContent} onFormatChange={setFormat}
         onSaveShortcut={(event, action) => {

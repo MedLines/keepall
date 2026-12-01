@@ -10,7 +10,6 @@ const meta = {
   // The frame uses next/navigation (search opens pages with the app router).
   parameters: { layout: "fullscreen", nextjs: { appDirectory: true, navigation: { pathname: "/design/colors" } } },
   args: {
-    current: "colors",
     children: (
       <main className="px-8 py-10">
         <h1 className="text-4xl font-semibold tracking-heading">{SAMPLE.title}</h1>
