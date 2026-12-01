@@ -4,10 +4,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import type { Collection } from "@/domain/collection";
 import type { DocumentItem } from "@/domain/document";
+import type { ImageItem } from "@/domain/image";
 import type { Item } from "@/domain/item";
 import type { LinkItem } from "@/domain/link";
 import type { NoteItem } from "@/domain/note";
 import type { Tag } from "@/domain/tag";
+import type { VideoItem } from "@/domain/video";
 import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 import { LibraryFixtureContext, type LibraryFixture } from "@/app/library-fixture";
@@ -28,23 +30,33 @@ const NO_SELECTION: ReadonlySet<string> = new Set();
 const day = (date: number) => Date.UTC(2026, 9, date, 12);
 const COVER_ASSET = "design-cover";
 const MARKDOWN_ASSET = "design-markdown-file";
+/** The sample library's pictures, all served by this site, so the scene asks no outside service for one. */
+const ASSET_URLS = {
+  [COVER_ASSET]: "/blog/design-reference-library.webp",
+  "design-cover-reading": "/marketing/reading-corner.webp",
+  "design-cover-bookmarks": "/blog/browser-bookmarks.webp",
+  "design-image-coast": "/marketing/keepall-coast.webp",
+  "design-image-landscape": "/marketing/keepall-landscape.webp",
+  "design-video-silk": "/marketing/demos/abstract-silk-poster.webp",
+};
 // The link card's source line loads the site's favicon, except for a URL with user info (linkFaviconUrls),
 // which draws the link glyph instead, so the page asks no outside service for one.
 const SAMPLE_LINK = "https://reader@studio-notes.example/design-references";
 /**
- * The window the scene is laid out in, scaled to the frame: the app in a 1280 × 800 desktop window, or in a
- * 390 × 760 phone window where the app's shell is in its phone layout (useShellMobile).
+ * The window the scene is laid out in, scaled to the frame: the app in a 1440 × 900 desktop window, the narrowest
+ * where the library grid has three columns (gridColumnCount: 320px columns), or in a 390 × 900 phone window where
+ * the app's shell is in its phone layout (useShellMobile).
  */
-const DESKTOP_STAGE = { width: 1280, height: 800 };
-const PHONE_STAGE = { width: 390, height: 760 };
+const DESKTOP_STAGE = { width: 1440, height: 900 };
+const PHONE_STAGE = { width: 390, height: 900 };
 
 /**
  * The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice
  * and cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and
  * keeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture
  * of the app, out of the focus order and the accessibility tree, named once by its role="img" label.
- * It is laid out in a 1280 × 800 window and scaled down to the frame, so the top bar's container queries
- * resolve as in the app at 1280; where the app takes its phone layout (below 768px) it is a 390px phone window.
+ * It is laid out in a 1440 × 900 window and scaled down to the frame, so the top bar's container queries
+ * and the three-column grid resolve as in the app at 1440; where the app takes its phone layout (below 768px) it is a 390px phone window.
  */
 export function IntroScene() {
   const t = useDesignTranslations();
@@ -77,22 +89,51 @@ export function IntroScene() {
     id: "design-link", type: "link", title: t("intro.linkTitle"), url: SAMPLE_LINK,
     previewStatus: "ready", previewTitle: t("intro.linkTitle"), previewDescription: t("intro.linkDescription"),
     previewImageUrl: "", previewAssetId: COVER_ASSET, previewRetry: null, previewAttemptedAt: null,
-    tagIds: ["design-tag-type"], collectionIds: [collection.id], createdAt: day(14), updatedAt: day(14),
+    tagIds: ["design-tag-type"], collectionIds: [collection.id], createdAt: day(12), updatedAt: day(12),
   };
   const note: NoteItem = {
     id: "design-note", type: "note", title: t("intro.noteTitle"), content: t("intro.noteContent"),
-    tagIds: ["design-tag-coast"], collectionIds: [], createdAt: day(12), updatedAt: day(12),
+    tagIds: ["design-tag-coast"], collectionIds: [], createdAt: day(14), updatedAt: day(14),
   };
   const markdown: DocumentItem = {
     id: "design-markdown", type: "document", format: "markdown", title: t("intro.markdownTitle"), sourceFileName: t("intro.markdownFile"),
     assetId: MARKDOWN_ASSET, noteContent: "", tagIds: [], collectionIds: [collection.id], createdAt: day(9), updatedAt: day(9),
   };
-  const items: Item[] = [link, note, markdown];
+  const sample = { tagIds: [] as string[], collectionIds: [] as string[] };
+  const coverLink = (id: string, key: "linkTwo" | "linkThree", asset: string, date: number, url: string): LinkItem => ({
+    ...sample, id, type: "link", title: t(`intro.${key}Title`), url, previewStatus: "ready", previewTitle: t(`intro.${key}Title`),
+    previewDescription: t(`intro.${key}Description`), previewImageUrl: "", previewAssetId: asset, previewRetry: null,
+    previewAttemptedAt: null, createdAt: day(date), updatedAt: day(date),
+  });
+  const image = (id: string, key: "image" | "imageTwo", asset: string, date: number, tagIds: string[]): ImageItem => ({
+    ...sample, id, type: "image", title: t(`intro.${key}Title`), sourceFileName: t(`intro.${key}File`), assetIds: [asset],
+    sourceUrl: "", caption: "", tagIds, createdAt: day(date), updatedAt: day(date),
+  });
+  const video: VideoItem = {
+    ...sample, id: "design-video", type: "video", title: t("intro.videoTitle"), noteContent: "", sourceFileName: t("intro.videoFile"),
+    assetId: "design-video-silk", createdAt: day(10), updatedAt: day(10),
+  };
+  const noteTwo: NoteItem = {
+    ...sample, id: "design-note-two", type: "note", title: t("intro.noteTwoTitle"), content: t("intro.noteTwoContent"),
+    collectionIds: [collection.id], createdAt: day(6), updatedAt: day(6),
+  };
+  // Newest first, as the library sorts them; the grid lays them into three balanced columns.
+  const items: Item[] = [
+    note,
+    image("design-image", "image", "design-image-coast", 13, ["design-tag-coast"]),
+    link,
+    coverLink("design-link-two", "linkTwo", "design-cover-reading", 11, "https://reader@reading-rooms.example/corners"),
+    video,
+    markdown,
+    image("design-image-two", "imageTwo", "design-image-landscape", 8, []),
+    coverLink("design-link-three", "linkThree", "design-cover-bookmarks", 7, "https://reader@studio-notes.example/bookmarks"),
+    noteTwo,
+  ];
   const trashed = t("intro.trashedTitle");
   const counts = countSidebarItems(items);
   const markdownContent = t("intro.markdownContent");
   const fixture = useMemo<LibraryFixture>(() => ({
-    assetUrls: { [COVER_ASSET]: "/blog/design-reference-library.webp" },
+    assetUrls: ASSET_URLS,
     documentPreviews: { [MARKDOWN_ASSET]: markdownContent },
   }), [markdownContent]);
   const tagSuggestions = tags.map(({ id, name }) => ({ id, name }));
@@ -151,7 +192,7 @@ export function IntroScene() {
   return (
     <figure className="flex flex-col gap-4 lg:-mx-6">
       <div ref={frameRef} role="img" aria-label={t("intro.sceneLabel")}
-        className={`overflow-hidden rounded-panel border border-border-control ${phone ? "aspect-[39/76]" : "aspect-[8/5]"}`}>
+        className={`overflow-hidden rounded-panel border border-border-control ${phone ? "aspect-[13/30]" : "aspect-[8/5]"}`}>
         <div inert
           className={`relative isolate flex min-h-0 origin-top-left rtl:origin-top-right overflow-hidden bg-bg-shell py-2.5 pe-2.5 ${frameWidth === null ? "invisible" : ""}`}
           style={{ width: stage.width, height: stage.height, transform: `scale(${scale})` }}>
