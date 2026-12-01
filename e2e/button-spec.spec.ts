@@ -406,6 +406,29 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       report(problems);
     });
 
+    // The PDF viewer toolbar: lg on the item page, md in Quick Preview. Measured once the PDF has loaded, so the
+    // controls are enabled and the zoom trigger shows its value.
+    test("PDF item page", async ({ page }) => {
+      await page.goto(`/items/${SEEDED.pdf}`);
+      await settle(page);
+      const viewer = page.getByRole("region", { name: "PDF viewer", exact: true });
+      await expect(viewer.getByRole("img", { name: "PDF page 1", exact: true })).toBeVisible();
+      await expect(viewer.getByRole("combobox", { name: /^PDF zoom:/ })).toBeEnabled();
+      report(await checkPage(page, `/items/${SEEDED.pdf} (PDF) at ${viewport.width}px`, { expectButtons: true }));
+    });
+
+    test("PDF Quick Preview", async ({ page }) => {
+      await page.goto(`/?collection=${SEEDED.collection}`);
+      await settle(page);
+      await page.locator(`[data-item-id="${SEEDED.pdf}"]`).click({ button: "right", position: { x: 30, y: 35 } });
+      await page.getByRole("menuitem", { name: "Preview", exact: true }).click();
+      const viewer = page.getByRole("dialog", { name: "Sample PDF", exact: true }).getByRole("region", { name: "PDF viewer", exact: true });
+      await expect(viewer.getByRole("img", { name: "PDF page 1", exact: true })).toBeVisible();
+      await expect(viewer.getByRole("combobox", { name: /^PDF zoom:/ })).toBeEnabled();
+      await page.waitForTimeout(300);
+      report(await checkPage(page, `PDF Quick Preview at ${viewport.width}px`, { expectButtons: true }));
+    });
+
     test("unsorted review", async ({ page }) => {
       await page.goto("/?unsorted=1");
       await settle(page);

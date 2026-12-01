@@ -7,10 +7,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ShellTopMenu } from "./shell-top-menu";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
 import { IconButton } from "@/components/ui/button";
+import { fieldClassName } from "@/components/ui/text-field";
 
 const ZOOM_LEVELS = ["0.75", "1", "1.5", "2"];
 
-/** The page buttons' size: lg (44px) on item pages, md (36px) in Preview and the About demo. */
+/** The toolbar controls' size (page buttons, page field, zoom trigger): lg (44px) on item pages, md (36px) in Preview and the About demo. */
 export type ViewerControlSize = "md" | "lg";
 
 export function PdfViewerControls({ controlSize = "lg", view = "scroll", page = 1, pageText, pageCount, zoom = "fit", onViewChange, onZoomChange, onPreviousPage, onNextPage, onPageFocus, onPageDraftChange, onPageCommit, portalContainer }: {
@@ -25,7 +26,7 @@ export function PdfViewerControls({ controlSize = "lg", view = "scroll", page = 
   const loading = pageCount === undefined;
   const counterTags = {
     label: (chunks: ReactNode) => <span className="media-viewer-counter-label">{chunks}</span>,
-    field: () => <input aria-label={t("pageNumber")} inputMode="numeric" disabled={loading} className="ui-field h-[var(--viewer-control-size,2.75rem)] w-[var(--viewer-page-input-width,3.5rem)] px-1 text-center text-sm tabular-nums" value={pageText ?? String(page)}
+    field: () => <input aria-label={t("pageNumber")} inputMode="numeric" disabled={loading} className={fieldClassName({ size: controlSize, className: `${controlSize === "lg" ? "h-11" : "h-9"} w-[var(--viewer-page-input-width,3.5rem)] px-1 text-center tabular-nums` })} value={pageText ?? String(page)}
       onFocus={onPageFocus} onChange={event => onPageDraftChange?.(event.target.value)} onBlur={onPageCommit}
       onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); onPageCommit?.(); } }} />,
     suffix: (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>,
@@ -41,8 +42,8 @@ export function PdfViewerControls({ controlSize = "lg", view = "scroll", page = 
       <span className="sr-only" role="status">{loading ? t("preparing") : t("pageStatus", { page, total: pageCount })}</span>
       <IconButton size={controlSize} aria-label={t("nextPage")} disabled={loading || page === pageCount} onClick={onNextPage}><ArrowRightIcon /></IconButton>
     </div>}
-    zoom={<div className="flex items-center gap-2 text-sm text-text-secondary"><span className="sr-only">{t("zoom")}</span>
-      <ShellTopMenu portalContainer={portalContainer} ariaLabel={t("zoomMenu")} value={zoom} onChange={value => onZoomChange?.(value)} disabled={loading} className="h-[var(--viewer-control-size,2.75rem)] text-text-primary"
+    zoom={<div className="flex items-center gap-2"><span className="sr-only">{t("zoom")}</span>
+      <ShellTopMenu portalContainer={portalContainer} ariaLabel={t("zoomMenu")} value={zoom} onChange={value => onZoomChange?.(value)} disabled={loading} size={controlSize}
         options={[{ value: "fit", label: t("fitWidth") }, ...ZOOM_LEVELS.map(value => ({ value, label: t("zoomPercent", { zoom: Number(value) }) }))]} />
     </div>}
   />;

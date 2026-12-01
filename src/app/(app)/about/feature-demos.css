@@ -26,7 +26,6 @@
 .kd-pdf .media-viewer-counter-label { display: none; }
 .kd-pdf .media-viewer-page-controls { gap: 4px; }
 .kd-pdf .media-viewer-counter { font-size: 12px; gap: 4px; }
-.kd-pdf .media-viewer-zoom button { padding-inline: 8px; font-size: 12px; gap: 4px; }
 .kd-pdf-pages { min-height: 0; flex: 1; }
 .kd-pdf-viewport { padding: 8px 16px 16px; }
 .kd-pdf-pages [data-pdf-page] { margin-inline: auto; border-radius: 3px; }
