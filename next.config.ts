@@ -35,6 +35,22 @@ const ON_DESIGN_HOST = { type: "host", value: DESIGN_HOST.replaceAll(".", "\\.")
 const DESIGN_SLUG_LIST = DESIGN_PAGES.map((page) => page.slug).filter(Boolean);
 const DESIGN_SLUGS = DESIGN_SLUG_LIST.join("|");
 
+/** The design site's client entries: its root layout, frame and pages under src/app/(design). */
+const DESIGN_CHUNK = /^app\/\(design\)\//;
+
+/**
+ * The design pages import the app's own parts. Left in webpack's chunk splitting, they change how the app's shared
+ * chunks are cut, and app routes load more code, some of it twice; so design entries keep the modules they share
+ * with the app to themselves, and the app's chunks are cut as if the design site weren't there.
+ */
+function keepDesignChunksApart(splitChunks: unknown) {
+  if (!splitChunks || typeof splitChunks !== "object") return;
+  const options = splitChunks as { chunks?: unknown };
+  const inner = options.chunks;
+  options.chunks = (chunk: { name?: string | null }) =>
+    !DESIGN_CHUNK.test(chunk.name ?? "") && (typeof inner === "function" ? Boolean(inner(chunk)) : true);
+}
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
   // Serwist adds webpack config; Next 16 Turbopack needs an explicit turbopack key
@@ -53,6 +69,7 @@ const nextConfig: NextConfig = {
         join(process.cwd(), CLIENT_CATALOGUE_LOADER),
       ));
     }
+    if (!dev && !isServer) keepDesignChunksApart(config.optimization?.splitChunks);
     if (!dev) {
       config.resolve ??= {};
       config.resolve.alias = {
