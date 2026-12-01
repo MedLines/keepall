@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { MenuDemo } from "./menu-demo";
+import { MenuDemo, MenuOpenLook } from "./menu-demo";
 
 const meta = {
   title: "Design site/MenuDemo",
@@ -21,3 +21,5 @@ export const Open: Story = {
     await userEvent.click(within(canvasElement).getByRole("button"));
   },
 };
+/** Held open in place, as the design page's anatomy shows it. */
+export const OpenLook: Story = { render: () => <div className="w-96"><MenuOpenLook highlight="pin" twoLines /></div> };

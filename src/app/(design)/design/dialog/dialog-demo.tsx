@@ -7,6 +7,9 @@ import { DocumentIcon } from "@/components/ui/document-icon";
 import { CloseIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { cn } from "@/lib/utils";
+import { InlineLayer } from "../inline-layer";
+
+const noop = () => {};
 
 /** The Dialog parts' header: title, description and close button, as the skill's Dialog assembly draws it. */
 function DialogHeader({ title, description }: { title: string; description: string }) {
@@ -23,15 +26,32 @@ function DialogHeader({ title, description }: { title: string; description: stri
 }
 
 /** Backdrop, viewport and popup at one layer: z-[80] for a dialog, z-[90] for one over another dialog. */
-function DialogLayer({ layer, width, children }: { layer: "base" | "above"; width: string; children: ReactNode }) {
+function DialogLayer({ layer, width, container, children }: { layer: "base" | "above"; width: string; container?: HTMLElement; children: ReactNode }) {
   const z = layer === "base" ? "z-[80]" : "z-[90]";
   return (
-    <Dialog.Portal>
+    <Dialog.Portal container={container}>
       <Dialog.Backdrop className={cn("ui-backdrop fixed inset-0", z)} />
       <Dialog.Viewport className={cn("fixed inset-0 grid place-items-center overflow-y-auto p-4", z)}>
-        <Dialog.Popup className={cn("confirm-dialog-popup ui-popover flex w-full flex-col overflow-hidden p-0 outline-none", width)}>{children}</Dialog.Popup>
+        <Dialog.Popup initialFocus={container ? false : undefined} className={cn("confirm-dialog-popup ui-popover flex w-full flex-col overflow-hidden p-0 outline-none", width)}>{children}</Dialog.Popup>
       </Dialog.Viewport>
     </Dialog.Portal>
+  );
+}
+
+/** The compare view's body: the two saved versions side by side, the added words marked. */
+function CompareBody() {
+  const t = useTranslations("SiteDesign");
+  return (
+    <div className="grid gap-px bg-border-control sm:grid-cols-2">
+      <div className="flex flex-col gap-2 bg-bg-control px-6 py-5">
+        <p className="text-xs font-medium text-text-secondary">{t("dialog.before")}</p>
+        <p className="text-sm leading-relaxed text-text-primary">{t("dialog.beforeText")}</p>
+      </div>
+      <div className="flex flex-col gap-2 bg-bg-control px-6 py-5">
+        <p className="text-xs font-medium text-text-secondary">{t("dialog.after")}</p>
+        <p className="text-sm leading-relaxed text-text-primary">{t.rich("dialog.afterText", { added: (chunks) => <mark className="rounded-control-xs bg-bg-diff-added px-0.5 text-text-diff-added">{chunks}</mark> })}</p>
+      </div>
+    </div>
   );
 }
 
@@ -43,18 +63,29 @@ export function CompareDialogDemo() {
       <Dialog.Trigger className={buttonClassName()}>{t("dialog.compareTitle")}</Dialog.Trigger>
       <DialogLayer layer="base" width="max-w-2xl">
         <DialogHeader title={t("dialog.compareTitle")} description={t("dialog.compareDescription")} />
-        <div className="grid gap-px bg-border-control sm:grid-cols-2">
-          <div className="flex flex-col gap-2 bg-bg-control px-6 py-5">
-            <p className="text-xs font-medium text-text-secondary">{t("dialog.before")}</p>
-            <p className="text-sm leading-relaxed text-text-primary">{t("dialog.beforeText")}</p>
-          </div>
-          <div className="flex flex-col gap-2 bg-bg-control px-6 py-5">
-            <p className="text-xs font-medium text-text-secondary">{t("dialog.after")}</p>
-            <p className="text-sm leading-relaxed text-text-primary">{t.rich("dialog.afterText", { added: (chunks) => <mark className="rounded-control-xs bg-bg-diff-added px-0.5 text-text-diff-added">{chunks}</mark> })}</p>
-          </div>
-        </div>
+        <CompareBody />
       </DialogLayer>
     </Dialog.Root>
+  );
+}
+
+/**
+ * The compare view held open in place (InlineLayer): the same parts, not modal, portalled into the box, so the
+ * backdrop covers the box instead of the page.
+ */
+export function CompareDialogOpenLook() {
+  const t = useTranslations("SiteDesign");
+  return (
+    <InlineLayer className="h-96 rounded-panel bg-bg-canvas">
+      {(container) => (
+        <Dialog.Root open onOpenChange={noop} modal={false}>
+          <DialogLayer layer="base" width="max-w-2xl" container={container}>
+            <DialogHeader title={t("dialog.compareTitle")} description={t("dialog.compareDescription")} />
+            <CompareBody />
+          </DialogLayer>
+        </Dialog.Root>
+      )}
+    </InlineLayer>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fireEvent, within } from "storybook/test";
-import { ContextMenuDemo } from "./context-menu-demo";
+import { ContextMenuDemo, ContextMenuOpenLook } from "./context-menu-demo";
 
 const meta = {
   title: "Design site/ContextMenuDemo",
@@ -17,3 +17,5 @@ export const Open: Story = {
     fireEvent.contextMenu(within(canvasElement).getByText("Right-click or long-press this card"));
   },
 };
+/** Held open in place, anchored where a right-click would land. */
+export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><ContextMenuOpenLook /></div> };

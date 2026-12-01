@@ -6,8 +6,8 @@ const meta = {
   title: "Design site/ModalDialogDemo",
   component: ModalDialogDemo,
   parameters: { layout: "centered" },
-  args: { size: "compact" },
-  argTypes: { size: { control: "inline-radio", options: ["compact", "editor"] } },
+  args: { kind: "compact" },
+  argTypes: { kind: { control: "inline-radio", options: ["compact", "editor", "saving", "footerOnly"] } },
 } satisfies Meta<typeof ModalDialogDemo>;
 
 export default meta;
@@ -19,4 +19,5 @@ export const CompactOpen: Story = {
     await userEvent.click(within(canvasElement).getByRole("button"));
   },
 };
-export const EditorOpen: Story = { ...CompactOpen, args: { size: "editor" } };
+export const EditorOpen: Story = { ...CompactOpen, args: { kind: "editor" } };
+export const SavingOpen: Story = { ...CompactOpen, args: { kind: "saving" } };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { CompareDialogDemo, NestedDialogDemo } from "./dialog-demo";
+import { CompareDialogDemo, CompareDialogOpenLook, NestedDialogDemo } from "./dialog-demo";
 
 const meta = {
   title: "Design site/DialogDemo",
@@ -25,3 +25,5 @@ export const Nested: Story = {
     await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Show files" }));
   },
 };
+/** Held open in place: the same parts, not modal, inside the box. */
+export const OpenLook: Story = { render: () => <div className="w-200 max-w-full"><CompareDialogOpenLook /></div> };
