@@ -52,8 +52,6 @@ export const siteDesignMessages = {
       toaster: "Toaster",
       tooltip: "Tooltip",
     },
-    soon: "Soon",
-    soonPage: "{page}, coming soon",
     search: "Search",
     searchShortcut: "⌘K",
     searchTitle: "Search the design system",

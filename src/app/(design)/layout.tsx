@@ -9,7 +9,7 @@ import "@fontsource-variable/inter";
 import "../globals.css";
 
 // Canonical URLs point at design.keepall.app, so www.keepall.app/design is never a duplicate. The site
-// stays out of search results while it is a prototype; flip `index` when the remaining pages land.
+// stays out of search results for now; flip `index` when it is ready to be found.
 export const metadata: Metadata = {
   metadataBase: new URL(DESIGN_ORIGIN),
   applicationName: "Keepall Design",

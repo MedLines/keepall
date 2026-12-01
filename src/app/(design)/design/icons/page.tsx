@@ -3,7 +3,6 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import * as shellIcons from "@/components/ui/icons";
-import { DESIGN_PAGES } from "@/app/design-site";
 import { getTranslations } from "@/i18n/server";
 import { DesignLink } from "../design-link";
 import { DesignShell, designMetadata } from "../design-shell";
@@ -40,8 +39,7 @@ export default function IconsPage() {
   // An icon counts as used when its name appears anywhere in the app outside icons.tsx.
   const appSource = readAppSource(["components/ui/icons.tsx"]);
   const unused = (name: string) => !new RegExp(`\\b${name}\\b`).test(appSource);
-  // DocumentIcon's file types live on its own page; link there once that page exists.
-  const documentIconBuilt = DESIGN_PAGES.some((page) => page.slug === "document-icon" && page.built);
+  // DocumentIcon's file types live on its own page.
   const section = (id: "direction" | "files") => ({ id, title: t(`icons.sections.${id}.title`), description: t(`icons.sections.${id}.description`) });
   const setDescription = t("icons.sections.set.description", { size: String(metrics.size), stroke: String(metrics.stroke) });
 
@@ -69,13 +67,11 @@ export default function IconsPage() {
         </div>
       </DesignSection>
 
-      {documentIconBuilt ? (
-        <DesignSection {...section("files")}>
-          <DesignLink slug="document-icon" className="text-sm font-medium underline decoration-border-edge underline-offset-4 hover:decoration-text-primary">
-            {t("icons.documentIconLink")}
-          </DesignLink>
-        </DesignSection>
-      ) : null}
+      <DesignSection {...section("files")}>
+        <DesignLink slug="document-icon" className="text-sm font-medium underline decoration-border-edge underline-offset-4 hover:decoration-text-primary">
+          {t("icons.documentIconLink")}
+        </DesignLink>
+      </DesignSection>
     </DesignShell>
   );
 }

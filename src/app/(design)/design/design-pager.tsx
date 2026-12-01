@@ -7,7 +7,7 @@ import { DesignLink } from "./design-link";
 
 const CARD = "group flex min-h-24 flex-col justify-center gap-1 rounded-panel border border-border-control bg-bg-surface px-5 py-4 hover:bg-bg-raised";
 
-/** The Previous and Next cards at the foot of a page; they skip pages that are not built yet. */
+/** The Previous and Next cards at the foot of a page. */
 export function DesignPager({ previous, next }: { previous: DesignPage | null; next: DesignPage | null }) {
   const t = useTranslations("SiteDesign");
   return (

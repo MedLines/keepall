@@ -49,8 +49,6 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       toaster: "Notifications",
       tooltip: "Info-bulle",
     },
-    soon: "Bientôt",
-    soonPage: "{page}, bientôt disponible",
     search: "Rechercher",
     searchShortcut: "⌘K",
     searchTitle: "Rechercher dans le système de design",

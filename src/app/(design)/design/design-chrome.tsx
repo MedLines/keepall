@@ -142,15 +142,6 @@ const ROW = "control-squircle flex min-h-8 items-center gap-2 px-3 py-1 text-sm"
 function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: string; onNavigate?: () => void }) {
   const t = useTranslations("SiteDesign");
   const name = t(`pages.${entry.name}`);
-  if (!entry.built) {
-    return (
-      <li className={`${ROW} text-text-secondary`}>
-        <span className="sr-only">{t("soonPage", { page: name })}</span>
-        <span aria-hidden="true" className="flex-1 truncate opacity-(--opacity-disabled)">{name}</span>
-        <span aria-hidden="true" className="text-2xs opacity-(--opacity-disabled)">{t("soon")}</span>
-      </li>
-    );
-  }
   const active = entry.slug === current;
   return (
     <li>
