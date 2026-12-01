@@ -327,7 +327,7 @@ test("switching note format does not move collection or tag controls", async ({ 
   }
 });
 
-test("saving a note with Alt+K survives a reload", async ({ page }) => {
+test("saving a note with Alt+K survives a reload", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/");
   await openCaptureFromShortcut(page);
 
@@ -396,7 +396,7 @@ test("a long note scrolls to the end on its own page", async ({ page }) => {
   await expect(page.getByText(paragraphs.at(-1)!)).toBeInViewport();
 });
 
-test("saving a link with Alt+K survives a reload", async ({ page }) => {
+test("saving a link with Alt+K survives a reload", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/");
   await openCaptureFromShortcut(page);
 

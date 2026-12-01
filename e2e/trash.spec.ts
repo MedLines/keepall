@@ -39,7 +39,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 });
 
-test("card deletion moves to Trash and restore preserves search, tags and collection pins", async ({ page }, testInfo) => {
+test("card deletion moves to Trash and restore preserves search, tags and collection pins", { tag: "@smoke" }, async ({ page }, testInfo) => {
   const card = page.locator('[data-item-id="link"]');
   await card.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to Trash", exact: true }).click();
@@ -110,7 +110,7 @@ test("bulk deletion and permanent deletion work across reloads, with cancellatio
   await expect(page.getByText("Trash is empty.", { exact: true })).toBeVisible();
 });
 
-test("detail deletion is recoverable and a stale detail URL offers Trash", async ({ page }) => {
+test("detail deletion is recoverable and a stale detail URL offers Trash", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/items/note");
   await page.getByRole("button", { name: "Move note to Trash" }).click();
   await expect(page.getByRole("dialog")).toContainText("restore it later");

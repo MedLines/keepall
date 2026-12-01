@@ -95,7 +95,7 @@ test("page navigation never clears a painted canvas that is still visible", asyn
   expect(await page.evaluate(() => Reflect.get(window, "visiblePdfResets"))).toEqual([]);
 });
 
-test("PDF imports search all pages, render locally, edit notes, and download exact originals", async ({ page }, testInfo) => {
+test("PDF imports search all pages, render locally, edit notes, and download exact originals", { tag: "@smoke" }, async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const bytes = pdfFixture(["First page", "Unicorn animation café"]);
