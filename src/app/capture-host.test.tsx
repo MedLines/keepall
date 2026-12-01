@@ -96,6 +96,7 @@ describe("CaptureHost", () => {
     act(() => openCaptureDialog());
     fireEvent.click(await screen.findByRole("button", { name: "Bulk import" }));
     fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Bulk import" })).toBeNull());
     const input = screen.getByLabelText("Link, note, or image");
     fireEvent.change(input, { target: { value: "My note" } });
     await act(async () => clipboard.resolve({ image: null, text: "Stale clipboard" }));

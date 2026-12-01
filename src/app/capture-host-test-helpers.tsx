@@ -72,8 +72,10 @@ export function deferred<T>() {
   return { promise, resolve, reject };
 }
 
+// Scoped by name: a dialog that just closed (bulk import, a confirmation)
+// stays mounted with role="dialog" until its exit transition ends.
 export function pickVideo(file: File) {
-  const input = screen.getByRole("dialog").querySelector(
+  const input = screen.getByRole("dialog", { name: "Save to Keepall" }).querySelector(
     'input[data-capture-files]',
   ) as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
