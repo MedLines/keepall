@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { ToastButtons } from "./toast-examples";
+import { ToastButtons, ToastsHeldOpen } from "./toast-examples";
 
 const meta = {
   title: "Design site/ToastButtons",
@@ -20,3 +20,6 @@ export const Success: Story = {
     await userEvent.click(within(canvasElement).getAllByRole("button")[1]);
   },
 };
+
+/** Real toasts held open in place, in a second Toaster with its own id. */
+export const HeldOpen: StoryObj<typeof ToastsHeldOpen> = { render: () => <div className="max-w-xl"><ToastsHeldOpen /></div> };

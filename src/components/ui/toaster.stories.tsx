@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useEffect } from "react";
 import { userEvent, within } from "storybook/test";
 import { Button } from "./button";
 import { Toaster, toast } from "./toaster";
@@ -36,5 +37,21 @@ export const Success: Story = {
 export const ErrorToast: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Error" }));
+  },
+};
+
+const CONTAINED = "story-contained";
+
+/** id: a second toast list that shows only toasts sent with that toasterId, drawn where the Toaster renders. */
+export const Contained: Story = {
+  render: function Render() {
+    useEffect(() => {
+      toast("Saved to Keepall", { id: "contained-notice", toasterId: CONTAINED, duration: Infinity });
+    }, []);
+    return (
+      <div className="relative isolate m-6 h-48 max-w-xl transform-gpu overflow-hidden rounded-panel border border-border-control">
+        <Toaster id={CONTAINED} />
+      </div>
+    );
   },
 };

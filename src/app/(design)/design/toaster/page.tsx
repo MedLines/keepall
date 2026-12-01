@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { ToastButtons } from "./toast-examples";
+import { ToastButtons, ToastsHeldOpen } from "./toast-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("toaster", getTranslations("en", "SiteDesign")("toaster.lede"));
@@ -11,7 +11,7 @@ export function generateMetadata(): Metadata {
 
 export default function ToasterPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "live") =>
+  const section = (id: "live" | "anatomy") =>
     ({ id, title: t(`toaster.sections.${id}.title`), description: t(`toaster.sections.${id}.description`) });
 
   return (
@@ -19,6 +19,12 @@ export default function ToasterPage() {
       <DesignSection {...section("live")}>
         <ExampleGrid>
           <DesignExample label={t("toaster.liveCaption")}><ToastButtons /></DesignExample>
+        </ExampleGrid>
+      </DesignSection>
+
+      <DesignSection {...section("anatomy")}>
+        <ExampleGrid>
+          <DesignExample label={t("toaster.heldCaption")}><ToastsHeldOpen /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 

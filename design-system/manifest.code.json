@@ -286,6 +286,40 @@
       ]
     },
     {
+      "name": "ColorSwatch",
+      "storybookId": "design-site-colorswatch",
+      "import": null,
+      "purpose": "A colour role as a card: the light theme beside the dark one, its human name, the token and each\ntheme's value. Values are read from tokens.css by the page, so the card cannot drift.",
+      "description": "A colour role as a card: the light theme beside the dark one, its human name, the token and each\ntheme's value. Values are read from tokens.css by the page, so the card cannot drift.",
+      "props": [
+        {
+          "name": "role",
+          "type": "signature",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "palette",
+          "type": "ReadonlyMap",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Fill",
+        "Text",
+        "Border"
+      ]
+    },
+    {
       "name": "ConfirmDialog",
       "storybookId": "ui-confirmdialog",
       "import": "import { ConfirmDialog } from \"@/components/ui/confirm-dialog\";",
@@ -444,6 +478,136 @@
       ]
     },
     {
+      "name": "DesignChrome",
+      "storybookId": "design-site-designchrome",
+      "import": null,
+      "purpose": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
+      "description": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
+      "props": [
+        {
+          "name": "current",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
+      "name": "DesignPager",
+      "storybookId": "design-site-designpager",
+      "import": null,
+      "purpose": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
+      "description": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
+      "props": [
+        {
+          "name": "previous",
+          "type": "union",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "union",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Both",
+        "Next Only",
+        "Previous Only"
+      ]
+    },
+    {
+      "name": "DesignSearch",
+      "storybookId": "design-site-designsearch",
+      "import": null,
+      "purpose": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "description": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Open",
+        "Filtered",
+        "Keyboard Highlight",
+        "No Matches"
+      ]
+    },
+    {
+      "name": "DesignSection",
+      "storybookId": "design-site-designsection",
+      "import": null,
+      "purpose": "An H2 section of a design page: a title, one line of description, then its examples.",
+      "description": "An H2 section of a design page: a title, one line of description, then its examples.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
+      "name": "DesignUsage",
+      "storybookId": "design-site-designusage",
+      "import": null,
+      "purpose": "A component page's \"When to use\" section: where the part fits, and its neighbour when it doesn't (from INDEX.md).",
+      "description": "A component page's \"When to use\" section: where the part fits, and its neighbour when it doesn't (from INDEX.md).",
+      "props": [
+        {
+          "name": "labels",
+          "type": "signature",
+          "required": true
+        },
+        {
+          "name": "use",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "instead",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
       "name": "Dialog",
       "storybookId": "ui-dialog",
       "import": null,
@@ -504,6 +668,31 @@
       "props": [],
       "stories": [
         "Default"
+      ]
+    },
+    {
+      "name": "DrawerDemo",
+      "storybookId": "design-site-drawerdemo",
+      "import": null,
+      "purpose": "A button that opens the real SideDrawer from one edge, with a scrolling body and an action footer.",
+      "description": "A button that opens the real SideDrawer from one edge, with a scrolling body and an action footer.",
+      "props": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "default": "right"
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Right",
+        "Left",
+        "Held Open",
+        "Held Open Close Disabled"
       ]
     },
     {
@@ -579,6 +768,44 @@
         "All Icons",
         "Sizes",
         "Logo"
+      ]
+    },
+    {
+      "name": "InlineLayer",
+      "storybookId": "design-site-inlinelayer",
+      "import": null,
+      "purpose": "A box that hosts a real overlay open in place, for a design page's \"open look\". The overlay's Portal takes\nthe box's top layer as its container; transform-gpu makes the box the containing block for the layer's\nfixed parts (backdrop, viewport), and isolate keeps their z-index inside it. The overlay root must not be\nmodal, so the rest of the page stays usable. Everything is inert: out of the focus order (Base UI's focus\nguards included) and the accessibility tree; the live example beside it is the one to use.",
+      "description": "A box that hosts a real overlay open in place, for a design page's \"open look\". The overlay's Portal takes\nthe box's top layer as its container; transform-gpu makes the box the containing block for the layer's\nfixed parts (backdrop, viewport), and isolate keeps their z-index inside it. The overlay root must not be\nmodal, so the rest of the page stays usable. Everything is inert: out of the focus order (Base UI's focus\nguards included) and the accessibility tree; the live example beside it is the one to use.\n\n`measuredTrigger` leaves the children outside the inert wrapper, for an icon-and-text trigger the button spec\n(e2e/button-spec.spec.ts) has to hit-test, which an inert button can't be. The box is still aria-hidden;\nthe caller gives the trigger tabIndex={-1} and wraps the Portal in an inert element itself.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string"
+        },
+        {
+          "name": "measuredTrigger",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "children",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Open Menu"
+      ]
+    },
+    {
+      "name": "IntroScene",
+      "storybookId": "design-site-introscene",
+      "import": null,
+      "purpose": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
+      "description": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
+      "props": [],
+      "stories": [
+        "Default",
+        "Narrow"
       ]
     },
     {
@@ -1356,6 +1583,17 @@
       ]
     },
     {
+      "name": "ReadingPanel",
+      "storybookId": "design-site-readingpanel",
+      "import": null,
+      "purpose": "ScrollPanel's reason to exist, shown live: code holds the real viewport element, reads how far it has\nscrolled and scrolls it back. Every chapter is invented.",
+      "description": "ScrollPanel's reason to exist, shown live: code holds the real viewport element, reads how far it has\nscrolled and scrolls it back. Every chapter is invented.",
+      "props": [],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
       "name": "RowActionMenu",
       "storybookId": "shell-rowactionmenu",
       "import": "import { RowActionMenu } from \"@/app/row-action-menu\";",
@@ -1586,6 +1824,45 @@
       ]
     },
     {
+      "name": "SegmentedExample",
+      "storybookId": "design-site-segmentedexample",
+      "import": null,
+      "purpose": "One live SegmentedControl on the design site, keeping its own choice: the library layout (icon variant),\nthe note format or the note mode (text variant).",
+      "description": "One live SegmentedControl on the design site, keeping its own choice: the library layout (icon variant),\nthe note format or the note mode (text variant).",
+      "props": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "layout",
+            "format",
+            "mode"
+          ],
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "className",
+          "type": "string"
+        }
+      ],
+      "stories": [
+        "Format",
+        "Layout",
+        "Mode End Selected",
+        "Disabled"
+      ]
+    },
+    {
       "name": "Select",
       "storybookId": "ui-select",
       "import": null,
@@ -1625,6 +1902,34 @@
         "Page Link",
         "Hover",
         "Focus"
+      ]
+    },
+    {
+      "name": "SettingsTabs",
+      "storybookId": "design-site-settingstabs",
+      "import": null,
+      "purpose": "Live Tabs as Settings builds them (keepall-design-system skill), across or stacked beside the panel, with or without icons.",
+      "description": "Live Tabs as Settings builds them (keepall-design-system skill), across or stacked beside the panel, with or without icons.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal"
+        },
+        {
+          "name": "icons",
+          "type": "boolean",
+          "default": "true"
+        }
+      ],
+      "stories": [
+        "Horizontal",
+        "Vertical",
+        "Text Only"
       ]
     },
     {
@@ -1770,6 +2075,11 @@
           "type": "ComponentProps[\"initialFocus\"]"
         },
         {
+          "name": "container",
+          "type": "ComponentProps[\"container\"]",
+          "description": "Draw the drawer inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a drawer laid into a page, such as the design site's open looks. Left out, the drawer portals to\nthe body and is modal."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true
@@ -1780,7 +2090,48 @@
         "Left",
         "Without Description",
         "Close Disabled",
-        "Custom Width"
+        "Custom Width",
+        "In Container"
+      ]
+    },
+    {
+      "name": "SortSelect",
+      "storybookId": "design-site-sortselect",
+      "import": null,
+      "purpose": "A live, labelled sort Select built from the full assembly (keepall-design-system skill), at a button size.",
+      "description": "A live, labelled sort Select built from the full assembly (keepall-design-system skill), at a button size.",
+      "props": [
+        {
+          "name": "size",
+          "type": "Exclude",
+          "default": "md"
+        },
+        {
+          "name": "defaultValue",
+          "type": "unknown[number]",
+          "default": "newest"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Holds the popup open, for SelectSpecimen."
+        },
+        {
+          "name": "container",
+          "type": "HTMLElement",
+          "description": "Where the popup is portalled; the body by default. Given, the trigger leaves the tab order, as SelectSpecimen is a picture."
+        }
+      ],
+      "stories": [
+        "Default",
+        "Large",
+        "Disabled",
+        "Specimen"
       ]
     },
     {
@@ -1881,16 +2232,36 @@
       ]
     },
     {
+      "name": "ToastButtons",
+      "storybookId": "design-site-toastbuttons",
+      "import": null,
+      "purpose": "Buttons that fire real toasts, with the page's own Toaster mounted beside them (the design site has no app layout).",
+      "description": "Buttons that fire real toasts, with the page's own Toaster mounted beside them (the design site has no app layout).",
+      "props": [],
+      "stories": [
+        "Default",
+        "Success",
+        "Held Open"
+      ]
+    },
+    {
       "name": "Toaster",
       "storybookId": "ui-toaster",
       "import": "import { Toaster } from \"@/components/ui/toaster\";",
       "purpose": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
       "description": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
-      "props": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Show only toasts sent with this toasterId (`toast(message, { toasterId })`), for a second toast list laid into a\npage, such as the design site's open looks; Sonner draws the list where the Toaster renders. Left out, it shows\nevery toast sent without a toasterId."
+        }
+      ],
       "stories": [
         "Default",
         "Success",
-        "Error Toast"
+        "Error Toast",
+        "Contained"
       ]
     },
     {
@@ -2006,6 +2377,43 @@
         "Default",
         "Top",
         "Unstyled"
+      ]
+    },
+    {
+      "name": "TooltipSpecimen",
+      "storybookId": "design-site-tooltipexamples",
+      "import": null,
+      "purpose": "The real tooltip held open for the page: Tooltip's own parts with the popup portalled into this example\ninstead of the body, so it sits in the page flow beside its trigger. Inert, so it is a picture, not a control.",
+      "description": "The real tooltip held open for the page: Tooltip's own parts with the popup portalled into this example\ninstead of the body, so it sits in the page flow beside its trigger. Inert, so it is a picture, not a control.",
+      "props": [
+        {
+          "name": "content",
+          "type": "enum",
+          "values": [
+            "name",
+            "shortcut",
+            "long"
+          ],
+          "required": true
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "bottom",
+            "top",
+            "inline-start",
+            "inline-end"
+          ],
+          "default": "bottom"
+        }
+      ],
+      "stories": [
+        "Specimen",
+        "Specimen Long",
+        "Specimen Inline End",
+        "Shortcut",
+        "Toolbar"
       ]
     },
     {

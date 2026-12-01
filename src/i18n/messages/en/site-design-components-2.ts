@@ -128,7 +128,8 @@ export const siteDesignComponentsTwo = {
     instead: "ModalDialog for a centred task. The Drawer parts only when this header doesn’t fit.",
     sections: {
       live: { title: "Live", description: "Open the real drawer from either edge. Its body scrolls in a ScrollArea; the backdrop, the close button and Escape close it." },
-      header: { title: "Header", description: "The description is optional. While a save is running, the close button is disabled. Each button opens the drawer that way." },
+      anatomy: { title: "Held open", description: "The real drawer held open in the page: the header with title, description and close button, over a scrolling body. It keeps the window’s height, so the box shows its top." },
+      header: { title: "Header", description: "The description is optional. While a save is running, the close button is disabled." },
     },
     openRight: "Open from the right",
     openLeft: "Open from the left",
@@ -144,7 +145,7 @@ export const siteDesignComponentsTwo = {
     collectionValue: "Reading list",
     cancel: "Cancel",
     save: "Save",
-    open: "Open drawer",
+    heldCaption: "Held open from the right",
     withDescription: "With description",
     withoutDescription: "Without description",
     closeDisabled: "Close disabled while saving",
@@ -197,6 +198,7 @@ export const siteDesignComponentsTwo = {
     instead: "In the library, undo and status notices go in the top bar’s notice slot, never a toast.",
     sections: {
       live: { title: "Live", description: "Each button fires a real toast. It appears in the bottom corner at the end of the line and leaves on its own." },
+      anatomy: { title: "Held open", description: "A second, real toast list drawn in the page with its own id, holding a notice and a success that don’t time out." },
     },
     plain: "Show a notice",
     success: "Show a success",
@@ -205,6 +207,7 @@ export const siteDesignComponentsTwo = {
     successMessage: "Backup downloaded",
     errorMessage: "Couldn’t reach notes.example",
     liveCaption: "Fires a real toast",
+    heldCaption: "A notice and a success",
   },
   tooltip: {
     lede: "A hover and focus hint around a control, usually an icon button. Never a native title.",

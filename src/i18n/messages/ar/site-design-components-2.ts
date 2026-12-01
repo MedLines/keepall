@@ -128,7 +128,8 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ModalDialog لمهمة في الوسط. وأجزاء Drawer فقط حين لا تناسب هذه الترويسة.",
     sections: {
       live: { title: "حي", description: "افتح الدرج الحقيقي من أي من الحافتين. يمرّر محتواه داخل ScrollArea؛ وتغلقه الخلفية وزر الإغلاق وزر Escape." },
-      header: { title: "الترويسة", description: "الوصف اختياري. وأثناء الحفظ، يكون زر الإغلاق معطّلًا. يفتح كل زر الدرج بهذه الطريقة." },
+      anatomy: { title: "مفتوح بشكل ثابت", description: "الدرج الحقيقي مفتوحًا بشكل ثابت في الصفحة: الترويسة بالعنوان والوصف وزر الإغلاق فوق محتوى قابل للتمرير. يحتفظ بارتفاع النافذة، لذا يُظهر المربع أعلاه." },
+      header: { title: "الترويسة", description: "الوصف اختياري. وأثناء الحفظ، يكون زر الإغلاق معطّلًا." },
     },
     openRight: "فتح من اليمين",
     openLeft: "فتح من اليسار",
@@ -144,7 +145,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     collectionValue: "قائمة القراءة",
     cancel: "إلغاء",
     save: "حفظ",
-    open: "فتح الدرج",
+    heldCaption: "مفتوح بشكل ثابت من اليمين",
     withDescription: "مع وصف",
     withoutDescription: "دون وصف",
     closeDisabled: "الإغلاق معطّل أثناء الحفظ",
@@ -197,6 +198,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "في المكتبة، تذهب إشعارات التراجع والحالة إلى خانة الإشعارات في الشريط العلوي، وليس إلى إشعار منبثق أبدًا.",
     sections: {
       live: { title: "حي", description: "كل زر يُطلق إشعارًا حقيقيًا. يظهر في الزاوية السفلية عند نهاية السطر ويختفي من تلقاء نفسه." },
+      anatomy: { title: "مفتوح بشكل ثابت", description: "قائمة إشعارات حقيقية ثانية مرسومة في الصفحة بمعرّفها الخاص، تعرض إشعارًا ونجاحًا لا تنتهي مدتهما." },
     },
     plain: "عرض إشعار",
     success: "عرض نجاح",
@@ -205,6 +207,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     successMessage: "نُزّلت النسخة الاحتياطية",
     errorMessage: "تعذّر الوصول إلى notes.example",
     liveCaption: "يُطلق إشعارًا حقيقيًا",
+    heldCaption: "إشعار ونجاح",
   },
   tooltip: {
     lede: "تلميح عند التحويم والتركيز حول عنصر تحكم، غالبًا زر أيقونة. وليس title أصليًا أبدًا.",

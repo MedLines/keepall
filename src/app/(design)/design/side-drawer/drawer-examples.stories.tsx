@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { DrawerDemo } from "./drawer-examples";
+import { DrawerDemo, DrawerHeldOpen } from "./drawer-examples";
 
 const open = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await userEvent.click(within(canvasElement).getByRole("button"));
@@ -20,4 +20,7 @@ export const Closed: Story = {};
 /** Opened: the real SideDrawer from the right. */
 export const Right: Story = { play: open };
 export const Left: Story = { args: { side: "left" }, play: open };
-export const CloseDisabled: Story = { args: { closeDisabled: true, description: false }, play: open };
+
+/** The real drawer held open in place, as the page's open look. */
+export const HeldOpen: StoryObj<typeof DrawerHeldOpen> = { render: () => <div className="max-w-3xl"><DrawerHeldOpen /></div> };
+export const HeldOpenCloseDisabled: StoryObj<typeof DrawerHeldOpen> = { render: () => <div className="max-w-sm"><DrawerHeldOpen body={false} description={false} closeDisabled className="h-44" /></div> };

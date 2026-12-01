@@ -128,7 +128,8 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ModalDialog pour une tâche centrée. Les éléments de Drawer seulement quand cet en-tête ne convient pas.",
     sections: {
       live: { title: "En direct", description: "Ouvrez le vrai tiroir depuis l’un ou l’autre bord. Son corps défile dans une ScrollArea ; l’arrière-plan, le bouton de fermeture et Échap le ferment." },
-      header: { title: "En-tête", description: "La description est facultative. Pendant un enregistrement, le bouton de fermeture est désactivé. Chaque bouton ouvre le tiroir ainsi." },
+      anatomy: { title: "Maintenu ouvert", description: "Le vrai tiroir maintenu ouvert dans la page : l’en-tête avec titre, description et bouton de fermeture, au-dessus d’un corps défilant. Il garde la hauteur de la fenêtre, la zone en montre donc le haut." },
+      header: { title: "En-tête", description: "La description est facultative. Pendant un enregistrement, le bouton de fermeture est désactivé." },
     },
     openRight: "Ouvrir depuis la droite",
     openLeft: "Ouvrir depuis la gauche",
@@ -144,7 +145,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     collectionValue: "À lire",
     cancel: "Annuler",
     save: "Enregistrer",
-    open: "Ouvrir le tiroir",
+    heldCaption: "Maintenu ouvert depuis la droite",
     withDescription: "Avec description",
     withoutDescription: "Sans description",
     closeDisabled: "Fermeture désactivée pendant l’enregistrement",
@@ -197,6 +198,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "Dans la bibliothèque, les annulations et les avis d’état vont dans l’emplacement d’avis de la barre supérieure, jamais dans une notification.",
     sections: {
       live: { title: "En direct", description: "Chaque bouton déclenche une vraie notification. Elle apparaît dans le coin inférieur, en fin de ligne, et repart d’elle-même." },
+      anatomy: { title: "Maintenu ouvert", description: "Une seconde vraie liste de notifications, dessinée dans la page avec son propre identifiant, qui garde un avis et un succès sans délai d’expiration." },
     },
     plain: "Afficher un avis",
     success: "Afficher un succès",
@@ -205,6 +207,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     successMessage: "Sauvegarde téléchargée",
     errorMessage: "Impossible de joindre notes.example",
     liveCaption: "Déclenche une vraie notification",
+    heldCaption: "Un avis et un succès",
   },
   tooltip: {
     lede: "Une aide au survol et au focus autour d’un contrôle, le plus souvent un bouton icône. Jamais un title natif.",

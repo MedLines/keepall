@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { DrawerDemo } from "./drawer-examples";
+import { DrawerDemo, DrawerHeldOpen } from "./drawer-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("side-drawer", getTranslations("en", "SiteDesign")("sideDrawer.lede"));
@@ -11,7 +11,7 @@ export function generateMetadata(): Metadata {
 
 export default function SideDrawerPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "live" | "header") =>
+  const section = (id: "live" | "anatomy" | "header") =>
     ({ id, title: t(`sideDrawer.sections.${id}.title`), description: t(`sideDrawer.sections.${id}.description`) });
 
   return (
@@ -23,11 +23,17 @@ export default function SideDrawerPage() {
         </ExampleGrid>
       </DesignSection>
 
+      <DesignSection {...section("anatomy")}>
+        <ExampleGrid>
+          <DesignExample label={t("sideDrawer.heldCaption")}><DrawerHeldOpen /></DesignExample>
+        </ExampleGrid>
+      </DesignSection>
+
       <DesignSection {...section("header")}>
         <ExampleGrid className="lg:grid-cols-3">
-          <DesignExample label={t("sideDrawer.withDescription")}><DrawerDemo label={t("sideDrawer.open")} /></DesignExample>
-          <DesignExample label={t("sideDrawer.withoutDescription")}><DrawerDemo description={false} label={t("sideDrawer.open")} /></DesignExample>
-          <DesignExample label={t("sideDrawer.closeDisabled")}><DrawerDemo closeDisabled label={t("sideDrawer.open")} /></DesignExample>
+          <DesignExample label={t("sideDrawer.withDescription")}><DrawerHeldOpen body={false} className="h-44" /></DesignExample>
+          <DesignExample label={t("sideDrawer.withoutDescription")}><DrawerHeldOpen body={false} description={false} className="h-44" /></DesignExample>
+          <DesignExample label={t("sideDrawer.closeDisabled")}><DrawerHeldOpen body={false} closeDisabled className="h-44" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 

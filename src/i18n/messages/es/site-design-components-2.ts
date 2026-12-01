@@ -128,7 +128,8 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ModalDialog para una tarea centrada. Las piezas de Drawer solo cuando este encabezado no encaja.",
     sections: {
       live: { title: "En vivo", description: "Abre el panel real desde cualquiera de los dos bordes. Su cuerpo se desplaza en un ScrollArea; el fondo, el botón de cerrar y Escape lo cierran." },
-      header: { title: "Encabezado", description: "La descripción es opcional. Mientras se guarda, el botón de cerrar está desactivado. Cada botón abre el panel así." },
+      anatomy: { title: "Mantenido abierto", description: "El panel real mantenido abierto en la página: el encabezado con título, descripción y botón de cerrar, sobre un cuerpo con desplazamiento. Conserva la altura de la ventana, así que la caja muestra su parte superior." },
+      header: { title: "Encabezado", description: "La descripción es opcional. Mientras se guarda, el botón de cerrar está desactivado." },
     },
     openRight: "Abrir desde la derecha",
     openLeft: "Abrir desde la izquierda",
@@ -144,7 +145,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     collectionValue: "Para leer",
     cancel: "Cancelar",
     save: "Guardar",
-    open: "Abrir el panel",
+    heldCaption: "Mantenido abierto desde la derecha",
     withDescription: "Con descripción",
     withoutDescription: "Sin descripción",
     closeDisabled: "Cerrar desactivado mientras se guarda",
@@ -197,6 +198,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "En la biblioteca, los avisos de deshacer y de estado van en el espacio de avisos de la barra superior, nunca en un aviso emergente.",
     sections: {
       live: { title: "En vivo", description: "Cada botón lanza un aviso real. Aparece en la esquina inferior, al final de la línea, y se va solo." },
+      anatomy: { title: "Mantenido abierto", description: "Una segunda lista real de avisos, dibujada en la página con su propio id, que muestra un aviso y un éxito que no caducan." },
     },
     plain: "Mostrar un aviso",
     success: "Mostrar un éxito",
@@ -205,6 +207,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     successMessage: "Copia de seguridad descargada",
     errorMessage: "No se pudo conectar con notes.example",
     liveCaption: "Lanza un aviso real",
+    heldCaption: "Un aviso y un éxito",
   },
   tooltip: {
     lede: "Una pista al pasar el cursor o enfocar un control, normalmente un botón de icono. Nunca un title nativo.",
