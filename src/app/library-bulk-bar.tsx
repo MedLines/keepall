@@ -13,6 +13,7 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { languageDirection } from "@/i18n/locales";
 import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
+import { useMoreBelow } from "./use-more-below";
 
 export type BulkPanel = null | "delete" | "organize";
 
@@ -100,6 +101,7 @@ export function LibraryBulkToolbar({
   const focusSearchAfterClose = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const moreBelow = useMoreBelow();
   const [compact, setCompact] = useState(true);
   const [preferredWidth, setPreferredWidth] = useState<number>();
   const t = useTranslations("LibraryBulkBar");
@@ -169,7 +171,7 @@ export function LibraryBulkToolbar({
                 : focusSearchAfterClose.current ? document.getElementById("library-search")
                 : restoreTriggerFocus.current ? triggerRef.current : false}
             >
-              <div className="ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+              <div ref={moreBelow} className="ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
               {!allVisibleSelected ? (
                 <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onSelectAllVisible}>
                   {t("selectAll")}

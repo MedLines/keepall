@@ -4,6 +4,7 @@ import { ContextMenu } from "@/components/ui/context-menu";
 import { Menu } from "@/components/ui/menu";
 import { useRef, useState, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from "react";
 import { heldPositionerProps } from "./held-in-place";
+import { useMoreBelow } from "./use-more-below";
 
 /**
  * Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.
@@ -29,6 +30,7 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
   const [buttonOpen, setButtonOpen] = useState(false);
   const restoreContextFocus = useRef(true);
   const restoreButtonFocus = useRef(true);
+  const moreBelow = useMoreBelow();
   const popup = (align: "start" | "end", restoreFocus: RefObject<boolean>) => (
     <Menu.Portal container={portalContainer}>
       <Menu.Positioner align={align} sideOffset={4} collisionPadding={8} positionMethod="fixed" {...heldPositionerProps(open)} className={`z-[60] ${open === undefined ? "data-[anchor-hidden]:invisible" : ""}`}>
@@ -44,7 +46,7 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
         >
           {/* A native scroller keeps the menuitems owned by role="menu"; ScrollArea's focusable viewport would sit between them.
               Its bar is hidden and scroll-fade shows there is more. */}
-          <div className="row-action-scroll ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+          <div ref={moreBelow} className="row-action-scroll ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
             <RowMenuContent renderMenu={menu} />
           </div>
         </Menu.Popup>

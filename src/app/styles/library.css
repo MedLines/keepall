@@ -300,6 +300,12 @@ html[data-shell-panel="closed"] .library-sidebar-desktop[data-ready="false"] [da
 }
 
 .ui-scrollbar-hidden { scrollbar-width: none; }
+/* Without scroll-driven animations scroll-fade draws nothing; fade the bottom edge while more content lies below. */
+@supports not (animation-timeline: scroll()) {
+  .ui-scrollbar-hidden[data-more-below] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  }
+}
 .ui-scrollbar-hidden::-webkit-scrollbar { display: none; }
 
 /* Counts on the current destination follow the row's primary text so they keep 4.5:1 on bg-active. */
