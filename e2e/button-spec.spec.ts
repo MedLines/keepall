@@ -226,6 +226,13 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     // lift it while the button is read, so its buttons are checked like the app's.
     element.closest("[inert]")?.setAttribute("data-button-spec-inert", "");
     element.closest("[inert]")?.removeAttribute("inert");
+    // The sample screen is also scaled down to fit its frame; read the ink at the app's own size.
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const transform = getComputedStyle(node).transform;
+      if (transform === "none" || new DOMMatrix(transform).a === 1) continue;
+      node.setAttribute("data-button-spec-transform", node.style.transform);
+      node.style.transform = "none";
+    }
     (element as HTMLElement).style.cssText += ";width:max-content!important;justify-content:flex-start!important";
     element.scrollIntoView({ block: "center", inline: "center" });
     return [...element.children].every((child) => {
@@ -240,6 +247,10 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     const lifted = element.closest("[data-button-spec-inert]");
     lifted?.setAttribute("inert", "");
     lifted?.removeAttribute("data-button-spec-inert");
+    for (const node of document.querySelectorAll<HTMLElement>("[data-button-spec-transform]")) {
+      node.style.transform = node.getAttribute("data-button-spec-transform") ?? "";
+      node.removeAttribute("data-button-spec-transform");
+    }
   }, saved);
   if (!shot) return null;
   const { data, info } = await sharp(shot).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
