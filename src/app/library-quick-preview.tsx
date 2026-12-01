@@ -66,8 +66,10 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
   return <Dialog.Root open={item !== null || review !== undefined} onOpenChange={open => { if (!open) onClose(); }}>
     <Dialog.Portal>
       <ItemPreviewTransition itemId={item?.id ?? `review-complete-${instance}`} source>
-      <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+      <Dialog.Viewport className="fixed inset-0 z-[80]">
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-0" />
+        {/* The page-level scroll for a dialog taller than the screen; the dialog's own controls stay the tab stops. */}
+        <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid place-items-center min-h-full p-4">
         <Dialog.Popup ref={popupRef} finalFocus={() => openingFullItem.current ? false : returnFocus()} initialFocus={popupRef}
           data-shared-opening={sharedOpening ? "" : undefined}
           className="library-quick-preview confirm-dialog-popup ui-popover relative z-[1] flex h-[min(48rem,calc(100dvh-2rem))] w-full max-w-4xl flex-col gap-4 overflow-hidden p-4 outline-none"
@@ -132,12 +134,13 @@ export function LibraryQuickPreview({ item, index, count, onMove, onClose, onOpe
               <Dialog.Close disabled={review.busy} aria-label={t("closePreview")} className={iconButtonClassName({ size: "lg" })}><CloseIcon /></Dialog.Close>
             </div>
             <Dialog.Description className="sr-only">{t("emptyReviewDescription", { label: review.label ?? t("unsortedReview") })}</Dialog.Description>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-16">{review.emptyState}</div>
+            <ScrollArea className="min-h-0 flex-1"><div className="px-4 pb-16">{review.emptyState}</div></ScrollArea>
             <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">{review.progress}</div>
             </div>
             <footer className="shrink-0">{review.footer}</footer>
           </> : null}
         </Dialog.Popup>
+        </ScrollPanel>
       </Dialog.Viewport>
       </ItemPreviewTransition>
     </Dialog.Portal>
@@ -223,7 +226,7 @@ function LinkPreview({ item, reviewing }: { item: LinkItem; reviewing: boolean }
     <div className="grid min-h-0 min-w-0 flex-1 place-items-center" data-preview-media>
       <LibraryItemMedia item={item} assetId={shown === cover ? undefined : shown} variant="preview" />
     </div>
-    <LinkScreenshotStrip link={item} selected={shown} onSelect={setSelected} includePreview label={t("linkImages")} className="shrink-0 justify-center" />
+    <LinkScreenshotStrip link={item} selected={shown} onSelect={setSelected} includePreview label={t("linkImages")} className="max-w-full shrink-0 self-center" />
     <ScrollPanel className="flex max-h-[35%] shrink-0 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" viewportProps={{ "data-preview-scroll": "", tabIndex: 0, role: "region", "aria-label": t("linkDetails") }}>{details}</ScrollPanel>
   </div> : <ScrollPanel className="h-full min-h-0" viewportClassName="scroll-fade overscroll-contain px-4" contentClassName="!flex min-h-full" viewportProps={{ "data-preview-scroll": "", tabIndex: 0 }}><div className="m-auto w-full shrink-0 pb-4">{details}</div></ScrollPanel>;
 }

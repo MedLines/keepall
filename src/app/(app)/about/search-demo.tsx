@@ -9,6 +9,7 @@ import { NoteContent } from "../../note-content";
 import { SearchHighlight, SearchResult } from "../../search-highlight";
 import { ArrowLeftIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useDemoSamples, type AboutDemoSamples } from "./content";
 import "./search-demo.css";
 
@@ -43,7 +44,9 @@ export function SearchDemo() {
     </div>
     <div className="ka-search-demo-suggestions" aria-label={t("suggestions")}>{search.suggestions.map(term => <button type="button" key={term} aria-pressed={query === term} onClick={() => { setQuery(term); setOpened(null); }}>{term}</button>)}</div>
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={opened ?? "results"} className="ka-search-demo-body" role="region" aria-label={selected ? t("previewRegion") : t("resultsRegion")} tabIndex={0} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .16 }}>
+      <motion.div key={opened ?? "results"} className="ka-search-demo-body" initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .16 }}>
+      <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="min-h-0 flex-1 overscroll-contain" contentClassName="pe-1"
+        viewportProps={{ role: "region", "aria-label": selected ? t("previewRegion") : t("resultsRegion"), tabIndex: 0 }}>
         {selected ? <div className="ka-search-demo-preview">
           <button type="button" className="ka-search-demo-back" onClick={() => setOpened(null)}><ArrowLeftIcon />{t("backToResults")}</button>
           <h4>{selected.item.title}</h4>
@@ -57,6 +60,7 @@ export function SearchDemo() {
           </li>)}</ul>
           {!results.length && <p className="ka-search-demo-empty">{t("noMatches")}</p>}
         </>}
+      </ScrollPanel>
       </motion.div>
     </AnimatePresence>
   </section>;

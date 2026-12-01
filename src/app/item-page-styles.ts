@@ -1,7 +1,7 @@
 import { buttonClassName } from "@/components/ui/button";
 export const ITEM_PAGE_GRID = "mx-auto grid w-full max-w-[100rem] items-start gap-x-6 gap-y-3 px-3 pb-8 pt-3 sm:px-5 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-0";
 
-export const ITEM_PAGE_SCROLL = "ui-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]";
+export const ITEM_PAGE_SCROLL = "min-h-0 flex-1 overscroll-contain [scrollbar-gutter:stable]";
 
 export const ITEM_MEDIA_HEIGHT = "[--item-viewer-height:max(24rem,min(76dvh,54rem))]";
 

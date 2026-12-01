@@ -323,9 +323,53 @@ const textAttribute = selectorRule("Interface text in attributes comes from the 
   },
 ]);
 
+// Scrolling boxes: overflow-auto and overflow-scroll make the browser draw its own scrollbar. App code scrolls with
+// ScrollPanel, ScrollArea or ScrollTextarea (src/components/ui), which draw Keepall's thin overlay track. Every class
+// string in the file is read, so style maps and exported consts are checked where they are written. Allowed without a
+// comment: a box inside a Menu or ContextMenu popup (ScrollArea's focusable viewport would sit between role="menu" and
+// its items) and a box whose scrollbar is hidden (ui-scrollbar-hidden). Anything else takes
+// `oxlint-disable-next-line keepall/scroll-container -- <why>`.
+const SCROLL_UTILITY = /^overflow-([xy]-)?(auto|scroll)$/;
+const MENU_POPUPS = new Set(["Menu.Popup", "ContextMenu.Popup"]);
+const jsxName = (name) => name.type === "JSXMemberExpression" ? `${jsxName(name.object)}.${name.property.name}` : name.name;
+function insideMenuPopup(node) {
+  for (let current = node.parent; current; current = current.parent) {
+    if (current.type === "JSXElement" && MENU_POPUPS.has(jsxName(current.openingElement.name))) return true;
+  }
+  return false;
+}
+function insideModuleSource(node) {
+  const parent = node.parent;
+  return Boolean(parent && /^(Import|Export(Named|All))Declaration$|^ImportExpression$/.test(parent.type) && parent.source === node);
+}
+
+const scrollContainer = {
+  meta: {
+    type: "problem",
+    schema: [],
+    docs: { description: "Scrolling boxes use ScrollPanel, ScrollArea or ScrollTextarea, not a native overflow scroller." },
+    messages: {
+      native: `"{{className}}" makes a native scroller, and the browser draws its own scrollbar. Scroll with ScrollArea (@/components/ui/scroll-area), ScrollPanel (@/components/ui/scroll-panel) when code needs the viewport element, or ScrollTextarea (@/components/ui/scroll-textarea) for a textarea. A native scroller is only for a box inside a Menu or ContextMenu popup. See "Scrolling panels" in ${CONVENTIONS}.`,
+    },
+  },
+  create(context) {
+    const check = (node, value) => {
+      const tokens = value.split(/\s+/).filter(Boolean);
+      const found = tokens.filter((token) => SCROLL_UTILITY.test(utilityOf(token)));
+      if (!found.length || tokens.includes("ui-scrollbar-hidden") || insideModuleSource(node) || insideMenuPopup(node)) return;
+      for (const className of found) context.report({ node, messageId: "native", data: { className } });
+    };
+    return {
+      Literal(node) { if (typeof node.value === "string") check(node, node.value); },
+      TemplateElement(node) { check(node, node.value.raw); },
+    };
+  },
+};
+
 const plugin = {
   meta: { name: "keepall" },
   rules: {
+    "scroll-container": scrollContainer,
     "button-text-element": buttonTextElement,
     "button-class": buttonClass,
     "button-icon-size": buttonIconSize,

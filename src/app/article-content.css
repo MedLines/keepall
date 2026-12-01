@@ -4,7 +4,7 @@
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
-.article-content :is(p, ul, ol, blockquote, pre, table) { margin-block: 1.25rem; }
+.article-content :is(p, ul, ol, blockquote, pre, table, .article-scroll) { margin-block: 1.25rem; }
 .article-content > :first-child,
 .article-content > div > :first-child { margin-block-start: 0; }
 .article-content > hr:first-child,
@@ -56,6 +56,15 @@
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
+/* ArticleContent wraps code and tables in .article-scroll around a horizontal ScrollArea; the wrapper takes the margins
+   and the code frame. */
+.article-content .article-code {
+  overflow: hidden;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control-xs);
+  background: var(--color-bg-control);
+}
+.article-content .article-scroll :is(pre, table) { margin-block: 0; max-width: none; overflow: visible; border: 0; border-radius: 0; background: none; }
 .article-content :is(th, td) {
   border-bottom: 1px solid var(--color-border-control);
   padding: 0.5rem 0.75rem;

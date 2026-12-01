@@ -35,7 +35,8 @@ test("editor content scrolls independently of actions and keeps keyboard submiss
   );
   const textarea = screen.getByRole("textbox", { name: "Note" });
   expect(textarea.closest('[data-slot="scroll-area-viewport"]')).not.toBeNull();
-  expect(screen.getByRole("button", { name: "Save" }).closest('[data-slot="scroll-area"]')).toBeNull();
+  // The body scrolls on its own; the footer sits outside it (the dialog's page-level ScrollPanel holds both).
+  expect(textarea.closest('[data-slot="scroll-area"]')!.contains(screen.getByRole("button", { name: "Save" }))).toBe(false);
   fireEvent.change(textarea, { target: { value: "Updated note" } });
   fireEvent.keyDown(textarea, { key: "Enter", ctrlKey: true });
   await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());

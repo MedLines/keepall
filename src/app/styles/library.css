@@ -299,6 +299,8 @@ html[data-shell-panel="closed"] .library-sidebar-desktop[data-ready="false"] [da
   .keepall-logo-link:is(:hover, :focus-visible) .keepall-logo-layer { transform: none; }
 }
 
+/* ui-scrollbar marks the one native scroller left in the app: the box inside a Menu or ContextMenu popup
+   (keepall/scroll-container in lint/keepall-plugin.mjs fails a native scroller anywhere else). */
 .ui-scrollbar,
 .scroll-fade {
   scrollbar-gutter: stable;
