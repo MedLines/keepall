@@ -23,9 +23,12 @@ type Props = {
   onToggleSelect: () => void;
   onOpen: () => void;
   onDelete: () => void;
+  /** Holds the card's menu open in place and draws it into `menuContainer`, for the design site. */
+  menuOpen?: boolean;
+  menuContainer?: HTMLElement | null;
 };
 
-export function LibraryOrganizationCard({ entry: { organization, count, previews, itemTypes }, kind, layout, href, selected, selectionActive, busy, onToggleSelect, onOpen, onDelete }: Props) {
+export function LibraryOrganizationCard({ entry: { organization, count, previews, itemTypes }, kind, layout, href, selected, selectionActive, busy, onToggleSelect, onOpen, onDelete, menuOpen, menuContainer }: Props) {
   const t = useTranslations("LibraryOrganizationCard");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const folder = kind === "collections";
@@ -35,6 +38,8 @@ export function LibraryOrganizationCard({ entry: { organization, count, previews
       // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
       trigger={<button type="button" aria-label={t("actions", { name: organization.name })} className="organization-actions library-card-actions library-card-media-chrome absolute end-4 top-4 z-30 flex size-11 items-center justify-center"><MoreIcon className="size-4" /></button>} triggerRef={triggerRef}
       disabled={busy}
+      open={menuOpen}
+      portalContainer={menuContainer}
       menu={() => <>
         <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} render={<a href={href} target="_blank" rel="noopener noreferrer" />}><LinkIcon />{t("openInNewTab")}</Menu.Item>
         <Menu.Separator />

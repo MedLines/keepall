@@ -9,6 +9,7 @@ import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
+import { heldPositionerProps } from "./held-in-place";
 
 type Option<T extends string> = {
   value: T;
@@ -31,6 +32,11 @@ type Props<T extends string> = {
   className?: string;
   disabled?: boolean;
   portalContainer?: HTMLElement | null;
+  /**
+   * Holds the list open (true) or shut (false), for a page that shows it open in place, such as the design site:
+   * not modal and kept on its side. Left out, the trigger opens and closes it.
+   */
+  open?: boolean;
   /** Associate a visible <label htmlFor> with a full-width form field. */
   id?: string;
   /**
@@ -58,6 +64,7 @@ export function ShellTopMenu<T extends string>({
   className = "",
   disabled = false,
   portalContainer,
+  open,
   id,
   variant = "toolbar",
 }: Props<T>) {
@@ -73,6 +80,7 @@ export function ShellTopMenu<T extends string>({
   const menu = (
     <Select.Root<T>
       disabled={disabled}
+      {...(open === undefined ? {} : { open, onOpenChange: () => {}, modal: false })}
       value={value}
       onValueChange={(nextValue) => {
         if (nextValue !== null) onChange(nextValue);
@@ -105,9 +113,10 @@ export function ShellTopMenu<T extends string>({
           sideOffset={8}
           collisionPadding={8}
           positionMethod="fixed"
-          className="z-[90] data-[anchor-hidden]:invisible"
+          {...heldPositionerProps(open)}
+          className={`z-[90] ${open === undefined ? "data-[anchor-hidden]:invisible" : ""}`}
         >
-          <Select.Popup className="shell-select-popup flex flex-col overflow-hidden max-h-[min(24rem,var(--available-height))] min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1rem)]">
+          <Select.Popup className={`shell-select-popup flex flex-col overflow-hidden ${open === undefined ? "max-h-[min(24rem,var(--available-height))]" : "max-h-96"} min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1rem)]`}>
             <ScrollArea className="flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1">
             <Select.List aria-label={ariaLabel}>
               <MenuHoverList>

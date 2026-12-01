@@ -3,6 +3,7 @@
 import { ContextMenu } from "@/components/ui/context-menu";
 import { Menu } from "@/components/ui/menu";
 import { useRef, useState, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from "react";
+import { heldPositionerProps } from "./held-in-place";
 
 /**
  * Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.
@@ -11,7 +12,7 @@ import { useRef, useState, type ComponentProps, type ReactElement, type ReactNod
  *
  * @import import { RowActionMenu } from "@/app/row-action-menu";
  */
-export function RowActionMenu({ children, trigger, menu, label, disabled, triggerRef, onOpen, finalFocus }: {
+export function RowActionMenu({ children, trigger, menu, label, disabled, triggerRef, onOpen, finalFocus, open, portalContainer }: {
   children: (trigger: ReactNode) => ReactElement;
   trigger: ReactElement | null;
   menu: () => ReactNode;
@@ -20,17 +21,20 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
   triggerRef: RefObject<HTMLButtonElement | null>;
   onOpen?: () => void;
   finalFocus?: ComponentProps<typeof Menu.Popup>["finalFocus"];
+  /** Holds the button's menu open in place and draws it into `portalContainer`, for the design site. Left out, the trigger opens it. */
+  open?: boolean;
+  portalContainer?: HTMLElement | null;
 }) {
   const [contextOpen, setContextOpen] = useState(false);
   const [buttonOpen, setButtonOpen] = useState(false);
   const restoreContextFocus = useRef(true);
   const restoreButtonFocus = useRef(true);
   const popup = (align: "start" | "end", restoreFocus: RefObject<boolean>) => (
-    <Menu.Portal>
-      <Menu.Positioner align={align} sideOffset={4} collisionPadding={8} positionMethod="fixed" className="z-[60] data-[anchor-hidden]:invisible">
+    <Menu.Portal container={portalContainer}>
+      <Menu.Positioner align={align} sideOffset={4} collisionPadding={8} positionMethod="fixed" {...heldPositionerProps(open)} className={`z-[60] ${open === undefined ? "data-[anchor-hidden]:invisible" : ""}`}>
         <Menu.Popup
           aria-label={label}
-          className="row-action-popup flex max-h-(--available-height) w-56 max-w-[calc(100vw-1rem)] flex-col overflow-hidden cursor-default"
+          className={`row-action-popup flex ${open === undefined ? "max-h-(--available-height)" : ""} w-56 max-w-[calc(100vw-1rem)] flex-col overflow-hidden cursor-default`}
           finalFocus={(interaction) => {
             if (!restoreFocus.current) return false;
             if (typeof finalFocus === "function") return finalFocus(interaction);
@@ -56,10 +60,11 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
       setContextOpen(open);
     }}>
       <ContextMenu.Trigger render={children(trigger ? (
-        <Menu.Root modal={false} disabled={disabled} open={buttonOpen} onOpenChange={(open, details) => {
+        <Menu.Root modal={false} disabled={disabled} open={open ?? buttonOpen} onOpenChange={(next, details) => {
+          if (open !== undefined) return;
           restoreButtonFocus.current = !["outside-press", "focus-out", "sibling-open"].includes(details.reason);
-          if (open) { restoreContextFocus.current = false; setContextOpen(false); onOpen?.(); }
-          setButtonOpen(open);
+          if (next) { restoreContextFocus.current = false; setContextOpen(false); onOpen?.(); }
+          setButtonOpen(next);
         }}>
           <Menu.Trigger ref={triggerRef} render={trigger} />
           {popup("end", restoreButtonFocus)}
