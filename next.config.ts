@@ -45,10 +45,12 @@ const DESIGN_CHUNK = /^app\/\(design\)\//;
  */
 function keepDesignChunksApart(splitChunks: unknown) {
   if (!splitChunks || typeof splitChunks !== "object") return;
-  const options = splitChunks as { chunks?: unknown };
+  const options = splitChunks as { chunks?: unknown; cacheGroups?: Record<string, unknown> };
   const inner = options.chunks;
-  options.chunks = (chunk: { name?: string | null }) =>
-    !DESIGN_CHUNK.test(chunk.name ?? "") && (typeof inner === "function" ? Boolean(inner(chunk)) : true);
+  const isDesign = (chunk: { name?: string | null }) => DESIGN_CHUNK.test(chunk.name ?? "");
+  options.chunks = (chunk: { name?: string | null }) => !isDesign(chunk) && (typeof inner === "function" ? Boolean(inner(chunk)) : true);
+  // Design pages still share chunks among themselves, so moving between them doesn't download the same code again.
+  options.cacheGroups = { ...options.cacheGroups, designShared: { chunks: isDesign, minChunks: 2, priority: -15, reuseExistingChunk: true } };
 }
 
 const nextConfig: NextConfig = {
