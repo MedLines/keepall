@@ -33,9 +33,10 @@ export type TokenValue = { label?: string; value: string | readonly string[]; wr
 /**
  * A token as a card: its specimen on top, out of the accessibility tree, then its name, the token on one
  * mono line, where the app uses it and its values, each value row across the card's full width in the
- * page's sans at text-sm. Lines never break mid-value unless the row asks to wrap.
+ * page's sans at text-sm. Lines never break mid-value unless the row asks to wrap. `details` takes a
+ * structured block instead, such as a shadow's layers.
  */
-export function TokenCard({ name, token, use, values, children }: { name: string; token: string; use?: string; values: readonly TokenValue[]; children: ReactNode }) {
+export function TokenCard({ name, token, use, values, details, children }: { name: string; token: string; use?: string; values: readonly TokenValue[]; details?: ReactNode; children: ReactNode }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-panel border border-border-control bg-bg-surface">
       <div aria-hidden="true" inert>{children}</div>
@@ -57,6 +58,7 @@ export function TokenCard({ name, token, use, values, children }: { name: string
             ))}
           </dl>
         ) : null}
+        {details}
       </div>
     </li>
   );
