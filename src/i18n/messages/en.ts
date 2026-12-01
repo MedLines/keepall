@@ -13,6 +13,7 @@ import { siteHelpMessages } from "./en/site-help";
 import { siteBlogMessages } from "./en/site-blog";
 import { siteChangelogMessages } from "./en/site-changelog";
 import { sitePrivacyMessages } from "./en/site-privacy";
+import { siteLicensesMessages } from "./en/site-licenses";
 import { siteDesignMessages } from "./en/site-design";
 
 /**
@@ -37,6 +38,7 @@ export const en = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteLicensesMessages,
   ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
@@ -854,6 +856,7 @@ export const en = {
     contact: "Contact",
     changelog: "Changelog",
     privacy: "Privacy",
+    licenses: "Licenses",
     helpAndGuides: "Help & guides",
     tabsLabel: "Settings",
     tabs: {

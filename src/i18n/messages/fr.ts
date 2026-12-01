@@ -14,6 +14,7 @@ import { siteHelpMessages } from "./fr/site-help";
 import { siteBlogMessages } from "./fr/site-blog";
 import { siteChangelogMessages } from "./fr/site-changelog";
 import { sitePrivacyMessages } from "./fr/site-privacy";
+import { siteLicensesMessages } from "./fr/site-licenses";
 import { siteDesignMessages } from "./fr/site-design";
 
 /** French interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. */
@@ -34,6 +35,7 @@ export const fr: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteLicensesMessages,
   ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
@@ -851,6 +853,7 @@ export const fr: Messages = {
     contact: "Contact",
     changelog: "Journal des modifications",
     privacy: "Confidentialité",
+    licenses: "Licences",
     helpAndGuides: "Aide et guides",
     tabsLabel: "Paramètres",
     tabs: {
