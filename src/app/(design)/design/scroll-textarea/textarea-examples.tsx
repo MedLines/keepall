@@ -31,7 +31,7 @@ export function EditItemNotes() {
         </ScrollArea>
       ) : (
         <ScrollTextarea id="design-item-edit-notes"
-          className="ui-field ui-scrollbar min-h-0 w-full flex-1 resize-none overflow-y-auto px-3 py-3 text-base font-normal leading-7 [scrollbar-gutter:stable]"
+          className="ui-field min-h-0 w-full flex-1 resize-none px-3 py-3 text-base font-normal leading-7 [scrollbar-gutter:stable]"
           value={notes} onChange={(event) => setNotes(event.target.value)} />
       )}
     </div>
@@ -46,7 +46,7 @@ export function NoteEditorField() {
   return (
     <div className="flex w-full max-w-120 flex-col gap-3">
       <ScrollTextarea aria-label={t("content")}
-        className="ui-field ui-scrollbar h-64 min-h-40 w-full resize-none overflow-y-auto rounded-input px-4 py-3 text-sm disabled:opacity-60"
+        className="ui-field h-64 min-h-40 w-full resize-none rounded-input [scrollbar-gutter:stable] px-4 py-3 text-sm disabled:opacity-60"
         value={content} onChange={(event) => setContent(event.target.value)} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button>{t("cancel")}</Button>
