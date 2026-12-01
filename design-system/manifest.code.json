@@ -530,14 +530,9 @@
       "name": "DesignChrome",
       "storybookId": "design-site-designchrome",
       "import": null,
-      "purpose": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
-      "description": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
+      "purpose": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. The (design)/design layout renders it once, so the sidebar keeps its scroll\nposition across pages. The current page comes from the path, read the same way on both hosts.",
+      "description": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. The (design)/design layout renders it once, so the sidebar keeps its scroll\nposition across pages. The current page comes from the path, read the same way on both hosts.",
       "props": [
-        {
-          "name": "current",
-          "type": "string",
-          "required": true
-        },
         {
           "name": "children",
           "type": "ReactNode",
@@ -552,8 +547,8 @@
       "name": "DesignPager",
       "storybookId": "design-site-designpager",
       "import": null,
-      "purpose": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
-      "description": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
+      "purpose": "The Previous and Next cards at the foot of a page.",
+      "description": "The Previous and Next cards at the foot of a page.",
       "props": [
         {
           "name": "previous",
@@ -576,8 +571,8 @@
       "name": "DesignSearch",
       "storybookId": "design-site-designsearch",
       "import": null,
-      "purpose": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
-      "description": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "purpose": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open.\nClosing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "description": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open.\nClosing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
       "props": [
         {
           "name": "open",
@@ -911,8 +906,8 @@
       "name": "IntroScene",
       "storybookId": "design-site-introscene",
       "import": null,
-      "purpose": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.",
-      "description": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.",
+      "purpose": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.\nIt is laid out in a 1280 × 800 window and scaled down to the frame, so the top bar's container queries\nresolve as in the app at 1280; where the app takes its phone layout (below 768px) it is a 390px phone window.",
+      "description": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.\nIt is laid out in a 1280 × 800 window and scaled down to the frame, so the top bar's container queries\nresolve as in the app at 1280; where the app takes its phone layout (below 768px) it is a 390px phone window.",
       "props": [],
       "stories": [
         "Default",
@@ -923,9 +918,15 @@
       "name": "ItemCardDemo",
       "storybookId": "design-site-menudemo",
       "import": null,
-      "purpose": "A library link card with its real actions: ItemContextMenu (item-context-menu.tsx) wired as library-item.tsx\nwires it for a link, opened from the card's More button or by right-click. Every value is invented and every\naction does nothing.",
-      "description": "A library link card with its real actions: ItemContextMenu (item-context-menu.tsx) wired as library-item.tsx\nwires it for a link, opened from the card's More button or by right-click. Every value is invented and every\naction does nothing.",
-      "props": [],
+      "purpose": "A library link card with its real actions: ItemContextMenu (item-context-menu.tsx) wired as library-item.tsx\nwires it for a link, opened from the card's More button or by right-click. Every value is invented and every\naction does nothing. The card sits at the top of a box tall enough for the whole menu below its More button, and\nopening the menu brings that box into view, so the menu opens at full height instead of scrolling. `compact`\nleaves the box out, for a page that shows the card where the menu has room around it anyway.",
+      "description": "A library link card with its real actions: ItemContextMenu (item-context-menu.tsx) wired as library-item.tsx\nwires it for a link, opened from the card's More button or by right-click. Every value is invented and every\naction does nothing. The card sits at the top of a box tall enough for the whole menu below its More button, and\nopening the menu brings that box into view, so the menu opens at full height instead of scrolling. `compact`\nleaves the box out, for a page that shows the card where the menu has room around it anyway.",
+      "props": [
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": "false"
+        }
+      ],
       "stories": [
         "Item Card",
         "Item Card Menu Open",
@@ -1437,13 +1438,12 @@
       "name": "LogoMenuDemo",
       "storybookId": "design-site-contextmenudemo",
       "import": null,
-      "purpose": "The real LogoContextMenu (logo-context-menu.tsx) on the sidebar's brand mark: right-click or long-press it.",
-      "description": "The real LogoContextMenu (logo-context-menu.tsx) on the sidebar's brand mark: right-click or long-press it.",
+      "purpose": "The real LogoContextMenu (logo-context-menu.tsx) on the sidebar's brand mark: right-click or long-press it.\nContextMenu is always modal, so the page shows it through this live trigger only, never held open.",
+      "description": "The real LogoContextMenu (logo-context-menu.tsx) on the sidebar's brand mark: right-click or long-press it.\nContextMenu is always modal, so the page shows it through this live trigger only, never held open.",
       "props": [],
       "stories": [
         "Closed",
-        "Open",
-        "Open Look"
+        "Open"
       ]
     },
     {
@@ -1897,6 +1897,15 @@
         {
           "name": "finalFocus",
           "type": "ComponentProps[\"finalFocus\"]"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Holds the button's menu open in place and draws it into `portalContainer`, for the design site. Left out, the trigger opens it."
+        },
+        {
+          "name": "portalContainer",
+          "type": "union"
         }
       ],
       "stories": [
@@ -2230,6 +2239,11 @@
           "type": "union"
         },
         {
+          "name": "open",
+          "type": "boolean",
+          "description": "Holds the list open (true) or shut (false), for a page that shows it open in place, such as the design site:\nnot modal and kept on its side. Left out, the trigger opens and closes it."
+        },
+        {
           "name": "id",
           "type": "string",
           "description": "Associate a visible <label htmlFor> with a full-width form field."
@@ -2348,8 +2362,8 @@
       "name": "SortMenuOpenLook",
       "storybookId": "design-site-menuhoverlistdemo",
       "import": null,
-      "purpose": "The sort menu held open in place (InlineLayer): ShellTopMenu's Select, MenuHoverList and option rows\n(shell-top-menu.tsx) with the top bar's sort options. ShellTopMenu can't be held open, so this is its\ncomposition; opening highlights the selected row, so the list draws its gliding highlight under it.",
-      "description": "The sort menu held open in place (InlineLayer): ShellTopMenu's Select, MenuHoverList and option rows\n(shell-top-menu.tsx) with the top bar's sort options. ShellTopMenu can't be held open, so this is its\ncomposition; opening highlights the selected row, so the list draws its gliding highlight under it.",
+      "purpose": "The sort menu held open in place: the real ShellTopMenu with the top bar's sort options, held open and drawn\ninto an InlineLayer. Opening highlights the selected row, so the list draws its gliding highlight under it.",
+      "description": "The sort menu held open in place: the real ShellTopMenu with the top bar's sort options, held open and drawn\ninto an InlineLayer. Opening highlights the selected row, so the list draws its gliding highlight under it.",
       "props": [
         {
           "name": "selected",
