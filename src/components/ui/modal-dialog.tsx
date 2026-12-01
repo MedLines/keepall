@@ -2,10 +2,17 @@
 
 import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
-import type { FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } from "react";
+import { createContext, useContext, type ComponentProps, type FocusEventHandler, type KeyboardEventHandler, type ReactNode, type RefObject } from "react";
 import { ScrollArea } from "./scroll-area";
 import { CloseIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
+
+/**
+ * The `container` a ModalDialog or ConfirmDialog below it uses when it passes none: a page that lays a whole app
+ * composite out in place (the design site's open looks) provides it, so the composite's own dialog draws there.
+ * Nothing provides it in the app, so dialogs there portal to the body.
+ */
+export const DialogContainerContext = createContext<ComponentProps<typeof Dialog.Portal>["container"]>(undefined);
 
 /**
  * Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.
@@ -14,7 +21,7 @@ import { iconButtonClassName } from "./button";
  */
 export function ModalDialog({
   open, onOpenChange, title, description, busy = false, closeLabel,
-  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp,
+  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp, container: containerProp,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -31,8 +38,16 @@ export function ModalDialog({
   initialFocus?: RefObject<HTMLElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
   onKeyUp?: KeyboardEventHandler<HTMLElement>;
+  /**
+   * Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays
+   * usable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to
+   * the body and is modal, unless a DialogContainerContext above it provides one.
+   */
+  container?: ComponentProps<typeof Dialog.Portal>["container"];
 }) {
   const t = useTranslations("Dialogs");
+  const inherited = useContext(DialogContainerContext);
+  const container = containerProp ?? inherited;
   const content = <>
     {children ? (
       <ScrollArea className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1">
@@ -43,14 +58,14 @@ export function ModalDialog({
   </>;
   return (
     <Dialog.Root
-      open={open} disablePointerDismissal={busy}
+      open={open} disablePointerDismissal={busy} {...(container ? { modal: false } : {})}
       onOpenChange={(nextOpen, details) => {
         if (!nextOpen && busy) { details.cancel(); return; }
         if (!nextOpen && onDismiss) { onDismiss(details); return; }
         onOpenChange(nextOpen);
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal container={container}>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
         <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
           <Dialog.Popup initialFocus={initialFocus} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onFocusCapture={onFocusCapture} className={`confirm-dialog-popup ui-popover flex w-full flex-col overflow-hidden p-0 outline-none ${size === "editor" ? "h-[min(44rem,calc(100dvh-2rem))] max-w-168" : "max-h-[calc(100dvh-2rem)] max-w-120"}`}>

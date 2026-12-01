@@ -2,7 +2,8 @@
 
 import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
-import type { ReactNode, RefObject } from "react";
+import { useContext, type ComponentProps, type ReactNode, type RefObject } from "react";
+import { DialogContainerContext } from "./modal-dialog";
 import { CloseIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
 
@@ -23,6 +24,12 @@ type ConfirmDialogProps = {
   confirmRef?: RefObject<HTMLButtonElement | null>;
   onConfirm: () => void;
   onOpenChange: (open: boolean) => void;
+  /**
+   * Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays
+   * usable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to
+   * the body and is modal, unless a DialogContainerContext above it provides one.
+   */
+  container?: ComponentProps<typeof Dialog.Portal>["container"];
 };
 
 /**
@@ -47,13 +54,17 @@ export function ConfirmDialog({
   confirmRef,
   onConfirm,
   onOpenChange,
+  container: containerProp,
 }: ConfirmDialogProps) {
   const t = useTranslations("Dialogs");
+  const inherited = useContext(DialogContainerContext);
+  const container = containerProp ?? inherited;
   const cancelLabel = cancelLabelProp ?? t("cancel");
   const pendingLabel = pendingLabelProp ?? t("working");
   return (
     <Dialog.Root
       open={open}
+      {...(container ? { modal: false } : {})}
       disablePointerDismissal={busy}
       onOpenChange={(nextOpen, eventDetails) => {
         if (!nextOpen && busy) {
@@ -63,7 +74,7 @@ export function ConfirmDialog({
         onOpenChange(nextOpen);
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal container={container}>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
         <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
           <Dialog.Popup
