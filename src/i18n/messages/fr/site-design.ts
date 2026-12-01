@@ -1,9 +1,11 @@
 import type { CatalogueOf } from "../en";
 import type { siteDesignMessages as english } from "../en/site-design";
+import { siteDesignComponentsTwo } from "./site-design-components-2";
 
 /** French text for ../en/site-design.ts, key for key. The design site renders in English for now. */
 export const siteDesignMessages: CatalogueOf<typeof english> = {
   SiteDesign: {
+    ...siteDesignComponentsTwo,
     siteName: "Keepall Design",
     metaTitle: "{page} · Keepall Design",
     metaDescription: "Les couleurs, la typographie et les composants qui font Keepall, présentés en direct.",

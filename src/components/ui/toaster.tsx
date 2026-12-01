@@ -9,12 +9,21 @@ export { toast };
 
 const subscribeToNothing = () => () => {};
 
+type ToasterProps = {
+  /**
+   * Show only toasts sent with this toasterId (`toast(message, { toasterId })`), for a second toast list laid into a
+   * page, such as the design site's open looks; Sonner draws the list where the Toaster renders. Left out, it shows
+   * every toast sent without a toasterId.
+   */
+  id?: string;
+};
+
 /**
  * Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.
  *
  * @import import { Toaster } from "@/components/ui/toaster";
  */
-export function Toaster() {
+export function Toaster({ id }: ToasterProps) {
   // False on the server and during hydration, true after; keeps Sonner out of SSR markup.
   const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
   const t = useTranslations("Toaster");
@@ -23,6 +32,7 @@ export function Toaster() {
   if (!mounted) return null;
   return (
     <Sonner
+      id={id}
       theme="dark"
       position={direction === "rtl" ? "bottom-left" : "bottom-right"}
       dir={direction}
