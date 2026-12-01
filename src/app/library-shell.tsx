@@ -500,7 +500,8 @@ function ShellNavLink({ expanded, label, href, icon, count }: {
 /** The sidebar's upper rows. Expanded, the pinned list scrolls in its own ScrollArea and this box clips; the mobile rail scrolls it. */
 function SidebarNavList({ rail, children }: { rail: boolean; children: ReactNode }) {
   return rail
-    ? <ScrollPanel className="min-h-0" viewportClassName="scroll-fade overscroll-contain" contentClassName="flex min-h-full flex-col gap-1">{children}</ScrollPanel>
+    // Its rows are the tab stops; the viewport stays out of the tab order, as the native scroller was.
+    ? <ScrollPanel className="min-h-0" viewportClassName="scroll-fade overscroll-contain" viewportProps={{ tabIndex: -1 }} contentClassName="flex min-h-full flex-col gap-1">{children}</ScrollPanel>
     : <div className="flex min-h-0 flex-col gap-1 overflow-hidden">{children}</div>;
 }
 

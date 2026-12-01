@@ -65,7 +65,7 @@ export function BlogArticle({
       <main className="ka-wrap kh-main">
         <div className="kb-article-grid">
           <aside className="kb-sidebar" aria-label={tArticle("navigation")}>
-            <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="min-h-0 flex-1" contentClassName="p-1.5">
+            <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="min-h-0 flex-1" contentClassName="p-1.5" viewportProps={{ tabIndex: -1 }}>
             <div className="kb-sidebar-meta">
               <Link href={sitePath(lang, "/blog")} className="kb-all-articles">{tArticle("allArticles")}</Link>
               <span className="kb-read-time">{readTime}</span>
