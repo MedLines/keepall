@@ -14,6 +14,14 @@ export function designPath(slug: string, onDesignHost: boolean): string {
   return slug ? `${DESIGN_BASE}/${slug}` : DESIGN_BASE;
 }
 
+/** The design page slug a path names on either host: /design/colors and /colors are "colors"; /design and / are "". */
+export function designSlugFromPath(pathname: string): string {
+  const path = pathname.replace(/\/+$/, "");
+  if (path === DESIGN_BASE) return "";
+  if (path.startsWith(`${DESIGN_BASE}/`)) return path.slice(DESIGN_BASE.length + 1);
+  return path.replace(/^\//, "");
+}
+
 export type DesignGroup = "foundations" | "typography" | "components";
 
 export type DesignPage = {
