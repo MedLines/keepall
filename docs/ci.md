@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | CI checks | Yes | `pnpm lint`, `pnpm check:extension`, `pnpm typecheck`, `pnpm test`, and typecheck and tests for `@keepall/relay` and `@keepall/mcp` | about 5 min |
 | Button spec | Yes | After CI checks: `pnpm build`, `pnpm build-storybook`, then `pnpm test:buttons` (rendered button sizes and ink across every story and the main routes) | about 3.5 min |
-| E2E smoke | No | Alongside CI checks: `pnpm build`, then `pnpm test:e2e:smoke` | about 4 min |
+| E2E smoke | No | Alongside CI checks: `pnpm build`, then `pnpm test:e2e:smoke` | about 6.5 min (4 min of it is `playwright install-deps`; the tests take about 1 min) |
 
 Branch protection also requires the Vercel deployment. It names the jobs "CI checks" and "Button spec", so renaming either one blocks every merge until the protection rule is updated too.
 
@@ -30,7 +30,7 @@ The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@sm
 | Website | `website-preparation` (titles and share images, content links, Contact validation, information links) |
 | Design site | `design-site` (`/design` and its pages) |
 
-On CI a failed test is retried once. When the job fails it uploads `e2e-smoke-report`: the HTML report and the traces of failed attempts.
+On CI a failed test is retried once. When the job fails it uploads `e2e-smoke-report`: the HTML report and the trace of the first failed attempt.
 
 The full suite (`pnpm test:e2e`) does not run in CI. Run it before changes that touch many screens.
 
