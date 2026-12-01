@@ -4,7 +4,6 @@
  * SiteDesign.radius.lede and so on; it lives apart so the component pages' text never interleaves with it.
  */
 export const siteDesignFoundationsMessages = {
-  bothThemes: "Both themes",
   notUsedYet: "Not used in the app yet",
   brand: {
     lede: "The Keepall mark and wordmark, as the app and the website draw them.",
@@ -71,16 +70,15 @@ export const siteDesignFoundationsMessages = {
       white: "White {percent}%",
     },
     spec: {
-      theme: "Theme",
+      geometry: "Geometry",
+      colorLight: "Color in the light theme",
+      colorDark: "Color in the dark theme",
+      colorBoth: "Color in both themes",
       layer: "Layer",
-      layerNumber: "Layer {number}",
       x: "X",
       y: "Y",
       blur: "Blur",
       spread: "Spread",
-      color: "Color",
-      withUnit: "{label} (px)",
-      lengthsInPx: "Lengths in px",
       px: "{value} px",
     },
     uses: {

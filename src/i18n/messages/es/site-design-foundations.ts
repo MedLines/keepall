@@ -3,7 +3,6 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Spanish text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
-  bothThemes: "Ambos temas",
   notUsedYet: "Aún no se usa en la app",
   brand: {
     lede: "El símbolo y el logotipo de Keepall, tal como los dibujan la app y el sitio web.",
@@ -70,16 +69,15 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       white: "Blanco {percent} %",
     },
     spec: {
-      theme: "Tema",
+      geometry: "Geometría",
+      colorLight: "Color en el tema claro",
+      colorDark: "Color en el tema oscuro",
+      colorBoth: "Color en ambos temas",
       layer: "Capa",
-      layerNumber: "Capa {number}",
       x: "X",
       y: "Y",
       blur: "Desenfoque",
       spread: "Extensión",
-      color: "Color",
-      withUnit: "{label} (px)",
-      lengthsInPx: "Longitudes en px",
       px: "{value} px",
     },
     uses: {

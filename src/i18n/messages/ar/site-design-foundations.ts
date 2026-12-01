@@ -3,7 +3,6 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Arabic text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
-  bothThemes: "السمتان كلتاهما",
   notUsedYet: "غير مستخدم في التطبيق بعد",
   brand: {
     lede: "رمز Keepall وشعاره النصي كما يرسمهما التطبيق والموقع.",
@@ -70,16 +69,15 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       white: "أبيض {percent}٪",
     },
     spec: {
-      theme: "السمة",
+      geometry: "الهندسة",
+      colorLight: "اللون في السمة الفاتحة",
+      colorDark: "اللون في السمة الداكنة",
+      colorBoth: "اللون في السمتين",
       layer: "الطبقة",
-      layerNumber: "الطبقة {number}",
       x: "X",
       y: "Y",
       blur: "التمويه",
       spread: "الامتداد",
-      color: "اللون",
-      withUnit: "{label} (بكسل)",
-      lengthsInPx: "الأطوال بالبكسل",
       px: "{value} بكسل",
     },
     uses: {
