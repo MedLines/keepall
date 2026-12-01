@@ -203,19 +203,30 @@
   }
   .confirm-dialog-popup[data-ending-style] { transition-duration: var(--motion-slow-exit); }
   .library-quick-preview[data-shared-opening][data-starting-style] { opacity: 1; transform: none; }
+  /* A menu opens in place: it scales from the corner that touches its trigger, so that corner and the two edges
+     meeting there never move while it opens. No slide, and no origin out in the sideOffset gap, which would move
+     the trigger-facing edge. data-side and data-align are the positioner's resolved ones, after any flip. */
   .ui-menu-popup {
-    --popup-slide-y: 4px;
-    --popup-slide-x: 0px;
-    transform-origin: var(--transform-origin, center);
+    --popup-origin-x: 50%;
+    --popup-origin-y: 0%;
+    transform-origin: var(--popup-origin-x) var(--popup-origin-y);
     transition: opacity var(--motion-fast-enter) ease-out,
       transform var(--motion-fast-enter) var(--ease-standard);
   }
-  .ui-menu-popup[data-side="top"] { --popup-slide-y: -4px; }
-  .ui-menu-popup[data-side="left"] { --popup-slide-y: 0px; --popup-slide-x: 4px; }
-  .ui-menu-popup[data-side="right"] { --popup-slide-y: 0px; --popup-slide-x: -4px; }
+  .ui-menu-popup[data-side="top"] { --popup-origin-y: 100%; }
+  .ui-menu-popup:is([data-side="top"], [data-side="bottom"])[data-align="start"],
+  .ui-menu-popup:is([data-side="top"], [data-side="bottom"])[data-align="end"]:dir(rtl),
+  .ui-menu-popup:is([data-side="right"], [data-side="inline-end"]),
+  .ui-menu-popup[data-side="inline-start"]:dir(rtl) { --popup-origin-x: 0%; }
+  .ui-menu-popup:is([data-side="top"], [data-side="bottom"])[data-align="end"],
+  .ui-menu-popup:is([data-side="top"], [data-side="bottom"])[data-align="start"]:dir(rtl),
+  .ui-menu-popup:is([data-side="left"], [data-side="inline-start"]),
+  .ui-menu-popup[data-side="inline-end"]:dir(rtl) { --popup-origin-x: 100%; }
+  .ui-menu-popup:is([data-side="left"], [data-side="right"], [data-side="inline-start"], [data-side="inline-end"])[data-align="center"] { --popup-origin-y: 50%; }
+  .ui-menu-popup:is([data-side="left"], [data-side="right"], [data-side="inline-start"], [data-side="inline-end"])[data-align="end"] { --popup-origin-y: 100%; }
   .ui-menu-popup:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: translate(var(--popup-slide-x), var(--popup-slide-y)) scale(0.96);
+    transform: scale(0.96);
   }
   .ui-menu-popup[data-ending-style] { transition-duration: var(--motion-fast-exit); }
   .ui-drawer-popup { transform: translateX(0); transition: transform var(--motion-slow-enter) cubic-bezier(0.32, 0.72, 0, 1); }

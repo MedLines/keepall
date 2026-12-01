@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
@@ -186,4 +186,75 @@ test("organizer choices filter inline and the full picker stays stable", async (
   await picker.getByRole("button", { name: "Tag 29", exact: true }).click();
   await expect(drawer.getByRole("button", { name: "Remove tag Tag 29" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("compact-organizer.png") });
+});
+
+type OpeningFrame = { x: number; y: number; right: number; bottom: number; side: string | null; align: string | null; transform: string };
+
+// Every animation frame from the press until the popup settles: its painted box (opening transform included).
+async function traceOpening(page: Page, trigger: Locator, press: () => Promise<void>) {
+  await trigger.waitFor();
+  const frames = trigger.evaluate(() => new Promise<OpeningFrame[]>(resolve => {
+    const frames: OpeningFrame[] = [];
+    const start = performance.now();
+    const step = () => {
+      const popup = [...document.querySelectorAll<HTMLElement>(".ui-menu-popup[data-open]:not([data-ending-style])")].pop();
+      if (popup?.offsetWidth) {
+        const box = popup.getBoundingClientRect();
+        frames.push({ x: box.x, y: box.y, right: box.right, bottom: box.bottom, side: popup.getAttribute("data-side"), align: popup.getAttribute("data-align"), transform: getComputedStyle(popup).transform });
+      }
+      if (performance.now() - start < 700) requestAnimationFrame(step);
+      else resolve(frames);
+    };
+    requestAnimationFrame(step);
+  }));
+  await press();
+  return frames;
+}
+
+// The corner that touches the trigger: the trigger-facing edge and the aligned edge (logical, so mirrored in RTL).
+function anchoredCorner(frame: OpeningFrame, rtl: boolean) {
+  const vertical = frame.side === "top" || frame.side === "bottom";
+  const atStart = (frame.align === "start") !== rtl;
+  return {
+    x: vertical ? (frame.align === "center" ? (frame.x + frame.right) / 2 : atStart ? frame.x : frame.right) : frame.side === "right" ? frame.x : frame.right,
+    y: !vertical ? (frame.align === "center" ? (frame.y + frame.bottom) / 2 : frame.align === "start" ? frame.y : frame.bottom) : frame.side === "bottom" ? frame.y : frame.bottom,
+  };
+}
+
+async function expectOpensInPlace(page: Page, name: string, trigger: Locator, press: () => Promise<void>) {
+  const rtl = await page.evaluate(() => document.documentElement.dir === "rtl");
+  const frames = await traceOpening(page, trigger, press);
+  expect(frames.length, `${name}: frames`).toBeGreaterThan(5);
+  expect(frames.some(frame => frame.transform !== "none"), `${name}: the opening animation ran`).toBe(true);
+  const rest = frames.at(-1)!;
+  expect(rest.transform, `${name}: settled`).toBe("none");
+  const restCorner = anchoredCorner(rest, rtl);
+  const drift = Math.max(...frames.map(frame => {
+    const corner = anchoredCorner(frame, rtl);
+    return Math.hypot(corner.x - restCorner.x, corner.y - restCorner.y);
+  }));
+  expect(drift, `${name} (${rest.side}/${rest.align}): the corner at the trigger moved while opening`).toBeLessThanOrEqual(0.25);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".ui-menu-popup[data-open]")).toHaveCount(0);
+}
+
+test("selects and menus open in place: the corner at the trigger stays put while they animate open", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const language of ["en", "ar"]) {
+    await page.evaluate(value => localStorage.setItem("keepall-language-v1", value), language);
+    await page.goto("/");
+    const card = page.locator('[data-item-id="note"]');
+    await expect(card).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("dir", language === "ar" ? "rtl" : "ltr");
+    const sort = page.getByRole("combobox", { name: language === "ar" ? /^ترتيب المكتبة:/ : /^Sort library:/ });
+    await expectOpensInPlace(page, `${language} sort select`, sort, () => sort.click());
+    const trash = page.getByRole("button", { name: language === "ar" ? "إجراءات سلة المهملات" : "Trash actions", exact: true });
+    await expectOpensInPlace(page, `${language} trash actions menu`, trash, () => trash.click());
+    await expectOpensInPlace(page, `${language} item context menu`, card, () => card.click({ button: "right", position: { x: 30, y: 35 } }));
+  }
+  await page.evaluate(() => localStorage.setItem("keepall-language-v1", "en"));
+  await page.goto("/settings");
+  const language = page.getByRole("combobox", { name: /^Language/ });
+  await expectOpensInPlace(page, "settings language select", language, () => language.click());
 });
