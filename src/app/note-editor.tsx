@@ -3,7 +3,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScrollTextarea } from "@/components/ui/scroll-textarea";
 
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {
-  itemId: string;
   showActions?: boolean;
   content: string;
   format: "plain" | "markdown";
@@ -63,7 +62,6 @@ function NoteEditorImageRow({ assetId, index, pendingImageUrls, busy, onRemove }
 }
 
 export function NoteEditor({
-  itemId,
   showActions = true,
   content,
   format,
@@ -81,6 +79,8 @@ export function NoteEditor({
   pendingImageUrls,
 }: Props) {
   const t = useTranslations("NoteEditorForm");
+  // Unique per editor, so two editors for one item (a held-open copy beside a live one) never share an id.
+  const fieldId = useId();
   const [preview, setPreview] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -91,7 +91,7 @@ export function NoteEditor({
   return (
     <div className="mt-3 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="text-sm font-medium" htmlFor={`edit-note-${itemId}`}>{t("content")}</label>
+        <label className="text-sm font-medium" htmlFor={fieldId}>{t("content")}</label>
         <NoteEditorControls format={format} preview={preview} disabled={busy} onFormatChange={onFormatChange} onPreviewChange={setPreview} />
       </div>
       {onAddImages ? (
@@ -151,7 +151,7 @@ export function NoteEditor({
         </div></ScrollArea>
       ) : (
         <ScrollTextarea
-          id={`edit-note-${itemId}`}
+          id={fieldId}
           ref={(node) => {
             textareaRef.current = node;
             setFirstEditField(node);
