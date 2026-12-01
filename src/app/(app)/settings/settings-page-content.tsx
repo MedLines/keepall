@@ -59,7 +59,7 @@ export function SettingsPageContent() {
               <SettingsLink href="/contact">{t("contact")}</SettingsLink>
               <SettingsLink href="/changelog">{t("changelog")}</SettingsLink>
               <SettingsLink href="/privacy">{t("privacy")}</SettingsLink>
-              <SettingsLink href="/licenses">{t("licenses")}</SettingsLink>
+              <SettingsLink href="/licenses" prefetch={false}>{t("licenses")}</SettingsLink>
             </nav>}
           />
         </div>
