@@ -157,7 +157,7 @@ export function NoteEditor({
             setFirstEditField(node);
           }}
           autoFocus
-          className="ui-field ui-scrollbar h-64 min-h-40 w-full resize-none overflow-y-auto rounded-input px-4 py-3 text-sm disabled:opacity-60"
+          className="ui-field h-64 min-h-40 w-full resize-none rounded-input [scrollbar-gutter:stable] px-4 py-3 text-sm disabled:opacity-60"
           value={content}
           disabled={busy}
           onChange={(event) => onContentChange(event.target.value)}

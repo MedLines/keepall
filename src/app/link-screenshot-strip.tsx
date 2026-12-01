@@ -4,6 +4,7 @@ import type { LinkItem } from "@/domain/link";
 import { linkScreenshots } from "@/domain/link-screenshot";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { useTranslations } from "@/i18n/use-translations";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 /** `screenshot` is the screenshot's 1-based number, or null for the page preview. */
 type StripOption = { assetId: string; screenshot: number | null };
@@ -27,9 +28,12 @@ export function LinkScreenshotStrip({ link, selected, onSelect, includePreview =
   const t = useTranslations("LinkScreenshotStrip");
   if (!linkScreenshots(link).length) return null;
   const options = linkStripOptions(link, includePreview);
-  return <div role="group" aria-label={label ?? t("screenshots")} className={`flex gap-2 overflow-x-auto p-0.5 ${className}`}>
-    {options.map((option) => <StripThumb key={option.assetId} option={option} selected={option.assetId === selected} onSelect={onSelect} />)}
-  </div>;
+  // The thumbnails are the tab stops; the viewport stays out of the tab order, as the native scroller was.
+  return <ScrollPanel orientation="horizontal" role="group" aria-label={label ?? t("screenshots")} className={className} viewportProps={{ tabIndex: -1 }}>
+    <div className="flex gap-2 p-0.5">
+      {options.map((option) => <StripThumb key={option.assetId} option={option} selected={option.assetId === selected} onSelect={onSelect} />)}
+    </div>
+  </ScrollPanel>;
 }
 
 function StripThumb({ option, selected, onSelect }: { option: StripOption; selected: boolean; onSelect: (assetId: string) => void }) {

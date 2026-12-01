@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { getTranslations } from "@/i18n/server";
 import { MarketingFooter, MarketingHeader } from "../../marketing-navigation";
 import { websitePageMetadata } from "../../website-metadata";
@@ -64,6 +65,7 @@ export function BlogArticle({
       <main className="ka-wrap kh-main">
         <div className="kb-article-grid">
           <aside className="kb-sidebar" aria-label={tArticle("navigation")}>
+            <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="min-h-0 flex-1" contentClassName="p-1.5" viewportProps={{ tabIndex: -1 }}>
             <div className="kb-sidebar-meta">
               <Link href={sitePath(lang, "/blog")} className="kb-all-articles">{tArticle("allArticles")}</Link>
               <span className="kb-read-time">{readTime}</span>
@@ -78,6 +80,7 @@ export function BlogArticle({
                 <ContentsLinks contents={contents} />
               </nav>
             </details>
+            </ScrollPanel>
           </aside>
           <article id="website-content" className="kh-article kb-editorial-article">
             <header className="kh-article-heading kb-editorial-heading">
