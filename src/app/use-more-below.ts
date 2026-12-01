@@ -11,7 +11,8 @@ export function useMoreBelow() {
   return useCallback((element: HTMLElement | null) => {
     cleanup.current?.();
     cleanup.current = null;
-    if (!element) return;
+    // Browsers with scroll-driven animations fade the edge through scroll-fade already.
+    if (!element || typeof ResizeObserver === "undefined" || CSS.supports?.("animation-timeline: scroll()")) return;
     const update = () => element.toggleAttribute("data-more-below", element.scrollTop + element.clientHeight < element.scrollHeight - 1);
     update();
     const observer = new ResizeObserver(update);

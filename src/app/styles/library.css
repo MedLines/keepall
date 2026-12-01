@@ -303,7 +303,7 @@ html[data-shell-panel="closed"] .library-sidebar-desktop[data-ready="false"] [da
 /* Without scroll-driven animations scroll-fade draws nothing; fade the bottom edge while more content lies below. */
 @supports not (animation-timeline: scroll()) {
   .ui-scrollbar-hidden[data-more-below] {
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to bottom, currentColor calc(100% - 2.5rem), transparent);
   }
 }
 .ui-scrollbar-hidden::-webkit-scrollbar { display: none; }
