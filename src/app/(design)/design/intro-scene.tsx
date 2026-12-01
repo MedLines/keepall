@@ -19,6 +19,7 @@ import { LibraryShell } from "@/app/library-shell";
 import { countSidebarItems } from "@/app/library-sidebar-counts";
 import { LibraryTopBar } from "@/app/library-top-bar";
 import { UndoNotice } from "@/app/undo-notice";
+import { useShellMobile } from "@/app/use-shell-mobile";
 
 const noop = () => {};
 const NO_SELECTION: ReadonlySet<string> = new Set();
@@ -29,14 +30,20 @@ const MARKDOWN_ASSET = "design-markdown-file";
 // The link card's source line loads the site's favicon, except for a URL with user info (linkFaviconUrls),
 // which draws the link glyph instead, so the page asks no outside service for one.
 const SAMPLE_LINK = "https://reader@studio-notes.example/design-references";
-/** Below this width the sample library shows its sidebar as the icon rail, as the app does in a narrow window. */
-const SIDEBAR_OPEN_MIN_PX = 720;
+/**
+ * The window the scene is laid out in, scaled to the frame: the app in a 1280 × 800 desktop window, or in a
+ * 390 × 760 phone window where the app's shell is in its phone layout (useShellMobile).
+ */
+const DESKTOP_STAGE = { width: 1280, height: 800 };
+const PHONE_STAGE = { width: 390, height: 760 };
 
 /**
  * The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice
  * and cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and
  * keeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture
  * of the app, out of the focus order and the accessibility tree, named once by its role="img" label.
+ * It is laid out in a 1280 × 800 window and scaled down to the frame, so the top bar's container queries
+ * resolve as in the app at 1280; where the app takes its phone layout (below 768px) it is a 390px phone window.
  */
 export function IntroScene() {
   const t = useTranslations("SiteDesign");
@@ -44,15 +51,21 @@ export function IntroScene() {
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
+  // The frame's width, measured before paint; null until then, while the stage stays hidden.
+  const [frameWidth, setFrameWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    const observer = new ResizeObserver(([entry]) => setPanelOpen(entry.contentRect.width >= SIDEBAR_OPEN_MIN_PX));
+    const observer = new ResizeObserver(([entry]) => setFrameWidth(entry.contentRect.width));
     observer.observe(frame);
     return () => observer.disconnect();
   }, []);
+  const phone = useShellMobile();
+  const stage = phone ? PHONE_STAGE : DESKTOP_STAGE;
+  // On a phone the app's sidebar is a drawer over the page; the scene shows it closed, as the icon rail.
+  const panelOpen = !phone;
+  const scale = frameWidth === null ? 1 : frameWidth / stage.width;
 
   const collection: Collection = { id: "design-reading", name: t("intro.collection"), createdAt: day(1), pinnedItemIds: [] };
   const tags: Tag[] = [
@@ -136,8 +149,11 @@ export function IntroScene() {
 
   return (
     <figure className="flex flex-col gap-4 lg:-mx-6">
-      <div ref={frameRef} role="img" aria-label={t("intro.sceneLabel")} className="overflow-hidden rounded-panel border border-border-control">
-        <div inert className="relative isolate flex h-170 min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5">
+      <div ref={frameRef} role="img" aria-label={t("intro.sceneLabel")}
+        className={`overflow-hidden rounded-panel border border-border-control ${phone ? "aspect-[39/76]" : "aspect-[8/5]"}`}>
+        <div inert
+          className={`relative isolate flex min-h-0 origin-top-left rtl:origin-top-right overflow-hidden bg-bg-shell py-2.5 pe-2.5 ${frameWidth === null ? "invisible" : ""}`}
+          style={{ width: stage.width, height: stage.height, transform: `scale(${scale})` }}>
           <LibraryFixtureContext value={fixture}>
             <LibraryShell
               panelOpen={panelOpen}
