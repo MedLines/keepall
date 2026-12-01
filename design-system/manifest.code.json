@@ -2130,6 +2130,11 @@
           "name": "primary",
           "type": "boolean",
           "default": "false"
+        },
+        {
+          "name": "prefetch",
+          "type": "literal",
+          "description": "false for a heavy page (/licenses) that should load only when opened."
         }
       ],
       "stories": [
