@@ -15,7 +15,6 @@ import { siteBlogMessages } from "./fr/site-blog";
 import { siteChangelogMessages } from "./fr/site-changelog";
 import { sitePrivacyMessages } from "./fr/site-privacy";
 import { siteLicensesMessages } from "./fr/site-licenses";
-import { siteDesignMessages } from "./fr/site-design";
 
 /** French interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. */
 
@@ -36,7 +35,6 @@ export const fr: Messages = {
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
   ...siteLicensesMessages,
-  ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
     section: "{section} · {page} · Keepall",

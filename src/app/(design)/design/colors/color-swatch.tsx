@@ -51,7 +51,7 @@ function SwatchHalf({ role, theme, palette, sample }: { role: string; theme: "li
  */
 export function ColorSwatch({ role, name, palette, labels }: { role: ColorRole; name: string; palette: Palette; labels: { light: string; dark: string; sample: string } }) {
   return (
-    <li className="overflow-hidden rounded-panel border border-border-control bg-bg-surface">
+    <li className="@container overflow-hidden rounded-panel border border-border-control bg-bg-surface">
       <div aria-hidden="true" className="grid grid-cols-2">
         <SwatchHalf role={role.name} theme="light" palette={palette} sample={labels.sample} />
         <SwatchHalf role={role.name} theme="dark" palette={palette} sample={labels.sample} />
@@ -59,7 +59,7 @@ export function ColorSwatch({ role, name, palette, labels }: { role: ColorRole; 
       <div className="border-t border-border-control px-3 py-3 sm:px-4">
         <p className="text-sm font-medium wrap-anywhere">{name}</p>
         <p className="mt-0.5 font-mono text-xs text-text-secondary wrap-anywhere">{role.name}</p>
-        <dl className="mt-2 grid grid-cols-2 gap-2 font-mono text-2xs text-text-secondary">
+        <dl className="mt-2 grid gap-2 font-mono text-xs text-text-secondary @min-[13rem]:grid-cols-2">
           <div className="min-w-0"><dt className="font-sans">{labels.light}</dt><dd className="wrap-anywhere">{role.light}</dd></div>
           <div className="min-w-0"><dt className="font-sans">{labels.dark}</dt><dd className="wrap-anywhere">{role.dark}</dd></div>
         </dl>

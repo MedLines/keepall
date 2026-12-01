@@ -21,6 +21,12 @@ type SideDrawerProps = {
   widthClassName?: string;
   closeDisabled?: boolean;
   initialFocus?: ComponentProps<typeof Drawer.Popup>["initialFocus"];
+  /**
+   * Draw the drawer inside this element instead of the document body, and not modal, so the page around it stays
+   * usable: for a drawer laid into a page, such as the design site's open looks. Left out, the drawer portals to
+   * the body and is modal. In a container the drawer takes the container's height and width at most, not the window's.
+   */
+  container?: ComponentProps<typeof Drawer.Portal>["container"];
   children: ReactNode;
 };
 
@@ -38,6 +44,7 @@ export function SideDrawer({
   widthClassName = "w-[min(30rem,100vw)]",
   closeDisabled = false,
   initialFocus,
+  container,
   children,
 }: SideDrawerProps) {
   const t = useTranslations("Dialogs");
@@ -48,8 +55,9 @@ export function SideDrawer({
       open={open}
       onOpenChange={onOpenChange}
       swipeDirection={side}
+      {...(container ? { modal: false } : {})}
     >
-      <Drawer.Portal>
+      <Drawer.Portal container={container}>
         <Drawer.Backdrop className="ui-backdrop ui-drawer-backdrop fixed inset-0 z-[70]" />
         <Drawer.Viewport
           className={`fixed inset-0 z-[70] flex overflow-hidden ${
@@ -60,7 +68,7 @@ export function SideDrawer({
           <Drawer.Popup
             initialFocus={initialFocus}
             data-side={side}
-            className={`ui-drawer-popup flex h-dvh ${widthClassName} flex-col overflow-hidden border-border-control bg-bg-canvas text-text-primary shadow-menu outline-none ${
+            className={`ui-drawer-popup flex ${container ? "h-full max-w-full" : "h-dvh"} ${widthClassName} flex-col overflow-hidden border-border-control bg-bg-canvas text-text-primary shadow-menu outline-none ${
               fromRight
                 // eslint-disable-next-line rtl/no-physical-direction -- `side` is physical: callers pass "left" in right-to-left layouts.
                 ? "border-l"

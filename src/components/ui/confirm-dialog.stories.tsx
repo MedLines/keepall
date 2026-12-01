@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { fn } from "storybook/test";
 import { ConfirmDialog } from "./confirm-dialog";
 
@@ -54,3 +54,16 @@ export const BusyWithCancel: Story = { args: { busy: true, pendingLabel: "Deleti
 export const CancelPending: Story = { args: { busy: true, onCancelWhileBusy: fn(), cancelPending: true } };
 
 export const ErrorMessage: Story = { args: { error: "Couldn’t delete the item. Check storage and try again." } };
+
+/** `container` draws the dialog inside an element instead of the body, and not modal: a dialog laid into a page. */
+export const InContainer: Story = {
+  parameters: { layout: "centered" },
+  render: function Render(args) {
+    const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    return (
+      <div ref={setContainer} className="relative h-96 w-160 max-w-full transform-gpu overflow-hidden rounded-panel border border-border-control">
+        {container ? <ConfirmDialog {...args} container={container} /> : null}
+      </div>
+    );
+  },
+};

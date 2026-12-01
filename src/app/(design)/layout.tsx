@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Analytics } from "@vercel/analytics/next";
 import { motionCssVariables } from "@/components/ui/motion-tokens";
 import { THEME_INIT_SCRIPT } from "../theme-preference";
 import { DESIGN_ORIGIN } from "../design-site";
+import { DesignAnalytics } from "./design/design-analytics";
 import { DesignProviders } from "./design/design-providers";
 import "@fontsource-variable/inter";
 import "../globals.css";
 
 // Canonical URLs point at design.keepall.app, so www.keepall.app/design is never a duplicate. The site
-// stays out of search results while it is a prototype; flip `index` when the remaining pages land.
+// stays out of search results for now; flip `index` when it is ready to be found.
 export const metadata: Metadata = {
   metadataBase: new URL(DESIGN_ORIGIN),
   applicationName: "Keepall Design",
@@ -30,7 +30,7 @@ export default function DesignLayout({ children }: { children: ReactNode }) {
       {/* eslint-disable-next-line shadcn/no-inline-styles -- uiMotion tiers exposed as --motion-* custom properties. */}
       <body className="bg-bg-canvas text-text-primary antialiased" style={motionCssVariables}>
         <DesignProviders>{children}</DesignProviders>
-        <Analytics />
+        <DesignAnalytics />
       </body>
     </html>
   );

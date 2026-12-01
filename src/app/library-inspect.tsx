@@ -354,7 +354,6 @@ export function LibraryInspect({
               {item.type === "note" && editing ? (
                 <NoteEditor
                   key={item.id}
-                  itemId={item.id}
                   content={editDraft}
                   format={noteFormatDraft}
                   error={editError}

@@ -28,7 +28,8 @@ function countText(t: T, counts: BackupCounts) {
   return t("counts", { total: counts.total, active: counts.active, trash: counts.trash });
 }
 
-function ImportProgress({ progress, cancelling }: { progress: BackupImportProgress | null; cancelling: boolean }) {
+/** The progress panel inside the Replace library confirmation while a backup restores. */
+export function ImportProgress({ progress, cancelling }: { progress: BackupImportProgress | null; cancelling: boolean }) {
   const t = useTranslations("BackupPanel");
   const phase = progress?.phase ?? "preparing-media";
   const label = t(`progress.${phase}`);

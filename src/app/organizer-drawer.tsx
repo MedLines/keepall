@@ -1,13 +1,13 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { useTranslations } from "@/i18n/use-translations";
 import { Button } from "@/components/ui/button";
 
 export function OrganizerDrawer({
-  open, onOpenChange, side, title, description, disabled, error, children,
+  open, onOpenChange, side, title, description, disabled, error, container, children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -17,12 +17,15 @@ export function OrganizerDrawer({
   disabled: boolean;
   children: ReactNode;
   error?: string | null;
+  /** Draw the drawer inside this element, not modal (SideDrawer's container), as the design site does. */
+  container?: ComponentProps<typeof SideDrawer>["container"];
 }) {
   const t = useTranslations("Organizer");
   return (
     <SideDrawer
       open={open} side={side} title={title} description={description}
       closeDisabled={disabled}
+      container={container}
       onOpenChange={(nextOpen, details) => {
         if (!nextOpen && disabled) { details.cancel(); return; }
         onOpenChange(nextOpen);

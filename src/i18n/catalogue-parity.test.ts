@@ -4,6 +4,10 @@ import { ar } from "./messages/ar";
 import { en } from "./messages/en";
 import { es } from "./messages/es";
 import { fr } from "./messages/fr";
+import { siteDesignMessages as arDesign } from "./messages/ar/site-design";
+import { siteDesignMessages as enDesign } from "./messages/en/site-design";
+import { siteDesignMessages as esDesign } from "./messages/es/site-design";
+import { siteDesignMessages as frDesign } from "./messages/fr/site-design";
 
 type Tree = { readonly [key: string]: string | Tree };
 
@@ -40,8 +44,9 @@ function signature(elements: MessageFormatElement[], out = new Set<string>()): S
 }
 
 const parseMessage = (message: string) => parse(message, { ignoreTag: false, requiresOtherClause: true });
-const english = new Map(leaves(en));
-const translations = { French: fr, Arabic: ar, Spanish: es } satisfies Record<string, Tree>;
+// The design site's catalogue (src/i18n/design.ts) is checked with the app's, though it ships on its own.
+const english = new Map(leaves({ ...en, ...enDesign }));
+const translations = { French: { ...fr, ...frDesign }, Arabic: { ...ar, ...arDesign }, Spanish: { ...es, ...esDesign } } satisfies Record<string, Tree>;
 
 const signatureText = (message: string) => [...signature(parseMessage(message))].sort().join(" ") || "(none)";
 

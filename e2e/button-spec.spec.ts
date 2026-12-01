@@ -221,6 +221,20 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
   // Ink is only readable when nothing (a drawer, a backdrop, a sticky bar) covers the button.
   const saved = await target.getAttribute("style");
   const clear = await target.evaluate((element) => {
+    // A picture of the app (the design site's sample screen) is inert, and hit testing skips inert content;
+    // lift it while the button is read, so its buttons are checked like the app's.
+    element.closest("[inert]")?.setAttribute("data-button-spec-inert", "");
+    element.closest("[inert]")?.removeAttribute("inert");
+    // The sample screen is also scaled down to fit its frame; read the ink at the app's own size.
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const { transform, scale } = getComputedStyle(node);
+      const matrix = transform === "none" ? null : new DOMMatrix(transform);
+      const scaled = (matrix && (matrix.a !== 1 || matrix.d !== 1)) || (scale !== "none" && scale !== "1");
+      if (!scaled) continue;
+      node.setAttribute("data-button-spec-transform", JSON.stringify([node.style.transform, node.style.scale]));
+      node.style.transform = "none";
+      node.style.scale = "none";
+    }
     (element as HTMLElement).style.cssText += ";width:max-content!important;justify-content:flex-start!important";
     element.scrollIntoView({ block: "center", inline: "center" });
     return [...element.children].every((child) => {
@@ -230,7 +244,16 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     });
   });
   const shot = clear ? await target.screenshot({ animations: "disabled", caret: "hide" }) : null;
-  await target.evaluate((element, style) => { if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style); }, saved);
+  await target.evaluate((element, style) => {
+    if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style);
+    const lifted = element.closest("[data-button-spec-inert]");
+    lifted?.setAttribute("inert", "");
+    lifted?.removeAttribute("data-button-spec-inert");
+    for (const node of document.querySelectorAll<HTMLElement>("[data-button-spec-transform]")) {
+      [node.style.transform, node.style.scale] = JSON.parse(node.getAttribute("data-button-spec-transform") ?? '["", ""]') as [string, string];
+      node.removeAttribute("data-button-spec-transform");
+    }
+  }, saved);
   if (!shot) return null;
   const { data, info } = await sharp(shot).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels = { data, width: info.width, height: info.height };

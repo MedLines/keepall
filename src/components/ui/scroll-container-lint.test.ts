@@ -21,9 +21,9 @@ const FIXTURES: Record<string, string> = {
   styleMap: `export const styles = { list: "flex flex-col overflow-auto" };\nexport const SCROLL = "min-h-0 overflow-y-auto";`,
   viewportClass: `export const A = () => <ScrollArea viewportClassName="overflow-y-auto scroll-fade">x</ScrollArea>;`,
   allowed: `export const A = () => <div className="overflow-hidden overflow-visible overflow-clip overflow-x-hidden overflow-y-clip overflow-ellipsis">x</div>;`,
-  menu: `export const A = () => <Menu.Popup className="overflow-hidden"><div className="ui-scrollbar min-h-0 overflow-y-auto">x</div></Menu.Popup>;`,
+  menu: `export const A = () => <Menu.Popup className="overflow-hidden"><div className="ui-scrollbar-hidden scroll-fade min-h-0 overflow-y-auto">x</div></Menu.Popup>;`,
+  menuBar: `export const A = () => <Menu.Popup className="overflow-hidden"><div className="min-h-0 overflow-y-auto">x</div></Menu.Popup>;`,
   contextMenu: `export const A = () => <ContextMenu.Popup><div className={cn("overflow-y-auto")}>x</div></ContextMenu.Popup>;`,
-  outsideMenu: `export const A = () => <Select.Popup><div className="overflow-y-auto">x</div></Select.Popup>;`,
   hiddenBar: `export const A = () => <div className="ui-scrollbar-hidden flex overflow-x-auto">x</div>;`,
   disabled: `// oxlint-disable-next-line keepall/scroll-container -- the page-level dialog scroller.\nexport const A = () => <div className="overflow-y-auto">x</div>;`,
   importSource: `import x from "./overflow-auto";\nexport { x };`,
@@ -76,10 +76,10 @@ describe("keepall/scroll-container", () => {
     expect(reported("allowed")).toEqual([]);
   });
 
-  it("allows a native scroller inside a Menu or ContextMenu popup only", () => {
+  it("fails a menu scroller that shows its bar, and allows one that hides it", () => {
     expect(reported("menu")).toEqual([]);
-    expect(reported("contextMenu")).toEqual([]);
-    expect(classes("outsideMenu")).toEqual(["overflow-y-auto"]);
+    expect(classes("menuBar")).toEqual(["overflow-y-auto"]);
+    expect(classes("contextMenu")).toEqual(["overflow-y-auto"]);
   });
 
   it("allows a scroller whose scrollbar is hidden, a disable comment with a reason, and module paths", () => {

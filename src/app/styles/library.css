@@ -31,10 +31,6 @@
   background: var(--color-bg-active);
 }
 
-.row-action-scroll.ui-scrollbar {
-  scrollbar-gutter: auto;
-}
-
 .row-action-scroll,
 .row-action-scroll .ui-menu-item {
   border-radius: calc(var(--radius-panel) - 0.5rem - 1px);
@@ -299,14 +295,17 @@ html[data-shell-panel="closed"] .library-sidebar-desktop[data-ready="false"] [da
   .keepall-logo-link:is(:hover, :focus-visible) .keepall-logo-layer { transform: none; }
 }
 
-/* ui-scrollbar marks the one native scroller left in the app: the box inside a Menu or ContextMenu popup
-   (keepall/scroll-container in lint/keepall-plugin.mjs fails a native scroller anywhere else). */
-.ui-scrollbar,
 .scroll-fade {
   scrollbar-gutter: stable;
 }
 
 .ui-scrollbar-hidden { scrollbar-width: none; }
+/* Without scroll-driven animations scroll-fade draws nothing; fade the bottom edge while more content lies below. */
+@supports not (animation-timeline: scroll()) {
+  .ui-scrollbar-hidden[data-more-below] {
+    mask-image: linear-gradient(to bottom, currentColor calc(100% - 2.5rem), transparent);
+  }
+}
 .ui-scrollbar-hidden::-webkit-scrollbar { display: none; }
 
 /* Counts on the current destination follow the row's primary text so they keep 4.5:1 on bg-active. */

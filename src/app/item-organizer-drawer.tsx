@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { useTranslations } from "@/i18n/use-translations";
@@ -26,6 +26,8 @@ type ItemOrganizerDrawerProps = {
   onRemoveTag: (id: string) => void;
   onMoveToCollection: (name: string) => void;
   onMoveToUnsorted: () => void;
+  /** Draw the drawer inside this element, not modal (SideDrawer's container), as the design site does. */
+  container?: ComponentProps<typeof OrganizerDrawer>["container"];
 };
 
 export function ItemOrganizerDrawer({
@@ -46,6 +48,7 @@ export function ItemOrganizerDrawer({
   onRemoveTag,
   onMoveToCollection,
   onMoveToUnsorted,
+  container,
 }: ItemOrganizerDrawerProps) {
   const [tagDraft, setTagDraft] = useState("");
   const [collectionDraft, setCollectionDraft] = useState("");
@@ -57,6 +60,7 @@ export function ItemOrganizerDrawer({
       title={t("organizeItem", { title: itemTitle })}
       description={t("organizeItemDescription")}
       disabled={disabled}
+      container={container}
     >
       <CaptureOrgPanel
         tagNames={tags.map((tag) => tag.name)}
