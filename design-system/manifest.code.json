@@ -763,6 +763,50 @@
       ]
     },
     {
+      "name": "EditItemNotes",
+      "storybookId": "design-site-textareaexamples",
+      "import": null,
+      "purpose": "The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview.",
+      "description": "The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview.",
+      "props": [],
+      "stories": [
+        "Edit Item",
+        "Note Editor",
+        "Capture Note",
+        "Document Saving"
+      ]
+    },
+    {
+      "name": "HeldTooltip",
+      "storybookId": "design-site-tooltipexamples",
+      "import": null,
+      "purpose": "A real tooltip held open beside the trigger it has in the app: Tooltip's parts portalled into an InlineLayer,\nwith the trigger left hit-testable for the button spec, out of the tab order. Flipping is off, so the\ntooltip keeps its side wherever the page is scrolled.",
+      "description": "A real tooltip held open beside the trigger it has in the app: Tooltip's parts portalled into an InlineLayer,\nwith the trigger left hit-testable for the button spec, out of the tab order. Flipping is off, so the\ntooltip keeps its side wherever the page is scrolled.",
+      "props": [
+        {
+          "name": "place",
+          "type": "enum",
+          "values": [
+            "expand",
+            "preview",
+            "collection",
+            "sidebar",
+            "inlineStart"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Expand",
+        "Preview",
+        "Collection",
+        "Sidebar",
+        "Undo",
+        "Card Metadata",
+        "Palette"
+      ]
+    },
+    {
       "name": "IconButton",
       "storybookId": "ui-iconbutton",
       "import": "import { IconButton } from \"@/components/ui/button\";",
@@ -867,8 +911,8 @@
       "name": "IntroScene",
       "storybookId": "design-site-introscene",
       "import": null,
-      "purpose": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
-      "description": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
+      "purpose": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.",
+      "description": "The introduction's sample screen: Keepall's library, drawn by the app's own shell, top bar, undo notice\nand cards on invented items. LibraryFixtureContext feeds the cards their image and Markdown preview and\nkeeps the parts off IndexedDB, the keyboard and route prefetching. The whole screen is inert: a picture\nof the app, out of the focus order and the accessibility tree, named once by its role=\"img\" label.",
       "props": [],
       "stories": [
         "Default",
@@ -1684,6 +1728,97 @@
       ]
     },
     {
+      "name": "NotePreview",
+      "storybookId": "design-site-scrollareaexamples",
+      "import": null,
+      "purpose": "The note editor's preview (note-editor.tsx): a fixed-height ScrollArea with scroll-fade around the rendered note.",
+      "description": "The note editor's preview (note-editor.tsx): a fixed-height ScrollArea with scroll-fade around the rendered note.",
+      "props": [
+        {
+          "name": "short",
+          "type": "boolean",
+          "default": "false"
+        }
+      ],
+      "stories": [
+        "Preview",
+        "Short Note",
+        "Review",
+        "Both"
+      ]
+    },
+    {
+      "name": "OrganizerDrawerDemo",
+      "storybookId": "design-site-organizerdrawerdemo",
+      "import": null,
+      "purpose": "A button that opens the organizer drawer from one edge, as an item's Organize action does.",
+      "description": "A button that opens the organizer drawer from one edge, as an item's Organize action does.",
+      "props": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "default": "right"
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Right"
+      ]
+    },
+    {
+      "name": "PdfControls",
+      "storybookId": "design-site-segmentedexamples",
+      "import": null,
+      "purpose": "The real PDF viewer controls (pdf-viewer-controls.tsx). `preview` wraps them as Quick Preview does, where the\ntoolbar's controls are 36px; `loading` leaves out the page count, as while the document opens.",
+      "description": "The real PDF viewer controls (pdf-viewer-controls.tsx). `preview` wraps them as Quick Preview does, where the\ntoolbar's controls are 36px; `loading` leaves out the page count, as while the document opens.",
+      "props": [
+        {
+          "name": "controlSize",
+          "type": "enum",
+          "values": [
+            "md",
+            "lg"
+          ],
+          "default": "lg"
+        },
+        {
+          "name": "preview",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false"
+        }
+      ],
+      "stories": [
+        "Pdf Item Page",
+        "Pdf Quick Preview",
+        "Pdf Loading",
+        "Library Layout",
+        "Note Editor"
+      ]
+    },
+    {
+      "name": "PreviewNote",
+      "storybookId": "design-site-scrollpanelexamples",
+      "import": null,
+      "purpose": "Quick Preview's note body (library-quick-preview.tsx), in a dialog-height frame.",
+      "description": "Quick Preview's note body (library-quick-preview.tsx), in a dialog-height frame.",
+      "props": [],
+      "stories": [
+        "Note",
+        "Caption",
+        "Pdf",
+        "Horizontal"
+      ]
+    },
+    {
       "name": "RadioCard",
       "storybookId": "ui-radiocard",
       "import": "import { RadioCard } from \"@/components/ui/radio-card\";",
@@ -1961,6 +2096,20 @@
       ]
     },
     {
+      "name": "SentToastButton",
+      "storybookId": "design-site-toastexamples",
+      "import": null,
+      "purpose": "A button that fires the contact form's success toast ((app)/contact/contact-form.tsx), with the page's own\nToaster mounted beside it (the design site has no app layout).",
+      "description": "A button that fires the contact form's success toast ((app)/contact/contact-form.tsx), with the page's own\nToaster mounted beside it (the design site has no app layout).",
+      "props": [],
+      "stories": [
+        "Default",
+        "Sent",
+        "Unused",
+        "Held Open"
+      ]
+    },
+    {
       "name": "SettingsLink",
       "storybookId": "shell-settingslink",
       "import": "import { SettingsLink } from \"@/app/(app)/settings/settings-link\";",
@@ -1989,6 +2138,28 @@
         "Page Link",
         "Hover",
         "Focus"
+      ]
+    },
+    {
+      "name": "SettingsTabs",
+      "storybookId": "design-site-settingstabs",
+      "import": null,
+      "purpose": "The Settings tabs ((app)/settings/settings-tabs.tsx) with their sections, labels and classes. The app picks the\nlayout by screen width and keeps the section in the URL; here `orientation` fixes it, and the tab is local.\nVertical is the medium-screen column with icons; horizontal is the phone's row of labels.",
+      "description": "The Settings tabs ((app)/settings/settings-tabs.tsx) with their sections, labels and classes. The app picks the\nlayout by screen width and keeps the section in the URL; here `orientation` fixes it, and the tab is local.\nVertical is the medium-screen column with icons; horizontal is the phone's row of labels.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "vertical"
+        }
+      ],
+      "stories": [
+        "Vertical",
+        "Horizontal"
       ]
     },
     {
@@ -2134,6 +2305,11 @@
           "type": "ComponentProps[\"initialFocus\"]"
         },
         {
+          "name": "container",
+          "type": "ComponentProps[\"container\"]",
+          "description": "Draw the drawer inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a drawer laid into a page, such as the design site's open looks. Left out, the drawer portals to\nthe body and is modal."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true
@@ -2144,7 +2320,23 @@
         "Left",
         "Without Description",
         "Close Disabled",
-        "Custom Width"
+        "Custom Width",
+        "In Container"
+      ]
+    },
+    {
+      "name": "SortMenu",
+      "storybookId": "design-site-selectexamples",
+      "import": null,
+      "purpose": "The library top bar's sort menu (library-top-bar.tsx): an icon-only ShellTopMenu.",
+      "description": "The library top bar's sort menu (library-top-bar.tsx): an icon-only ShellTopMenu.",
+      "props": [],
+      "stories": [
+        "Sort",
+        "Columns",
+        "Type",
+        "Held Open",
+        "Small"
       ]
     },
     {
@@ -2275,11 +2467,55 @@
       "import": "import { Toaster } from \"@/components/ui/toaster\";",
       "purpose": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
       "description": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
-      "props": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Show only toasts sent with this toasterId (`toast(message, { toasterId })`), for a second toast list laid into a\npage, such as the design site's open looks; Sonner draws the list where the Toaster renders. Left out, it shows\nevery toast sent without a toasterId."
+        }
+      ],
       "stories": [
         "Default",
         "Success",
-        "Error Toast"
+        "Error Toast",
+        "Contained"
+      ]
+    },
+    {
+      "name": "TokenCard",
+      "storybookId": "design-site-tokencard",
+      "import": null,
+      "purpose": "A token as a card: its specimen on top, out of the accessibility tree, then its name, the token on one\nmono line, where the app uses it and its values, each value row across the card's full width in the\npage's sans at text-sm. Lines never break mid-value unless the row asks to wrap.",
+      "description": "A token as a card: its specimen on top, out of the accessibility tree, then its name, the token on one\nmono line, where the app uses it and its values, each value row across the card's full width in the\npage's sans at text-sm. Lines never break mid-value unless the row asks to wrap.",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "token",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "use",
+          "type": "string"
+        },
+        {
+          "name": "values",
+          "type": "unknown",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Radius",
+        "Theme Stages"
       ]
     },
     {
