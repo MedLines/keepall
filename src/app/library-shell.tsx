@@ -260,9 +260,7 @@ export function LibraryShell({
           aria-label={t("sidebarNavigation")}
           className={`library-sidebar-navigation grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-5 overflow-hidden pb-4.5 ${contentExpanded ? SHELL_NAV_GUTTER : "px-2"}`}
         >
-          {/* Expanded, the pinned list scrolls in its own ScrollArea and this box fits the nav; on the rail it scrolls itself. */}
-          <ScrollPanel className="min-h-0" viewportClassName={contentExpanded ? "" : "scroll-fade overscroll-contain"}
-            contentClassName={`flex flex-col gap-1 ${contentExpanded ? "h-full" : "min-h-full"}`}>
+          <SidebarNavList rail={!contentExpanded}>
             <div className={`flex shrink-0 flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
               {renderPrimaryNav(contentExpanded)}
             </div>
@@ -313,7 +311,7 @@ export function LibraryShell({
                 onDeleteCollection={onDeleteCollection}
               />
             ) : null}
-          </ScrollPanel>
+          </SidebarNavList>
 
           <div className={`flex flex-col gap-1 ${contentExpanded ? `${SIDEBAR_ROW_LANE} overflow-hidden` : ""}`}>
             <SidebarRowMenu label={t("trash")} mutationBusy={mutationBusy || libraryLoading} deleteLabel={t("emptyTrash")} deleteDisabled={trashCount === 0} onDelete={() => onEmptyTrash?.()}>
@@ -497,6 +495,13 @@ function ShellNavLink({ expanded, label, href, icon, count }: {
       {expanded && count !== undefined ? <NavCount value={count} /> : null}
     </Link></Tooltip>
   );
+}
+
+/** The sidebar's upper rows. Expanded, the pinned list scrolls in its own ScrollArea and this box clips; the mobile rail scrolls it. */
+function SidebarNavList({ rail, children }: { rail: boolean; children: ReactNode }) {
+  return rail
+    ? <ScrollPanel className="min-h-0" viewportClassName="scroll-fade overscroll-contain" contentClassName="flex min-h-full flex-col gap-1">{children}</ScrollPanel>
+    : <div className="flex min-h-0 flex-col gap-1 overflow-hidden">{children}</div>;
 }
 
 function PinnedCollectionsSection({
