@@ -35,7 +35,7 @@ export function swatchKind(role: string): "fill" | "text" | "border" {
 export type ColorRole = { name: string; light: string; dark: string; lightValue: string; darkValue: string };
 
 /** Splits `a, b` at commas outside parentheses. */
-function splitArguments(value: string): string[] {
+export function splitArguments(value: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
@@ -53,7 +53,7 @@ function splitArguments(value: string): string[] {
 }
 
 /** A readable value: var(--neutral-800) is "neutral-800", var(--theme-item-pdf-on-media) is "item-pdf-on-media", long decimals are cut to three places. */
-function readable(value: string): string {
+export function readable(value: string): string {
   const reference = /^var\(--(?:theme-)?([a-z0-9-]+)\)$/.exec(value);
   if (reference) return reference[1];
   return value.replace(/(\d+\.\d{3})\d+/g, "$1").replace(/(\.\d*?)0+(?=[\s)/])/g, "$1").replace(/\.(?=[\s)/])/g, "");

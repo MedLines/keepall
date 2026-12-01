@@ -1,6 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { siteDesignMessages as english } from "../en/site-design";
 import { siteDesignComponentsTwo } from "./site-design-components-2";
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /** French text for ../en/site-design.ts, key for key. The design site renders in English for now. */
 export const siteDesignMessages: CatalogueOf<typeof english> = {
@@ -80,6 +81,7 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       markdownContent: "# Liste de bagages\n\n- Bottes et chaussettes en laine\n- Le petit guide de terrain\n- Une lampe rouge pour les flaques\n\n**Laissez** le gros appareil photo à la maison.",
       trashedTitle: "Ancienne liste de courses",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "Chaque couleur est un rôle nommé d’après sa fonction, jamais une valeur brute. Chaque nuancier montre le thème clair à côté du thème sombre.",
       light: "Clair",

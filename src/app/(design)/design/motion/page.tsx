@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { uiMotion } from "@/components/ui/motion-tokens";
+import { getTranslations } from "@/i18n/server";
+import { DesignShell, designMetadata } from "../design-shell";
+import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
+import { MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, bezierPoints, readTokenSources, readTokens } from "../foundation-tokens";
+import {
+  DialogDrawerExample, EasingExample, LogoExample, MenuExample, NoticeExample, PlaceholderDelayExample, PressExample, Ruler,
+  SegmentedExample, type MotionExampleText,
+} from "./motion-examples";
+
+export function generateMetadata(): Metadata {
+  return designMetadata("motion", getTranslations("en", "SiteDesign")("motion.lede"));
+}
+
+type Tier = keyof typeof uiMotion;
+const TIERS = Object.keys(uiMotion) as Tier[];
+
+const EXAMPLE_KEYS = [
+  "openMenu", "menuLabel", "edit", "pin", "copyLink", "moveToTrash", "showNotice", "noticeMessage", "undoLabel",
+  "openDialog", "dialogTitle", "dialogDescription", "nameLabel", "nameValue", "cancel", "save",
+  "openDrawer", "drawerTitle", "drawerDescription", "drawerBody", "press", "layout", "grid", "list", "logoHint",
+] as const;
+
+/** A live example with its token underneath: the token on one mono line, its value for people in the page's sans. */
+function Example({ children, token, value, ruler }: { children: ReactNode; token: string; value: ReactNode; ruler?: number }) {
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex min-h-20 w-full items-center justify-center">{children}</div>
+      {ruler === undefined ? null : <Ruler ms={ruler} />}
+      <div className="text-center">
+        <p className="font-mono text-xs whitespace-nowrap text-text-secondary">{token}</p>
+        <div className="mt-0.5 text-sm tabular-nums text-pretty">{value}</div>
+      </div>
+    </div>
+  );
+}
+
+export default function MotionPage() {
+  const t = getTranslations("en", "SiteDesign");
+  const { tokens } = readTokenSources();
+  const durations = new Map(readTokens(tokens, "motion").map((token) => [token.name, token.value]));
+  const delays = new Map(readTokens(tokens, "delay").map((token) => [token.name, token.value]));
+  const easings = new Map(readTokens(tokens, "ease").map((token) => [token.name, token.value]));
+  const ms = (value: string | undefined) => Number(/^(\d+)ms$/.exec(value ?? "")?.[1] ?? 0);
+  const text = Object.fromEntries(EXAMPLE_KEYS.map((key) => [key, t(`motion.examples.${key}`)])) as MotionExampleText;
+  const section = (id: "tiers" | "timings" | "easing") => ({ id, title: t(`motion.sections.${id}.title`), description: t(`motion.sections.${id}.description`) });
+  const tierExample: Record<Tier, ReactNode> = {
+    fast: <MenuExample text={text} />,
+    moderate: <NoticeExample text={text} />,
+    slow: <DialogDrawerExample text={text} />,
+  };
+  const timingExample: Record<(typeof MOTION_DURATIONS)[number], ReactNode> = {
+    quick: <PressExample text={text} />,
+    glide: <SegmentedExample text={text} />,
+    flourish: <LogoExample text={text} homeLabel={t("homeLabel")} />,
+  };
+
+  return (
+    <DesignShell slug="motion" title={t("pages.motion")} lede={t("motion.lede")}>
+      <DesignSection {...section("tiers")}>
+        <ExampleGrid className="md:grid-cols-3">
+          {TIERS.map((tier) => {
+            const { duration, bounce, exit } = uiMotion[tier];
+            const detail = t("motion.tierDetail", { enter: String(Math.round(duration * 1000)), exit: String(Math.round(exit.duration * 1000)), bounce: String(bounce) });
+            return (
+              <DesignExample key={tier} label={`${t(`motion.tiers.${tier}.name`)} · ${t(`motion.tiers.${tier}.use`)}`}>
+                <Example token={`uiMotion.${tier}`} value={detail}>{tierExample[tier]}</Example>
+              </DesignExample>
+            );
+          })}
+        </ExampleGrid>
+      </DesignSection>
+
+      <DesignSection {...section("timings")}>
+        <ExampleGrid className="md:grid-cols-2">
+          {MOTION_DURATIONS.map((name) => (
+            <DesignExample key={name} label={t(`motion.durations.${name}`)}>
+              <Example token={`--motion-${name}`} value={t("motion.milliseconds", { value: String(ms(durations.get(name))) })} ruler={ms(durations.get(name))}>{timingExample[name]}</Example>
+            </DesignExample>
+          ))}
+          {MOTION_DELAYS.map((name) => (
+            <DesignExample key={name} label={t(`motion.delays.${name}`)}>
+              <Example token={`--delay-${name}`} value={t("motion.milliseconds", { value: String(ms(delays.get(name))) })} ruler={ms(delays.get(name))}>
+                <PlaceholderDelayExample playLabel={t(`motion.play.${name}`)} />
+              </Example>
+            </DesignExample>
+          ))}
+        </ExampleGrid>
+      </DesignSection>
+
+      <DesignSection {...section("easing")}>
+        <ExampleGrid>
+          {MOTION_EASINGS.map((name) => {
+            const value = easings.get(name) ?? "";
+            const points = bezierPoints(value);
+            return (
+              <DesignExample key={name} label={t(`motion.easings.${name}`)}>
+                <Example token={`ease-${name}`} value={(
+                  <dl className="mt-1 grid grid-cols-[auto_auto] justify-center gap-x-3 gap-y-0.5">
+                    <dt className="text-text-secondary">{t("motion.curve")}</dt><dd className="text-start">{points ? points.join(", ") : value}</dd>
+                    <dt className="text-text-secondary">{t("motion.duration")}</dt><dd className="text-start">{t("motion.milliseconds", { value: String(ms(durations.get("glide"))) })}</dd>
+                  </dl>
+                )}>
+                  {points ? <EasingExample points={points} text={text} labels={{ play: t("motion.play.standard"), replay: t("motion.replay"), time: t("motion.axisTime"), progress: t("motion.axisProgress") }} /> : null}
+                </Example>
+              </DesignExample>
+            );
+          })}
+        </ExampleGrid>
+      </DesignSection>
+    </DesignShell>
+  );
+}

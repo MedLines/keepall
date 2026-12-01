@@ -1,6 +1,7 @@
 import type { CatalogueOf } from "../en";
 import type { siteDesignMessages as english } from "../en/site-design";
 import { siteDesignComponentsTwo } from "./site-design-components-2";
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /** Arabic text for ../en/site-design.ts, key for key. The design site renders in English for now. */
 export const siteDesignMessages: CatalogueOf<typeof english> = {
@@ -80,6 +81,7 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       markdownContent: "# قائمة الأمتعة\n\n- حذاء طويل وجوارب صوفية\n- دليل الميدان الصغير\n- مصباح أحمر لبرك الصخور\n\n**اترك** الكاميرا الكبيرة في المنزل.",
       trashedTitle: "قائمة تسوق قديمة",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "كل لون دور يُسمّى بوظيفته، وليس قيمة خامًا. تعرض كل عيّنة المظهر الفاتح بجانب المظهر الداكن.",
       light: "فاتح",

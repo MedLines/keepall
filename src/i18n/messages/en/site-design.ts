@@ -1,4 +1,5 @@
 import { siteDesignComponentsTwo } from "./site-design-components-2";
+import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /**
  * English text of the design site (/design, served at design.keepall.app): its frame, page names and the
@@ -83,6 +84,7 @@ export const siteDesignMessages = {
       markdownContent: "# Packing list\n\n- Boots and wool socks\n- The small field guide\n- A red torch for the rock pools\n\n**Leave** the big camera at home.",
       trashedTitle: "Old shopping list",
     },
+    ...siteDesignFoundationsMessages,
     colors: {
       lede: "Every color is a role named for its job, never a raw value. Each swatch shows the light theme beside the dark one.",
       light: "Light",
