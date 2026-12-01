@@ -117,7 +117,11 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "Lento", use: "Diálogos, paneles laterales e inspector" },
     },
     tierDetail: "{enter} ms al entrar · {exit} ms al salir · rebote {bounce}",
-    easingDetail: "Curva {curve}, reproducida en {duration} ms",
+    replay: "Repetir",
+    axisTime: "Tiempo →",
+    axisProgress: "Progreso →",
+    curve: "Curva",
+    duration: "Duración",
     milliseconds: "{value} ms",
     durations: {
       quick: "Rápida: pulsaciones y fundidos breves",
@@ -129,7 +133,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "Reproducir la espera del marcador",
-      standard: "Reproducir estándar",
+      standard: "Reproducir",
     },
     easings: {
       standard: "Estándar",

@@ -180,34 +180,45 @@ function bezierProgress([x1, y1, x2, y2]: readonly number[], t: number): number 
   return at(y1, y2, (low + high) / 2);
 }
 
+/** A CSS time in ms. The CSS minifier rewrites 180ms as .18s, so both units are read. */
+function cssTimeMs(value: string): number {
+  const amount = parseFloat(value);
+  if (!Number.isFinite(amount)) return 0;
+  return /ms\s*$/.test(value) ? amount : amount * 1000;
+}
+
 /**
- * An easing token, live: Play switches a real SegmentedControl, whose thumb slides with this easing over
- * --motion-glide, while a dot traces the curve in the same time (x is time, y the transition's progress).
- * With reduced motion on, the thumb and the dot both jump, as the app's transition does.
+ * An easing token, live: Play replays the curve from its start each time. A dot runs along the plot (x is
+ * time, y the transition's progress) while a real SegmentedControl switches and its thumb slides with this
+ * easing over --motion-glide, the same time base. With reduced motion on, the dot and the thumb jump to the end.
  */
-export function EasingExample({ points, text, playLabel }: { points: [number, number, number, number]; text: MotionExampleText; playLabel: string }) {
+export function EasingExample({ points, text, labels }: { points: [number, number, number, number]; text: MotionExampleText; labels: { play: string; replay: string; time: string; progress: string } }) {
   const reduce = usePrefersReducedMotion();
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [progress, setProgress] = useState(0);
+  const [played, setPlayed] = useState(false);
   const frame = useRef(0);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   function play() {
+    setPlayed(true);
     setLayout((value) => (value === "grid" ? "list" : "grid"));
     cancelAnimationFrame(frame.current);
-    const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion-glide")) || 0;
+    const duration = cssTimeMs(getComputedStyle(document.documentElement).getPropertyValue("--motion-glide"));
     if (reduce || !duration) {
       setProgress(1);
       return;
     }
-    const start = performance.now();
+    // Back to the start without animating, then the whole curve again.
+    setProgress(0);
+    let start = 0;
     const tick = (now: number) => {
+      if (!start) start = now;
       const t = Math.min((now - start) / duration, 1);
       setProgress(t);
       if (t < 1) frame.current = requestAnimationFrame(tick);
     };
-    setProgress(0);
     frame.current = requestAnimationFrame(tick);
   }
 
@@ -215,26 +226,29 @@ export function EasingExample({ points, text, playLabel }: { points: [number, nu
   const at = (x: number, y: number) => `${x * 100} ${100 - y * 100}`;
   const dotY = bezierProgress(points, progress);
   return (
-    <div className="flex w-full flex-wrap items-center justify-center gap-x-10 gap-y-4">
-      <svg aria-hidden="true" viewBox="-6 -6 112 112" className="size-32 overflow-visible">
-        <path d="M0 100 H100 M0 100 V0" className="fill-none stroke-border-edge" strokeWidth="1" />
-        <path d={`M${at(0, 0)} L${at(x1, y1)} M${at(1, 1)} L${at(x2, y2)}`} className="fill-none stroke-border-edge" strokeWidth="1" strokeDasharray="3 3" />
-        <path d={`M${at(0, 0)} C${at(x1, y1)} ${at(x2, y2)} ${at(1, 1)}`} className="fill-none stroke-text-secondary" strokeWidth="2" strokeLinecap="round" />
-        <circle cx={progress * 100} cy={100 - dotY * 100} r="5" className="fill-action-primary" />
-      </svg>
-      <div className="flex flex-col items-center gap-3">
-        <SegmentedControl
-          variant="icon"
-          label={text.layout}
-          value={layout}
-          onChange={setLayout}
-          choices={[
-            { value: "grid", ariaLabel: text.grid, icon: <GridIcon />, tooltip: text.grid },
-            { value: "list", ariaLabel: text.list, icon: <ListIcon />, tooltip: text.list },
-          ]}
-        />
-        <Button size="sm" onClick={play}>{playLabel}</Button>
+    <div className="flex w-full flex-col items-center gap-5">
+      <div aria-hidden="true" className="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] items-end gap-x-2 gap-y-1">
+        <span className="row-span-1 self-start text-xs text-text-secondary [writing-mode:vertical-rl] rotate-180">{labels.progress}</span>
+        <svg viewBox="-6 -6 112 112" className="size-48 overflow-visible">
+          <path d="M0 100 H100 M0 100 V0" className="fill-none stroke-border-edge" strokeWidth="1" />
+          <path d={`M${at(0, 0)} L${at(x1, y1)} M${at(1, 1)} L${at(x2, y2)}`} className="fill-none stroke-border-edge" strokeWidth="1" strokeDasharray="3 3" />
+          <path d={`M${at(0, 0)} C${at(x1, y1)} ${at(x2, y2)} ${at(1, 1)}`} className="fill-none stroke-text-secondary" strokeWidth="2" strokeLinecap="round" />
+          <circle data-easing-dot="" cx={progress * 100} cy={100 - dotY * 100} r="4" className="fill-action-primary" />
+        </svg>
+        <span />
+        <span className="justify-self-end text-xs text-text-secondary">{labels.time}</span>
       </div>
+      <SegmentedControl
+        variant="icon"
+        label={text.layout}
+        value={layout}
+        onChange={setLayout}
+        choices={[
+          { value: "grid", ariaLabel: text.grid, icon: <GridIcon />, tooltip: text.grid },
+          { value: "list", ariaLabel: text.list, icon: <ListIcon />, tooltip: text.list },
+        ]}
+      />
+      <Button size="sm" onClick={play}>{played ? labels.replay : labels.play}</Button>
     </div>
   );
 }

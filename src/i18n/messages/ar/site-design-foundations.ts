@@ -117,7 +117,11 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "بطيء", use: "مربعات الحوار والأدراج والمعاين" },
     },
     tierDetail: "{enter} م.ث للدخول · {exit} م.ث للخروج · ارتداد {bounce}",
-    easingDetail: "المنحنى {curve}، يُشغَّل خلال {duration} م.ث",
+    replay: "إعادة التشغيل",
+    axisTime: "الزمن →",
+    axisProgress: "التقدّم →",
+    curve: "المنحنى",
+    duration: "المدة",
     milliseconds: "{value} م.ث",
     durations: {
       quick: "سريعة: الضغطات والتلاشي القصير",
@@ -129,7 +133,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "تشغيل مهلة العنصر النائب",
-      standard: "تشغيل القياسي",
+      standard: "تشغيل",
     },
     easings: {
       standard: "قياسي",

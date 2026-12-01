@@ -24,14 +24,14 @@ const EXAMPLE_KEYS = [
 ] as const;
 
 /** A live example with its token underneath: the token on one mono line, its value for people in the page's sans. */
-function Example({ children, token, value, ruler }: { children: ReactNode; token: string; value: string; ruler?: number }) {
+function Example({ children, token, value, ruler }: { children: ReactNode; token: string; value: ReactNode; ruler?: number }) {
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <div className="flex min-h-20 w-full items-center justify-center">{children}</div>
       {ruler === undefined ? null : <Ruler ms={ruler} />}
       <div className="text-center">
         <p className="font-mono text-xs whitespace-nowrap text-text-secondary">{token}</p>
-        <p className="mt-0.5 text-sm tabular-nums text-pretty">{value}</p>
+        <div className="mt-0.5 text-sm tabular-nums text-pretty">{value}</div>
       </div>
     </div>
   );
@@ -97,8 +97,13 @@ export default function MotionPage() {
             const points = bezierPoints(value);
             return (
               <DesignExample key={name} label={t(`motion.easings.${name}`)}>
-                <Example token={`ease-${name}`} value={t("motion.easingDetail", { curve: points ? points.join(", ") : value, duration: String(ms(durations.get("glide"))) })}>
-                  {points ? <EasingExample points={points} text={text} playLabel={t(`motion.play.${name}`)} /> : null}
+                <Example token={`ease-${name}`} value={(
+                  <dl className="mt-1 grid grid-cols-[auto_auto] justify-center gap-x-3 gap-y-0.5">
+                    <dt className="text-text-secondary">{t("motion.curve")}</dt><dd className="text-start">{points ? points.join(", ") : value}</dd>
+                    <dt className="text-text-secondary">{t("motion.duration")}</dt><dd className="text-start">{t("motion.milliseconds", { value: String(ms(durations.get("glide"))) })}</dd>
+                  </dl>
+                )}>
+                  {points ? <EasingExample points={points} text={text} labels={{ play: t("motion.play.standard"), replay: t("motion.replay"), time: t("motion.axisTime"), progress: t("motion.axisProgress") }} /> : null}
                 </Example>
               </DesignExample>
             );

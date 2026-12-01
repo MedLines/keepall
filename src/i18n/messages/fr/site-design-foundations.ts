@@ -117,7 +117,11 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "Lent", use: "Dialogues, tiroirs et inspecteur" },
     },
     tierDetail: "{enter} ms à l’entrée · {exit} ms à la sortie · rebond {bounce}",
-    easingDetail: "Courbe {curve}, jouée en {duration} ms",
+    replay: "Rejouer",
+    axisTime: "Temps →",
+    axisProgress: "Progression →",
+    curve: "Courbe",
+    duration: "Durée",
     milliseconds: "{value} ms",
     durations: {
       quick: "Rapide : appuis et fondus courts",
@@ -129,7 +133,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "Lire le délai d’attente",
-      standard: "Lire standard",
+      standard: "Lire",
     },
     easings: {
       standard: "Standard",

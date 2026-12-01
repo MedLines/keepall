@@ -118,7 +118,11 @@ export const siteDesignFoundationsMessages = {
       slow: { name: "Slow", use: "Dialogs, drawers and the inspector" },
     },
     tierDetail: "{enter} ms in · {exit} ms out · bounce {bounce}",
-    easingDetail: "Curve {curve}, played over {duration} ms",
+    replay: "Replay",
+    axisTime: "Time →",
+    axisProgress: "Progress →",
+    curve: "Curve",
+    duration: "Duration",
     milliseconds: "{value} ms",
     durations: {
       quick: "Quick: presses and quick fades",
@@ -130,7 +134,7 @@ export const siteDesignFoundationsMessages = {
     },
     play: {
       placeholder: "Play placeholder delay",
-      standard: "Play standard",
+      standard: "Play",
     },
     easings: {
       standard: "Standard",
