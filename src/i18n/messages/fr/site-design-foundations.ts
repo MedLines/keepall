@@ -139,12 +139,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       standard: "Standard",
     },
     examples: {
-      openMenu: "Ouvrir le menu",
-      menuLabel: "Actions de l’élément",
-      edit: "Modifier",
-      pin: "Épingler en haut",
-      copyLink: "Copier le lien",
-      moveToTrash: "Mettre à la corbeille",
       showNotice: "Afficher l’avis",
       noticeMessage: "« Rappels des marées » mis à la corbeille.",
       undoLabel: "Annuler la mise à la corbeille de « Rappels des marées »",

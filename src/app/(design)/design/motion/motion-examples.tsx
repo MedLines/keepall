@@ -3,19 +3,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TextDocumentLoading } from "@/app/document-loading-content";
 import { UndoNotice } from "@/app/undo-notice";
-import { Button, buttonClassName } from "@/components/ui/button";
-import { CopyIcon, DeleteIcon, EditIcon, GridIcon, ListIcon, LogoIcon, PinIcon } from "@/components/ui/icons";
-import { Menu } from "@/components/ui/menu";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { Button } from "@/components/ui/button";
+import { GridIcon, ListIcon, LogoIcon } from "@/components/ui/icons";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { TextField } from "@/components/ui/text-field";
 import { DesignLink } from "../design-link";
+import { ItemCardDemo } from "../menu/item-card-demo";
 
 /** The invented content the examples show, from the SiteDesign catalogue. */
 export type MotionExampleText = Record<
-  | "openMenu" | "menuLabel" | "edit" | "pin" | "copyLink" | "moveToTrash"
   | "showNotice" | "noticeMessage" | "undoLabel"
   | "openDialog" | "dialogTitle" | "dialogDescription" | "nameLabel" | "nameValue" | "cancel" | "save"
   | "openDrawer" | "drawerTitle" | "drawerDescription" | "drawerBody"
@@ -35,24 +33,9 @@ function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
 }
 
-/** The fast tier on what it drives: the real Menu, which opens and closes on --motion-fast-enter/exit. */
-export function MenuExample({ text }: { text: MotionExampleText }) {
-  return (
-    <Menu.Root modal={false}>
-      <Menu.Trigger className={buttonClassName({ size: "sm" })}>{text.openMenu}</Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="center" sideOffset={4} collisionPadding={8} className="z-[60]">
-          <Menu.Popup aria-label={text.menuLabel} className="w-56">
-            <Menu.Item className={menuItemClassName()}><EditIcon />{text.edit}</Menu.Item>
-            <Menu.Item className={menuItemClassName()}><PinIcon />{text.pin}</Menu.Item>
-            <Menu.Item className={menuItemClassName()}><CopyIcon />{text.copyLink}</Menu.Item>
-            <Menu.Separator />
-            <Menu.Item className={menuItemClassName({ tone: "danger" })}><DeleteIcon />{text.moveToTrash}</Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
+/** The fast tier on what it drives: the item card's real menu (ItemContextMenu), which opens and closes on --motion-fast-enter/exit. */
+export function MenuExample() {
+  return <ItemCardDemo compact />;
 }
 
 /** The moderate tier: the real UndoNotice, which enters on --motion-moderate-enter, in a slot like the top bar's action slot. */

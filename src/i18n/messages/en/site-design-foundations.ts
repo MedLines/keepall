@@ -140,12 +140,6 @@ export const siteDesignFoundationsMessages = {
       standard: "Standard",
     },
     examples: {
-      openMenu: "Open menu",
-      menuLabel: "Item actions",
-      edit: "Edit",
-      pin: "Pin to top",
-      copyLink: "Copy link",
-      moveToTrash: "Move to Trash",
       showNotice: "Show notice",
       noticeMessage: "Moved “Tide table reminders” to Trash.",
       undoLabel: "Undo moving “Tide table reminders” to Trash",

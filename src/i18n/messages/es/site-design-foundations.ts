@@ -139,12 +139,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       standard: "Estándar",
     },
     examples: {
-      openMenu: "Abrir menú",
-      menuLabel: "Acciones del elemento",
-      edit: "Editar",
-      pin: "Fijar arriba",
-      copyLink: "Copiar enlace",
-      moveToTrash: "Mover a la papelera",
       showNotice: "Mostrar aviso",
       noticeMessage: "«Recordatorios de mareas» se movió a la papelera.",
       undoLabel: "Deshacer mover «Recordatorios de mareas» a la papelera",

@@ -18,9 +18,10 @@ const SAMPLE_LINK = "https://reader@tidepools.example/guide";
  * A library link card with its real actions: ItemContextMenu (item-context-menu.tsx) wired as library-item.tsx
  * wires it for a link, opened from the card's More button or by right-click. Every value is invented and every
  * action does nothing. The card sits at the top of a box tall enough for the whole menu below its More button, and
- * opening the menu brings that box into view, so the menu opens at full height instead of scrolling.
+ * opening the menu brings that box into view, so the menu opens at full height instead of scrolling. `compact`
+ * leaves the box out, for a page that shows the card where the menu has room around it anyway.
  */
-export function ItemCardDemo() {
+export function ItemCardDemo({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("SiteDesign");
   const menu = useTranslations("ItemMenu");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -35,7 +36,7 @@ export function ItemCardDemo() {
   const actionLabel = t("itemCard.title");
 
   return (
-    <div ref={roomRef} className="flex min-h-140 w-72 max-w-full flex-col">
+    <div ref={roomRef} className={`flex w-72 max-w-full flex-col ${compact ? "" : "min-h-140"}`}>
       <ul className="w-72 max-w-full">
         <ItemContextMenu
           title={actionLabel}
@@ -53,7 +54,7 @@ export function ItemCardDemo() {
           busy={false} disabled={false}
           onPreview={noop} onOpenFullItem={noop} onFetchPreview={noop} hasPreview onSaveArticle={noop}
           onEdit={noop} onOrganize={noop} onDelete={noop} onTogglePin={noop} pinned={false}
-          onOpen={() => roomRef.current?.scrollIntoView({ block: "nearest" })}
+          onOpen={compact ? undefined : () => roomRef.current?.scrollIntoView({ block: "nearest" })}
         >
           {(trigger) => (
             <li className="library-item-root library-card group relative flex flex-col rounded-card px-2 pb-0.5 pt-2 text-start">

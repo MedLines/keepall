@@ -139,12 +139,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       standard: "قياسي",
     },
     examples: {
-      openMenu: "فتح القائمة",
-      menuLabel: "إجراءات العنصر",
-      edit: "تعديل",
-      pin: "تثبيت في الأعلى",
-      copyLink: "نسخ الرابط",
-      moveToTrash: "نقل إلى المهملات",
       showNotice: "عرض الإشعار",
       noticeMessage: "نُقل «تذكيرات جدول المد» إلى المهملات.",
       undoLabel: "التراجع عن نقل «تذكيرات جدول المد» إلى المهملات",
