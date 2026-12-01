@@ -24,7 +24,7 @@ function IconTile({ entry, mirrorsLabel }: { entry: IconEntry; mirrorsLabel: str
     <li className="relative flex min-w-0 flex-col items-center gap-3 rounded-control-xl border border-border-control bg-bg-surface px-2 pt-6 pb-3">
       <Icon expanded />
       <span className="max-w-full font-mono text-2xs text-text-secondary wrap-anywhere text-center">{entry.name}</span>
-      {entry.mirrors ? <span className="absolute end-2 top-2 rounded-control-xs bg-bg-raised px-1.5 py-0.5 text-2xs text-text-secondary">{mirrorsLabel}</span> : null}
+      {entry.mirrors ? <span className="absolute end-3 top-2 text-2xs text-text-secondary">{mirrorsLabel}</span> : null}
     </li>
   );
 }

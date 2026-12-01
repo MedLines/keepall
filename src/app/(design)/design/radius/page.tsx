@@ -5,7 +5,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { TokenCard, TokenGrid } from "../foundation-parts";
-import { CORNER_SHAPE_TOKENS, RADIUS_CLASS, RADIUS_TOKENS, readTokenSources, readTokens, remToPx } from "../foundation-tokens";
+import { CORNER_SHAPE_TOKENS, RADIUS_CLASS, RADIUS_TOKENS, readTokenSources, readTokens, remToPx, supportsBlock } from "../foundation-tokens";
 
 export function generateMetadata(): Metadata {
   return designMetadata("radius", getTranslations("en", "SiteDesign")("radius.lede"));
@@ -26,8 +26,9 @@ export default function RadiusPage() {
   const t = getTranslations("en", "SiteDesign");
   const { tokens } = readTokenSources();
   const radii = new Map(readTokens(tokens, "radius").map((token) => [token.name, token.value]));
-  // components.css raises some radii where the browser supports corner-shape (card: 64px squircle, 24px round otherwise).
-  const shaped = new Map(readTokens(readFileSync(join(process.cwd(), "src/app/styles/components.css"), "utf8"), "radius").map((token) => [token.name, token.value]));
+  // components.css raises some radii inside its corner-shape @supports block (card: 64px squircle, 24px round otherwise).
+  const components = readFileSync(join(process.cwd(), "src/app/styles/components.css"), "utf8");
+  const shaped = new Map(readTokens(supportsBlock(components, "(corner-shape: squircle)"), "radius").map((token) => [token.name, token.value]));
   const shapes = new Map(readTokens(tokens, "corner-shape").map((token) => [token.name, token.value]));
   const section = (id: "scale" | "shape") => ({ id, title: t(`radius.sections.${id}.title`), description: t(`radius.sections.${id}.description`) });
 

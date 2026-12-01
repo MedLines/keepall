@@ -1,7 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
   CORNER_SHAPE_TOKENS, FONT_FAMILIES, FONT_WEIGHTS, MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, RADIUS_CLASS, RADIUS_TOKENS,
-  SHADOW_TOKENS, TRACKING_TOKENS, TYPE_CLASS, TYPE_SCALE, bezierPoints, readShadows, readTokenSources, readTokens, remToPx, tokenValue,
+  SHADOW_TOKENS, TRACKING_TOKENS, TYPE_CLASS, TYPE_SCALE, bezierPoints, readShadows, readTokenSources, resolveValue, supportsBlock, readTokens, remToPx, tokenValue,
 } from "./foundation-tokens";
 
 const sources = readTokenSources();
@@ -44,4 +46,23 @@ test("shadows resolve their colours per theme", () => {
 test("reads the standard easing curve", () => {
   expect(bezierPoints(tokenValue(sources, "ease", "standard"))).toEqual([0.2, 0, 0, 1]);
   expect(remToPx("0.8125rem")).toBe(13);
+});
+
+test("the type scale lists exactly the size classes the interface uses", () => {
+  const files = ["src/app", "src/components"]
+    .flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((file) => join(dir, file)))
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes("(design)") && !/\.(stories|test)\.tsx?$/.test(file));
+  const used = new Set<string>();
+  for (const file of files) {
+    for (const match of readFileSync(file, "utf8").matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*text-(2xs|meta|xs|compact|sm|md|base|lg|xl|heading|display|[2-9]xl)(?![\w-])/g)) used.add(match[1]);
+  }
+  expect([...used].sort()).toEqual(sorted(TYPE_SCALE));
+});
+
+test("parsers skip comments and follow nested var() chains", () => {
+  const css = "/* --radius-ghost: 1rem; */ :root { --a: light-dark(var(--b), var(--c)); --b: oklch(0 0 0); --c: var(--d); --d: oklch(1 0 0); --shadow-x: 0 1px 2px var(--a); }";
+  expect(readTokens(css, "radius")).toEqual([]);
+  expect(resolveValue(css, "var(--a)", "dark")).toBe("oklch(1 0 0)");
+  expect(readShadows(css)[0]).toMatchObject({ light: "0 1px 2px oklch(0 0 0)", dark: "0 1px 2px oklch(1 0 0)" });
+  expect(supportsBlock("@supports (x: y) { :root { --radius-card: 4rem; } } .a { --radius-card: 9rem; }", "(x: y)")).toContain("4rem");
 });

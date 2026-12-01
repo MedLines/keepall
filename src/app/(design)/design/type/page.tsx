@@ -24,7 +24,7 @@ export default function TypePage() {
         <TokenGrid className="md:grid-cols-2">
           {FONT_FAMILIES.map((family) => (
             <TokenCard key={family} name={t(`type.families.${family}`)} token={FAMILY_CLASS[family]} values={[{ value: tokenValue(sources, "font", family) }]}>
-              <div className={`flex h-48 flex-col justify-between gap-4 bg-bg-canvas p-5 ${FAMILY_CLASS[family]}`}>
+              <div className={`flex h-48 flex-col justify-start gap-4 bg-bg-canvas p-5 ${FAMILY_CLASS[family]}`}>
                 <span className="text-6xl font-medium leading-none tracking-heading">{t("type.specimen")}</span>
                 <span className="text-sm leading-relaxed text-text-secondary wrap-anywhere">{t("type.alphabet")}</span>
                 {family === "sans" ? <span lang="ar" dir="rtl" className="text-md">{t("type.arabicSample")}</span> : null}

@@ -32,9 +32,9 @@ export default function ShadowsPage() {
               : [{ label: t("themeLight"), value: shadow.lightLabel }, { label: t("themeDark"), value: shadow.darkLabel }];
             return (
               <TokenCard key={name} name={t(`shadows.tokens.${name}`)} token={`shadow-${name}`} values={values}>
-                <div className="grid grid-cols-2">
+                <div className="grid grid-cols-2 overflow-hidden">
                   {THEMES.map((theme) => (
-                    <ThemeStage key={theme} theme={theme} palette={palette} vars={{ "--specimen-shadow": shadow[theme] }} className="grid h-32 place-items-center p-6 sm:h-36">
+                    <ThemeStage key={theme} theme={theme} palette={palette} vars={{ "--specimen-shadow": shadow[theme] }} className="grid h-36 place-items-center p-8">
                       <span className="size-full rounded-control-xl bg-(--stage-surface) shadow-(--specimen-shadow)" />
                     </ThemeStage>
                   ))}

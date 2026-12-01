@@ -18,19 +18,31 @@ export function generateMetadata(): Metadata {
 const LAYERS = ["bottom", "middle", "top"] as const;
 const THEMES: readonly Theme[] = ["light", "dark"];
 
-/** A layer's solid fill, read from its SVG in public/icons. */
-function layerFill(layer: (typeof LAYERS)[number]): string {
+type Stop = { color: string; opacity: string };
+
+/** A layer's face: the gradient its top shape is filled with, read from its SVG in public/icons. */
+function layerGradient(layer: (typeof LAYERS)[number]): [Stop, Stop] | null {
   const svg = readFileSync(join(process.cwd(), `public/icons/keepall-${layer}.svg`), "utf8");
-  return /fill="(oklch\([^"]+\))"/.exec(svg)?.[1] ?? "";
+  const face = /<g filter="[^"]*"[^>]*>\s*<path[^>]*fill="url\(#([^)]+)\)"/.exec(svg)?.[1];
+  const gradient = face ? new RegExp(`<linearGradient id="${face}"[^>]*>([^]*?)</linearGradient>`).exec(svg)?.[1] : undefined;
+  const stops = [...(gradient ?? "").matchAll(/<stop[^>]*?stop-color="([^"]+)"(?:[^>]*?stop-opacity="([^"]+)")?/g)].map(([, color, opacity]) => ({ color, opacity: opacity ?? "1" }));
+  return stops.length === 2 ? [stops[0], stops[1]] : null;
 }
 
-/** The mark beside the name, as the site headers set it; `large` doubles it. */
-function Wordmark({ name, large = false }: { name: string; large?: boolean }) {
+/** A stop as CSS, its opacity folded into the colour. */
+const stopColor = ({ color, opacity }: Stop) => (opacity === "1" ? color : color.replace(/\)$/, ` / ${opacity})`));
+/** A stop as a short label. */
+const stopLabel = (stop: Stop) => stopColor(stop).replace(/(\d+\.\d{3})\d+/g, "$1");
+
+/** The two lockups the app and the sites draw, set as their headers set them. */
+function Lockups({ name }: { name: string }) {
   return (
-    <span className={`flex items-center font-semibold tracking-heading ${large ? "gap-2 text-4xl" : "gap-1 text-lg"}`}>
-      <LogoIcon className={large ? "size-16" : "size-8"} />
-      <span>{name}</span>
-    </span>
+    <>
+      {/* The app sidebar (library-shell.tsx). */}
+      <span className="flex items-center text-xl font-medium leading-7"><LogoIcon className="size-9" /><span>{name}</span></span>
+      {/* The website and design-site headers (marketing-navigation.tsx, design-chrome.tsx). */}
+      <span className="flex items-center gap-1 text-lg font-semibold tracking-heading"><LogoIcon className="size-8" /><span>{name}</span></span>
+    </>
   );
 }
 
@@ -39,7 +51,7 @@ function ThemePair({ palette, labels, children }: { palette: Palette; labels: Re
     <div className="grid overflow-hidden rounded-panel border border-border-control sm:grid-cols-2">
       {THEMES.map((theme) => (
         <ThemeStage key={theme} theme={theme} palette={palette} className="flex flex-col">
-          <div aria-hidden="true" inert className="flex min-h-44 flex-1 flex-col items-center justify-center gap-8 p-8">{children}</div>
+          <div aria-hidden="true" inert className="flex min-h-36 flex-1 flex-wrap items-center justify-center gap-8 p-8">{children}</div>
           <p className="px-4 pb-3 text-center text-xs text-(--stage-muted)">{labels[theme]}</p>
         </ThemeStage>
       ))}
@@ -59,14 +71,17 @@ export default function BrandPage() {
     <DesignShell slug="brand" title={t("pages.brand")} lede={t("brand.lede")}>
       <DesignSection {...section("wordmark")}>
         <ThemePair palette={palette} labels={themeLabels}>
-          <Wordmark name={t("brand.wordmark")} />
-          <Wordmark name={t("brand.wordmark")} large />
+          <Lockups name={t("brand.wordmark")} />
         </ThemePair>
       </DesignSection>
 
       <DesignSection {...section("mark")}>
         <ThemePair palette={palette} labels={themeLabels}>
-          <LogoIcon className="size-24" />
+          <span className="flex items-end gap-6">
+            <LogoIcon className="size-4" />
+            <LogoIcon className="size-8" />
+            <LogoIcon className="size-9" />
+          </span>
         </ThemePair>
       </DesignSection>
 
@@ -87,14 +102,15 @@ export default function BrandPage() {
       </DesignSection>
 
       <DesignSection {...section("colors")}>
-        <TokenGrid className="grid-cols-2 sm:grid-cols-3">
+        <TokenGrid className="grid-cols-1 sm:grid-cols-3">
           {LAYERS.map((layer) => {
-            const fill = layerFill(layer);
+            const stops = layerGradient(layer);
+            if (!stops) return null;
             return (
-              <TokenCard key={layer} name={t(`brand.layers.${layer}`)} token={`keepall-${layer}.svg`} values={[{ value: fill.replace(/(\d+\.\d{3})\d+/g, "$1") }]}>
-                {/* Inline style: a runtime value, the layer's fill as read from its SVG. Custom properties pass shadcn/no-inline-styles outright. */}
-                <div className="grid h-20 bg-bg-canvas p-2 sm:h-24 sm:p-3" style={{ "--layer-fill": fill } as CSSProperties}>
-                  <span className="rounded-control-md border border-border-control bg-(--layer-fill)" />
+              <TokenCard key={layer} name={t(`brand.layers.${layer}`)} token={`keepall-${layer}.svg`} values={[{ label: t("brand.gradientStart"), value: stopLabel(stops[0]) }, { label: t("brand.gradientEnd"), value: stopLabel(stops[1]) }]}>
+                {/* Inline style: runtime values, the layer's gradient stops as read from its SVG. Custom properties pass shadcn/no-inline-styles outright. */}
+                <div className="grid h-20 bg-bg-canvas p-2 sm:h-24 sm:p-3" style={{ "--stop-from": stopColor(stops[0]), "--stop-to": stopColor(stops[1]) } as CSSProperties}>
+                  <span className="rounded-control-md border border-border-control bg-linear-to-b from-(--stop-from) to-(--stop-to)" />
                 </div>
               </TokenCard>
             );
