@@ -14,7 +14,6 @@ const ALLOWLIST: Array<{ selector: string; reason: string }> = [
   { selector: ".ui-icon-button.size-6", reason: "The 24px remove-image button on a draft thumbnail's corner, too small for a 32px square." },
   { selector: ".ui-icon-button.w-auto", reason: "The type filter trigger with two or more types chosen widens to show each type glyph." },
   { selector: "label.ui-control, .ui-control:has(> input[type='radio'])", reason: "Radio cards use .ui-control for their surface, not a button size." },
-  { selector: ".media-viewer-zoom", reason: "The viewer's zoom menu follows --viewer-control-size like the toolbar's other controls: 44px on item pages, 36px with text-xs in Quick Preview (library-content.css)." },
   { selector: "[data-row-part]", reason: "Row parts: the 28px remove in a card's tag row, the 24px remove in a capture tag chip and the 28px sidebar row action are sized by the row or chip they sit in, not standalone buttons." },
 ];
 
