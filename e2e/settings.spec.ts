@@ -170,7 +170,7 @@ test("settings scrolls the whole page with sticky navigation and fixed Help", as
   }
 });
 
-test("settings tabs explain storage, connectivity, installation and recovery", async ({ page }, testInfo) => {
+test("settings tabs explain storage, connectivity, installation and recovery", { tag: "@smoke" }, async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/settings");
@@ -209,7 +209,7 @@ test("settings tabs explain storage, connectivity, installation and recovery", a
   expect(errors).toEqual([]);
 });
 
-test("recovery links open backup settings and bulk import opens from capture", async ({ page }) => {
+test("recovery links open backup settings and bulk import opens from capture", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/settings#backup-heading");
   await expect(page.getByRole("tab", { name: "Storage & backups", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Import backup", exact: true })).toBeVisible();

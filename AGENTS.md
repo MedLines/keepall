@@ -19,6 +19,9 @@ Local-first personal library. Phase 1 is a complete local product; later phases 
 - `pnpm typecheck` — `tsc --noEmit`
 - `pnpm test` — Vitest
 - `pnpm test:e2e` — production build, then Playwright
+- `pnpm test:e2e:smoke` — the `@smoke` Playwright set CI runs; needs `pnpm build` first
+- `pnpm check:extension` — fails when the generated `extension/` files are stale; `pnpm build:extension` regenerates them
+- CI jobs and what each covers: `docs/ci.md`
 - `pnpm build` — production build
 
 ## Boundaries

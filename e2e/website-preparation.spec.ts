@@ -169,7 +169,7 @@ test("Contact keeps unsent bug reports available without email setup", async ({ 
   expect(submissions).toEqual([]);
 });
 
-test("Contact validates required fields and confirms only accepted submission", async ({ page }) => {
+test("Contact validates required fields and confirms only accepted submission", { tag: "@smoke" }, async ({ page }) => {
   let posted: Record<string, string> | undefined;
   await page.route("**/api/contact", async route => {
     if (route.request().method() === "GET") {
@@ -227,7 +227,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("Settings and the library expose the public information links", async ({ page }) => {
+test("Settings and the library expose the public information links", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/settings");
   const information = page.getByRole("navigation", { name: "Support and information" });
   for (const [name, href] of informationLinks) {
@@ -286,7 +286,7 @@ test("blog articles are linked, show actual screenshots, and link to valid Help 
   }
 });
 
-test("public content links resolve and in-page targets exist", async ({ page, request }) => {
+test("public content links resolve and in-page targets exist", { tag: "@smoke" }, async ({ page, request }) => {
   const links = new Set<string>();
   for (const route of [...publicRoutes, "/extension-privacy"]) {
     await page.goto(route);
@@ -314,7 +314,7 @@ test("public content links resolve and in-page targets exist", async ({ page, re
   }
 });
 
-test("titles, descriptions and share images are usable on every public route", async ({ page, request }) => {
+test("titles, descriptions and share images are usable on every public route", { tag: "@smoke" }, async ({ page, request }) => {
   const imagePaths = new Set<string>();
   for (const route of ["/", ...publicRoutes]) {
     await page.goto(route);
