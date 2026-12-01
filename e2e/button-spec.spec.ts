@@ -221,6 +221,20 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
   // Ink is only readable when nothing (a drawer, a backdrop, a sticky bar) covers the button.
   const saved = await target.getAttribute("style");
   const clear = await target.evaluate((element) => {
+    // A picture of the app (the design site's sample screen) is inert, and hit testing skips inert content;
+    // lift it while the button is read, so its buttons are checked like the app's.
+    element.closest("[inert]")?.setAttribute("data-button-spec-inert", "");
+    element.closest("[inert]")?.removeAttribute("inert");
+    // The sample screen is also scaled down to fit its frame; read the ink at the app's own size.
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const { transform, scale } = getComputedStyle(node);
+      const matrix = transform === "none" ? null : new DOMMatrix(transform);
+      const scaled = (matrix && (matrix.a !== 1 || matrix.d !== 1)) || (scale !== "none" && scale !== "1");
+      if (!scaled) continue;
+      node.setAttribute("data-button-spec-transform", JSON.stringify([node.style.transform, node.style.scale]));
+      node.style.transform = "none";
+      node.style.scale = "none";
+    }
     (element as HTMLElement).style.cssText += ";width:max-content!important;justify-content:flex-start!important";
     element.scrollIntoView({ block: "center", inline: "center" });
     return [...element.children].every((child) => {
@@ -230,7 +244,16 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     });
   });
   const shot = clear ? await target.screenshot({ animations: "disabled", caret: "hide" }) : null;
-  await target.evaluate((element, style) => { if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style); }, saved);
+  await target.evaluate((element, style) => {
+    if (style === null) element.removeAttribute("style"); else element.setAttribute("style", style);
+    const lifted = element.closest("[data-button-spec-inert]");
+    lifted?.setAttribute("inert", "");
+    lifted?.removeAttribute("data-button-spec-inert");
+    for (const node of document.querySelectorAll<HTMLElement>("[data-button-spec-transform]")) {
+      [node.style.transform, node.style.scale] = JSON.parse(node.getAttribute("data-button-spec-transform") ?? '["", ""]') as [string, string];
+      node.removeAttribute("data-button-spec-transform");
+    }
+  }, saved);
   if (!shot) return null;
   const { data, info } = await sharp(shot).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels = { data, width: info.width, height: info.height };
@@ -380,6 +403,29 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         problems.push(...await checkPage(page, `/settings (${name}) at ${viewport.width}px`, { expectButtons: true }));
       }
       report(problems);
+    });
+
+    // The PDF viewer toolbar: lg on the item page, md in Quick Preview. Measured once the PDF has loaded, so the
+    // controls are enabled and the zoom trigger shows its value.
+    test("PDF item page", async ({ page }) => {
+      await page.goto(`/items/${SEEDED.pdf}`);
+      await settle(page);
+      const viewer = page.getByRole("region", { name: "PDF viewer", exact: true });
+      await expect(viewer.getByRole("img", { name: "PDF page 1", exact: true })).toBeVisible();
+      await expect(viewer.getByRole("combobox", { name: /^PDF zoom:/ })).toBeEnabled();
+      report(await checkPage(page, `/items/${SEEDED.pdf} (PDF) at ${viewport.width}px`, { expectButtons: true }));
+    });
+
+    test("PDF Quick Preview", async ({ page }) => {
+      await page.goto(`/?collection=${SEEDED.collection}`);
+      await settle(page);
+      await page.locator(`[data-item-id="${SEEDED.pdf}"]`).click({ button: "right", position: { x: 30, y: 35 } });
+      await page.getByRole("menuitem", { name: "Preview", exact: true }).click();
+      const viewer = page.getByRole("dialog", { name: "Sample PDF", exact: true }).getByRole("region", { name: "PDF viewer", exact: true });
+      await expect(viewer.getByRole("img", { name: "PDF page 1", exact: true })).toBeVisible();
+      await expect(viewer.getByRole("combobox", { name: /^PDF zoom:/ })).toBeEnabled();
+      await page.waitForTimeout(300);
+      report(await checkPage(page, `PDF Quick Preview at ${viewport.width}px`, { expectButtons: true }));
     });
 
     test("unsorted review", async ({ page }) => {

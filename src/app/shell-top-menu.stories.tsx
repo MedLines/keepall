@@ -16,7 +16,7 @@ const meta = {
   title: "Shell/ShellTopMenu",
   component: ShellTopMenu,
   args: { ariaLabel: "Sort", value: "newest", options: sortOptions, onChange: fn() },
-  argTypes: { variant: { control: "inline-radio", options: ["toolbar", "field", "control"] } },
+  argTypes: { variant: { control: "inline-radio", options: ["toolbar", "field", "control"] }, size: { control: "inline-radio", options: ["md", "lg"] } },
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
     return <ShellTopMenu<Sort> {...args} value={value} onChange={(next) => { setValue(next); args.onChange(next); }} />;
@@ -32,6 +32,8 @@ const openMenu = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 
 export const Toolbar: Story = {};
 export const ToolbarOpen: Story = { play: openMenu };
+/** lg text trigger, for a row of 44px controls such as the PDF toolbar on the item page. */
+export const ToolbarLarge: Story = { args: { size: "lg" } };
 /** Icon-only trigger, as in the top bar sort control; options keep their labels. */
 export const IconOnly: Story = { args: { iconOnly: true } };
 export const IconOnlyOpen: Story = { args: { iconOnly: true }, play: openMenu };

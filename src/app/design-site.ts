@@ -14,6 +14,14 @@ export function designPath(slug: string, onDesignHost: boolean): string {
   return slug ? `${DESIGN_BASE}/${slug}` : DESIGN_BASE;
 }
 
+/** The design page slug a path names on either host: /design/colors and /colors are "colors"; /design and / are "". */
+export function designSlugFromPath(pathname: string): string {
+  const path = pathname.replace(/\/+$/, "");
+  if (path === DESIGN_BASE) return "";
+  if (path.startsWith(`${DESIGN_BASE}/`)) return path.slice(DESIGN_BASE.length + 1);
+  return path.replace(/^\//, "");
+}
+
 export type DesignGroup = "foundations" | "typography" | "components";
 
 export type DesignPage = {
@@ -22,8 +30,6 @@ export type DesignPage = {
   /** The page's name in the SiteDesign.pages catalogue. */
   name: DesignPageName;
   group: DesignGroup | null;
-  /** False for pages the sidebar lists before they exist. */
-  built: boolean;
 };
 
 export type DesignPageName =
@@ -32,19 +38,19 @@ export type DesignPageName =
   | "modalDialog" | "radioCard" | "scrollArea" | "scrollPanel" | "scrollTextarea" | "segmentedControl" | "select"
   | "sideDrawer" | "tabs" | "textField" | "toaster" | "tooltip";
 
-const page = (slug: string, name: DesignPageName, group: DesignGroup | null, built = false): DesignPage => ({ slug, name, group, built });
+const page = (slug: string, name: DesignPageName, group: DesignGroup | null): DesignPage => ({ slug, name, group });
 
 /** Every page in sidebar order. Components are alphabetical, one per part in src/components/ui (providers left out). */
 export const DESIGN_PAGES: readonly DesignPage[] = [
-  page("", "introduction", null, true),
+  page("", "introduction", null),
   page("brand", "brand", "foundations"),
-  page("colors", "colors", "foundations", true),
+  page("colors", "colors", "foundations"),
   page("radius", "radius", "foundations"),
   page("shadows", "shadows", "foundations"),
   page("motion", "motion", "foundations"),
   page("icons", "icons", "foundations"),
   page("type", "type", "typography"),
-  page("button", "button", "components", true),
+  page("button", "button", "components"),
   page("confirm-dialog", "confirmDialog", "components"),
   page("context-menu", "contextMenu", "components"),
   page("dialog", "dialog", "components"),
@@ -68,9 +74,8 @@ export const DESIGN_PAGES: readonly DesignPage[] = [
 
 export const DESIGN_GROUPS: readonly DesignGroup[] = ["foundations", "typography", "components"];
 
-/** The built pages before and after `slug`, for the Previous and Next cards. */
+/** The pages before and after `slug`, for the Previous and Next cards. */
 export function designNeighbours(slug: string): { previous: DesignPage | null; next: DesignPage | null } {
-  const built = DESIGN_PAGES.filter((entry) => entry.built);
-  const index = built.findIndex((entry) => entry.slug === slug);
-  return { previous: index > 0 ? built[index - 1] : null, next: index >= 0 && index < built.length - 1 ? built[index + 1] : null };
+  const index = DESIGN_PAGES.findIndex((entry) => entry.slug === slug);
+  return { previous: index > 0 ? DESIGN_PAGES[index - 1] : null, next: index >= 0 && index < DESIGN_PAGES.length - 1 ? DESIGN_PAGES[index + 1] : null };
 }

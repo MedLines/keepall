@@ -390,7 +390,8 @@ test("a long note scrolls to the end on its own page", async ({ page }) => {
   await page.getByRole("link", { name: /Long note/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Long note" })).toBeVisible();
 
-  const scrollRegion = page.locator(".ui-scrollbar").first();
+  // The note's page scrolls in a ScrollArea or ScrollPanel viewport, the one that holds its last paragraph.
+  const scrollRegion = page.locator('[data-slot="scroll-area-viewport"]').filter({ has: page.getByText(paragraphs.at(-1)!) }).last();
   await expect.poll(() => scrollRegion.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
   await scrollRegion.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(page.getByText(paragraphs.at(-1)!)).toBeInViewport();

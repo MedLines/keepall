@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { fn } from "storybook/test";
 import { Button } from "./button";
 import { ModalDialog } from "./modal-dialog";
@@ -51,3 +52,16 @@ export const Busy: Story = {
 };
 
 export const CustomCloseLabel: Story = { args: { closeLabel: "Close rename dialog" } };
+
+/** `container` draws the dialog inside an element instead of the body, and not modal: a dialog laid into a page. */
+export const InContainer: Story = {
+  parameters: { layout: "centered" },
+  render: function Render(args) {
+    const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    return (
+      <div ref={setContainer} className="relative h-120 w-160 max-w-full transform-gpu overflow-hidden rounded-panel border border-border-control">
+        {container ? <ModalDialog {...args} container={container} /> : null}
+      </div>
+    );
+  },
+};

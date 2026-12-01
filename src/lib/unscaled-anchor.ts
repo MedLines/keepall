@@ -14,14 +14,15 @@ export function unscaledRect(element: Element): DOMRect {
   if (!own || !matrix) return rect;
   const sx = own[0] * matrix[0];
   const sy = own[1] * matrix[1];
-  if (sx === 1 && sy === 1) return rect;
+  if (Math.abs(sx) === 1 && Math.abs(sy) === 1) return rect;
   if (sx === 0 || sy === 0) return rect;
   const width = rect.width / Math.abs(sx);
   const height = rect.height / Math.abs(sy);
-  // Scale keeps the transform origin in place, so the unscaled centre sits (1 - s) of the way from the origin.
+  // Only |s| comes out; a mirror (negative s) stays. About the transform origin o, the scaled centre is
+  // o + s(w/2 - o) from the layout edge and the wanted one o + sign(s)(w/2 - o): they differ by (sign(s) - s)(w/2 - o).
   const [ox, oy] = parseOrigin(style.transformOrigin);
-  const cx = rect.x + rect.width / 2 + (1 - sx) * (width / 2 - ox);
-  const cy = rect.y + rect.height / 2 + (1 - sy) * (height / 2 - oy);
+  const cx = rect.x + rect.width / 2 + (Math.sign(sx) - sx) * (width / 2 - ox);
+  const cy = rect.y + rect.height / 2 + (Math.sign(sy) - sy) * (height / 2 - oy);
   // Floating UI rounds to device pixels, so float error on a box at x.25 could flip a whole pixel: drop it.
   return new DOMRect(snap(cx - width / 2), snap(cy - height / 2), snap(width), snap(height));
 }

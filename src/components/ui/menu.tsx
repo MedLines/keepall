@@ -36,7 +36,13 @@ function Trigger({ ref, ...props }: ComponentProps<typeof BaseMenu.Trigger>) {
   const triggerRef = useContext(TriggerContext);
   const setRef = useCallback((node: HTMLButtonElement | null) => {
     if (triggerRef) triggerRef.current = node;
-    return assignRef(ref, node);
+    const cleanup = assignRef(ref, node);
+    // A React 19 callback ref that returns a cleanup is not called again with null, so clear the trigger here.
+    if (typeof cleanup !== "function") return undefined;
+    return () => {
+      cleanup();
+      if (triggerRef?.current === node) triggerRef.current = null;
+    };
   }, [triggerRef, ref]);
   return <BaseMenu.Trigger {...props} ref={setRef} />;
 }
@@ -45,7 +51,7 @@ function Trigger({ ref, ...props }: ComponentProps<typeof BaseMenu.Trigger>) {
 function Positioner({ anchor, ...props }: ComponentProps<typeof BaseMenu.Positioner>) {
   const triggerRef = useContext(TriggerContext);
   const unscaled = useCallback(() => unscaledAnchor(triggerRef?.current ?? null), [triggerRef]);
-  return <BaseMenu.Positioner {...props} anchor={anchor ?? (triggerRef ? unscaled : undefined)} />;
+  return <BaseMenu.Positioner {...props} anchor={anchor !== undefined ? anchor : triggerRef ? unscaled : undefined} />;
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {

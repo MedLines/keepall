@@ -7,9 +7,9 @@ import { SearchIcon } from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { isolate } from "@/i18n/bidi";
-import { useTranslations } from "@/i18n/use-translations";
 import { DESIGN_PAGES, designPath } from "@/app/design-site";
 import { useOnDesignHost } from "./design-link";
+import { useDesignTranslations } from "@/i18n/design";
 
 /** Marks the search triggers, so focus can go back to the one on screen. */
 export const SEARCH_TRIGGER_ATTRIBUTE = "data-design-search-trigger";
@@ -34,12 +34,12 @@ export function takeSearchFocusRequest(): boolean {
 }
 
 /**
- * ⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages
- * that are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.
+ * ⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open.
+ * Closing returns focus to the search trigger.
  * Composed from Dialog, the field and menu item styles, like the library's jump palette.
  */
 export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const router = useRouter();
   const onDesignHost = useOnDesignHost();
   const listId = useId();
@@ -50,8 +50,7 @@ export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChan
   const results = DESIGN_PAGES
     .map((entry) => ({ entry, name: t(`pages.${entry.name}`), group: entry.group ? t(`groups.${entry.group}`) : null }))
     .filter(({ name, group }) => !needle || name.toLowerCase().includes(needle) || group?.toLowerCase().startsWith(needle));
-  const openable = results.filter(({ entry }) => entry.built);
-  const active = openable[Math.min(highlight, openable.length - 1)]?.entry.slug;
+  const active = results[Math.min(highlight, results.length - 1)]?.entry.slug;
 
   function close(nextOpen: boolean) {
     onOpenChange(nextOpen);
@@ -71,7 +70,7 @@ export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChan
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setHighlight((index) => (Math.min(index, openable.length - 1) + step + openable.length) % Math.max(openable.length, 1));
+      setHighlight((index) => (Math.min(index, results.length - 1) + step + results.length) % Math.max(results.length, 1));
     } else if (event.key === "Enter" && active !== undefined) {
       event.preventDefault();
       openPage(active);
@@ -105,25 +104,19 @@ export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChan
             <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName="p-1.5">
               {results.length === 0 ? <p className="px-3 py-6 text-center text-sm text-text-secondary">{t("searchEmpty", { query: isolate(query.trim()) })}</p> : null}
               <div id={listId} role="listbox" aria-label={t("navigationTitle")}>
-                {results.map(({ entry, name, group }) => entry.built ? (
+                {results.map(({ entry, name, group }) => (
                   <div
                     key={entry.slug}
                     id={optionId(entry.slug)}
                     role="option"
                     aria-selected={entry.slug === active}
                     data-highlighted={entry.slug === active ? "" : undefined}
-                    onPointerMove={() => setHighlight(openable.findIndex((result) => result.entry.slug === entry.slug))}
+                    onPointerMove={() => setHighlight(results.findIndex((result) => result.entry.slug === entry.slug))}
                     onClick={() => openPage(entry.slug)}
                     className={menuItemClassName({ className: "cursor-pointer justify-between" })}
                   >
                     <span>{name}</span>
                     {group ? <span className="text-xs text-text-secondary">{group}</span> : null}
-                  </div>
-                ) : (
-                  <div key={entry.slug} id={optionId(entry.slug)} role="option" aria-selected={false} aria-disabled="true" className={menuItemClassName({ className: "justify-between text-text-secondary" })}>
-                    <span className="sr-only">{t("soonPage", { page: name })}</span>
-                    <span aria-hidden="true" className="opacity-(--opacity-disabled)">{name}</span>
-                    <span aria-hidden="true" className="text-xs opacity-(--opacity-disabled)">{t("soon")}</span>
                   </div>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { fn } from "storybook/test";
 import { SideDrawer } from "./side-drawer";
 import { TextField } from "./text-field";
@@ -33,3 +34,16 @@ export const Left: Story = { args: { side: "left", title: "Organize", descriptio
 export const WithoutDescription: Story = { args: { description: undefined } };
 export const CloseDisabled: Story = { args: { closeDisabled: true } };
 export const CustomWidth: Story = { args: { widthClassName: "w-[min(40rem,100vw)]" } };
+
+/** container: drawn inside an element instead of the body, and not modal; the box is the containing block for its fixed layers. */
+export const InContainer: Story = {
+  parameters: { layout: "padded" },
+  render: function Render(args) {
+    const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    return (
+      <div ref={setContainer} className="relative isolate h-96 max-w-3xl transform-gpu overflow-hidden rounded-panel border border-border-control">
+        {container ? <SideDrawer {...args} container={container} widthClassName="w-full max-w-120" /> : null}
+      </div>
+    );
+  },
+};

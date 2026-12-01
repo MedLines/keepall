@@ -1,32 +1,45 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Button, buttonClassName, IconButton } from "@/components/ui/button";
 import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
-import { useTranslations } from "@/i18n/use-translations";
-import { DESIGN_GROUPS, DESIGN_PAGES, type DesignPage } from "@/app/design-site";
+import { DESIGN_GROUPS, DESIGN_PAGES, designSlugFromPath, type DesignPage } from "@/app/design-site";
 import { getServerThemeSnapshot, getThemeSnapshot, setThemePreference, subscribeToTheme, type ThemePreference } from "@/app/theme-preference";
 import { WEBSITE_ORIGIN } from "@/app/website-routes";
 import { DesignLink, useOnDesignHost } from "./design-link";
 import { DesignSearch, SEARCH_TRIGGER_ATTRIBUTE, takeSearchFocusRequest, visibleSearchTrigger } from "./design-search";
+import { useDesignTranslations } from "@/i18n/design";
 
 /**
  * The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the
- * link back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which
- * differs between the two hosts.
+ * link back to Keepall. The (design)/design layout renders it once, so the sidebar keeps its scroll
+ * position across pages. The current page comes from the path, read the same way on both hosts.
  */
-export function DesignChrome({ current, children }: { current: string; children: ReactNode }) {
-  const t = useTranslations("SiteDesign");
+export function DesignChrome({ children }: { children: ReactNode }) {
+  const t = useDesignTranslations();
+  const current = designSlugFromPath(usePathname() ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
 
-  // A page opened from search replaces this frame; put focus back on the search trigger it came from.
+  // A page opened from search replaces the page; put focus back on the search trigger it came from.
   useEffect(() => {
     if (takeSearchFocusRequest()) visibleSearchTrigger()?.focus();
-  }, []);
+  }, [current]);
+
+  // The sidebar keeps its scroll position; it only moves when the current page's row is out of view.
+  useEffect(() => {
+    const row = sidebarRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const viewport = row?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
+    if (!row || !viewport) return;
+    const rowBox = row.getBoundingClientRect();
+    const viewBox = viewport.getBoundingClientRect();
+    if (rowBox.top < viewBox.top || rowBox.bottom > viewBox.bottom) row.scrollIntoView({ block: "nearest" });
+  }, [current]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -50,7 +63,7 @@ export function DesignChrome({ current, children }: { current: string; children:
             <SearchTrigger onOpen={() => setSearchOpen(true)} />
           </div>
           <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName="px-3 pb-6">
-            <nav aria-label={t("navLabel")}>
+            <nav ref={sidebarRef} aria-label={t("navLabel")}>
               <Navigation current={current} />
             </nav>
           </ScrollPanel>
@@ -81,7 +94,7 @@ export function DesignChrome({ current, children }: { current: string; children:
 }
 
 function Brand() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <DesignLink slug="" className="keepall-logo-link flex w-fit items-center gap-1 text-lg font-semibold tracking-heading" aria-label={t("homeLabel")}>
       <LogoIcon className="size-8" />
@@ -92,7 +105,7 @@ function Brand() {
 }
 
 function SearchTrigger({ onOpen }: { onOpen: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <Button size="sm" onClick={onOpen} className="w-full" aria-keyshortcuts="Meta+K Control+K" {...{ [SEARCH_TRIGGER_ATTRIBUTE]: "" }}>
       <SearchIcon />
@@ -103,7 +116,7 @@ function SearchTrigger({ onOpen }: { onOpen: () => void }) {
 }
 
 function Navigation({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const intro = DESIGN_PAGES.filter((entry) => entry.group === null);
   const id = useId();
   return (
@@ -127,17 +140,8 @@ function Navigation({ current, onNavigate }: { current: string; onNavigate?: () 
 const ROW = "control-squircle flex min-h-8 items-center gap-2 px-3 py-1 text-sm";
 
 function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: string; onNavigate?: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const name = t(`pages.${entry.name}`);
-  if (!entry.built) {
-    return (
-      <li className={`${ROW} text-text-secondary`}>
-        <span className="sr-only">{t("soonPage", { page: name })}</span>
-        <span aria-hidden="true" className="flex-1 truncate opacity-(--opacity-disabled)">{name}</span>
-        <span aria-hidden="true" className="text-2xs opacity-(--opacity-disabled)">{t("soon")}</span>
-      </li>
-    );
-  }
   const active = entry.slug === current;
   return (
     <li>
@@ -154,7 +158,7 @@ function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: st
 }
 
 function SidebarFooter() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const onDesignHost = useOnDesignHost();
   return (
