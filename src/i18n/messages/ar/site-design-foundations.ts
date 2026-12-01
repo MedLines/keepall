@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Arabic text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  bothThemes: "السمتان كلتاهما",
   notUsedYet: "غير مستخدم في التطبيق بعد",
   brand: {
     lede: "رمز Keepall وشعاره النصي كما يرسمهما التطبيق والموقع.",
@@ -13,6 +14,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       appIcons: { title: "أيقونات التطبيق", description: "الأيقونات التي يسردها ملف التثبيت. تقع الأيقونة القابلة للقص على خلفية داكنة تترك مساحة لقص المنصة." },
       colors: { title: "ألوان الرمز", description: "وجه كل طبقة تدرّج لوني، مقروء من ملفات SVG الخاصة بالرمز. الطبقتان الوسطى والعليا شفافتان جزئيًا وتطمسان ما تحتهما." },
     },
+    stop: "{color} بعتامة {percent}٪",
     gradientStart: "البداية",
     gradientEnd: "النهاية",
     anyIcon: "لأي غرض · {size}",
@@ -63,6 +65,14 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       elevation: { title: "الارتفاع", description: "كل رموز الظلال على سطح، في السمة الفاتحة والسمة الداكنة." },
     },
+    layer: {
+      x: "X {value}",
+      y: "Y {value}",
+      blur: "التمويه {value}",
+      spread: "الامتداد {value}",
+      black: "أسود {percent}٪",
+      white: "أبيض {percent}٪",
+    },
     uses: {
       edge: "غير مستخدم في التطبيق بعد",
       "thumbnail-edge": "صور الملفات الملتقطة المصغّرة",
@@ -99,6 +109,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "بطيء", use: "مربعات الحوار والأدراج والمعاين" },
     },
     tierDetail: "{enter} م.ث للدخول · {exit} م.ث للخروج · ارتداد {bounce}",
+    easingDetail: "المنحنى {curve}، يُشغَّل خلال {duration} م.ث",
+    milliseconds: "{value} م.ث",
     durations: {
       quick: "سريعة: الضغطات والتلاشي القصير",
       glide: "انزلاق: المؤشرات والظهور",

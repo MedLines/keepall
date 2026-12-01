@@ -179,3 +179,21 @@ export function readAppSource(exclude: readonly string[] = []): string {
 export function usesToken(source: string, prefix: string, name: string): boolean {
   return new RegExp(`(?<![\\w-])(?:--)?${prefix}-${name}(?![\\w-])`).test(source);
 }
+
+export type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string };
+
+/** A box-shadow value as its layers, lengths in px. */
+export function shadowLayers(value: string): ShadowLayer[] {
+  return splitArguments(value).map((layer) => {
+    const color = /(oklch|rgba?|#)[^]*$/.exec(layer)?.[0] ?? "";
+    const [x = 0, y = 0, blur = 0, spread = 0] = layer.slice(0, layer.length - color.length).trim().split(/\s+/).map((length) => parseFloat(length) || 0);
+    return { x, y, blur, spread, color: color.trim() };
+  });
+}
+
+/** A shadow colour as people read it: black or white with its opacity as a whole percentage, or the colour as written. */
+export function shadowInk(color: string): { ink: "black" | "white" | "other"; percent: number } {
+  const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+))?\s*\)$/.exec(color);
+  if (!match || Number(match[2]) !== 0 || !["0", "1"].includes(String(Number(match[1])))) return { ink: "other", percent: 100 };
+  return { ink: Number(match[1]) === 0 ? "black" : "white", percent: Math.round(Number(match[4] ?? 1) * 100) };
+}

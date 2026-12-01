@@ -27,32 +27,42 @@ export function ThemeStage({ theme, palette, vars = {}, className = "", children
   );
 }
 
+/** One row of a TokenCard's values: an optional label, then one or more lines. `wrap` lets a long list (a font stack) break between words. */
+export type TokenValue = { label?: string; value: string | readonly string[]; wrap?: boolean };
+
 /**
- * A token as a card: its specimen on top, out of the accessibility tree, then its name, the token,
- * where the app uses it and its values. The values come from tokens.css through the page.
+ * A token as a card: its specimen on top, out of the accessibility tree, then its name, the token on one
+ * mono line, where the app uses it and its values, each value row across the card's full width in the
+ * page's sans at text-sm. Lines never break mid-value unless the row asks to wrap.
  */
-export function TokenCard({ name, token, use, values, children }: { name: string; token: string; use?: string; values: readonly { label?: string; value: string }[]; children: ReactNode }) {
+export function TokenCard({ name, token, use, values, children }: { name: string; token: string; use?: string; values: readonly TokenValue[]; children: ReactNode }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-panel border border-border-control bg-bg-surface">
       <div aria-hidden="true" inert>{children}</div>
-      <div className="flex-1 border-t border-border-control px-3 py-3 sm:px-4">
-        <p className="text-sm font-medium wrap-anywhere">{name}</p>
-        <p className="mt-0.5 font-mono text-xs text-text-secondary wrap-anywhere">{token}</p>
+      <div className="flex-1 border-t border-border-control px-4 py-3.5">
+        <p className="text-sm font-medium">{name}</p>
+        <p className="mt-0.5 font-mono text-xs whitespace-nowrap text-text-secondary">{token}</p>
         {use ? <p className="mt-1.5 text-xs text-text-secondary text-pretty">{use}</p> : null}
-        {values.length ? <dl className={`mt-2 grid gap-2 font-mono text-2xs text-text-secondary ${values.length > 1 ? "grid-cols-2" : ""}`}>
-          {values.map(({ label, value }, index) => (
-            <div key={label ?? index} className="min-w-0">
-              {label ? <dt className="font-sans">{label}</dt> : null}
-              <dd className="wrap-anywhere">{value}</dd>
-            </div>
-          ))}
-        </dl> : null}
+        {values.length ? (
+          <dl className="mt-3 flex flex-col gap-2.5">
+            {values.map(({ label, value, wrap }, index) => (
+              <div key={label ?? index} className="min-w-0">
+                {label ? <dt className="text-xs text-text-secondary">{label}</dt> : null}
+                <dd className="text-sm tabular-nums">
+                  {(typeof value === "string" ? [value] : value).map((line) => (
+                    <span key={line} className={`block ${wrap ? "text-pretty" : "whitespace-nowrap"}`}>{line}</span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
     </li>
   );
 }
 
 /** The grid TokenCards sit in. */
-export function TokenGrid({ children, className = "grid-cols-2 xl:grid-cols-3" }: { children: ReactNode; className?: string }) {
+export function TokenGrid({ children, className = "sm:grid-cols-2 xl:grid-cols-3" }: { children: ReactNode; className?: string }) {
   return <ul className={`grid gap-2 sm:gap-3 ${className}`}>{children}</ul>;
 }

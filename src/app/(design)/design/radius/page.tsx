@@ -19,7 +19,7 @@ const SHAPE_SPECIMEN: Record<(typeof CORNER_SHAPE_TOKENS)[number], string> = {
 
 function withPx(value: string): string {
   const px = remToPx(value);
-  return px === null ? value : `${value} · ${px}px`;
+  return px === null ? value : `${px} px · ${value}`;
 }
 
 export default function RadiusPage() {

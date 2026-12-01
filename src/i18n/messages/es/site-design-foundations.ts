@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Spanish text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  bothThemes: "Ambos temas",
   notUsedYet: "Aún no se usa en la app",
   brand: {
     lede: "El símbolo y el logotipo de Keepall, tal como los dibujan la app y el sitio web.",
@@ -13,6 +14,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       appIcons: { title: "Iconos de la app", description: "Los iconos que enumera el manifiesto de instalación. El icono adaptable va sobre un fondo oscuro con margen para el recorte de la plataforma." },
       colors: { title: "Colores del símbolo", description: "La cara de cada capa es un degradado, leído de los archivos SVG del símbolo. Las capas intermedia y superior son translúcidas y desenfocan lo que tienen debajo." },
     },
+    stop: "{color} al {percent} % de opacidad",
     gradientStart: "Inicio",
     gradientEnd: "Final",
     anyIcon: "Uso general · {size}",
@@ -63,6 +65,14 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       elevation: { title: "Elevación", description: "Cada token de sombra sobre una superficie, en el tema claro y en el oscuro." },
     },
+    layer: {
+      x: "X {value}",
+      y: "Y {value}",
+      blur: "Desenfoque {value}",
+      spread: "Extensión {value}",
+      black: "Negro {percent} %",
+      white: "Blanco {percent} %",
+    },
     uses: {
       edge: "Aún no se usa en la app",
       "thumbnail-edge": "Miniaturas de archivos capturados",
@@ -99,6 +109,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "Lento", use: "Diálogos, paneles laterales e inspector" },
     },
     tierDetail: "{enter} ms al entrar · {exit} ms al salir · rebote {bounce}",
+    easingDetail: "Curva {curve}, reproducida en {duration} ms",
+    milliseconds: "{value} ms",
     durations: {
       quick: "Rápida: pulsaciones y fundidos breves",
       glide: "Deslizamiento: indicadores y apariciones",

@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** French text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  bothThemes: "Les deux thèmes",
   notUsedYet: "Pas encore utilisé dans l’app",
   brand: {
     lede: "Le symbole et le logotype Keepall, tels que l’app et le site les dessinent.",
@@ -13,6 +14,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       appIcons: { title: "Icônes de l’app", description: "Les icônes que liste le manifeste d’installation. L’icône masquable repose sur un fond sombre qui laisse de la marge pour le recadrage de la plateforme." },
       colors: { title: "Couleurs du symbole", description: "La face de chaque couche est un dégradé, lu dans les fichiers SVG du symbole. Les couches du milieu et du haut sont translucides et floutent ce qui se trouve dessous." },
     },
+    stop: "{color} à {percent} % d’opacité",
     gradientStart: "Début",
     gradientEnd: "Fin",
     anyIcon: "Tout usage · {size}",
@@ -63,6 +65,14 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       elevation: { title: "Élévation", description: "Chaque jeton d’ombre sur une surface, dans le thème clair et dans le thème sombre." },
     },
+    layer: {
+      x: "X {value}",
+      y: "Y {value}",
+      blur: "Flou {value}",
+      spread: "Étendue {value}",
+      black: "Noir {percent} %",
+      white: "Blanc {percent} %",
+    },
     uses: {
       edge: "Pas encore utilisé dans l’app",
       "thumbnail-edge": "Vignettes des fichiers capturés",
@@ -99,6 +109,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       slow: { name: "Lent", use: "Dialogues, tiroirs et inspecteur" },
     },
     tierDetail: "{enter} ms à l’entrée · {exit} ms à la sortie · rebond {bounce}",
+    easingDetail: "Courbe {curve}, jouée en {duration} ms",
+    milliseconds: "{value} ms",
     durations: {
       quick: "Rapide : appuis et fondus courts",
       glide: "Glissé : indicateurs et apparitions",

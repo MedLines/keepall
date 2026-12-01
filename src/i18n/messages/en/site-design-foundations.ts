@@ -4,6 +4,7 @@
  * SiteDesign.radius.lede and so on; it lives apart so the component pages' text never interleaves with it.
  */
 export const siteDesignFoundationsMessages = {
+  bothThemes: "Both themes",
   notUsedYet: "Not used in the app yet",
   brand: {
     lede: "The Keepall mark and wordmark, as the app and the website draw them.",
@@ -14,6 +15,7 @@ export const siteDesignFoundationsMessages = {
       appIcons: { title: "App icons", description: "The icons the install manifest lists. The maskable icon sits on a dark tile with room for the platform’s crop." },
       colors: { title: "Mark colors", description: "Each layer’s face is a gradient, read from the mark’s SVG files. The middle and top layers are translucent and blur what lies beneath them." },
     },
+    stop: "{color} at {percent}% opacity",
     gradientStart: "Start",
     gradientEnd: "End",
     anyIcon: "Any purpose · {size}",
@@ -64,6 +66,14 @@ export const siteDesignFoundationsMessages = {
     sections: {
       elevation: { title: "Elevation", description: "Every shadow token on a surface, in the light theme and the dark one." },
     },
+    layer: {
+      x: "X {value}",
+      y: "Y {value}",
+      blur: "Blur {value}",
+      spread: "Spread {value}",
+      black: "Black {percent}%",
+      white: "White {percent}%",
+    },
     uses: {
       edge: "Not used in the app yet",
       "thumbnail-edge": "Capture file thumbnails",
@@ -100,6 +110,8 @@ export const siteDesignFoundationsMessages = {
       slow: { name: "Slow", use: "Dialogs, drawers and the inspector" },
     },
     tierDetail: "{enter} ms in · {exit} ms out · bounce {bounce}",
+    easingDetail: "Curve {curve}, played over {duration} ms",
+    milliseconds: "{value} ms",
     durations: {
       quick: "Quick: presses and quick fades",
       glide: "Glide: indicators and reveals",

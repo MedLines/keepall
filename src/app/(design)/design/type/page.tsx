@@ -23,7 +23,7 @@ export default function TypePage() {
       <DesignSection {...section("families")}>
         <TokenGrid className="md:grid-cols-2">
           {FONT_FAMILIES.map((family) => (
-            <TokenCard key={family} name={t(`type.families.${family}`)} token={FAMILY_CLASS[family]} values={[{ value: tokenValue(sources, "font", family) }]}>
+            <TokenCard key={family} name={t(`type.families.${family}`)} token={FAMILY_CLASS[family]} values={[{ value: tokenValue(sources, "font", family).replace(/'/g, "\""), wrap: true }]}>
               <div className={`flex h-48 flex-col justify-start gap-4 bg-bg-canvas p-5 ${FAMILY_CLASS[family]}`}>
                 <span className="text-6xl font-medium leading-none tracking-heading">{t("type.specimen")}</span>
                 <span className="text-sm leading-relaxed text-text-secondary wrap-anywhere">{t("type.alphabet")}</span>

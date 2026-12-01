@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import manifest from "@/app/manifest";
+import { oklchToHex } from "@/color-format.mjs";
 import { LogoIcon } from "@/components/ui/icons";
 import { getTranslations } from "@/i18n/server";
 import { readColorRoles } from "../colors/color-roles";
@@ -31,8 +32,6 @@ function layerGradient(layer: (typeof LAYERS)[number]): [Stop, Stop] | null {
 
 /** A stop as CSS, its opacity folded into the colour. */
 const stopColor = ({ color, opacity }: Stop) => (opacity === "1" ? color : color.replace(/\)$/, ` / ${opacity})`));
-/** A stop as a short label. */
-const stopLabel = (stop: Stop) => stopColor(stop).replace(/(\d+\.\d{3})\d+/g, "$1");
 
 /** The two lockups the app and the sites draw, set as their headers set them. */
 function Lockups({ name }: { name: string }) {
@@ -86,7 +85,7 @@ export default function BrandPage() {
       </DesignSection>
 
       <DesignSection {...section("appIcons")}>
-        <TokenGrid className="grid-cols-2">
+        <TokenGrid className="sm:grid-cols-2">
           {icons.map((icon) => {
             const src = icon.src.replace(/\?.*$/, "");
             const size = icon.sizes ?? "";
@@ -105,6 +104,11 @@ export default function BrandPage() {
         <TokenGrid className="grid-cols-1 sm:grid-cols-3">
           {LAYERS.map((layer) => {
             const stops = layerGradient(layer);
+            // A stop for people: its colour in hex, with its opacity when it is see-through.
+            const stopLabel = ({ color, opacity }: Stop) => {
+              const hex = oklchToHex(color).toUpperCase();
+              return opacity === "1" ? hex : t("brand.stop", { color: hex, percent: String(Math.round(Number(opacity) * 100)) });
+            };
             if (!stops) return null;
             return (
               <TokenCard key={layer} name={t(`brand.layers.${layer}`)} token={`keepall-${layer}.svg`} values={[{ label: t("brand.gradientStart"), value: stopLabel(stops[0]) }, { label: t("brand.gradientEnd"), value: stopLabel(stops[1]) }]}>

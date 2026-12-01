@@ -23,13 +23,16 @@ const EXAMPLE_KEYS = [
   "openDrawer", "drawerTitle", "drawerDescription", "drawerBody", "press", "layout", "grid", "list", "logoHint",
 ] as const;
 
-/** A live example with its token line underneath. */
-function Example({ children, detail, ruler }: { children: ReactNode; detail: string; ruler?: number }) {
+/** A live example with its token underneath: the token on one mono line, its value for people in the page's sans. */
+function Example({ children, token, value, ruler }: { children: ReactNode; token: string; value: string; ruler?: number }) {
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <div className="flex min-h-20 w-full items-center justify-center">{children}</div>
       {ruler === undefined ? null : <Ruler ms={ruler} />}
-      <p className="font-mono text-2xs text-text-secondary">{detail}</p>
+      <div className="text-center">
+        <p className="font-mono text-xs whitespace-nowrap text-text-secondary">{token}</p>
+        <p className="mt-0.5 text-sm tabular-nums text-pretty">{value}</p>
+      </div>
     </div>
   );
 }
@@ -63,7 +66,7 @@ export default function MotionPage() {
             const detail = t("motion.tierDetail", { enter: String(Math.round(duration * 1000)), exit: String(Math.round(exit.duration * 1000)), bounce: String(bounce) });
             return (
               <DesignExample key={tier} label={`${t(`motion.tiers.${tier}.name`)} · ${t(`motion.tiers.${tier}.use`)}`}>
-                <Example detail={detail}>{tierExample[tier]}</Example>
+                <Example token={`uiMotion.${tier}`} value={detail}>{tierExample[tier]}</Example>
               </DesignExample>
             );
           })}
@@ -74,12 +77,12 @@ export default function MotionPage() {
         <ExampleGrid className="md:grid-cols-2">
           {MOTION_DURATIONS.map((name) => (
             <DesignExample key={name} label={t(`motion.durations.${name}`)}>
-              <Example detail={`--motion-${name} · ${durations.get(name) ?? ""}`} ruler={ms(durations.get(name))}>{timingExample[name]}</Example>
+              <Example token={`--motion-${name}`} value={t("motion.milliseconds", { value: String(ms(durations.get(name))) })} ruler={ms(durations.get(name))}>{timingExample[name]}</Example>
             </DesignExample>
           ))}
           {MOTION_DELAYS.map((name) => (
             <DesignExample key={name} label={t(`motion.delays.${name}`)}>
-              <Example detail={`--delay-${name} · ${delays.get(name) ?? ""}`} ruler={ms(delays.get(name))}>
+              <Example token={`--delay-${name}`} value={t("motion.milliseconds", { value: String(ms(delays.get(name))) })} ruler={ms(delays.get(name))}>
                 <PlaceholderDelayExample playLabel={t(`motion.play.${name}`)} />
               </Example>
             </DesignExample>
@@ -94,7 +97,7 @@ export default function MotionPage() {
             const points = bezierPoints(value);
             return (
               <DesignExample key={name} label={t(`motion.easings.${name}`)}>
-                <Example detail={`ease-${name} · ${value} · --motion-glide`}>
+                <Example token={`ease-${name}`} value={t("motion.easingDetail", { curve: points ? points.join(", ") : value, duration: String(ms(durations.get("glide"))) })}>
                   {points ? <EasingExample points={points} text={text} playLabel={t(`motion.play.${name}`)} /> : null}
                 </Example>
               </DesignExample>
