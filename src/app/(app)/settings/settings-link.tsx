@@ -12,15 +12,17 @@ import { useSitePath } from "../../use-site-path";
  *
  * @import import { SettingsLink } from "@/app/(app)/settings/settings-link";
  */
-export function SettingsLink({ href, children, primary = false }: {
+export function SettingsLink({ href, children, primary = false, prefetch }: {
   href: string;
   children: ReactNode;
   primary?: boolean;
+  /** false for a heavy page (/licenses) that should load only when opened. */
+  prefetch?: false;
 }) {
   const sitePath = useSitePath();
   const className = buttonClassName({ variant: primary ? "primary" : "secondary", size: "lg", className: "justify-between" });
   const content = <><span>{children}</span><ArrowRightIcon /></>;
   return href.startsWith("#")
     ? <a href={href} className={className}>{content}</a>
-    : <Link href={sitePath(href)} className={className}>{content}</Link>;
+    : <Link href={sitePath(href)} prefetch={prefetch} className={className}>{content}</Link>;
 }

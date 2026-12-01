@@ -2,7 +2,7 @@
 export const WEBSITE_ORIGIN = "https://www.keepall.app";
 
 /** The website's pages at their English URLs. Each also exists in French under /fr, in Arabic under /ar and in Spanish under /es (see sitePath). */
-export const WEBSITE_ROUTES = ["/about", "/help", "/contact", "/changelog", "/privacy", "/extension-privacy", "/blog"] as const;
+export const WEBSITE_ROUTES = ["/about", "/help", "/contact", "/changelog", "/privacy", "/licenses", "/extension-privacy", "/blog"] as const;
 
 /** Languages of the website pages. English keeps today's URLs; every other language adds its own prefix. */
 export const SITE_LANGUAGES = ["en", "fr", "ar", "es"] as const;

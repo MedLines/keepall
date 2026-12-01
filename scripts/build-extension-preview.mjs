@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { dependencyClosure, licenseProblems, noticesText, packageNotices } from "./licenses/notices.mjs";
 
 const require = createRequire(import.meta.url);
 // Next's pinned webpack bundle avoids adding a second build tool. Verify this
@@ -31,7 +32,7 @@ try {
     }));
   });
   const modules = [...stats.compilation.modules];
-  const packages = new Map();
+  const packageDirectories = new Set();
   const pending = [...modules];
   while (pending.length) {
     const bundledModule = pending.pop();
@@ -45,20 +46,20 @@ try {
     while (directory !== path.dirname(directory)) {
       try {
         const info = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
-        if (info.name && info.version) packages.set(`${info.name}@${info.version}`, directory);
-        break;
-      } catch { directory = path.dirname(directory); }
+        if (info.name && info.version) { packageDirectories.add(directory); break; }
+      } catch { /* not a package root */ }
+      directory = path.dirname(directory);
     }
   }
-  const licenses = [];
-  for (const [name, directory] of [...packages].sort(([a], [b]) => a.localeCompare(b))) {
-    let license;
-    for (const filename of ["LICENSE", "license", "LICENSE.md", "license.md", "LICENSE-MIT", "LICENSE.txt"]) {
-      try { license = await readFile(path.join(directory, filename), "utf8"); break; } catch {}
-    }
-    if (!license) throw new Error(`Missing license for ${name}`);
-    licenses.push(`${name}\n${license.trim()}`);
+  // Besides the note preview bundle, the package ships Tailwind's preflight in drawer-styles.js and Inter.
+  for (const directory of dependencyClosure(root, ["tailwindcss", "@fontsource-variable/inter"])) packageDirectories.add(directory);
+  const fontSource = path.join(root, "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2");
+  if (!(await readFile(path.join(root, "extension/inter-latin-wght-normal.woff2"))).equals(await readFile(fontSource))) {
+    throw new Error("extension/inter-latin-wght-normal.woff2 differs from @fontsource-variable/inter. Copy it from node_modules so THIRD_PARTY_NOTICES.txt names the right version.");
   }
+  const notices = packageNotices([...packageDirectories]);
+  const problems = licenseProblems(notices);
+  if (problems.length) throw new Error(`Extension licences need review (scripts/licenses/notices.mjs):\n${problems.join("\n")}`);
   await loadBindings();
   const tailwind = require("@tailwindcss/postcss");
   const postcss = createRequire(require.resolve("@tailwindcss/postcss"))("postcss");
@@ -67,9 +68,9 @@ try {
   const outputs = {
     "drawer-styles.js": "globalThis.__keepallDrawerStyles = " + JSON.stringify(css) + ";\n",
     "note-preview.js": (await minify(await readFile(path.join(temporary, "note-preview.js"), "utf8"), { compress: true, mangle: true, module: "unknown", output: { comments: false } })).code,
-    "note-preview.LICENSE.txt": licenses.join("\n\n--------------------\n\n") + "\n",
+    "THIRD_PARTY_NOTICES.txt": noticesText(notices, "Keepall Capture includes the following third-party software and fonts, each under its own licence."),
   };
-  outputs["note-preview.js"] = "/*! Third-party licenses: note-preview.LICENSE.txt */\n" + outputs["note-preview.js"];
+  outputs["note-preview.js"] = "/*! Third-party licenses: THIRD_PARTY_NOTICES.txt */\n" + outputs["note-preview.js"];
   if (/\beval\s*\(|new Function\s*\(/.test(outputs["note-preview.js"])) throw new Error("Preview bundle contains dynamic code evaluation.");
   await mkdir(path.join(root, "extension"), { recursive: true });
   for (const [filename, content] of Object.entries(outputs)) {

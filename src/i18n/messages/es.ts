@@ -14,6 +14,7 @@ import { siteHelpMessages } from "./es/site-help";
 import { siteBlogMessages } from "./es/site-blog";
 import { siteChangelogMessages } from "./es/site-changelog";
 import { sitePrivacyMessages } from "./es/site-privacy";
+import { siteLicensesMessages } from "./es/site-licenses";
 import { siteDesignMessages } from "./es/site-design";
 
 /** Spanish (neutral international) interface text. Same keys and ICU arguments as ./en.ts, which holds the conventions. */
@@ -33,6 +34,7 @@ export const es: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteLicensesMessages,
   ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
@@ -850,6 +852,7 @@ export const es: Messages = {
     contact: "Contacto",
     changelog: "Novedades",
     privacy: "Privacidad",
+    licenses: "Licencias",
     helpAndGuides: "Ayuda y guías",
     tabsLabel: "Configuración",
     tabs: {

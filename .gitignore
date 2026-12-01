@@ -49,6 +49,9 @@ public/serwist*
 public/pdfjs/
 public/ocr/
 
+# Third-party licence notices for /licenses (scripts/prepare-licenses.mjs)
+/generated/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

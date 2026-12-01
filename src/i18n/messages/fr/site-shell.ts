@@ -19,6 +19,7 @@ export const siteShellMessages: CatalogueOf<typeof english> = {
     about: "À propos",
     changelog: "Journal des modifications",
     privacy: "Confidentialité",
+    licenses: "Licences",
     storageAndBackups: "Stockage et sauvegardes",
     extensionPrivacy: "Confidentialité de l’extension",
     chromeExtension: "Extension Chrome ↗",
