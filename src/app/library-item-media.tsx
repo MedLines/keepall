@@ -14,6 +14,7 @@ import { PdfCardThumbnail } from "./pdf-card-thumbnail";
 import { peekPreviewLayout, rememberPreviewLayout } from "@/persistence/preview-layouts";
 import { LibraryThumbnailImage } from "./library-thumbnail-image";
 import { useItemTitles } from "./use-item-titles";
+import { useLibraryFixture } from "./library-fixture";
 
 type MediaVariant = "card" | "grid" | "inspect" | "canvas" | "viewer" | "preview";
 
@@ -46,6 +47,7 @@ export function LibraryItemMedia({
   sharedTransition = true,
   deferLoading = false,
 }: Props) {
+  const fixture = useLibraryFixture() !== null;
   const assetIdForDisplay = faviconOnly && item.type === "link" ? null : resolveAssetId(item, assetId);
   const useThumbnail = item.type === "video" || (["card", "grid"].includes(variant) && item.type === "image");
   const originalUrl = useAssetObjectUrl(assetIdForDisplay, { enabled: !useThumbnail && !deferLoading });
@@ -78,7 +80,7 @@ export function LibraryItemMedia({
           const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
           if (assetIdForDisplay && width > 0 && height > 0) {
             setDecodedLayout({ assetId: assetIdForDisplay, width, height });
-            void rememberPreviewLayout(assetIdForDisplay, width, height).catch(() => {});
+            if (!fixture) void rememberPreviewLayout(assetIdForDisplay, width, height).catch(() => {});
           }
           onImageLoad?.(width / height, { width, height });
         }}
