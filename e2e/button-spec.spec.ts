@@ -228,10 +228,13 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     element.closest("[inert]")?.removeAttribute("inert");
     // The sample screen is also scaled down to fit its frame; read the ink at the app's own size.
     for (let node = element.parentElement; node; node = node.parentElement) {
-      const transform = getComputedStyle(node).transform;
-      if (transform === "none" || new DOMMatrix(transform).a === 1) continue;
-      node.setAttribute("data-button-spec-transform", node.style.transform);
+      const { transform, scale } = getComputedStyle(node);
+      const matrix = transform === "none" ? null : new DOMMatrix(transform);
+      const scaled = (matrix && (matrix.a !== 1 || matrix.d !== 1)) || (scale !== "none" && scale !== "1");
+      if (!scaled) continue;
+      node.setAttribute("data-button-spec-transform", JSON.stringify([node.style.transform, node.style.scale]));
       node.style.transform = "none";
+      node.style.scale = "none";
     }
     (element as HTMLElement).style.cssText += ";width:max-content!important;justify-content:flex-start!important";
     element.scrollIntoView({ block: "center", inline: "center" });
@@ -248,7 +251,7 @@ async function ink(page: Page, button: Measured): Promise<string[] | null> {
     lifted?.setAttribute("inert", "");
     lifted?.removeAttribute("data-button-spec-inert");
     for (const node of document.querySelectorAll<HTMLElement>("[data-button-spec-transform]")) {
-      node.style.transform = node.getAttribute("data-button-spec-transform") ?? "";
+      [node.style.transform, node.style.scale] = JSON.parse(node.getAttribute("data-button-spec-transform") ?? '["", ""]') as [string, string];
       node.removeAttribute("data-button-spec-transform");
     }
   }, saved);
