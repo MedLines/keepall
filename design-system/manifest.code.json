@@ -2257,12 +2257,23 @@
             "control"
           ],
           "default": "toolbar",
-          "description": "- toolbar: an lg icon square with iconOnly, otherwise an md text trigger (36px).\n- field: full-width form control paired with a visible label.\n- control: 44px settings-row trigger, the same button as the Theme control beside it."
+          "description": "- toolbar: an lg icon square with iconOnly, otherwise a text trigger at `size` (md, 36px, by default).\n- field: full-width form control paired with a visible label.\n- control: 44px settings-row trigger, the same button as the Theme control beside it."
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The toolbar text trigger's button size: md (36px) by default, lg (44px) in a row of 44px controls."
         }
       ],
       "stories": [
         "Toolbar",
         "Toolbar Open",
+        "Toolbar Large",
         "Icon Only",
         "Icon Only Open",
         "Without Checkmark",
