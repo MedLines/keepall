@@ -1,5 +1,6 @@
-/* /licenses: the licence index, one section per licence, and a disclosure per package. Licence texts
-   wrap instead of scrolling sideways, and open within the page's own scroll. */
+/* /licenses: the licence index, one section per licence, and for each licence text the entries that
+   share it with one disclosure. Licence texts wrap instead of scrolling sideways, and open within the
+   page's own scroll. */
 .kw-body .kl-index { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding: 0; list-style: none; }
 .kl-index a { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding-inline: 12px; border: 1px solid var(--kh-line); border-radius: 999px; font-size: 13px; }
 .kw-body .kl-index a { text-decoration: none; }
@@ -7,16 +8,19 @@
 .kl-index a > span + span { color: var(--kh-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .kh-article-body section > .kl-count { margin-top: 4px; color: var(--kh-muted); font-size: 13px; }
 .kw-body section > .kl-list { display: block; margin-top: 16px; padding: 0; list-style: none; }
-.kl-entry { border-top: 1px solid var(--kh-line); }
-.kl-list > li:last-child .kl-entry { border-bottom: 1px solid var(--kh-line); }
-.kl-entry > summary { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding-block: 13px; cursor: pointer; list-style: none; }
-.kl-entry > summary::-webkit-details-marker { display: none; }
-.kl-name { min-width: 0; overflow-wrap: anywhere; font-size: 15px; color: var(--ka-text); }
+.kl-cluster { padding-block: 16px; border-top: 1px solid var(--kh-line); }
+.kl-list > .kl-cluster:last-child { border-bottom: 1px solid var(--kh-line); }
+.kw-body .kl-packages { display: grid; gap: 6px; padding: 0; list-style: none; }
+.kl-packages > li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.kw-body .kl-name { min-width: 0; overflow-wrap: anywhere; font-size: 15px; color: var(--ka-text); }
 .kl-version { flex: none; color: var(--kh-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.kl-toggle { margin-inline-start: auto; color: var(--kh-muted); font-size: 20px; line-height: 1; transition: transform 200ms ease; }
+.kl-note { flex-basis: 100%; margin-top: 4px; color: var(--kh-muted); font-size: 13px; line-height: 1.6; text-align: start; }
+.kl-entry > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 4px; cursor: pointer; list-style: none; color: var(--kh-muted); font-size: 13px; }
+.kl-entry > summary:hover { color: var(--ka-text); }
+.kl-entry > summary::-webkit-details-marker { display: none; }
+.kl-toggle { margin-inline-start: auto; font-size: 20px; line-height: 1; transition: transform 200ms ease; }
 .kl-entry[open] .kl-toggle { transform: rotate(45deg); }
-.kl-entry-body { padding-bottom: 24px; }
+.kl-entry-body { padding-bottom: 8px; }
 .kl-entry-body h3 { margin-top: 20px; color: var(--kh-muted); font-size: 12px; font-weight: 500; }
 .kl-entry-body pre { margin-top: 8px; padding: 16px; border: 1px solid var(--kh-line); border-radius: 12px; background: var(--kh-surface); color: oklch(0.820318834 0 0); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
-.kw-body .kl-link { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .kl-toggle { transition: none; } }

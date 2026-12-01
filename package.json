@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "dev": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && node scripts/prepare-licenses.mjs && next dev --turbopack",
+    "dev": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && node scripts/prepare-licenses.mjs --warn && next dev --turbopack",
     "dev:agentation": "agentation-mcp server --port 4747",
     "build": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && node scripts/prepare-licenses.mjs && next build --webpack",
     "start": "next start",

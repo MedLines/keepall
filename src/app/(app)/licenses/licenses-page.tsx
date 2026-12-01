@@ -22,7 +22,7 @@ export function licensesMetadata(lang: SiteLanguage): Metadata {
 
 export function LicensesPage({ lang }: { lang: SiteLanguage }) {
   const t = getTranslations(lang, "SiteLicenses");
-  const { packages, assets } = readThirdPartyNotices();
+  const { texts, packages, assets } = readThirdPartyNotices();
   const groups = groupByLicense([...packages, ...assets]);
   return (
     <WebsitePage lang={lang} path="/licenses" title={t("title")} eyebrow={t("eyebrow")} description={t("description")}>
@@ -32,20 +32,24 @@ export function LicensesPage({ lang }: { lang: SiteLanguage }) {
         <p>{t("summary", { packages: packages.length, files: assets.length, licenses: groups.length })}</p>
         <nav aria-label={t("licensesNav")}>
           <ul className="kl-index">
-            {groups.map(({ license, items }) => (
+            {groups.map(({ license, count }) => (
               <li key={license}>
-                <a href={`#${licenseAnchor(license)}`}><span dir="ltr">{license}</span><span>{t("groupCount", { count: items.length })}</span></a>
+                <a href={`#${licenseAnchor(license)}`}><span dir="ltr">{license}</span><span>{t("groupCount", { count })}</span></a>
               </li>
             ))}
           </ul>
         </nav>
       </section>
-      {groups.map(({ license, items }) => (
+      {groups.map(({ license, clusters, count }) => (
         <section key={license} id={licenseAnchor(license)} aria-labelledby={`${licenseAnchor(license)}-title`}>
           <h2 id={`${licenseAnchor(license)}-title`}><span dir="ltr">{license}</span></h2>
-          <p className="kl-count">{t("groupCount", { count: items.length })}</p>
+          <p className="kl-count">{t("groupCount", { count })}</p>
           <ul className="kl-list">
-            {items.map((notice) => <li key={`${notice.name}@${notice.version}`}><NoticeEntry notice={notice} lang={lang} /></li>)}
+            {clusters.map((cluster) => (
+              <li key={`${cluster[0].name}@${cluster[0].version}`} className="kl-cluster">
+                <NoticeCluster cluster={cluster} texts={texts} lang={lang} />
+              </li>
+            ))}
           </ul>
         </section>
       ))}
@@ -53,22 +57,34 @@ export function LicensesPage({ lang }: { lang: SiteLanguage }) {
   );
 }
 
-/** One package: its name and version as a disclosure, opening to its link, licence and NOTICE texts. */
-function NoticeEntry({ notice, lang }: { notice: ThirdPartyNotice; lang: SiteLanguage }) {
+/**
+ * Entries that share one licence text: each name links to its project, then one disclosure holds the
+ * licence and NOTICE texts they have in common.
+ */
+function NoticeCluster({ cluster, texts, lang }: { cluster: ThirdPartyNotice[]; texts: string[]; lang: SiteLanguage }) {
   const t = getTranslations(lang, "SiteLicenses");
+  const { licenseText, noticeText } = cluster[0];
   return (
-    <details className="kl-entry">
-      <summary>
-        <span className="kl-name" dir="ltr">{notice.name}</span>
-        {notice.version ? <span className="kl-version">{t("version", { version: notice.version })}</span> : null}
-        <span className="kl-toggle" aria-hidden="true">+</span>
-      </summary>
-      <div className="kl-entry-body">
-        <a href={notice.url} className="kl-link" rel="noreferrer">{t("projectPage")}</a>
-        <h3>{t("licenseText")}</h3>
-        <pre dir="ltr" lang="en">{notice.licenseText}</pre>
-        {notice.noticeText ? <><h3>{t("noticeText")}</h3><pre dir="ltr" lang="en">{notice.noticeText}</pre></> : null}
-      </div>
-    </details>
+    <>
+      <ul className="kl-packages">
+        {cluster.map((notice) => (
+          <li key={`${notice.name}@${notice.version}`}>
+            <a href={notice.url} className="kl-name" dir="ltr" rel="noreferrer">{notice.name}</a>
+            {notice.version ? <span className="kl-version">{t("version", { version: notice.version })}</span> : null}
+            {notice.note ? <p className="kl-note" dir="ltr" lang="en">{notice.note}</p> : null}
+          </li>
+        ))}
+      </ul>
+      <details className="kl-entry">
+        <summary>
+          <span>{cluster.length > 1 ? t("sharedLicenseText", { count: cluster.length }) : t("licenseText")}</span>
+          <span className="kl-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div className="kl-entry-body">
+          <pre dir="ltr" lang="en">{texts[licenseText]}</pre>
+          {noticeText === null ? null : <><h3>{t("noticeText")}</h3><pre dir="ltr" lang="en">{texts[noticeText]}</pre></>}
+        </div>
+      </details>
+    </>
   );
 }
