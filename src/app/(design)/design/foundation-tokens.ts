@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readable, splitArguments } from "./colors/color-roles";
 
@@ -161,4 +161,21 @@ export function tokenValue(sources: { tokens: string; tailwind: string }, prefix
   return readTokens(sources.tokens, prefix).find((token) => token.name === name)?.value
     ?? readTokens(sources.tailwind, prefix).find((token) => token.name === name)?.value
     ?? "";
+}
+
+/**
+ * The app's own source, for checking where a token or part is used: every .ts, .tsx and .css file in
+ * src/app and src/components, leaving out the design site, stories, tests and the token definitions.
+ */
+export function readAppSource(exclude: readonly string[] = []): string {
+  return ["src/app", "src/components"]
+    .flatMap((dir) => readdirSync(join(process.cwd(), dir), { recursive: true, encoding: "utf8" }).map((file) => join(dir, file)))
+    .filter((file) => /\.(tsx?|css)$/.test(file) && !file.includes("(design)") && !/\.(stories|test)\.tsx?$/.test(file) && !file.endsWith("tokens.css") && !exclude.some((path) => file.endsWith(path)))
+    .map((file) => readFileSync(join(process.cwd(), file), "utf8"))
+    .join("\n");
+}
+
+/** Whether the app source uses a token through its utility (`shadow-card`) or its variable (`--shadow-card`). */
+export function usesToken(source: string, prefix: string, name: string): boolean {
+  return new RegExp(`(?<![\\w-])(?:--)?${prefix}-${name}(?![\\w-])`).test(source);
 }

@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Spanish text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  notUsedYet: "Aún no se usa en la app",
   brand: {
     lede: "El símbolo y el logotipo de Keepall, tal como los dibujan la app y el sitio web.",
     wordmark: "keepall",
@@ -41,6 +42,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     withCornerShape: "Con forma de esquina",
     withoutCornerShape: "Sin ella",
+    uses: {
+      "control-xs": "Enlaces de etiqueta y colección, iconos pequeños y código en línea",
+      "control-sm": "Insignias de recuento, líneas de carga y descripciones emergentes",
+      "control-md": "Campos de texto y vistas previas de archivo",
+      "control-lg": "Pestañas de ajustes, avisos y botones del sitio",
+      "control-xl": "Contador de posición y miniaturas de la página de imagen",
+      input: "Vistas previas, capturas y secciones con borde en diálogos",
+      panel: "Paneles, secciones de captura y la tarjeta de conexión",
+      "library-panel": "El panel de la biblioteca y secciones del sitio",
+      card: "Tarjetas de la biblioteca y medios de los elementos",
+    },
     shapes: {
       control: "Píldoras: botones, elementos de menú, interruptores y filas de la barra lateral",
       panel: "Paneles: el panel de la biblioteca, las tarjetas y sus medios",
@@ -50,6 +62,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     lede: "Las sombras separan una superficie del fondo. Los bordes, menús, acciones principales e imágenes usan un color más profundo o más claro en el tema oscuro; el resto es igual en ambos.",
     sections: {
       elevation: { title: "Elevación", description: "Cada token de sombra sobre una superficie, en el tema claro y en el oscuro." },
+    },
+    uses: {
+      edge: "Aún no se usa en la app",
+      "thumbnail-edge": "Miniaturas de archivos capturados",
+      card: "Tarjetas de la biblioteca",
+      "action-primary": "Botones principales",
+      "action-primary-hover": "Botones principales al pasar el puntero",
+      panel: "El panel de la biblioteca",
+      menu: "Menús, ventanas emergentes, paneles laterales, la barra lateral del móvil y notificaciones",
+      inspect: "El inspector",
+      image: "La clase media-elevated, que ninguna pantalla usa aún",
     },
     tokens: {
       edge: "Borde",

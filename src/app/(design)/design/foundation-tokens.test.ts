@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { siteDesignFoundationsMessages as text } from "@/i18n/messages/en/site-design-foundations";
 import {
   CORNER_SHAPE_TOKENS, FONT_FAMILIES, FONT_WEIGHTS, MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, RADIUS_CLASS, RADIUS_TOKENS,
-  SHADOW_TOKENS, TRACKING_TOKENS, TYPE_CLASS, TYPE_SCALE, bezierPoints, readShadows, readTokenSources, resolveValue, supportsBlock, readTokens, remToPx, tokenValue,
+  SHADOW_TOKENS, TRACKING_TOKENS, TYPE_CLASS, TYPE_SCALE, bezierPoints, readAppSource, readShadows, usesToken, readTokenSources, resolveValue, supportsBlock, readTokens, remToPx, tokenValue,
 } from "./foundation-tokens";
 
 const sources = readTokenSources();
@@ -65,4 +66,15 @@ test("parsers skip comments and follow nested var() chains", () => {
   expect(resolveValue(css, "var(--a)", "dark")).toBe("oklch(1 0 0)");
   expect(readShadows(css)[0]).toMatchObject({ light: "0 1px 2px oklch(0 0 0)", dark: "0 1px 2px oklch(1 0 0)" });
   expect(supportsBlock("@supports (x: y) { :root { --radius-card: 4rem; } } .a { --radius-card: 9rem; }", "(x: y)")).toContain("4rem");
+});
+
+test("a token's role is \"not used\" exactly when the app does not use it", () => {
+  const source = readAppSource();
+  for (const name of RADIUS_TOKENS) {
+    const used = usesToken(source, "rounded", name) || usesToken(source, "radius", name);
+    expect((text.radius.uses[name] as string) === text.notUsedYet, name).toBe(!used);
+  }
+  for (const name of SHADOW_TOKENS) {
+    expect((text.shadows.uses[name] as string) === text.notUsedYet, name).toBe(!usesToken(source, "shadow", name));
+  }
 });

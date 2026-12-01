@@ -4,6 +4,7 @@
  * SiteDesign.radius.lede and so on; it lives apart so the component pages' text never interleaves with it.
  */
 export const siteDesignFoundationsMessages = {
+  notUsedYet: "Not used in the app yet",
   brand: {
     lede: "The Keepall mark and wordmark, as the app and the website draw them.",
     wordmark: "keepall",
@@ -42,6 +43,17 @@ export const siteDesignFoundationsMessages = {
     },
     withCornerShape: "With corner shape",
     withoutCornerShape: "Without",
+    uses: {
+      "control-xs": "Tag and collection links, small icon tiles and inline code",
+      "control-sm": "Count badges, loading lines and tooltips",
+      "control-md": "Text fields and file previews",
+      "control-lg": "Settings tabs, notices and website buttons",
+      "control-xl": "The image page’s position counter and thumbnails",
+      input: "Previews, screenshots and bordered sections in dialogs",
+      panel: "Panels, capture sections and the connect card",
+      "library-panel": "The library panel and website sections",
+      card: "Library cards and item media",
+    },
     shapes: {
       control: "Pills: buttons, menu items, switches and sidebar rows",
       panel: "Panels: the library panel, cards and card media",
@@ -51,6 +63,17 @@ export const siteDesignFoundationsMessages = {
     lede: "Shadows lift a surface off the canvas. Edges, menus, primary actions and images take a deeper or lighter color in the dark theme; the rest are the same in both.",
     sections: {
       elevation: { title: "Elevation", description: "Every shadow token on a surface, in the light theme and the dark one." },
+    },
+    uses: {
+      edge: "Not used in the app yet",
+      "thumbnail-edge": "Capture file thumbnails",
+      card: "Library cards",
+      "action-primary": "Primary buttons",
+      "action-primary-hover": "Primary buttons on hover",
+      panel: "The library panel",
+      menu: "Menus, popovers, drawers, the phone sidebar and toasts",
+      inspect: "The inspector",
+      image: "The media-elevated class, which no screen uses yet",
     },
     tokens: {
       edge: "Edge",

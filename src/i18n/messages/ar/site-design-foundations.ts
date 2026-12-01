@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** Arabic text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  notUsedYet: "غير مستخدم في التطبيق بعد",
   brand: {
     lede: "رمز Keepall وشعاره النصي كما يرسمهما التطبيق والموقع.",
     wordmark: "keepall",
@@ -41,6 +42,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     withCornerShape: "مع شكل الزاوية",
     withoutCornerShape: "بدونه",
+    uses: {
+      "control-xs": "روابط الوسوم والمجموعات وبلاطات الأيقونات الصغيرة والشيفرة المضمّنة",
+      "control-sm": "شارات الأعداد وأسطر التحميل والتلميحات",
+      "control-md": "حقول النص ومعاينات الملفات",
+      "control-lg": "تبويبات الإعدادات والإشعارات وأزرار الموقع",
+      "control-xl": "عدّاد الموضع والصور المصغّرة في صفحة الصورة",
+      input: "المعاينات ولقطات الشاشة والأقسام المؤطّرة في مربعات الحوار",
+      panel: "اللوحات وأقسام الالتقاط وبطاقة الربط",
+      "library-panel": "لوحة المكتبة وأقسام الموقع",
+      card: "بطاقات المكتبة ووسائط العناصر",
+    },
     shapes: {
       control: "حبوب: الأزرار وعناصر القوائم والمفاتيح وصفوف الشريط الجانبي",
       panel: "لوحات: لوحة المكتبة والبطاقات ووسائطها",
@@ -50,6 +62,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     lede: "ترفع الظلال السطح عن الخلفية. تأخذ الحواف والقوائم والإجراءات الأساسية والصور لونًا أعمق أو أفتح في السمة الداكنة، والبقية متماثلة في السمتين.",
     sections: {
       elevation: { title: "الارتفاع", description: "كل رموز الظلال على سطح، في السمة الفاتحة والسمة الداكنة." },
+    },
+    uses: {
+      edge: "غير مستخدم في التطبيق بعد",
+      "thumbnail-edge": "صور الملفات الملتقطة المصغّرة",
+      card: "بطاقات المكتبة",
+      "action-primary": "الأزرار الأساسية",
+      "action-primary-hover": "الأزرار الأساسية عند التمرير",
+      panel: "لوحة المكتبة",
+      menu: "القوائم والنوافذ المنبثقة والأدراج والشريط الجانبي على الهاتف والإشعارات",
+      inspect: "المعاين",
+      image: "الصنف media-elevated، الذي لا تستخدمه أي شاشة بعد",
     },
     tokens: {
       edge: "حافة",

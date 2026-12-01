@@ -6,7 +6,7 @@ import { readColorRoles } from "../colors/color-roles";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { ThemeStage, TokenCard, TokenGrid, type Theme } from "../foundation-parts";
-import { SHADOW_TOKENS, readShadows } from "../foundation-tokens";
+import { SHADOW_TOKENS, readAppSource, readShadows, usesToken } from "../foundation-tokens";
 
 export function generateMetadata(): Metadata {
   return designMetadata("shadows", getTranslations("en", "SiteDesign")("shadows.lede"));
@@ -19,6 +19,7 @@ export default function ShadowsPage() {
   const css = readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8");
   const palette = new Map(readColorRoles(css).map((role) => [role.name, role]));
   const shadows = new Map(readShadows(css).map((shadow) => [shadow.name, shadow]));
+  const source = readAppSource();
 
   return (
     <DesignShell slug="shadows" title={t("pages.shadows")} lede={t("shadows.lede")}>
@@ -31,7 +32,7 @@ export default function ShadowsPage() {
               ? [{ value: shadow.lightLabel }]
               : [{ label: t("themeLight"), value: shadow.lightLabel }, { label: t("themeDark"), value: shadow.darkLabel }];
             return (
-              <TokenCard key={name} name={t(`shadows.tokens.${name}`)} token={`shadow-${name}`} values={values}>
+              <TokenCard key={name} name={t(`shadows.tokens.${name}`)} token={`shadow-${name}`} use={usesToken(source, "shadow", name) ? t(`shadows.uses.${name}`) : t("notUsedYet")} values={values}>
                 <div className="grid grid-cols-2 overflow-hidden">
                   {THEMES.map((theme) => (
                     <ThemeStage key={theme} theme={theme} palette={palette} vars={{ "--specimen-shadow": shadow[theme] }} className="grid h-36 place-items-center p-8">

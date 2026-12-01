@@ -3,6 +3,7 @@ import type { siteDesignFoundationsMessages as english } from "../en/site-design
 
 /** French text for ../en/site-design-foundations.ts, key for key. The design site renders in English for now. */
 export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
+  notUsedYet: "Pas encore utilisé dans l’app",
   brand: {
     lede: "Le symbole et le logotype Keepall, tels que l’app et le site les dessinent.",
     wordmark: "keepall",
@@ -41,6 +42,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     withCornerShape: "Avec forme d’angle",
     withoutCornerShape: "Sans",
+    uses: {
+      "control-xs": "Liens de tag et de collection, petites tuiles d’icône et code en ligne",
+      "control-sm": "Badges de compte, lignes de chargement et infobulles",
+      "control-md": "Champs de texte et aperçus de fichier",
+      "control-lg": "Onglets des réglages, avis et boutons du site",
+      "control-xl": "Compteur de position et vignettes de la page image",
+      input: "Aperçus, captures et sections encadrées des dialogues",
+      panel: "Panneaux, sections de capture et carte de connexion",
+      "library-panel": "Panneau de la bibliothèque et sections du site",
+      card: "Cartes de la bibliothèque et médias des éléments",
+    },
     shapes: {
       control: "Pilules : boutons, éléments de menu, interrupteurs et lignes de la barre latérale",
       panel: "Panneaux : le panneau de la bibliothèque, les cartes et leurs médias",
@@ -50,6 +62,17 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     lede: "Les ombres détachent une surface du fond. Les bords, menus, actions principales et images prennent une couleur plus profonde ou plus claire dans le thème sombre ; les autres sont identiques dans les deux.",
     sections: {
       elevation: { title: "Élévation", description: "Chaque jeton d’ombre sur une surface, dans le thème clair et dans le thème sombre." },
+    },
+    uses: {
+      edge: "Pas encore utilisé dans l’app",
+      "thumbnail-edge": "Vignettes des fichiers capturés",
+      card: "Cartes de la bibliothèque",
+      "action-primary": "Boutons principaux",
+      "action-primary-hover": "Boutons principaux au survol",
+      panel: "Le panneau de la bibliothèque",
+      menu: "Menus, fenêtres contextuelles, tiroirs, barre latérale sur téléphone et notifications",
+      inspect: "L’inspecteur",
+      image: "La classe media-elevated, qu’aucun écran n’utilise encore",
     },
     tokens: {
       edge: "Bord",

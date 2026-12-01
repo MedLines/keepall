@@ -5,7 +5,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { TokenCard, TokenGrid } from "../foundation-parts";
-import { CORNER_SHAPE_TOKENS, RADIUS_CLASS, RADIUS_TOKENS, readTokenSources, readTokens, remToPx, supportsBlock } from "../foundation-tokens";
+import { CORNER_SHAPE_TOKENS, RADIUS_CLASS, RADIUS_TOKENS, readAppSource, readTokenSources, readTokens, remToPx, supportsBlock, usesToken } from "../foundation-tokens";
 
 export function generateMetadata(): Metadata {
   return designMetadata("radius", getTranslations("en", "SiteDesign")("radius.lede"));
@@ -29,6 +29,9 @@ export default function RadiusPage() {
   // components.css raises some radii inside its corner-shape @supports block (card: 64px squircle, 24px round otherwise).
   const components = readFileSync(join(process.cwd(), "src/app/styles/components.css"), "utf8");
   const shaped = new Map(readTokens(supportsBlock(components, "(corner-shape: squircle)"), "radius").map((token) => [token.name, token.value]));
+  const source = readAppSource();
+  const use = (name: (typeof RADIUS_TOKENS)[number]) =>
+    usesToken(source, "rounded", name) || usesToken(source, "radius", name) ? t(`radius.uses.${name}`) : t("notUsedYet");
   const shapes = new Map(readTokens(tokens, "corner-shape").map((token) => [token.name, token.value]));
   const section = (id: "scale" | "shape") => ({ id, title: t(`radius.sections.${id}.title`), description: t(`radius.sections.${id}.description`) });
 
@@ -43,7 +46,7 @@ export default function RadiusPage() {
               ? [{ label: t("radius.withCornerShape"), value: withPx(raised) }, { label: t("radius.withoutCornerShape"), value: withPx(value) }]
               : [{ value: withPx(value) }];
             return (
-              <TokenCard key={name} name={t(`radius.tokens.${name}`)} token={RADIUS_CLASS[name]} values={values}>
+              <TokenCard key={name} name={t(`radius.tokens.${name}`)} token={RADIUS_CLASS[name]} use={use(name)} values={values}>
                 <div className="grid h-32 place-items-center bg-bg-canvas p-4 sm:h-40">
                   <span className={`size-20 border border-border-edge bg-bg-raised sm:size-28 ${RADIUS_CLASS[name]} ${raised ? "media-squircle" : ""}`} />
                 </div>

@@ -28,16 +28,17 @@ export function ThemeStage({ theme, palette, vars = {}, className = "", children
 }
 
 /**
- * A token as a card: its specimen on top, out of the accessibility tree, then its name, the token and
- * its values. The values come from tokens.css through the page.
+ * A token as a card: its specimen on top, out of the accessibility tree, then its name, the token,
+ * where the app uses it and its values. The values come from tokens.css through the page.
  */
-export function TokenCard({ name, token, values, children }: { name: string; token: string; values: readonly { label?: string; value: string }[]; children: ReactNode }) {
+export function TokenCard({ name, token, use, values, children }: { name: string; token: string; use?: string; values: readonly { label?: string; value: string }[]; children: ReactNode }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-panel border border-border-control bg-bg-surface">
       <div aria-hidden="true" inert>{children}</div>
       <div className="flex-1 border-t border-border-control px-3 py-3 sm:px-4">
         <p className="text-sm font-medium wrap-anywhere">{name}</p>
         <p className="mt-0.5 font-mono text-xs text-text-secondary wrap-anywhere">{token}</p>
+        {use ? <p className="mt-1.5 text-xs text-text-secondary text-pretty">{use}</p> : null}
         {values.length ? <dl className={`mt-2 grid gap-2 font-mono text-2xs text-text-secondary ${values.length > 1 ? "grid-cols-2" : ""}`}>
           {values.map(({ label, value }, index) => (
             <div key={label ?? index} className="min-w-0">
