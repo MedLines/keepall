@@ -38,19 +38,42 @@ const DESIGN_SLUGS = DESIGN_SLUG_LIST.join("|");
 /** The design site's client entries: its root layout, frame and pages under src/app/(design). */
 const DESIGN_CHUNK = /^app\/\(design\)\//;
 
+type SplitChunk = { name?: string | null; canBeInitial(): boolean };
+type ChunksOption = "all" | "async" | "initial" | ((chunk: SplitChunk) => boolean);
+
+/** Whether webpack's own `chunks` option selects a chunk; left out, webpack splits async chunks only. */
+function selects(option: ChunksOption | undefined, chunk: SplitChunk): boolean {
+  if (typeof option === "function") return Boolean(option(chunk));
+  if (option === "all") return true;
+  if (option === "initial") return chunk.canBeInitial();
+  return !chunk.canBeInitial();
+}
+
 /**
  * The design pages import the app's own parts. Left in webpack's chunk splitting, they change how the app's shared
  * chunks are cut, and app routes load more code, some of it twice; so design entries keep the modules they share
- * with the app to themselves, and the app's chunks are cut as if the design site weren't there.
+ * with the app to themselves, and the app's chunks are cut as if the design site weren't there. Returns a plugin
+ * that fails the build when no chunk matched DESIGN_CHUNK, as it would if src/app/(design) were renamed.
  */
 function keepDesignChunksApart(splitChunks: unknown) {
-  if (!splitChunks || typeof splitChunks !== "object") return;
-  const options = splitChunks as { chunks?: unknown; cacheGroups?: Record<string, unknown> };
+  if (!splitChunks || typeof splitChunks !== "object") throw new Error("keepDesignChunksApart: Next's client splitChunks options changed shape.");
+  const options = splitChunks as { chunks?: ChunksOption; cacheGroups?: Record<string, unknown> };
   const inner = options.chunks;
-  const isDesign = (chunk: { name?: string | null }) => DESIGN_CHUNK.test(chunk.name ?? "");
-  options.chunks = (chunk: { name?: string | null }) => !isDesign(chunk) && (typeof inner === "function" ? Boolean(inner(chunk)) : true);
+  const isDesign = (chunk: SplitChunk) => DESIGN_CHUNK.test(chunk.name ?? "");
+  options.chunks = (chunk: SplitChunk) => !isDesign(chunk) && selects(inner, chunk);
   // Design pages still share chunks among themselves, so moving between them doesn't download the same code again.
   options.cacheGroups = { ...options.cacheGroups, designShared: { chunks: isDesign, minChunks: 2, priority: -15, reuseExistingChunk: true } };
+  return {
+    apply(compiler: { hooks: { thisCompilation: { tap(name: string, run: (compilation: { chunks: Iterable<SplitChunk>; errors: Error[]; hooks: { afterOptimizeChunks: { tap(name: string, run: () => void): void } } }) => void): void } } }) {
+      compiler.hooks.thisCompilation.tap("KeepDesignChunksApart", (compilation) => {
+        compilation.hooks.afterOptimizeChunks.tap("KeepDesignChunksApart", () => {
+          if (![...compilation.chunks].some(isDesign)) {
+            compilation.errors.push(new Error(`keepDesignChunksApart: no client chunk matched ${DESIGN_CHUNK}; update it to the design site's route group.`));
+          }
+        });
+      });
+    },
+  };
 }
 
 const nextConfig: NextConfig = {
@@ -71,7 +94,7 @@ const nextConfig: NextConfig = {
         join(process.cwd(), CLIENT_CATALOGUE_LOADER),
       ));
     }
-    if (!dev && !isServer) keepDesignChunksApart(config.optimization?.splitChunks);
+    if (!dev && !isServer) config.plugins.push(keepDesignChunksApart(config.optimization?.splitChunks));
     if (!dev) {
       config.resolve ??= {};
       config.resolve.alias = {
