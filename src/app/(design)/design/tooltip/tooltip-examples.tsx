@@ -51,7 +51,7 @@ export function HeldTooltip({ place }: { place: HeldPlace }) {
   };
   const { content, trigger } = held[place];
   return (
-    <InlineLayer measuredTrigger className={`flex h-28 ${ALIGN[place]} ${place === "collection" ? "library-card-metadata text-xs text-text-secondary" : ""}`}>
+    <InlineLayer measuredTrigger className={`flex h-28 ${ALIGN[place]} ${place === "collection" ? "text-xs text-text-secondary" : ""}`}>
       {(container) => (
         <TooltipPrimitive.Root open>
           <TooltipPrimitive.Trigger render={trigger} />

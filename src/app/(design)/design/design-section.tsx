@@ -16,11 +16,14 @@ export function ExampleGrid({ children, className = "" }: { children: ReactNode;
   return <div className={`grid gap-px overflow-hidden rounded-panel border border-border-control bg-border-control ${className}`}>{children}</div>;
 }
 
-/** One live example with its caption underneath. */
+/**
+ * One live example with its caption underneath. Content sits at the top of the cell, so labels line up across
+ * a row whatever each example holds below them, and the caption stays at the bottom.
+ */
 export function DesignExample({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (
     <figure className={`flex min-w-0 flex-col bg-bg-surface ${className}`}>
-      <div className="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-3 p-4 sm:p-6">{children}</div>
+      <div className="flex min-h-28 flex-1 flex-wrap content-start items-start justify-center gap-3 p-4 sm:p-6">{children}</div>
       <figcaption className="px-4 pb-3 text-center text-xs text-text-secondary">{label}</figcaption>
     </figure>
   );
