@@ -3,10 +3,11 @@
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { useTranslations } from "@/i18n/use-translations";
 import { NoteContent } from "@/app/note-content";
+import { useDesignTranslations } from "@/i18n/design";
 
 /** Quick Preview's note body (library-quick-preview.tsx), in a dialog-height frame. */
 export function PreviewNote() {
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="library-preview-surface h-80 w-full max-w-120 overflow-hidden rounded-panel border border-border-control bg-bg-card">
       <ScrollPanel className="h-full min-h-0" viewportClassName="scroll-fade overscroll-contain px-4" contentClassName="!flex min-h-full" viewportProps={{ tabIndex: 0 }}>
@@ -22,7 +23,7 @@ export function PreviewNote() {
  */
 export function PreviewCaption() {
   const t = useTranslations("QuickPreview");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="library-preview-surface flex h-80 w-full max-w-120 flex-col gap-4 overflow-hidden rounded-panel border border-border-control bg-bg-card px-4 py-4">
       <div aria-hidden="true" className="min-h-0 flex-1 rounded-input bg-bg-media" />
@@ -36,7 +37,7 @@ export function PreviewCaption() {
 
 /** A PDF page zoomed past the viewer (pdf-page.tsx): one ScrollPanel scrolling both ways. The page is a stand-in sheet. */
 export function PdfPage() {
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="h-80 w-full max-w-120">
       <ScrollPanel orientation="both" className="max-h-full max-w-full rounded-input border border-border-control bg-bg-raised">
@@ -51,7 +52,7 @@ export function PdfPage() {
 
 /** A horizontal-only ScrollPanel, which no screen uses yet. */
 export function HorizontalPanel() {
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="h-24 w-full max-w-72 overflow-hidden rounded-panel border border-border-control bg-bg-canvas">
       <ScrollPanel orientation="horizontal" className="h-full" contentClassName="w-max p-4 text-sm text-text-primary">{site("samples.caption")}</ScrollPanel>

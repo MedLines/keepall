@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { OrganizerDrawerDemo, DrawerHeldOpen } from "./drawer-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("side-drawer", getTranslations("en", "SiteDesign")("sideDrawer.lede"));
+  return designMetadata("side-drawer", getDesignTranslations()("sideDrawer.lede"));
 }
 
 export default function SideDrawerPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const section = (id: "live" | "held") =>
     ({ id, title: t(`sideDrawer.sections.${id}.title`), description: t(`sideDrawer.sections.${id}.description`) });
   const caption = (id: "right" | "left" | "held" | "saving") => t(`sideDrawer.captions.${id}`);

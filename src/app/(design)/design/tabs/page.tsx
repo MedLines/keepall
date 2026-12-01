@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { SettingsTabs } from "./settings-tabs";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("tabs", getTranslations("en", "SiteDesign")("tabs.lede"));
+  return designMetadata("tabs", getDesignTranslations()("tabs.lede"));
 }
 
 export default function TabsPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="tabs" title={t("pages.tabs")} lede={t("tabs.lede")}>
       <DesignSection id="inApp" title={t("tabs.sections.inApp.title")} description={t("tabs.sections.inApp.description")}>

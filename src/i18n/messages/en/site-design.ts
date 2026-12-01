@@ -3,9 +3,9 @@ import { siteDesignFoundationsMessages } from "./site-design-foundations";
 
 /**
  * English text of the design site (/design, served at design.keepall.app): its frame, page names and the
- * sample content its live examples show. The site renders in English only (LanguageOverrideContext in
- * src/app/(design)/design/design-providers.tsx); the other catalogues carry it because their types require
- * every key. See ../en.ts for the conventions.
+ * sample content its live examples show. It is not part of the app's catalogue (../en.ts), so app routes never
+ * download it: the design site reads it through src/i18n/design.ts and renders in English only. The ar, es and fr
+ * copies keep every key, checked by their types and catalogue-parity.test.ts. See ../en.ts for the conventions.
  */
 export const siteDesignMessages = {
   SiteDesign: {

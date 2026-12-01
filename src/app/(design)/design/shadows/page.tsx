@@ -5,13 +5,13 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { SHADOW_TOKENS, readAppSource, readShadows, shadowInk, shadowLayers, usesToken, type ShadowLayer, type ShadowToken } from "../foundation-tokens";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("shadows", getTranslations("en", "SiteDesign")("shadows.lede"));
+  return designMetadata("shadows", getDesignTranslations()("shadows.lede"));
 }
 
 /** Written out whole so Tailwind generates each class; the specimens follow the page's theme through them. */
@@ -38,7 +38,7 @@ const reach = (layers: readonly ShadowLayer[]) => Math.max(...layers.map((layer)
 function Specimen({ name }: { name: ShadowToken }) {
   const tile = `rounded-control-xl bg-bg-surface ${SHADOW_CLASS[name]}`;
   const specimens: Partial<Record<ShadowToken, ReactNode>> = {
-    "action-primary": <Button variant="primary" size="lg">{getTranslations("en", "SiteDesign")("shadows.sample.action")}</Button>,
+    "action-primary": <Button variant="primary" size="lg">{getDesignTranslations()("shadows.sample.action")}</Button>,
     card: <span className="library-card block h-24 w-32 rounded-card bg-bg-card" />,
     menu: <span className="ui-popover block h-24 w-36" />,
     // A capture thumbnail: a picture in a small raised tile, where the edge keeps a pale image off the panel.
@@ -56,7 +56,7 @@ function Specimen({ name }: { name: ShadowToken }) {
 }
 
 export default function ShadowsPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const css = readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8");
   const shadows = new Map(readShadows(css).map((shadow) => [shadow.name, shadow]));
   const source = readAppSource();

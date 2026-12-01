@@ -3,6 +3,7 @@
 import { AgentIcon, BackupIcon, GridIcon, SettingsIcon } from "@/components/ui/icons";
 import { Tabs } from "@/components/ui/tabs";
 import { useTranslations } from "@/i18n/use-translations";
+import { useDesignTranslations } from "@/i18n/design";
 
 const SECTIONS = [
   { value: "general", icon: SettingsIcon },
@@ -18,7 +19,7 @@ const SECTIONS = [
  */
 export function SettingsTabs({ orientation = "vertical" }: { orientation?: "horizontal" | "vertical" }) {
   const t = useTranslations("SettingsPage");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   const vertical = orientation === "vertical";
   return (
     <Tabs.Root defaultValue="general" orientation={orientation}

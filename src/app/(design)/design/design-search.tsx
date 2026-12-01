@@ -7,9 +7,9 @@ import { SearchIcon } from "@/components/ui/icons";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { isolate } from "@/i18n/bidi";
-import { useTranslations } from "@/i18n/use-translations";
 import { DESIGN_PAGES, designPath } from "@/app/design-site";
 import { useOnDesignHost } from "./design-link";
+import { useDesignTranslations } from "@/i18n/design";
 
 /** Marks the search triggers, so focus can go back to the one on screen. */
 export const SEARCH_TRIGGER_ATTRIBUTE = "data-design-search-trigger";
@@ -39,7 +39,7 @@ export function takeSearchFocusRequest(): boolean {
  * Composed from Dialog, the field and menu item styles, like the library's jump palette.
  */
 export function DesignSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const router = useRouter();
   const onDesignHost = useOnDesignHost();
   const listId = useId();

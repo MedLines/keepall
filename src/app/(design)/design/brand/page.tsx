@@ -6,14 +6,14 @@ import Image from "next/image";
 import manifest from "@/app/manifest";
 import { oklchToHex } from "@/color-format.mjs";
 import { LogoIcon } from "@/components/ui/icons";
-import { getTranslations } from "@/i18n/server";
 import { readColorRoles } from "../colors/color-roles";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { ThemeStage, TokenCard, TokenGrid, type Palette, type Theme } from "../foundation-parts";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("brand", getTranslations("en", "SiteDesign")("brand.lede"));
+  return designMetadata("brand", getDesignTranslations()("brand.lede"));
 }
 
 const LAYERS = ["bottom", "middle", "top"] as const;
@@ -59,7 +59,7 @@ function ThemePair({ palette, labels, children }: { palette: Palette; labels: Re
 }
 
 export default function BrandPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const palette = new Map(readColorRoles(readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8")).map((role) => [role.name, role]));
   const themeLabels = { light: t("themeLight"), dark: t("themeDark") };
   const section = (id: "wordmark" | "mark" | "appIcons" | "colors") =>

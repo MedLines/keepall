@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { ThemeControl } from "@/app/theme-control";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { CardMetadataExample, HeldTooltip, PaletteExample, UndoExample, type HeldPlace } from "./tooltip-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("tooltip", getTranslations("en", "SiteDesign")("tooltip.lede"));
+  return designMetadata("tooltip", getDesignTranslations()("tooltip.lede"));
 }
 
 const HELD: readonly Exclude<HeldPlace, "inlineStart">[] = ["expand", "preview", "collection", "sidebar"];
 
 export default function TooltipPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const section = (id: "held" | "live") =>
     ({ id, title: t(`tooltip.sections.${id}.title`), description: t(`tooltip.sections.${id}.description`) });
 

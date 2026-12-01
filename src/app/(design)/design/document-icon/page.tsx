@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { DocumentCardDemo, MarkdownNoteDemo, PdfUnavailableDemo } from "./document-icon-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("document-icon", getTranslations("en", "SiteDesign")("documentIcon.lede"));
+  return designMetadata("document-icon", getDesignTranslations()("documentIcon.lede"));
 }
 
 export default function DocumentIconPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="document-icon" title={t("pages.documentIcon")} lede={t("documentIcon.lede")}>
       <DesignSection id="cards" title={t("documentIcon.sections.cards.title")} description={t("documentIcon.sections.cards.description")}>

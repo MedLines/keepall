@@ -3,15 +3,15 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import * as shellIcons from "@/components/ui/icons";
-import { getTranslations } from "@/i18n/server";
 import { DesignLink } from "../design-link";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { readAppSource } from "../foundation-tokens";
 import { readIconCatalogue, readIconMetrics, type IconEntry } from "./icon-catalogue";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("icons", getTranslations("en", "SiteDesign")("icons.lede"));
+  return designMetadata("icons", getDesignTranslations()("icons.lede"));
 }
 
 // SidebarChevronIcon needs `expanded`; the others ignore it.
@@ -31,7 +31,7 @@ function IconTile({ entry, mirrorsLabel, unusedLabel }: { entry: IconEntry; mirr
 }
 
 export default function IconsPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const source = readFileSync(join(process.cwd(), "src/components/ui/icons.tsx"), "utf8");
   const entries = readIconCatalogue(source);
   const mirrored = entries.filter((entry) => entry.mirrors);

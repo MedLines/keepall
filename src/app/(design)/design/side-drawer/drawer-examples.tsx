@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "@/i18n/use-translations";
 import { ItemOrganizerDrawer } from "@/app/item-organizer-drawer";
 import { InlineLayer } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 const COLLECTIONS = ["reading", "recipes", "trips"] as const;
 const TAGS = ["coast", "weekend"] as const;
@@ -17,7 +17,7 @@ function Organizer({ open, onOpenChange, side = "right", disabled = false, conta
   disabled?: boolean;
   container?: HTMLElement;
 }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const names = { reading: t("samples.collectionOne"), recipes: t("samples.collectionTwo"), trips: t("samples.collectionThree") };
   const suggestions = COLLECTIONS.map((id) => ({ id, name: names[id] }));
   const [collection, setCollection] = useState<string | null>(names.reading);
@@ -39,7 +39,7 @@ function Organizer({ open, onOpenChange, side = "right", disabled = false, conta
 
 /** A button that opens the organizer drawer from one edge, as an item's Organize action does. */
 export function OrganizerDrawerDemo({ side = "right" }: { side?: "left" | "right" }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const [open, setOpen] = useState(false);
   return <>
     <Button onClick={() => setOpen(true)}>{t("sideDrawer.open")}</Button>

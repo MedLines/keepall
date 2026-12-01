@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { ConfirmDialogDemo, ConfirmDialogOpenLook } from "./confirm-dialog-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("confirm-dialog", getTranslations("en", "SiteDesign")("confirmDialog.lede"));
+  return designMetadata("confirm-dialog", getDesignTranslations()("confirmDialog.lede"));
 }
 
 export default function ConfirmDialogPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const caption = (key: "emptyTrash" | "emptyTrashFails" | "deleteCollection" | "emptyTrashBusy" | "replaceLibrary" | "emptyTrashError") => t(`confirmDialog.usages.${key}`);
   return (
     <DesignShell slug="confirm-dialog" title={t("pages.confirmDialog")} lede={t("confirmDialog.lede")}>

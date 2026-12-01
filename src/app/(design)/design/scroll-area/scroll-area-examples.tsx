@@ -5,11 +5,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslations } from "@/i18n/use-translations";
 import { CaptureOrgPanel } from "@/app/capture-org-panel";
 import { NoteContent } from "@/app/note-content";
+import { useDesignTranslations } from "@/i18n/design";
 
 /** The note editor's preview (note-editor.tsx): a fixed-height ScrollArea with scroll-fade around the rendered note. */
 export function NotePreview({ short = false }: { short?: boolean }) {
   const t = useTranslations("NoteEditorForm");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="w-full max-w-120">
       <ScrollArea role="region" aria-label={t("preview")} className="h-64 min-h-40 rounded-input border border-border-control bg-bg-control" viewportClassName="scroll-fade">
@@ -27,7 +28,7 @@ const COLLECTIONS = ["collectionOne", "collectionTwo", "collectionThree"] as con
  */
 export function ReviewChoices() {
   const t = useTranslations("Review");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   const [collection, setCollection] = useState<string | null>(null);
   const [collectionInput, setCollectionInput] = useState("");
   const [tagInput, setTagInput] = useState("");
@@ -49,7 +50,7 @@ export function ReviewChoices() {
 
 /** A ScrollArea scrolling both ways, which no screen uses yet. */
 export function BothDirections() {
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="h-48 w-full max-w-72 overflow-hidden rounded-panel border border-border-control bg-bg-canvas">
       <ScrollArea orientation="both" className="h-full">

@@ -20,6 +20,7 @@ import { countSidebarItems } from "@/app/library-sidebar-counts";
 import { LibraryTopBar } from "@/app/library-top-bar";
 import { UndoNotice } from "@/app/undo-notice";
 import { useShellMobile } from "@/app/use-shell-mobile";
+import { useDesignTranslations } from "@/i18n/design";
 
 const noop = () => {};
 const NO_SELECTION: ReadonlySet<string> = new Set();
@@ -46,7 +47,7 @@ const PHONE_STAGE = { width: 390, height: 760 };
  * resolve as in the app at 1280; where the app takes its phone layout (below 768px) it is a 390px phone window.
  */
 export function IntroScene() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const library = useTranslations("Library");
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);

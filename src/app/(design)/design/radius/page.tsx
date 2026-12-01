@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { TokenCard, TokenGrid } from "../foundation-parts";
 import { CORNER_SHAPE_TOKENS, RADIUS_CLASS, RADIUS_TOKENS, readAppSource, readTokenSources, readTokens, remToPx, supportsBlock, usesToken } from "../foundation-tokens";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("radius", getTranslations("en", "SiteDesign")("radius.lede"));
+  return designMetadata("radius", getDesignTranslations()("radius.lede"));
 }
 
 /** The element each corner shape is drawn on: the real classes that carry it in components.css and library.css. */
@@ -23,7 +23,7 @@ function withPx(value: string): string {
 }
 
 export default function RadiusPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const { tokens } = readTokenSources();
   const radii = new Map(readTokens(tokens, "radius").map((token) => [token.name, token.value]));
   // components.css raises some radii inside its corner-shape @supports block (card: 64px squircle, 24px round otherwise).

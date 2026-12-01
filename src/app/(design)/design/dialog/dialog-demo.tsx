@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "@/i18n/use-translations";
 import { NoteCompareButton } from "@/app/note-diff-view";
+import { useDesignTranslations } from "@/i18n/design";
 
 /**
  * The agent review's Compare button (agent-review-panel.tsx) for a note an agent appended to: the real
@@ -10,7 +10,7 @@ import { NoteCompareButton } from "@/app/note-diff-view";
  * and Include work as they do in the review; the note is invented.
  */
 export function NoteCompareDemo() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const [included, setIncluded] = useState(true);
   const before = t("dialog.noteBefore");
   return (

@@ -7,6 +7,7 @@ import type { LinkItem } from "@/domain/link";
 import { ItemContextMenu } from "@/app/item-context-menu";
 import { ItemTypeBadge, ItemTypeIcon } from "@/app/item-type-icon";
 import { LibraryCardContent, LibraryCardMetadata } from "@/app/library-card-content";
+import { useDesignTranslations } from "@/i18n/design";
 
 const noop = () => {};
 // A fixed date keeps the server and the browser rendering the same "Edited …" line.
@@ -22,7 +23,7 @@ const SAMPLE_LINK = "https://reader@tidepools.example/guide";
  * leaves the box out, for a page that shows the card where the menu has room around it anyway.
  */
 export function ItemCardDemo({ compact = false }: { compact?: boolean }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const menu = useTranslations("ItemMenu");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const roomRef = useRef<HTMLDivElement | null>(null);

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { SortMenuDemo, SortMenuOpenLook, TypeFilterDemo } from "./menu-hover-list-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("menu-hover-list", getTranslations("en", "SiteDesign")("menuHoverList.lede"));
+  return designMetadata("menu-hover-list", getDesignTranslations()("menuHoverList.lede"));
 }
 
 export default function MenuHoverListPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="menu-hover-list" title={t("pages.menuHoverList")} lede={t("menuHoverList.lede")}>
       <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("menuHoverList.sections.tryIt")}>

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { DrawerDemo } from "./drawer-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("drawer", getTranslations("en", "SiteDesign")("drawer.lede"));
+  return designMetadata("drawer", getDesignTranslations()("drawer.lede"));
 }
 
 export default function DrawerPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="drawer" title={t("pages.drawer")} lede={t("drawer.lede")}>
       <DesignSection id="in-the-app" title={t("drawer.sections.inApp.title")} description={t("drawer.sections.inApp.description")}>

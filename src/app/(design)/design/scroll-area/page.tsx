@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { BothDirections, NotePreview, ReviewChoices } from "./scroll-area-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("scroll-area", getTranslations("en", "SiteDesign")("scrollArea.lede"));
+  return designMetadata("scroll-area", getDesignTranslations()("scrollArea.lede"));
 }
 
 export default function ScrollAreaPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="scroll-area" title={t("pages.scrollArea")} lede={t("scrollArea.lede")}>
       <DesignSection id="inApp" title={t("scrollArea.sections.inApp.title")} description={t("scrollArea.sections.inApp.description")}>

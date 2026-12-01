@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { ColumnsMenu, SmallSelect, SortMenu, SortMenuHeldOpen, TypeFilter } from "./select-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("select", getTranslations("en", "SiteDesign")("select.lede"));
+  return designMetadata("select", getDesignTranslations()("select.lede"));
 }
 
 export default function SelectPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const caption = (id: "sort" | "columns" | "typeFilter" | "held" | "sm") => t(`select.captions.${id}`);
   return (
     <DesignShell slug="select" title={t("pages.select")} lede={t("select.lede")}>

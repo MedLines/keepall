@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { COLOR_GROUPS, readColorRoles, type ColorGroup } from "./color-roles";
 import { ColorSwatch } from "./color-swatch";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("colors", getTranslations("en", "SiteDesign")("colors.lede"));
+  return designMetadata("colors", getDesignTranslations()("colors.lede"));
 }
 
 export default function ColorsPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   // Read at build time: the page is static, and the values are the ones the app ships.
   const roles = new Map(readColorRoles(readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8")).map((role) => [role.name, role]));
   const labels = { light: t("colors.light"), dark: t("colors.dark"), sample: t("colors.sample") };

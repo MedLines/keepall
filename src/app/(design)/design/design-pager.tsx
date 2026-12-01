@@ -1,15 +1,15 @@
 "use client";
 
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
-import { useTranslations } from "@/i18n/use-translations";
 import type { DesignPage } from "@/app/design-site";
 import { DesignLink } from "./design-link";
+import { useDesignTranslations } from "@/i18n/design";
 
 const CARD = "group flex min-h-24 flex-col justify-center gap-1 rounded-panel border border-border-control bg-bg-surface px-5 py-4 hover:bg-bg-raised";
 
 /** The Previous and Next cards at the foot of a page. */
 export function DesignPager({ previous, next }: { previous: DesignPage | null; next: DesignPage | null }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <nav aria-label={t("pagerLabel")} className="mt-20 grid gap-3 border-t border-border-control pt-8 sm:grid-cols-2">
       {previous ? (

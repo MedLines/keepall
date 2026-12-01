@@ -5,6 +5,7 @@ import type { DocumentFormat, DocumentItem } from "@/domain/document";
 import { useTranslations } from "@/i18n/use-translations";
 import { CardNote } from "@/app/library-card-details";
 import { LibraryReadingCard } from "@/app/library-reading-card";
+import { useDesignTranslations } from "@/i18n/design";
 
 const noop = () => {};
 // A fixed date keeps the server and the browser rendering the same "Edited …" line.
@@ -16,7 +17,7 @@ const EDITED = Date.UTC(2026, 9, 14, 12);
  * card is drawn, not used: its open target leads into the app. Every value is invented.
  */
 export function DocumentCardDemo({ format, empty = false }: { format: Exclude<DocumentFormat, "pdf">; empty?: boolean }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const item: DocumentItem = {
     id: `design-${format}${empty ? "-empty" : ""}`, type: "document", format, title: format === "markdown" ? t("documentIcon.markdownTitle") : t("documentIcon.textTitle"),
     sourceFileName: format === "markdown" ? t("documentIcon.markdownFile") : t("documentIcon.textFile"), assetId: `design-${format}${empty ? "-empty" : ""}-asset`,
@@ -49,7 +50,7 @@ export function PdfUnavailableDemo() {
 
 /** A Markdown note attached to a card: the real CardNote (library-card-details.tsx), read-only. */
 export function MarkdownNoteDemo() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <div className="w-64 max-w-full text-start">
       <CardNote content={t("documentIcon.noteText")} format="markdown" title={t("documentIcon.textTitle")} onOpen={noop} readOnly />

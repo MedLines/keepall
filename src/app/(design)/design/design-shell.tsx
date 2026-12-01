@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { getTranslations } from "@/i18n/server";
 import { DESIGN_PAGES, designNeighbours, designPath } from "@/app/design-site";
 import { DesignPager } from "./design-pager";
+import { getDesignTranslations } from "@/i18n/design";
 
 /** A design page's title, description and canonical URL on design.keepall.app. */
 export function designMetadata(slug: string, description: string): Metadata {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const entry = DESIGN_PAGES.find((page) => page.slug === slug);
   const title = slug && entry ? t("metaTitle", { page: t(`pages.${entry.name}`) }) : t("siteName");
   const url = designPath(slug, true);

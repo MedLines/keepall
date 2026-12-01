@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster, toast } from "@/components/ui/toaster";
 import { useTranslations } from "@/i18n/use-translations";
 import { InlineLayer } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 /**
  * A button that fires the contact form's success toast ((app)/contact/contact-form.tsx), with the page's own
@@ -12,7 +13,7 @@ import { InlineLayer } from "../inline-layer";
  */
 export function SentToastButton() {
   const t = useTranslations("ContactForm");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return <>
     <Button onClick={() => toast.success(t("sent"))}>{site("toaster.send")}</Button>
     <Toaster />
@@ -21,7 +22,7 @@ export function SentToastButton() {
 
 /** Buttons for the toasts no screen sends yet: a plain notice and an error. */
 export function UnusedToastButtons() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return <>
     <Button onClick={() => toast(t("toaster.plainMessage"))}>{t("toaster.plain")}</Button>
     <Button onClick={() => toast.error(t("toaster.errorMessage"))}>{t("toaster.error")}</Button>

@@ -13,6 +13,7 @@ import { ShellPanelIcon } from "@/app/shell-panel-icon";
 import { SHELL_NAV_ITEM, SHELL_NAV_ITEM_IDLE } from "@/app/shell-styles";
 import { UndoNotice } from "@/app/undo-notice";
 import { InlineLayer, IN_PLACE } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 export type HeldPlace = "expand" | "preview" | "collection" | "sidebar" | "inlineStart";
 
@@ -29,7 +30,7 @@ export function HeldTooltip({ place }: { place: HeldPlace }) {
   const topBar = useTranslations("LibraryTopBar");
   const common = useTranslations("Common");
   const library = useTranslations("Library");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   const collection = site("samples.collectionOne");
   const held: Record<HeldPlace, { content: string; trigger: ReactElement }> = {
     expand: { content: topBar("expandSidebar"), trigger: <IconButton size="lg" tabIndex={-1} aria-label={topBar("expand")} aria-expanded={false}><ShellPanelIcon open={false} /></IconButton> },
@@ -71,7 +72,7 @@ export function HeldTooltip({ place }: { place: HeldPlace }) {
 /** The real undo notice (undo-notice.tsx), paused so it stays; its Dismiss button has the tooltip. */
 export function UndoExample() {
   const t = useTranslations("Library");
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   const [shown, setShown] = useState(true);
   const label = site("samples.title");
   return shown
@@ -81,7 +82,7 @@ export function UndoExample() {
 
 /** The real card metadata (library-card-content.tsx): the collection pill and the tag count, each with a tooltip. */
 export function CardMetadataExample() {
-  const site = useTranslations("SiteDesign");
+  const site = useDesignTranslations();
   return (
     <div className="w-full max-w-72">
       <LibraryCardMetadata collections={[{ id: "reading", name: site("samples.collectionOne") }]}

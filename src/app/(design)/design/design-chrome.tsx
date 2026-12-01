@@ -7,12 +7,12 @@ import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, Sea
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
-import { useTranslations } from "@/i18n/use-translations";
 import { DESIGN_GROUPS, DESIGN_PAGES, designSlugFromPath, type DesignPage } from "@/app/design-site";
 import { getServerThemeSnapshot, getThemeSnapshot, setThemePreference, subscribeToTheme, type ThemePreference } from "@/app/theme-preference";
 import { WEBSITE_ORIGIN } from "@/app/website-routes";
 import { DesignLink, useOnDesignHost } from "./design-link";
 import { DesignSearch, SEARCH_TRIGGER_ATTRIBUTE, takeSearchFocusRequest, visibleSearchTrigger } from "./design-search";
+import { useDesignTranslations } from "@/i18n/design";
 
 /**
  * The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the
@@ -20,7 +20,7 @@ import { DesignSearch, SEARCH_TRIGGER_ATTRIBUTE, takeSearchFocusRequest, visible
  * position across pages. The current page comes from the path, read the same way on both hosts.
  */
 export function DesignChrome({ children }: { children: ReactNode }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const current = designSlugFromPath(usePathname() ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -94,7 +94,7 @@ export function DesignChrome({ children }: { children: ReactNode }) {
 }
 
 function Brand() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <DesignLink slug="" className="keepall-logo-link flex w-fit items-center gap-1 text-lg font-semibold tracking-heading" aria-label={t("homeLabel")}>
       <LogoIcon className="size-8" />
@@ -105,7 +105,7 @@ function Brand() {
 }
 
 function SearchTrigger({ onOpen }: { onOpen: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <Button size="sm" onClick={onOpen} className="w-full" aria-keyshortcuts="Meta+K Control+K" {...{ [SEARCH_TRIGGER_ATTRIBUTE]: "" }}>
       <SearchIcon />
@@ -116,7 +116,7 @@ function SearchTrigger({ onOpen }: { onOpen: () => void }) {
 }
 
 function Navigation({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const intro = DESIGN_PAGES.filter((entry) => entry.group === null);
   const id = useId();
   return (
@@ -140,7 +140,7 @@ function Navigation({ current, onNavigate }: { current: string; onNavigate?: () 
 const ROW = "control-squircle flex min-h-8 items-center gap-2 px-3 py-1 text-sm";
 
 function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: string; onNavigate?: () => void }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const name = t(`pages.${entry.name}`);
   const active = entry.slug === current;
   return (
@@ -158,7 +158,7 @@ function NavRow({ entry, current, onNavigate }: { entry: DesignPage; current: st
 }
 
 function SidebarFooter() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const onDesignHost = useOnDesignHost();
   return (

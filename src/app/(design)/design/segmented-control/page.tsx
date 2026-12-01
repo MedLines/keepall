@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { LibraryLayoutSwitch, NoteControls, PdfControls } from "./segmented-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("segmented-control", getTranslations("en", "SiteDesign")("segmentedControl.lede"));
+  return designMetadata("segmented-control", getDesignTranslations()("segmentedControl.lede"));
 }
 
 export default function SegmentedControlPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const caption = (id: "layout" | "noteControls" | "pdfPage" | "pdfPreview" | "pdfLoading") => t(`segmentedControl.captions.${id}`);
   return (
     <DesignShell slug="segmented-control" title={t("pages.segmentedControl")} lede={t("segmentedControl.lede")}>

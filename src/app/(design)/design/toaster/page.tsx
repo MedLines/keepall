@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { SentToastButton, ToastsHeldOpen, UnusedToastButtons } from "./toast-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("toaster", getTranslations("en", "SiteDesign")("toaster.lede"));
+  return designMetadata("toaster", getDesignTranslations()("toaster.lede"));
 }
 
 export default function ToasterPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const section = (id: "live" | "held") =>
     ({ id, title: t(`toaster.sections.${id}.title`), description: t(`toaster.sections.${id}.description`) });
 

@@ -9,11 +9,12 @@ import { captureStyles } from "@/app/capture-styles";
 import { NoteContent } from "@/app/note-content";
 import { NoteEditorControls } from "@/app/note-editor-controls";
 import { NoteFormatControl } from "@/app/note-format-control";
+import { useDesignTranslations } from "@/i18n/design";
 
 /** The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview. */
 export function EditItemNotes() {
   const t = useTranslations("ItemEditDialog");
-  const sample = useTranslations("SiteDesign");
+  const sample = useDesignTranslations();
   const [notes, setNotes] = useState(sample("samples.note"));
   const [format, setFormat] = useState<"plain" | "markdown">("plain");
   const [preview, setPreview] = useState(false);
@@ -41,7 +42,7 @@ export function EditItemNotes() {
 /** Editing a note in place (note-editor.tsx): the field and the Cancel and Save buttons under it. */
 export function NoteEditorField() {
   const t = useTranslations("NoteEditorForm");
-  const sample = useTranslations("SiteDesign");
+  const sample = useDesignTranslations();
   const [content, setContent] = useState(sample("samples.markdown"));
   return (
     <div className="flex w-full max-w-120 flex-col gap-3">
@@ -75,7 +76,7 @@ export function CaptureLinkNote() {
 /** My note in the Edit document dialog (document-edit-dialog.tsx) while a save runs: everything disabled. */
 export function DocumentNoteSaving() {
   const t = useTranslations("DocumentEditDialog");
-  const sample = useTranslations("SiteDesign");
+  const sample = useDesignTranslations();
   return (
     <div className="grid w-full max-w-120 gap-3">
       <NoteFormatControl format="plain" disabled onChange={() => {}} />

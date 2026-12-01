@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "@/i18n/use-translations";
 import type { NoteItem } from "@/domain/note";
 import { CaptureImportProgressDialog, type CaptureImportProgress } from "@/app/capture-import-progress";
 import { CaptureLinkConflictDialog, type CaptureLinkConflict } from "@/app/capture-link-conflict-dialog";
 import { NoteItemEditDialog } from "@/app/item-edit-dialog";
 import { InlineLayer } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 // Each usage is the app's own dialog component (its ModalDialog inside) on invented data. Saving pretends: the
 // real callers write to the library, which the design site never opens.
@@ -21,7 +21,7 @@ const EDITED = Date.UTC(2026, 9, 14, 12);
 export type ModalUsage = "editNote" | "linkConflict" | "importProgress";
 
 function useFixtures() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const note: NoteItem = {
     id: "design-note", type: "note", title: t("modalDialog.noteTitle"), content: t("modalDialog.noteContent"),
     tagIds: [], collectionIds: [], createdAt: EDITED, updatedAt: EDITED,
@@ -47,7 +47,7 @@ function UsageDialog({ usage, open, busy, onClose, onSave }: { usage: ModalUsage
  * the capture drawer asks, or the file import's progress. Saving pretends to run for a moment, then closes.
  */
 export function ModalDialogDemo({ usage }: { usage: ModalUsage }) {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const timer = useRef<number | undefined>(undefined);

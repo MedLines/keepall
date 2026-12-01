@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { HorizontalPanel, PdfPage, PreviewCaption, PreviewNote } from "./scroll-panel-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("scroll-panel", getTranslations("en", "SiteDesign")("scrollPanel.lede"));
+  return designMetadata("scroll-panel", getDesignTranslations()("scrollPanel.lede"));
 }
 
 export default function ScrollPanelPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="scroll-panel" title={t("pages.scrollPanel")} lede={t("scrollPanel.lede")}>
       <DesignSection id="inApp" title={t("scrollPanel.sections.inApp.title")} description={t("scrollPanel.sections.inApp.description")}>

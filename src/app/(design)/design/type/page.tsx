@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
 import { TokenCard, TokenGrid } from "../foundation-parts";
 import { FONT_FAMILIES, FONT_WEIGHTS, TRACKING_TOKENS, TYPE_CLASS, TYPE_SCALE, WEIGHT_CLASS, readTokenSources, remToPx, tokenValue } from "../foundation-tokens";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("type", getTranslations("en", "SiteDesign")("type.lede"));
+  return designMetadata("type", getDesignTranslations()("type.lede"));
 }
 
 /** Written out whole so Tailwind generates each class. */
@@ -14,7 +14,7 @@ const FAMILY_CLASS = { sans: "font-sans", mono: "font-mono" } as const;
 const TRACKING_CLASS = { heading: "tracking-heading font-semibold text-heading", eyebrow: "tracking-eyebrow font-semibold text-2xs uppercase" } as const;
 
 export default function TypePage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const sources = readTokenSources();
   const section = (id: "families" | "scale" | "weights" | "tracking") => ({ id, title: t(`type.sections.${id}.title`), description: t(`type.sections.${id}.description`) });
 

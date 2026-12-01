@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { ItemCardDemo } from "./item-card-demo";
 import { FolderMenuOpenLook, SaveAsMenuDemo, SaveAsMenuOpenLook } from "./menu-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("menu", getTranslations("en", "SiteDesign")("menu.lede"));
+  return designMetadata("menu", getDesignTranslations()("menu.lede"));
 }
 
 export default function MenuPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const caption = (key: "itemCard" | "saveAs" | "folderOpen" | "saveAsOpen") => t(`menu.usages.${key}`);
   return (
     <DesignShell slug="menu" title={t("pages.menu")} lede={t("menu.lede")}>

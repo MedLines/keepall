@@ -6,16 +6,17 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("text-field", getTranslations("en", "SiteDesign")("textField.lede"));
+  return designMetadata("text-field", getDesignTranslations()("textField.lede"));
 }
 
 /** A compact dialog's field width (ModalDialog max-w-120 less its padding). */
 const DIALOG_FIELD = "w-full max-w-108";
 
 export default function TextFieldPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const edit = getTranslations("en", "ItemEditDialog");
   const pack = getTranslations("en", "ContextPackDialog");
   const doc = getTranslations("en", "DocumentEditDialog");

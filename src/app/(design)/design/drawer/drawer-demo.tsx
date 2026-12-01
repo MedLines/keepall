@@ -3,14 +3,14 @@
 import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { CloseIcon } from "@/components/ui/icons";
-import { useTranslations } from "@/i18n/use-translations";
+import { useDesignTranslations } from "@/i18n/design";
 
 /**
  * The bare Drawer parts as drawer.stories.tsx assembles them, from the right edge. The app never uses them bare:
  * every drawer it opens is a SideDrawer. Every value is invented.
  */
 export function DrawerDemo() {
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   return (
     <Drawer.Root swipeDirection="right">
       <Drawer.Trigger className={buttonClassName()}>{t("drawer.open")}</Drawer.Trigger>

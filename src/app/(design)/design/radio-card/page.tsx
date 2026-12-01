@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { ModalDialogOpenLook } from "../modal-dialog/modal-dialog-demo";
 import { CollectionDeleteOptionsDemo } from "./radio-card-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("radio-card", getTranslations("en", "SiteDesign")("radioCard.lede"));
+  return designMetadata("radio-card", getDesignTranslations()("radioCard.lede"));
 }
 
 export default function RadioCardPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   return (
     <DesignShell slug="radio-card" title={t("pages.radioCard")} lede={t("radioCard.lede")}>
       <DesignSection id="states" title={t("radioCard.sections.states.title")} description={t("radioCard.sections.states.description")}>

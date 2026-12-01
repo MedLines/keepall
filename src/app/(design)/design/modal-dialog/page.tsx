@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
 import { ModalDialogDemo, ModalDialogOpenLook } from "./modal-dialog-demo";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("modal-dialog", getTranslations("en", "SiteDesign")("modalDialog.lede"));
+  return designMetadata("modal-dialog", getDesignTranslations()("modalDialog.lede"));
 }
 
 export default function ModalDialogPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const caption = (key: "editNote" | "editNoteSaving" | "linkConflict" | "importProgress") => t(`modalDialog.usages.${key}`);
   return (
     <DesignShell slug="modal-dialog" title={t("pages.modalDialog")} lede={t("modalDialog.lede")}>

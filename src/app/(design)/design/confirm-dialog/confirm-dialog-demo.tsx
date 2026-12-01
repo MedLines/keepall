@@ -9,6 +9,7 @@ import type { CollectionDeleteDestination } from "@/persistence/collections";
 import { ImportProgress } from "@/app/backup-panel";
 import { CollectionDeleteOptions } from "@/app/collection-delete-options";
 import { InlineLayer } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 // Each usage is a ConfirmDialog as its call site builds it, with the app's own copy; only the data is invented.
 // The call sites act on the library (IndexedDB), which the design site never opens, so confirming here pretends.
@@ -29,7 +30,7 @@ function useConfirmUsage(usage: ConfirmUsage) {
   const trash = useTranslations("TrashActions");
   const view = useTranslations("LibraryView");
   const backup = useTranslations("BackupPanel");
-  const t = useTranslations("SiteDesign");
+  const t = useDesignTranslations();
   const [destination, setDestination] = useState<CollectionDeleteDestination>("unsorted");
   return (state: DialogState, onCancelWhileBusy?: () => void) => {
     if (usage === "emptyTrash") {

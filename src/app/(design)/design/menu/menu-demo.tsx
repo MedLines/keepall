@@ -3,10 +3,10 @@
 import { useState } from "react";
 import type { NoteItem } from "@/domain/note";
 import type { OrganizationPreview } from "@/domain/organization-preview";
-import { useTranslations } from "@/i18n/use-translations";
 import { CaptureTypeMenu } from "@/app/capture-type-menu";
 import { LibraryOrganizationCard } from "@/app/library-organization-card";
 import { InlineLayer } from "../inline-layer";
+import { useDesignTranslations } from "@/i18n/design";
 
 const noop = () => {};
 // A fixed date keeps the server and the browser rendering the same artwork.
@@ -20,7 +20,7 @@ export function SaveAsMenuDemo() {
 
 /** Invented notes for the folder's artwork: notes draw from their text, so nothing is read from storage. */
 function useFolderEntry(): OrganizationPreview {
-  const s = useTranslations("SiteDesign");
+  const s = useDesignTranslations();
   const note = (id: string, title: string, content: string): NoteItem => ({
     id, type: "note", title, content, tagIds: [], collectionIds: ["design-reading"], createdAt: EDITED, updatedAt: EDITED,
   });

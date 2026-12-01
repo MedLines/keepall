@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { uiMotion } from "@/components/ui/motion-tokens";
-import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, bezierPoints, readTokenSources, readTokens } from "../foundation-tokens";
@@ -9,9 +8,10 @@ import {
   DialogDrawerExample, EasingExample, LogoExample, MenuExample, NoticeExample, PlaceholderDelayExample, PressExample, Ruler,
   SegmentedExample, type MotionExampleText,
 } from "./motion-examples";
+import { getDesignTranslations } from "@/i18n/design";
 
 export function generateMetadata(): Metadata {
-  return designMetadata("motion", getTranslations("en", "SiteDesign")("motion.lede"));
+  return designMetadata("motion", getDesignTranslations()("motion.lede"));
 }
 
 type Tier = keyof typeof uiMotion;
@@ -41,7 +41,7 @@ function Example({ children, token, value, ruler }: { children: ReactNode; token
 }
 
 export default function MotionPage() {
-  const t = getTranslations("en", "SiteDesign");
+  const t = getDesignTranslations();
   const { tokens } = readTokenSources();
   const durations = new Map(readTokens(tokens, "motion").map((token) => [token.name, token.value]));
   const delays = new Map(readTokens(tokens, "delay").map((token) => [token.name, token.value]));
