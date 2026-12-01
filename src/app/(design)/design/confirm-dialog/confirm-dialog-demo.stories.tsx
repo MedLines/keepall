@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { ConfirmDialogDemo } from "./confirm-dialog-demo";
+import { ConfirmDialogDemo, ConfirmDialogOpenLook } from "./confirm-dialog-demo";
 
 const meta = {
   title: "Design site/ConfirmDialogDemo",
@@ -21,3 +21,5 @@ export const OpenWithDetails: Story = {
   },
 };
 export const OpenWithError: Story = { ...OpenWithDetails, args: { kind: "error" } };
+/** Held open in place through ConfirmDialog's container. */
+export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><ConfirmDialogOpenLook kind="busyCancel" /></div> };

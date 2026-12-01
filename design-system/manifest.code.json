@@ -286,6 +286,54 @@
       ]
     },
     {
+      "name": "ColorSwatch",
+      "storybookId": "design-site-colorswatch",
+      "import": null,
+      "purpose": "A colour role as a card: the light theme beside the dark one, its human name, the token and each\ntheme's value. Values are read from tokens.css by the page, so the card cannot drift.",
+      "description": "A colour role as a card: the light theme beside the dark one, its human name, the token and each\ntheme's value. Values are read from tokens.css by the page, so the card cannot drift.",
+      "props": [
+        {
+          "name": "role",
+          "type": "signature",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "palette",
+          "type": "ReadonlyMap",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Fill",
+        "Text",
+        "Border"
+      ]
+    },
+    {
+      "name": "CompareDialogDemo",
+      "storybookId": "design-site-dialogdemo",
+      "import": null,
+      "purpose": "A wide compare view built from the bare Dialog parts. Every value is invented.",
+      "description": "A wide compare view built from the bare Dialog parts. Every value is invented.",
+      "props": [],
+      "stories": [
+        "Closed",
+        "Compare Open",
+        "Nested",
+        "Open Look"
+      ]
+    },
+    {
       "name": "ConfirmDialog",
       "storybookId": "ui-confirmdialog",
       "import": "import { ConfirmDialog } from \"@/components/ui/confirm-dialog\";",
@@ -364,6 +412,11 @@
           "name": "onOpenChange",
           "type": "signature",
           "required": true
+        },
+        {
+          "name": "container",
+          "type": "ComponentProps[\"container\"]",
+          "description": "Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to\nthe body and is modal."
         }
       ],
       "stories": [
@@ -375,7 +428,36 @@
         "Busy",
         "Busy With Cancel",
         "Cancel Pending",
-        "Error Message"
+        "Error Message",
+        "In Container"
+      ]
+    },
+    {
+      "name": "ConfirmDialogDemo",
+      "storybookId": "design-site-confirmdialogdemo",
+      "import": null,
+      "purpose": "A danger-ghost entry point that opens the real ConfirmDialog in one of its states. Every value is invented.",
+      "description": "A danger-ghost entry point that opens the real ConfirmDialog in one of its states. Every value is invented.",
+      "props": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "delete",
+            "trash",
+            "fails",
+            "busy",
+            "busyCancel",
+            "error"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Open With Details",
+        "Open With Error",
+        "Open Look"
       ]
     },
     {
@@ -444,6 +526,154 @@
       ]
     },
     {
+      "name": "ContextMenuDemo",
+      "storybookId": "design-site-contextmenudemo",
+      "import": null,
+      "purpose": "A link card that opens the real ContextMenu on right-click or long press. The card and its actions are invented.",
+      "description": "A link card that opens the real ContextMenu on right-click or long press. The card and its actions are invented.",
+      "props": [],
+      "stories": [
+        "Closed",
+        "Open",
+        "Open Look"
+      ]
+    },
+    {
+      "name": "DesignChrome",
+      "storybookId": "design-site-designchrome",
+      "import": null,
+      "purpose": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
+      "description": "The design site's frame: the sidebar (a drawer below 1024px), ⌘K search, the theme switch and the\nlink back to Keepall. `current` is the page's slug, passed down rather than read from the URL, which\ndiffers between the two hosts.",
+      "props": [
+        {
+          "name": "current",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
+      "name": "DesignPager",
+      "storybookId": "design-site-designpager",
+      "import": null,
+      "purpose": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
+      "description": "The Previous and Next cards at the foot of a page; they skip pages that are not built yet.",
+      "props": [
+        {
+          "name": "previous",
+          "type": "union",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "union",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Both",
+        "Next Only",
+        "Previous Only"
+      ]
+    },
+    {
+      "name": "DesignSearch",
+      "storybookId": "design-site-designsearch",
+      "import": null,
+      "purpose": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "description": "⌘K search over the design pages, as a combobox: type to filter, arrows to move, Enter to open. Pages\nthat are not built yet are listed but cannot be opened. Closing returns focus to the search trigger.\nComposed from Dialog, the field and menu item styles, like the library's jump palette.",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Open",
+        "Filtered",
+        "Keyboard Highlight",
+        "No Matches"
+      ]
+    },
+    {
+      "name": "DesignSection",
+      "storybookId": "design-site-designsection",
+      "import": null,
+      "purpose": "An H2 section of a design page: a title, one line of description, then its examples.",
+      "description": "An H2 section of a design page: a title, one line of description, then its examples.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
+      "name": "DesignUsage",
+      "storybookId": "design-site-designusage",
+      "import": null,
+      "purpose": "A component page's \"when to use\" pair: what the part is for, and which neighbour to reach for instead.",
+      "description": "A component page's \"when to use\" pair: what the part is for, and which neighbour to reach for instead.",
+      "props": [
+        {
+          "name": "useLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "use",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "insteadLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "instead",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Default"
+      ]
+    },
+    {
       "name": "Dialog",
       "storybookId": "ui-dialog",
       "import": null,
@@ -504,6 +734,56 @@
       "props": [],
       "stories": [
         "Default"
+      ]
+    },
+    {
+      "name": "DrawerDemo",
+      "storybookId": "design-site-drawerdemo",
+      "import": null,
+      "purpose": "A trigger that opens the real Drawer from a physical edge. The design site is left to right; in a\nright-to-left layout the caller passes \"left\" for the panel that opens on the right in English. Every value\nis invented.",
+      "description": "A trigger that opens the real Drawer from a physical edge. The design site is left to right; in a\nright-to-left layout the caller passes \"left\" for the panel that opens on the right in English. Every value\nis invented.",
+      "props": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Open Right",
+        "Open Left",
+        "Open Look"
+      ]
+    },
+    {
+      "name": "HoverListOpenLook",
+      "storybookId": "design-site-menuhoverlistdemo",
+      "import": null,
+      "purpose": "The sort select held open in place (InlineLayer): Select with MenuHoverList in the Select assembly\nShellTopMenu uses (ShellTopMenu can't be held open). Opening highlights the selected row, so the list draws\nits gliding highlight under it.",
+      "description": "The sort select held open in place (InlineLayer): Select with MenuHoverList in the Select assembly\nShellTopMenu uses (ShellTopMenu can't be held open). Opening highlights the selected row, so the list draws\nits gliding highlight under it.",
+      "props": [
+        {
+          "name": "selected",
+          "type": "enum",
+          "values": [
+            "newest",
+            "oldest",
+            "title",
+            "edited"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Open Look",
+        "Open Look Third Row",
+        "Sort Select",
+        "Control Select"
       ]
     },
     {
@@ -579,6 +859,44 @@
         "All Icons",
         "Sizes",
         "Logo"
+      ]
+    },
+    {
+      "name": "InlineLayer",
+      "storybookId": "design-site-inlinelayer",
+      "import": null,
+      "purpose": "A box that hosts a real overlay open in place, for a design page's \"open look\". The overlay's Portal takes\nthe box's top layer as its container; transform-gpu makes the box the containing block for the layer's\nfixed parts (backdrop, viewport), and isolate keeps their z-index inside it. The overlay root must not be\nmodal, so the rest of the page stays usable. Everything is inert: out of the focus order (Base UI's focus\nguards included) and the accessibility tree; the live example beside it is the one to use.",
+      "description": "A box that hosts a real overlay open in place, for a design page's \"open look\". The overlay's Portal takes\nthe box's top layer as its container; transform-gpu makes the box the containing block for the layer's\nfixed parts (backdrop, viewport), and isolate keeps their z-index inside it. The overlay root must not be\nmodal, so the rest of the page stays usable. Everything is inert: out of the focus order (Base UI's focus\nguards included) and the accessibility tree; the live example beside it is the one to use.\n\n`measuredTrigger` leaves the children outside the inert wrapper, for an icon-and-text trigger the button spec\n(e2e/button-spec.spec.ts) has to hit-test, which an inert button can't be. The box is still aria-hidden;\nthe caller gives the trigger tabIndex={-1} and wraps the Portal in an inert element itself.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string"
+        },
+        {
+          "name": "measuredTrigger",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "children",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Open Menu"
+      ]
+    },
+    {
+      "name": "IntroScene",
+      "storybookId": "design-site-introscene",
+      "import": null,
+      "purpose": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
+      "description": "The introduction's sample screen: a library view composed from the real components (buttons, field,\nsegmented control, menu, the library's card content and metadata), with a menu and a dialog laid\nout beside it as they look when open. Every value is invented. The picture is inert, so its controls,\ncard headings and lists stay out of the focus order and the page outline; only the first card's menu\nbutton is live, to open the real Menu. The Save button is the one exception to inert (see its comment).",
+      "props": [],
+      "stories": [
+        "Default",
+        "Narrow"
       ]
     },
     {
@@ -1128,6 +1446,30 @@
       ]
     },
     {
+      "name": "MenuDemo",
+      "storybookId": "design-site-menudemo",
+      "import": null,
+      "purpose": "The real Menu from an icon button or a text button, with the skill's Menu assembly. Every value is invented.",
+      "description": "The real Menu from an icon button or a text button, with the skill's Menu assembly. Every value is invented.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "enum",
+          "values": [
+            "icon",
+            "text"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Icon Trigger",
+        "Text Trigger",
+        "Open",
+        "Open Look"
+      ]
+    },
+    {
       "name": "MenuHoverList",
       "storybookId": "ui-menuhoverlist",
       "import": "import { MenuHoverList } from \"@/components/ui/menu-hover-list\";",
@@ -1223,6 +1565,11 @@
         {
           "name": "onKeyUp",
           "type": "KeyboardEventHandler"
+        },
+        {
+          "name": "container",
+          "type": "ComponentProps[\"container\"]",
+          "description": "Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to\nthe body and is modal."
         }
       ],
       "stories": [
@@ -1231,7 +1578,35 @@
         "Editor",
         "Footer Only",
         "Busy",
-        "Custom Close Label"
+        "Custom Close Label",
+        "In Container"
+      ]
+    },
+    {
+      "name": "ModalDialogDemo",
+      "storybookId": "design-site-modaldialogdemo",
+      "import": null,
+      "purpose": "A button that opens the real ModalDialog in one of its sizes or states. Saving pretends to run for a moment,\nthen closes. Every value is invented.",
+      "description": "A button that opens the real ModalDialog in one of its sizes or states. Saving pretends to run for a moment,\nthen closes. Every value is invented.",
+      "props": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "compact",
+            "editor",
+            "saving",
+            "footerOnly"
+          ],
+          "required": true
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Compact Open",
+        "Editor Open",
+        "Saving Open",
+        "Open Look"
       ]
     },
     {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTranslations } from "@/i18n/use-translations";
+import { InlineLayer } from "../inline-layer";
 
 /**
  * delete, trash and fails run a pretend action on confirm (fails ends on the error line). busy and busyCancel
@@ -18,7 +19,6 @@ const OPEN_BUSY_MS = 3000;
 
 /**
  * A danger-ghost entry point that opens the real ConfirmDialog in one of its states. Every value is invented.
- * ConfirmDialog portals to the document body, so the page shows it through these triggers only.
  */
 export function ConfirmDialogDemo({ kind }: { kind: ConfirmDialogDemoKind }) {
   const t = useTranslations("SiteDesign");
@@ -87,4 +87,44 @@ export function ConfirmDialogDemo({ kind }: { kind: ConfirmDialogDemoKind }) {
       {kind === "trash" ? <p className="text-sm text-text-secondary">{t("confirmDialog.trashDetails")}</p> : null}
     </ConfirmDialog>
   </>;
+}
+
+const noop = () => {};
+
+/** The states the page holds open in place. */
+export type ConfirmDialogLookKind = "default" | "details" | "busy" | "busyCancel" | "error";
+
+/**
+ * The real ConfirmDialog held open in place (InlineLayer) in one state: drawn into the box through its
+ * `container`, which also makes it not modal. Every value is invented.
+ */
+export function ConfirmDialogOpenLook({ kind }: { kind: ConfirmDialogLookKind }) {
+  const t = useTranslations("SiteDesign");
+  const busy = kind === "busy" || kind === "busyCancel";
+  const text = kind === "details"
+    ? { title: t("confirmDialog.trashTitle"), description: t("confirmDialog.trashDescription"), confirm: t("confirmDialog.trashConfirm") }
+    : kind === "error"
+      ? { title: t("confirmDialog.collectionTitle"), description: t("confirmDialog.collectionDescription"), confirm: t("confirmDialog.collectionConfirm") }
+      : { title: t("confirmDialog.deleteTitle"), description: t("confirmDialog.deleteDescription"), confirm: t("confirmDialog.deleteConfirm") };
+  return (
+    <InlineLayer className="h-80 rounded-panel bg-bg-canvas">
+      {(container) => (
+        <ConfirmDialog
+          open
+          container={container}
+          busy={busy}
+          error={kind === "error" ? t("confirmDialog.error") : null}
+          title={text.title}
+          description={text.description}
+          confirmLabel={text.confirm}
+          pendingLabel={t("confirmDialog.deleting")}
+          onCancelWhileBusy={kind === "busyCancel" ? noop : undefined}
+          onConfirm={noop}
+          onOpenChange={noop}
+        >
+          {kind === "details" ? <p className="text-sm text-text-secondary">{t("confirmDialog.trashDetails")}</p> : null}
+        </ConfirmDialog>
+      )}
+    </InlineLayer>
+  );
 }

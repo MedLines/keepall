@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
-import { ModalDialogDemo } from "./modal-dialog-demo";
+import { ModalDialogDemo, ModalDialogOpenLook } from "./modal-dialog-demo";
 
 const meta = {
   title: "Design site/ModalDialogDemo",
@@ -21,3 +21,5 @@ export const CompactOpen: Story = {
 };
 export const EditorOpen: Story = { ...CompactOpen, args: { kind: "editor" } };
 export const SavingOpen: Story = { ...CompactOpen, args: { kind: "saving" } };
+/** Held open in place through ModalDialog's container. */
+export const OpenLook: Story = { render: (args) => <div className="w-200 max-w-full"><ModalDialogOpenLook kind={args.kind} /></div> };

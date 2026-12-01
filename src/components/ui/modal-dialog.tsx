@@ -2,7 +2,7 @@
 
 import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
-import type { FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } from "react";
+import type { ComponentProps, FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } from "react";
 import { ScrollArea } from "./scroll-area";
 import { CloseIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
@@ -14,7 +14,7 @@ import { iconButtonClassName } from "./button";
  */
 export function ModalDialog({
   open, onOpenChange, title, description, busy = false, closeLabel,
-  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp,
+  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp, container,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -31,6 +31,12 @@ export function ModalDialog({
   initialFocus?: RefObject<HTMLElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
   onKeyUp?: KeyboardEventHandler<HTMLElement>;
+  /**
+   * Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays
+   * usable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to
+   * the body and is modal.
+   */
+  container?: ComponentProps<typeof Dialog.Portal>["container"];
 }) {
   const t = useTranslations("Dialogs");
   const content = <>
@@ -43,14 +49,14 @@ export function ModalDialog({
   </>;
   return (
     <Dialog.Root
-      open={open} disablePointerDismissal={busy}
+      open={open} disablePointerDismissal={busy} {...(container ? { modal: false } : {})}
       onOpenChange={(nextOpen, details) => {
         if (!nextOpen && busy) { details.cancel(); return; }
         if (!nextOpen && onDismiss) { onDismiss(details); return; }
         onOpenChange(nextOpen);
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal container={container}>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
         <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
           <Dialog.Popup initialFocus={initialFocus} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onFocusCapture={onFocusCapture} className={`confirm-dialog-popup ui-popover flex w-full flex-col overflow-hidden p-0 outline-none ${size === "editor" ? "h-[min(44rem,calc(100dvh-2rem))] max-w-168" : "max-h-[calc(100dvh-2rem)] max-w-120"}`}>

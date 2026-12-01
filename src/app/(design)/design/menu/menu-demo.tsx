@@ -20,7 +20,7 @@ function MenuItems({ highlight = "none", twoLines = false }: { highlight?: MenuH
     <Menu.Item className={menuItemClassName()} {...on("edit")}><EditIcon />{t("menu.edit")}</Menu.Item>
     <Menu.Item className={menuItemClassName()} {...on("pin")}><PinIcon />{t("menu.pin")}</Menu.Item>
     <Menu.Item className={menuItemClassName()}><CopyIcon />{t("menu.copyLink")}</Menu.Item>
-    <Menu.Item className={menuItemClassName()} disabled><DownloadIcon />{t("menu.download")}</Menu.Item>
+    <Menu.Item className={menuItemClassName()}><DownloadIcon />{t("menu.download")}</Menu.Item>
     {twoLines ? (
       <Menu.Item className={menuItemClassName({ layout: "none", className: "grid gap-0.5" })}>
         <span>{t("menu.recentlyAdded")}</span>
