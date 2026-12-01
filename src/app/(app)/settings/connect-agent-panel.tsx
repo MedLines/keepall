@@ -54,7 +54,7 @@ function CreatedSetup({ created, onReset }: { created: NonNullable<ConnectAgentP
   return (
     <div ref={result} className="mt-5 border-t border-border-control pt-5">
       <p className="text-sm font-medium text-text-primary">{steps.where}</p>
-      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-input border border-border-control bg-bg-raised p-3 font-mono text-xs leading-5 text-text-primary">{created.instructions.text}</pre>
+      <pre className="mt-2 whitespace-pre-wrap break-all rounded-input border border-border-control bg-bg-raised p-3 font-mono text-xs leading-5 text-text-primary">{created.instructions.text}</pre>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <CopyButton ref={copy} text={created.instructions.text} />
         <Button onClick={onReset}>{t("setUpAnother")}</Button>

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { CloseIcon } from "@/components/ui/icons";
 import { buttonClassName, iconButtonClassName } from "./button";
 import { Dialog } from "./dialog";
+import { ScrollPanel } from "./scroll-panel";
 
 // The raw parts, for a surface ModalDialog and ConfirmDialog don't fit (a wide compare view, a palette).
 const meta = {
@@ -12,7 +13,8 @@ const meta = {
       <Dialog.Trigger className={buttonClassName()}>Open dialog</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
-        <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+        <Dialog.Viewport className="fixed inset-0 z-[80]">
+          <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid place-items-center min-h-full p-4">
           <Dialog.Popup className="confirm-dialog-popup ui-popover flex w-full max-w-xl flex-col overflow-hidden p-0 outline-none">
             <div className="flex items-start gap-4 border-b border-border-control px-6 py-5">
               <div className="min-w-0 flex-1">
@@ -23,6 +25,7 @@ const meta = {
             </div>
             <p className="px-6 py-5 text-sm text-text-primary">Anemones close when the water drops and open again when it returns.</p>
           </Dialog.Popup>
+          </ScrollPanel>
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>

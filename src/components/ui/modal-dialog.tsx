@@ -6,6 +6,7 @@ import type { FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } fr
 import { ScrollArea } from "./scroll-area";
 import { CloseIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
+import { ScrollPanel } from "./scroll-panel";
 
 /**
  * Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.
@@ -52,7 +53,9 @@ export function ModalDialog({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
-        <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+        <Dialog.Viewport className="fixed inset-0 z-[80]">
+          {/* The page-level scroll for a dialog taller than the screen; the dialog's own controls stay the tab stops. */}
+          <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid place-items-center min-h-full p-4">
           <Dialog.Popup initialFocus={initialFocus} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onFocusCapture={onFocusCapture} className={`confirm-dialog-popup ui-popover flex w-full flex-col overflow-hidden p-0 outline-none ${size === "editor" ? "h-[min(44rem,calc(100dvh-2rem))] max-w-168" : "max-h-[calc(100dvh-2rem)] max-w-120"}`}>
             <div className="flex shrink-0 items-start gap-4 border-b border-border-control px-5 py-5 sm:px-6">
               <div className="min-w-0 flex-1">
@@ -74,6 +77,7 @@ export function ModalDialog({
               >{content}</form>
             ) : content}
           </Dialog.Popup>
+          </ScrollPanel>
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>

@@ -4,6 +4,7 @@ import { createElement, useMemo, type ReactNode } from "react";
 import { parseArticleContent, type ArticleElement, type ArticleNode, type SavedArticle } from "@/domain/article";
 import { LocalAssetImage } from "./local-asset-image";
 import { useTranslations } from "@/i18n/use-translations";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import "./article-content.css";
 
 function ArticleImage({ image }: { image: ArticleElement }) {
@@ -20,7 +21,10 @@ function renderNode(node: ArticleNode, key: number): ReactNode {
   const props = node.tag === "a" && node.href
     ? { key, href: node.href, target: "_blank", rel: "noopener noreferrer" }
     : node.tag === "ol" && node.start !== undefined ? { key, start: node.start } : { key };
-  return createElement(tag, props, ...(node.tag === "br" || node.tag === "hr" ? [] : node.children.map(renderNode)));
+  const element = createElement(tag, props, ...(node.tag === "br" || node.tag === "hr" ? [] : node.children.map(renderNode)));
+  // Wide code and tables scroll sideways on the shared track, not a native scrollbar.
+  if (node.tag === "pre" || node.tag === "table") return <div key={key} className={node.tag === "pre" ? "article-scroll article-code" : "article-scroll"}><ScrollArea orientation="horizontal">{element}</ScrollArea></div>;
+  return element;
 }
 
 export function ArticleContent({ article }: { article: SavedArticle }) {

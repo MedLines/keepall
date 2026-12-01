@@ -149,7 +149,7 @@ function MediaItemEditDialog({
         ) : (
           <ScrollTextarea
             id="item-edit-notes"
-            className="ui-field ui-scrollbar min-h-0 w-full flex-1 resize-none overflow-y-auto px-3 py-3 text-base font-normal leading-7 [scrollbar-gutter:stable]"
+            className="ui-field min-h-0 w-full flex-1 resize-none px-3 py-3 text-base font-normal leading-7 [scrollbar-gutter:stable]"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
           />

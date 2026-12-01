@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import type { OrgNameSuggestion } from "./org-name-suggest";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 type Props = {
   kind: "collection" | "tag";
@@ -72,7 +73,9 @@ export function CaptureOrgBrowser({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
-        <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+        <Dialog.Viewport className="fixed inset-0 z-[80]">
+          {/* The page-level scroll for a dialog taller than the screen; the dialog's own controls stay the tab stops. */}
+          <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid place-items-center min-h-full p-4">
           <Dialog.Popup finalFocus={returnFocus} className={captureStyles["browse"]}>
             <div className={captureStyles["browse-header"]}>
               <div className={captureStyles["heading"]}>
@@ -143,6 +146,7 @@ export function CaptureOrgBrowser({
             </div>
             </ScrollArea>
           </Dialog.Popup>
+          </ScrollPanel>
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>

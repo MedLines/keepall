@@ -5,6 +5,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import type { ReactNode, RefObject } from "react";
 import { CloseIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
+import { ScrollPanel } from "./scroll-panel";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -65,7 +66,9 @@ export function ConfirmDialog({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-[80]" />
-        <Dialog.Viewport className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+        <Dialog.Viewport className="fixed inset-0 z-[80]">
+          {/* The page-level scroll for a dialog taller than the screen; the dialog's own controls stay the tab stops. */}
+          <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="grid place-items-center min-h-full p-4">
           <Dialog.Popup
             className="confirm-dialog-popup ui-popover w-full max-w-112 overflow-hidden p-0 outline-none"
             initialFocus={cancelRef ?? confirmRef}
@@ -103,6 +106,7 @@ export function ConfirmDialog({
               </div>
             </div>
           </Dialog.Popup>
+          </ScrollPanel>
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>

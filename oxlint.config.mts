@@ -350,6 +350,13 @@ export default defineConfig(withBaseline({
       },
     },
     {
+      // Scrolling boxes: ScrollPanel, ScrollArea or ScrollTextarea, never a native overflow scroller (conventions:
+      // "Scrolling panels"). The scroll parts themselves live in src/components/ui.
+      files: ["src/**/*.{ts,tsx}"],
+      excludeFiles: [...TESTS, "src/components/ui/**", "src/app/prototypes/**"],
+      rules: { "keepall/scroll-container": "error" },
+    },
+    {
       // Right-to-left layouts: logical Tailwind sides (ms-, ps-, start-, text-start, rounded-s, border-s).
       files: ["src/**/*.{ts,tsx}"],
       excludeFiles: [...TESTS, "src/i18n/messages/**"],
