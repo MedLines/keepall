@@ -26,7 +26,7 @@ export function PdfViewerControls({ controlSize = "lg", view = "scroll", page = 
   const loading = pageCount === undefined;
   const counterTags = {
     label: (chunks: ReactNode) => <span className="media-viewer-counter-label">{chunks}</span>,
-    field: () => <input aria-label={t("pageNumber")} inputMode="numeric" disabled={loading} className={fieldClassName({ size: controlSize, className: "w-[var(--viewer-page-input-width,3.5rem)] px-1 text-center tabular-nums" })} value={pageText ?? String(page)}
+    field: () => <input aria-label={t("pageNumber")} inputMode="numeric" disabled={loading} className={fieldClassName({ size: controlSize, className: `${controlSize === "lg" ? "h-11" : "h-9"} w-[var(--viewer-page-input-width,3.5rem)] px-1 text-center tabular-nums` })} value={pageText ?? String(page)}
       onFocus={onPageFocus} onChange={event => onPageDraftChange?.(event.target.value)} onBlur={onPageCommit}
       onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); onPageCommit?.(); } }} />,
     suffix: (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>,
