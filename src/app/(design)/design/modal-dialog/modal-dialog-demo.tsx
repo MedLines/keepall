@@ -71,7 +71,7 @@ const noop = () => {};
  */
 export function ModalDialogOpenLook({ usage, busy = false }: { usage: ModalUsage; busy?: boolean }) {
   return (
-    <InlineLayer className={`${usage === "editNote" ? "h-184" : usage === "linkConflict" ? "h-160" : "h-112"} rounded-panel bg-bg-canvas`}>
+    <InlineLayer className={`${usage === "editNote" ? "h-184" : usage === "linkConflict" ? "h-160" : "h-124 max-sm:h-132"} rounded-panel bg-bg-canvas`}>
       {() => <UsageDialog usage={usage} open busy={busy} onClose={noop} onSave={noop} />}
     </InlineLayer>
   );

@@ -102,7 +102,7 @@ export function ConfirmDialogOpenLook({ usage, state = "idle" }: { usage: Confir
   const props = useConfirmUsage(usage);
   const busy = state === "busy";
   return (
-    <InlineLayer className={`${usage === "emptyTrash" ? "h-80" : "h-112"} rounded-panel bg-bg-canvas`}>
+    <InlineLayer className={`${usage === "emptyTrash" ? "h-80 max-sm:h-92" : "h-112 max-sm:h-136"} rounded-panel bg-bg-canvas`}>
       {(container) => (
         <ConfirmDialog open container={container} busy={busy} error={state === "error" ? trash("actionFailed") : null}
           {...props({ busy }, noop)} onConfirm={noop} onOpenChange={noop} />
