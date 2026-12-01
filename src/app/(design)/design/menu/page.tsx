@@ -12,7 +12,7 @@ export function generateMetadata(): Metadata {
 
 export default function MenuPage() {
   const t = getTranslations("en", "SiteDesign");
-  const caption = (key: "itemCard" | "saveAs" | "folderOpen" | "folderDelete" | "saveAsOpen") => t(`menu.usages.${key}`);
+  const caption = (key: "itemCard" | "saveAs" | "folderOpen" | "saveAsOpen") => t(`menu.usages.${key}`);
   return (
     <DesignShell slug="menu" title={t("pages.menu")} lede={t("menu.lede")}>
       <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("menu.sections.tryIt")}>
@@ -24,13 +24,12 @@ export default function MenuPage() {
 
       <DesignSection id="anatomy" title={t("componentGuide.anatomy")} description={t("menu.sections.anatomy")}>
         <ExampleGrid>
-          <DesignExample label={caption("folderOpen")}><FolderMenuOpenLook highlight="open" /></DesignExample>
+          <DesignExample label={caption("folderOpen")}><FolderMenuOpenLook /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
       <DesignSection id="items" title={t("menu.sections.items.title")} description={t("menu.sections.items.description")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={caption("folderDelete")}><FolderMenuOpenLook highlight="delete" /></DesignExample>
+        <ExampleGrid>
           <DesignExample label={caption("saveAsOpen")}><SaveAsMenuOpenLook /></DesignExample>
         </ExampleGrid>
       </DesignSection>

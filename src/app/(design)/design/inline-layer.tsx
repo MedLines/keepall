@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { DialogContainerContext } from "@/components/ui/modal-dialog";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +32,21 @@ export function InlineLayer({ className, measuredTrigger = false, children }: {
   );
 }
 
+/** For a positioner inside an InlineLayer: the app parts' HELD_IN_PLACE, so the example keeps its side. */
+export { HELD_IN_PLACE as IN_PLACE } from "@/app/held-in-place";
+
 /**
- * For a positioner inside an InlineLayer: keep the side and alignment the example asks for, wherever the box
- * sits in the window, instead of flipping away from the window's edge.
+ * Whether an element has been wholly on screen once, for a held-open Select: opening scrolls its chosen item into
+ * view, which would scroll the page to a box below the fold, so it opens once its box is in view.
  */
-export const IN_PLACE = { side: "none", align: "none", fallbackAxisSide: "none" } as const;
+export function useOnScreen(): [(element: HTMLElement | null) => void, boolean] {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    if (!element || onScreen) return;
+    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) setOnScreen(true); }, { threshold: 1 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, onScreen]);
+  return [setElement, onScreen];
+}

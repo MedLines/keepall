@@ -253,14 +253,12 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
     contextMenu: {
       lede: "Acciones que se abren con clic derecho o pulsación larga, sobre la misma superficie y separadores que Menu.",
       sections: {
-        tryIt: "Haz clic derecho en el logo o en la tarjeta, o mantenlos pulsados en una pantalla táctil.",
-        anatomy: "El menú del logo: enlaces a las páginas del sitio, abiertos donde cae el clic derecho.",
+        tryIt: "Haz clic derecho en el logo o en la tarjeta, o mantenlos pulsados en una pantalla táctil. Un menú contextual siempre es modal, así que esta página solo lo muestra en vivo, nunca mantenido abierto.",
       },
       use: "Atajos sobre algo que ya está en pantalla: el logo, una tarjeta, un resultado de herramienta de imagen.",
       instead: "Menu cuando las acciones necesitan un activador visible. Una tarjeta o fila que ofrece ambos usa RowActionMenu.",
       usages: {
         logo: "Menú del logo · logo-context-menu.tsx",
-        logoOpen: "Menú del logo, puntero en Ayuda · logo-context-menu.tsx",
         itemCard: "Tarjeta de elemento, clic derecho · item-context-menu.tsx",
       },
     },
@@ -315,15 +313,14 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       sections: {
         tryIt: "El botón Más de la tarjeta de elemento abre su menú real; el chevrón del panel de captura abre Guardar como. Las flechas mueven el resaltado; Intro ejecuta el elemento.",
         anatomy: "El menú de una tarjeta de carpeta: la ventana de RowActionMenu, una fila de enlace, un separador y la fila destructiva al final.",
-        items: { title: "Elementos", description: "Filas en tono predeterminado y de peligro, cada una con su resaltado, y filas de opción que marcan la elección actual." },
+        items: { title: "Elementos", description: "Filas en tono predeterminado y de peligro, y filas de opción que marcan la elección actual." },
       },
       use: "Acciones sobre una sola cosa, abiertas desde un botón visible.",
       instead: "ContextMenu para clic derecho o pulsación larga, Select para elegir un valor, RowActionMenu para una tarjeta o fila que necesita ambos.",
       usages: {
         itemCard: "Menú de tarjeta de elemento · item-context-menu.tsx (library-item.tsx)",
         saveAs: "Guardar como · capture-type-menu.tsx",
-        folderOpen: "Menú de tarjeta de carpeta, puntero en Abrir en una pestaña nueva · library-organization-card.tsx",
-        folderDelete: "Menú de tarjeta de carpeta, puntero en Eliminar carpeta · library-organization-card.tsx",
+        folderOpen: "Menú de tarjeta de carpeta · library-organization-card.tsx",
         saveAsOpen: "Guardar como, Enlace elegido · capture-type-menu.tsx",
       },
     },

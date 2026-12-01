@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fireEvent, within } from "storybook/test";
-import { LogoMenuDemo, LogoMenuOpenLook } from "./context-menu-demo";
+import { LogoMenuDemo } from "./context-menu-demo";
 
 const meta = {
   title: "Design site/ContextMenuDemo",
@@ -17,5 +17,3 @@ export const Open: Story = {
     fireEvent.contextMenu(within(canvasElement).getByText("keepall"));
   },
 };
-/** Held open in place, anchored where a right-click on the mark would land. */
-export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><LogoMenuOpenLook /></div> };

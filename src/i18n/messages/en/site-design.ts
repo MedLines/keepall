@@ -256,14 +256,12 @@ export const siteDesignMessages = {
     contextMenu: {
       lede: "Actions opened by right-click or long press, on the same popup surface and hairlines as Menu.",
       sections: {
-        tryIt: "Right-click the logo or the card, or press and hold them on a touch screen.",
-        anatomy: "The logo menu: link rows to the website pages, opened where the right-click lands.",
+        tryIt: "Right-click the logo or the card, or press and hold them on a touch screen. A context menu is always modal, so this page shows it live only, never held open.",
       },
       use: "Shortcuts on something already on screen: the logo, a card, an image tool result.",
       instead: "Menu when the actions need a visible trigger. A card or row that offers both uses RowActionMenu.",
       usages: {
         logo: "Logo menu · logo-context-menu.tsx",
-        logoOpen: "Logo menu, pointer on Help · logo-context-menu.tsx",
         itemCard: "Item card, right-click · item-context-menu.tsx",
       },
     },
@@ -318,15 +316,14 @@ export const siteDesignMessages = {
       sections: {
         tryIt: "The item card’s More button opens its real menu; the capture drawer’s chevron opens Save as. Arrow keys move the highlight; Enter runs the item.",
         anatomy: "A folder card’s menu: RowActionMenu’s popup, a link row, a hairline, the destructive row last.",
-        items: { title: "Items", description: "Rows in the default and danger tones, each with its own highlight, and radio rows that mark the current choice." },
+        items: { title: "Items", description: "Rows in the default and danger tones, and radio rows that mark the current choice." },
       },
       use: "Actions on one thing, opened from a visible button.",
       instead: "ContextMenu for right-click or long press, Select to set a value, RowActionMenu for a card or row that needs both.",
       usages: {
         itemCard: "Item card menu · item-context-menu.tsx (library-item.tsx)",
         saveAs: "Save as · capture-type-menu.tsx",
-        folderOpen: "Folder card menu, pointer on Open in new tab · library-organization-card.tsx",
-        folderDelete: "Folder card menu, pointer on Delete folder · library-organization-card.tsx",
+        folderOpen: "Folder card menu · library-organization-card.tsx",
         saveAsOpen: "Save as, Link chosen · capture-type-menu.tsx",
       },
     },

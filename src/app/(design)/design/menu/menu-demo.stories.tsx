@@ -20,5 +20,5 @@ export const ItemCardMenuOpen: Story = {
 };
 export const SaveAs: Story = { render: () => <SaveAsMenuDemo /> };
 /** Held open in place, as the design page's anatomy shows them. */
-export const FolderMenuOpenLookStory: Story = { name: "Folder menu open look", render: () => <div className="w-96"><FolderMenuOpenLook highlight="delete" /></div> };
+export const FolderMenuOpenLookStory: Story = { name: "Folder menu open look", render: () => <div className="w-96"><FolderMenuOpenLook /></div> };
 export const SaveAsOpenLook: Story = { render: () => <div className="w-96"><SaveAsMenuOpenLook /></div> };

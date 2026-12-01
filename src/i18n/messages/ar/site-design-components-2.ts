@@ -89,7 +89,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ShellTopMenu لقائمة منسدلة في الشريط العلوي أو الإعدادات، وهو مبني على Select. وMenu حين تنفّذ العناصر إجراءات.",
     sections: {
       inApp: { title: "في التطبيق", description: "ShellTopMenu كما تعرضه كل شاشة. افتح واحدة لترى سطح القوائم، والتمييز الذي ينزلق، والعلامة على القيمة المختارة." },
-      held: { title: "مفتوح بشكل ثابت", description: "أجزاء Select في قائمة الترتيب مفتوحة بشكل ثابت في الصفحة. أما ShellTopMenu نفسه فهو مشروط، لذا لا يمكن إبقاؤه مفتوحًا في مكانه." },
+      held: { title: "مفتوح بشكل ثابت", description: "قائمة الترتيب الحقيقية، ShellTopMenu، مفتوحة بشكل ثابت في الصفحة: ليست مشروطة ما دامت مفتوحة." },
     },
     captions: {
       sort: "الشريط العلوي للمكتبة · الترتيب",

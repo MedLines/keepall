@@ -253,14 +253,12 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
     contextMenu: {
       lede: "إجراءات تُفتح بالنقر بالزر الأيمن أو بالضغط المطوّل، على سطح القائمة نفسه وفواصلها.",
       sections: {
-        tryIt: "انقر الشعار أو البطاقة بالزر الأيمن، أو اضغط عليهما مطوّلًا على شاشة لمس.",
-        anatomy: "قائمة الشعار: روابط إلى صفحات الموقع، تُفتح حيث تقع النقرة اليمنى.",
+        tryIt: "انقر الشعار أو البطاقة بالزر الأيمن، أو اضغط عليهما مطوّلًا على شاشة لمس. قائمة السياق مشروطة دائمًا، لذا تعرضها هذه الصفحة مباشرةً فقط، ولا تُبقيها مفتوحة.",
       },
       use: "اختصارات على شيء ظاهر على الشاشة: الشعار، أو بطاقة، أو نتيجة أداة صور.",
       instead: "Menu عندما تحتاج الإجراءات إلى مشغّل ظاهر. والبطاقة أو الصف الذي يقدّم الاثنين يستخدم RowActionMenu.",
       usages: {
         logo: "قائمة الشعار · logo-context-menu.tsx",
-        logoOpen: "قائمة الشعار والمؤشر على «المساعدة» · logo-context-menu.tsx",
         itemCard: "بطاقة عنصر بالنقر الأيمن · item-context-menu.tsx",
       },
     },
@@ -315,15 +313,14 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       sections: {
         tryIt: "زر «المزيد» في بطاقة العنصر يفتح قائمتها الحقيقية، وسهم درج الالتقاط يفتح «حفظ باسم». تنقل الأسهم التمييز، وEnter ينفّذ العنصر.",
         anatomy: "قائمة بطاقة مجلد: نافذة RowActionMenu، وصف رابط، وفاصل، والصف المدمّر في الأخير.",
-        items: { title: "العناصر", description: "صفوف باللون الافتراضي ولون الخطر، ولكلٍّ تمييزه، وصفوف اختيار تُعلّم الخيار الحالي." },
+        items: { title: "العناصر", description: "صفوف باللون الافتراضي ولون الخطر، وصفوف اختيار تُعلّم الخيار الحالي." },
       },
       use: "إجراءات على شيء واحد، تُفتح من زر ظاهر.",
       instead: "ContextMenu للنقر بالزر الأيمن أو الضغط المطوّل، وSelect لاختيار قيمة، وRowActionMenu لبطاقة أو صف يحتاج الاثنين.",
       usages: {
         itemCard: "قائمة بطاقة العنصر · item-context-menu.tsx (library-item.tsx)",
         saveAs: "حفظ باسم · capture-type-menu.tsx",
-        folderOpen: "قائمة بطاقة المجلد والمؤشر على «فتح في علامة تبويب جديدة» · library-organization-card.tsx",
-        folderDelete: "قائمة بطاقة المجلد والمؤشر على «حذف المجلد» · library-organization-card.tsx",
+        folderOpen: "قائمة بطاقة المجلد · library-organization-card.tsx",
         saveAsOpen: "حفظ باسم مع اختيار «رابط» · capture-type-menu.tsx",
       },
     },

@@ -89,7 +89,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ShellTopMenu pour une liste déroulante de la barre supérieure ou des paramètres, construite sur Select. Menu quand les entrées lancent des actions.",
     sections: {
       inApp: { title: "Dans l’application", description: "ShellTopMenu tel que chaque écran l’affiche. Ouvrez-en un pour voir la surface de menu, la surbrillance qui glisse et la coche sur la valeur choisie." },
-      held: { title: "Maintenu ouvert", description: "Les éléments Select du menu de tri maintenus ouverts dans la page. ShellTopMenu lui-même est modal, il ne peut donc pas rester ouvert sur place." },
+      held: { title: "Maintenu ouvert", description: "Le vrai menu de tri, ShellTopMenu, maintenu ouvert dans la page : il n’est pas modal tant qu’il reste ouvert." },
     },
     captions: {
       sort: "Barre supérieure de la bibliothèque · Tri",

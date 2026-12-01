@@ -90,7 +90,7 @@ export const siteDesignComponentsTwo = {
     instead: "ShellTopMenu for a top-bar or settings dropdown, which is built on Select. Menu when the entries run actions.",
     sections: {
       inApp: { title: "In the app", description: "ShellTopMenu as each screen renders it. Open one to see the menu surface, the gliding highlight and the check on the chosen value." },
-      held: { title: "Held open", description: "The sort menu’s Select parts held open in the page. ShellTopMenu itself is modal, so it can’t be held open in place." },
+      held: { title: "Held open", description: "The real sort menu, ShellTopMenu, held open in the page: not modal while it is held." },
     },
     captions: {
       sort: "Library top bar · Sort",

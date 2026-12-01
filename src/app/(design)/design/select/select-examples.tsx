@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { useState, type ReactNode } from "react";
+import { buttonClassName } from "@/components/ui/button";
 import { CheckIcon, ChevronDownIcon, ColumnsIcon, SortAscIcon, SortDescIcon } from "@/components/ui/icons";
 import { MenuHoverList } from "@/components/ui/menu-hover-list";
 import { menuItemClassName } from "@/components/ui/menu-item";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select } from "@/components/ui/select";
 import type { LibraryListColumns, LibrarySort, LibraryTypeSelection } from "@/domain/library-view";
 import { useTranslations } from "@/i18n/use-translations";
 import { LibraryTypeFilterMenu } from "@/app/library-type-filter-menu";
 import type { LibrarySidebarCounts } from "@/app/library-sidebar-counts";
 import { ShellTopMenu } from "@/app/shell-top-menu";
-import { InlineLayer, IN_PLACE } from "../inline-layer";
+import { InlineLayer, useOnScreen } from "../inline-layer";
+
+const noop = () => {};
 
 function useSortOptions(): { value: LibrarySort; label: string; icon: ReactNode }[] {
   const t = useTranslations("LibraryTopBar");
@@ -55,55 +56,20 @@ export function TypeFilter() {
 }
 
 /**
- * The sort menu held open in the page. ShellTopMenu's Select is modal and has no open prop, so this is its
- * Select tree with the same trigger, popup and option classes, not modal, portalled into an InlineLayer. The
- * trigger stays outside inert for the button spec. It opens once the whole box is on screen, because an open
- * Select scrolls its chosen item into view, which would otherwise scroll the page on load.
+ * The sort menu held open in the page: the real ShellTopMenu, held open and drawn into an InlineLayer. It opens
+ * once the whole box is on screen, because an open Select scrolls its chosen item into view, which would
+ * otherwise scroll the page on load.
  */
 export function SortMenuHeldOpen() {
   const t = useTranslations("LibraryTopBar");
   const options = useSortOptions();
-  const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!box || visible) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) setVisible(true); }, { threshold: 1 });
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [box, visible]);
+  const [setBox, onScreen] = useOnScreen();
   return (
     <div ref={setBox} className="w-full max-w-60">
-      <InlineLayer measuredTrigger className="flex h-40 justify-end">
+      <InlineLayer className="flex h-40 justify-end">
         {(container) => (
-          <Select.Root<LibrarySort> value="newest" items={options} modal={false} open={visible} onOpenChange={() => {}}>
-            <Select.Trigger tabIndex={-1} aria-label={t("sort")} className={iconButtonClassName({ size: "lg" })}>
-              {options[0].icon}<span className="sr-only">{options[0].label}</span>
-            </Select.Trigger>
-            <div inert>
-              <Select.Portal container={container}>
-                <Select.Positioner align="end" alignItemWithTrigger={false} sideOffset={8} collisionAvoidance={IN_PLACE}>
-                  <Select.Popup className="shell-select-popup flex min-w-[max(9rem,var(--anchor-width))] flex-col overflow-hidden">
-                    <ScrollArea className="flex min-h-0 flex-col" viewportClassName="min-h-0 flex-1">
-                      <Select.List aria-label={t("sort")}>
-                        <MenuHoverList>
-                          {options.map((option) => (
-                            <Select.Item key={option.value} value={option.value} label={option.label}
-                              className={menuItemClassName({ className: `shell-select-option ${option.value === "newest" ? "font-medium" : ""}` })}>
-                              {option.icon}
-                              <Select.ItemText className="flex-1 whitespace-nowrap">{option.label}</Select.ItemText>
-                              <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
-                                {option.value === "newest" ? <CheckIcon className="size-4" /> : null}
-                              </span>
-                            </Select.Item>
-                          ))}
-                        </MenuHoverList>
-                      </Select.List>
-                    </ScrollArea>
-                  </Select.Popup>
-                </Select.Positioner>
-              </Select.Portal>
-            </div>
-          </Select.Root>
+          <ShellTopMenu<LibrarySort> ariaLabel={t("sort")} iconOnly value="newest" options={options} onChange={noop}
+            open={onScreen} portalContainer={container} />
         )}
       </InlineLayer>
     </div>

@@ -89,7 +89,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
     instead: "ShellTopMenu para un desplegable de la barra superior o de la configuración, que está construido sobre Select. Menu cuando las entradas ejecutan acciones.",
     sections: {
       inApp: { title: "En la aplicación", description: "ShellTopMenu tal como lo muestra cada pantalla. Abre uno para ver la superficie de menú, el resaltado que se desliza y la marca en el valor elegido." },
-      held: { title: "Mantenido abierto", description: "Las piezas de Select del menú de orden mantenidas abiertas en la página. ShellTopMenu en sí es modal, así que no puede mantenerse abierto en su sitio." },
+      held: { title: "Mantenido abierto", description: "El menú de orden real, ShellTopMenu, mantenido abierto en la página: no es modal mientras se mantiene abierto." },
     },
     captions: {
       sort: "Barra superior de la biblioteca · Orden",

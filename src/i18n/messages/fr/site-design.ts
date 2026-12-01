@@ -253,14 +253,12 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
     contextMenu: {
       lede: "Des actions ouvertes par clic droit ou appui long, sur la même surface et les mêmes filets que Menu.",
       sections: {
-        tryIt: "Faites un clic droit sur le logo ou la carte, ou maintenez le doigt dessus sur un écran tactile.",
-        anatomy: "Le menu du logo : des liens vers les pages du site, ouverts là où tombe le clic droit.",
+        tryIt: "Faites un clic droit sur le logo ou la carte, ou maintenez le doigt dessus sur un écran tactile. Un menu contextuel est toujours modal : cette page le montre donc uniquement en direct, jamais maintenu ouvert.",
       },
       use: "Des raccourcis sur ce qui est déjà à l’écran : le logo, une carte, un résultat d’outil d’image.",
       instead: "Menu quand les actions ont besoin d’un déclencheur visible. Une carte ou une ligne qui propose les deux utilise RowActionMenu.",
       usages: {
         logo: "Menu du logo · logo-context-menu.tsx",
-        logoOpen: "Menu du logo, pointeur sur Aide · logo-context-menu.tsx",
         itemCard: "Carte d’élément, clic droit · item-context-menu.tsx",
       },
     },
@@ -315,15 +313,14 @@ export const siteDesignMessages: CatalogueOf<typeof english> = {
       sections: {
         tryIt: "Le bouton Plus de la carte d’élément ouvre son vrai menu ; le chevron du tiroir de capture ouvre Enregistrer comme. Les flèches déplacent la surbrillance ; Entrée lance l’élément.",
         anatomy: "Le menu d’une carte de dossier : la fenêtre de RowActionMenu, une ligne de lien, un filet, la ligne destructive en dernier.",
-        items: { title: "Éléments", description: "Des lignes en ton par défaut et danger, chacune avec sa surbrillance, et des lignes radio qui marquent le choix actuel." },
+        items: { title: "Éléments", description: "Des lignes en ton par défaut et danger, et des lignes radio qui marquent le choix actuel." },
       },
       use: "Des actions sur un seul objet, ouvertes depuis un bouton visible.",
       instead: "ContextMenu pour le clic droit ou l’appui long, Select pour choisir une valeur, RowActionMenu pour une carte ou une ligne qui a besoin des deux.",
       usages: {
         itemCard: "Menu de carte d’élément · item-context-menu.tsx (library-item.tsx)",
         saveAs: "Enregistrer comme · capture-type-menu.tsx",
-        folderOpen: "Menu de carte de dossier, pointeur sur Ouvrir dans un nouvel onglet · library-organization-card.tsx",
-        folderDelete: "Menu de carte de dossier, pointeur sur Supprimer le dossier · library-organization-card.tsx",
+        folderOpen: "Menu de carte de dossier · library-organization-card.tsx",
         saveAsOpen: "Enregistrer comme, Lien choisi · capture-type-menu.tsx",
       },
     },
