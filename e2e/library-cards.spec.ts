@@ -65,7 +65,7 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("note page shows organization and keeps changes after reload", async ({ page }, testInfo) => {
+test("note page shows organization and keeps changes after reload", { tag: "@smoke" }, async ({ page }, testInfo) => {
   await page.goto("/items/note");
   await expect(page.getByRole("heading", { level: 1, name: "Design notes" })).toBeVisible();
   const details = page.getByRole("complementary", { name: "Note details" });
@@ -155,7 +155,7 @@ test("note editor bounds long content and keeps its footer visible", async ({ pa
   await page.screenshot({ path: testInfo.outputPath("long-note-editor.png") });
 });
 
-test("open link with a personal note can be organized", async ({ page }) => {
+test("open link with a personal note can be organized", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/items/link");
   await expect(page.getByRole("link", { name: "Source link" })).toHaveAttribute("href", "https://example.com/footer");
   await page.getByRole("button", { name: "Organize" }).click();
@@ -932,7 +932,7 @@ test("image edge overlay follows the media clip in both themes", async ({ page }
   }
 });
 
-test("card actions, tag disclosure, selection and collection context work", async ({ page }) => {
+test("card actions, tag disclosure, selection and collection context work", { tag: "@smoke" }, async ({ page }) => {
   const note = page.locator(".library-card").filter({ hasText: "Design notes" });
   const tagControl = note.locator(".library-card-tag-control");
   await page.mouse.move(0, 0);
@@ -976,7 +976,7 @@ test("card actions, tag disclosure, selection and collection context work", asyn
   await expect(page.getByRole("menuitem", { name: "Unpin", exact: true })).toBeVisible();
 });
 
-test("opening one card menu closes the menu left open on another card", async ({ page }) => {
+test("opening one card menu closes the menu left open on another card", { tag: "@smoke" }, async ({ page }) => {
   const first = page.locator(".library-card").filter({ hasText: "Customer support" });
   const second = page.locator(".library-card").filter({ hasText: "Design notes" });
 
@@ -1199,7 +1199,7 @@ test("list rows use open surfaces with thumbnails, excerpts and collection conte
   await expect(note.getByLabel("Collections", { exact: true })).toHaveCount(0);
 });
 
-test("list menus support editing, cancel-delete, selection and collection pinning", async ({ page }) => {
+test("list menus support editing, cancel-delete, selection and collection pinning", { tag: "@smoke" }, async ({ page }) => {
   await page.getByRole("button", { name: "List view" }).click();
   const note = page.locator(".library-list-row").filter({ hasText: "Design notes" });
   await page.mouse.move(0, 0);

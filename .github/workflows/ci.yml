@@ -1,5 +1,5 @@
-# Lint, typecheck and tests for every pull request and every push to main. "CI checks" is the job to require
-# in main's branch protection, so nothing merges on a red or pending run.
+# Lint, typecheck and tests for every pull request and every push to main. "CI checks" and "Button spec" are
+# required by name in main's branch protection, so keep those names. docs/ci.md lists what each job covers.
 name: CI
 
 on:
@@ -38,6 +38,14 @@ jobs:
           node scripts/prepare-pdf-assets.mjs
           pnpm exec next typegen
       - run: pnpm lint
+      # The extension ships generated files (extension/drawer-styles.js, note-preview.js, THIRD_PARTY_NOTICES.txt);
+      # this rebuilds them in memory and fails when the committed copies differ.
+      - name: Extension build is current
+        run: |
+          pnpm check:extension || {
+            echo "::error title=Stale extension build::extension/ does not match src/. Run pnpm build:extension and commit the regenerated files."
+            exit 1
+          }
       - run: pnpm typecheck
       - run: pnpm test
       - name: Package checks (relay, mcp)
@@ -89,4 +97,48 @@ jobs:
         with:
           name: button-spec-report
           path: test-results/
+          retention-days: 7
+
+  # The @smoke-tagged Playwright tests (playwright.smoke.config.ts): one per critical path, in Chromium against a
+  # production build. Runs beside "CI checks" rather than after it, so the slowest gate sets the wait. The build
+  # takes about a minute here, cheaper than passing a .next artifact between jobs.
+  e2e-smoke:
+    name: E2E smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - run: pnpm build
+      - run: pnpm test:e2e:smoke
+      # The HTML report embeds the traces Playwright keeps for failed attempts.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-smoke-report
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7

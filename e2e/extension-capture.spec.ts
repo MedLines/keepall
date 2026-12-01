@@ -572,7 +572,7 @@ test("connection checks, selected text, and appearance work together", async ({}
   }
 });
 
-test("extension saves and edits links through the hidden Keepall bridge", async ({}, testInfo) => {
+test("extension saves and edits links through the hidden Keepall bridge", { tag: "@smoke" }, async ({}, testInfo) => {
   test.setTimeout(60_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-"));
   const extensionPath = path.resolve("extension");
@@ -892,7 +892,7 @@ test("extension saves and edits links through the hidden Keepall bridge", async 
 });
 
 
-test("save notifications open the item and undo only new captures", async ({}, testInfo) => {
+test("save notifications open the item and undo only new captures", { tag: "@smoke" }, async ({}, testInfo) => {
   test.setTimeout(90_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-actions-"));
   const extensionPath = path.resolve("extension");
