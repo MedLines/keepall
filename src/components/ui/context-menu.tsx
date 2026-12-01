@@ -1,5 +1,10 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
-import { Menu } from "./menu";
+import type { ComponentProps } from "react";
+import { Menu, MenuTriggerScope } from "./menu";
+
+function Root(props: ComponentProps<typeof BaseContextMenu.Root>) {
+  return <MenuTriggerScope><BaseContextMenu.Root {...props} /></MenuTriggerScope>;
+}
 
 /**
  * Base UI's ContextMenu for actions opened by right-click or long press; Popup and Separator are the Menu wrapper's, with the shared menu surface.
@@ -8,4 +13,4 @@ import { Menu } from "./menu";
  *
  * @import import { ContextMenu } from "@/components/ui/context-menu";
  */
-export const ContextMenu = { ...BaseContextMenu, Popup: Menu.Popup, Separator: Menu.Separator };
+export const ContextMenu = { ...BaseContextMenu, Root, Popup: Menu.Popup, Separator: Menu.Separator };

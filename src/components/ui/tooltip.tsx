@@ -1,7 +1,8 @@
 "use client";
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { useCallback, useId, useRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { unscaledAnchor } from "@/lib/unscaled-anchor";
 import { cn } from "@/lib/utils";
 
 /** Shared tooltip surface: radius-control-sm, bg-surface, border-control, text-xs medium, shadow-menu. */
@@ -24,6 +25,8 @@ export type TooltipContentProps = {
   className?: string;
   /** Replace the shared surface entirely, for panel-style previews. */
   unstyled?: boolean;
+  /** What the tooltip points at, when not its trigger as Base UI measures it. Tooltip passes the trigger without its press shrink. */
+  anchor?: PositionerProps["anchor"];
 };
 
 /**
@@ -33,15 +36,15 @@ export type TooltipContentProps = {
  *
  * @import import { TooltipContent } from "@/components/ui/tooltip";
  */
-export function TooltipContent({ id, children, side = "bottom", align, sideOffset = 8, collisionPadding, container, layerClassName = "z-[100]", className, unstyled = false }: TooltipContentProps) {
+export function TooltipContent({ id, children, side = "bottom", align, sideOffset = 8, collisionPadding, container, layerClassName = "z-[100]", className, unstyled = false, anchor }: TooltipContentProps) {
   return <BaseTooltip.Portal container={container}>
-    <BaseTooltip.Positioner side={side} align={align} sideOffset={sideOffset} collisionPadding={collisionPadding} className={layerClassName}>
+    <BaseTooltip.Positioner anchor={anchor} side={side} align={align} sideOffset={sideOffset} collisionPadding={collisionPadding} className={layerClassName}>
       <BaseTooltip.Popup id={id} role="tooltip" className={unstyled ? className : cn(TOOLTIP_CLASS, className)}>{children}</BaseTooltip.Popup>
     </BaseTooltip.Positioner>
   </BaseTooltip.Portal>;
 }
 
-export type TooltipProps = Omit<TooltipContentProps, "id" | "children"> & {
+export type TooltipProps = Omit<TooltipContentProps, "id" | "children" | "anchor"> & {
   /** Tooltip text or content. */
   content: ReactNode;
   /** The trigger element; its props, ref and handlers are kept. */
@@ -63,9 +66,13 @@ export type TooltipProps = Omit<TooltipContentProps, "id" | "children"> & {
  */
 export function Tooltip({ content, children, delay = 350, closeDelay, disabled, describe = true, ...contentProps }: TooltipProps) {
   const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Pressing the trigger shrinks it to 0.96, and the tooltip fades out over that shrink; anchoring to the unscaled box
+  // keeps it from drifting toward the trigger and back.
+  const anchor = useCallback(() => unscaledAnchor(triggerRef.current), []);
   return <BaseTooltip.Root disabled={disabled}>
-    <BaseTooltip.Trigger render={children} delay={delay} closeDelay={closeDelay} aria-describedby={describe && !disabled ? id : undefined} />
-    <TooltipContent id={id} {...contentProps}>{content}</TooltipContent>
+    <BaseTooltip.Trigger ref={triggerRef} render={children} delay={delay} closeDelay={closeDelay} aria-describedby={describe && !disabled ? id : undefined} />
+    <TooltipContent id={id} anchor={anchor} {...contentProps}>{content}</TooltipContent>
   </BaseTooltip.Root>;
 }
 
