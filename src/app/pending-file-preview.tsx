@@ -92,7 +92,7 @@ export function PendingFileContent({ item }: { item: Item }) {
   const ids = pendingFileIds(item) ?? [];
   if (item.type === "image") {
     return (
-      <ScrollPanel className="h-full" contentClassName="grid min-h-full auto-rows-fr gap-2 p-4 sm:grid-cols-2">
+      <ScrollPanel className="h-full" contentClassName="grid h-full auto-rows-fr gap-2 p-4 sm:grid-cols-2">
         {ids.map((id) => <PendingImage key={id} fileId={id} />)}
       </ScrollPanel>
     );
