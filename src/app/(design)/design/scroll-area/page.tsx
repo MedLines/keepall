@@ -15,7 +15,7 @@ const FRAME = "w-full max-w-72 overflow-hidden rounded-panel border border-borde
 
 export default function ScrollAreaPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "orientation" | "native" | "fade" | "fits") =>
+  const section = (id: "orientation" | "fade" | "fits") =>
     ({ id, title: t(`scrollArea.sections.${id}.title`), description: t(`scrollArea.sections.${id}.description`) });
   const rows = (count: number) => (
     <ul aria-label={t("scrollArea.listLabel")} className="flex flex-col gap-1 p-4 text-sm text-text-primary">
@@ -44,18 +44,6 @@ export default function ScrollAreaPage() {
           </DesignExample>
           <DesignExample label={t("scrollArea.both")}>
             <div className={`${FRAME} h-64`}><ScrollArea orientation="both" className="h-full"><div className="w-160">{rows(30)}</div></ScrollArea></div>
-          </DesignExample>
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignSection {...section("native")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("scrollArea.nativeBox")}>
-            {/* The counter-example this section is about: a native overflow box, kept to show the browser's own scrollbar. */}
-            <div role="region" aria-label={t("scrollArea.nativeBox")} tabIndex={0} className="ui-scrollbar h-64 w-full max-w-72 overflow-y-auto rounded-panel border border-border-control bg-bg-canvas">{rows(30)}</div>
-          </DesignExample>
-          <DesignExample label={t("scrollArea.keepallBox")}>
-            <div className={`${FRAME} h-64`}><ScrollArea className="h-full">{rows(30)}</ScrollArea></div>
           </DesignExample>
         </ExampleGrid>
       </DesignSection>

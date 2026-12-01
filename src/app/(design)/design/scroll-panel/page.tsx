@@ -38,21 +38,13 @@ export default function ScrollPanelPage() {
       </DesignSection>
 
       <DesignSection {...section("flex")}>
-        <ExampleGrid className="sm:grid-cols-2">
+        <ExampleGrid>
           <DesignExample label={t("scrollPanel.flexCaption")}>
             <div className={FLEX_FRAME}>
               <p className={FLEX_HEADER}>{t("scrollPanel.flexTitle")}</p>
               <ScrollPanel className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain" contentClassName={ROWS}>
                 {rows(24)}
               </ScrollPanel>
-              <p className={FLEX_FOOTER}>{t("scrollPanel.flexFooter", { count: 24 })}</p>
-            </div>
-          </DesignExample>
-          <DesignExample label={t("scrollPanel.nativeCaption")}>
-            <div className={FLEX_FRAME}>
-              <p className={FLEX_HEADER}>{t("scrollPanel.flexTitle")}</p>
-              {/* The counter-example this section is about: a native overflow box keeps the browser's scrollbar. */}
-              <div role="region" aria-label={t("scrollPanel.nativeCaption")} tabIndex={0} className={`ui-scrollbar min-h-0 flex-1 overflow-y-auto ${ROWS}`}>{rows(24)}</div>
               <p className={FLEX_FOOTER}>{t("scrollPanel.flexFooter", { count: 24 })}</p>
             </div>
           </DesignExample>
