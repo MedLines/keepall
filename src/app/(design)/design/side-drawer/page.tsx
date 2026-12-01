@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { DrawerDemo, DrawerHeldOpen } from "./drawer-examples";
+import { OrganizerDrawerDemo, DrawerHeldOpen } from "./drawer-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("side-drawer", getTranslations("en", "SiteDesign")("sideDrawer.lede"));
@@ -11,37 +11,29 @@ export function generateMetadata(): Metadata {
 
 export default function SideDrawerPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "live" | "anatomy" | "header") =>
+  const section = (id: "live" | "held") =>
     ({ id, title: t(`sideDrawer.sections.${id}.title`), description: t(`sideDrawer.sections.${id}.description`) });
+  const caption = (id: "right" | "left" | "held" | "saving") => t(`sideDrawer.captions.${id}`);
 
   return (
     <DesignShell slug="side-drawer" title={t("pages.sideDrawer")} lede={t("sideDrawer.lede")}>
       <DesignSection {...section("live")}>
         <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("sideDrawer.openRight")}><DrawerDemo side="right" /></DesignExample>
-          <DesignExample label={t("sideDrawer.openLeft")}><DrawerDemo side="left" /></DesignExample>
+          <DesignExample label={caption("right")}><OrganizerDrawerDemo side="right" /></DesignExample>
+          <DesignExample label={caption("left")}><OrganizerDrawerDemo side="left" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("anatomy")}>
-        <ExampleGrid>
-          <DesignExample label={t("sideDrawer.heldCaption")}><DrawerHeldOpen /></DesignExample>
+      <DesignSection {...section("held")}>
+        <ExampleGrid className="lg:grid-cols-2">
+          <DesignExample label={caption("held")}><DrawerHeldOpen /></DesignExample>
+          <DesignExample label={caption("saving")}><DrawerHeldOpen disabled /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("header")}>
-        <ExampleGrid className="lg:grid-cols-3">
-          <DesignExample label={t("sideDrawer.withDescription")}><DrawerHeldOpen body={false} className="h-44" /></DesignExample>
-          <DesignExample label={t("sideDrawer.withoutDescription")}><DrawerHeldOpen body={false} description={false} className="h-44" /></DesignExample>
-          <DesignExample label={t("sideDrawer.closeDisabled")}><DrawerHeldOpen body={false} closeDisabled className="h-44" /></DesignExample>
-        </ExampleGrid>
+      <DesignSection id="usage" title={t("usage.title")} description={t("usage.description")}>
+        <DesignUsage useLabel={t("usage.use")} use={t("sideDrawer.use")} insteadLabel={t("usage.instead")} instead={t("sideDrawer.instead")} />
       </DesignSection>
-
-      <DesignUsage
-        labels={{ title: t("usage.title"), description: t("usage.description"), use: t("usage.use"), instead: t("usage.instead") }}
-        use={t("sideDrawer.use")}
-        instead={t("sideDrawer.instead")}
-      />
     </DesignShell>
   );
 }

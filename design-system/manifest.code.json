@@ -584,16 +584,21 @@
       "name": "DesignUsage",
       "storybookId": "design-site-designusage",
       "import": null,
-      "purpose": "A component page's \"When to use\" section: where the part fits, and its neighbour when it doesn't (from INDEX.md).",
-      "description": "A component page's \"When to use\" section: where the part fits, and its neighbour when it doesn't (from INDEX.md).",
+      "purpose": "A component page's \"when to use\" pair: what the part is for, and which neighbour to reach for instead.",
+      "description": "A component page's \"when to use\" pair: what the part is for, and which neighbour to reach for instead.",
       "props": [
         {
-          "name": "labels",
-          "type": "signature",
+          "name": "useLabel",
+          "type": "string",
           "required": true
         },
         {
           "name": "use",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "insteadLabel",
           "type": "string",
           "required": true
         },
@@ -671,28 +676,47 @@
       ]
     },
     {
-      "name": "DrawerDemo",
-      "storybookId": "design-site-drawerdemo",
+      "name": "EditItemNotes",
+      "storybookId": "design-site-textareaexamples",
       "import": null,
-      "purpose": "A button that opens the real SideDrawer from one edge, with a scrolling body and an action footer.",
-      "description": "A button that opens the real SideDrawer from one edge, with a scrolling body and an action footer.",
+      "purpose": "The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview.",
+      "description": "The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview.",
+      "props": [],
+      "stories": [
+        "Edit Item",
+        "Note Editor",
+        "Capture Note",
+        "Document Saving"
+      ]
+    },
+    {
+      "name": "HeldTooltip",
+      "storybookId": "design-site-tooltipexamples",
+      "import": null,
+      "purpose": "A real tooltip held open beside the trigger it has in the app: Tooltip's parts portalled into an InlineLayer,\nwith the trigger left hit-testable for the button spec, out of the tab order. Flipping is off, so the\ntooltip keeps its side wherever the page is scrolled.",
+      "description": "A real tooltip held open beside the trigger it has in the app: Tooltip's parts portalled into an InlineLayer,\nwith the trigger left hit-testable for the button spec, out of the tab order. Flipping is off, so the\ntooltip keeps its side wherever the page is scrolled.",
       "props": [
         {
-          "name": "side",
+          "name": "place",
           "type": "enum",
           "values": [
-            "left",
-            "right"
+            "expand",
+            "preview",
+            "collection",
+            "sidebar",
+            "inlineStart"
           ],
-          "default": "right"
+          "required": true
         }
       ],
       "stories": [
-        "Closed",
-        "Right",
-        "Left",
-        "Held Open",
-        "Held Open Close Disabled"
+        "Expand",
+        "Preview",
+        "Collection",
+        "Sidebar",
+        "Undo",
+        "Card Metadata",
+        "Palette"
       ]
     },
     {
@@ -1547,6 +1571,97 @@
       ]
     },
     {
+      "name": "NotePreview",
+      "storybookId": "design-site-scrollareaexamples",
+      "import": null,
+      "purpose": "The note editor's preview (note-editor.tsx): a fixed-height ScrollArea with scroll-fade around the rendered note.",
+      "description": "The note editor's preview (note-editor.tsx): a fixed-height ScrollArea with scroll-fade around the rendered note.",
+      "props": [
+        {
+          "name": "short",
+          "type": "boolean",
+          "default": "false"
+        }
+      ],
+      "stories": [
+        "Preview",
+        "Short Note",
+        "Review",
+        "Both"
+      ]
+    },
+    {
+      "name": "OrganizerDrawerDemo",
+      "storybookId": "design-site-organizerdrawerdemo",
+      "import": null,
+      "purpose": "A button that opens the organizer drawer from one edge, as an item's Organize action does.",
+      "description": "A button that opens the organizer drawer from one edge, as an item's Organize action does.",
+      "props": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "default": "right"
+        }
+      ],
+      "stories": [
+        "Closed",
+        "Right"
+      ]
+    },
+    {
+      "name": "PdfControls",
+      "storybookId": "design-site-segmentedexamples",
+      "import": null,
+      "purpose": "The real PDF viewer controls (pdf-viewer-controls.tsx). `preview` wraps them as Quick Preview does, where the\ntoolbar's controls are 36px; `loading` leaves out the page count, as while the document opens.",
+      "description": "The real PDF viewer controls (pdf-viewer-controls.tsx). `preview` wraps them as Quick Preview does, where the\ntoolbar's controls are 36px; `loading` leaves out the page count, as while the document opens.",
+      "props": [
+        {
+          "name": "controlSize",
+          "type": "enum",
+          "values": [
+            "md",
+            "lg"
+          ],
+          "default": "lg"
+        },
+        {
+          "name": "preview",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false"
+        }
+      ],
+      "stories": [
+        "Pdf Item Page",
+        "Pdf Quick Preview",
+        "Pdf Loading",
+        "Library Layout",
+        "Note Editor"
+      ]
+    },
+    {
+      "name": "PreviewNote",
+      "storybookId": "design-site-scrollpanelexamples",
+      "import": null,
+      "purpose": "Quick Preview's note body (library-quick-preview.tsx), in a dialog-height frame.",
+      "description": "Quick Preview's note body (library-quick-preview.tsx), in a dialog-height frame.",
+      "props": [],
+      "stories": [
+        "Note",
+        "Caption",
+        "Pdf",
+        "Horizontal"
+      ]
+    },
+    {
       "name": "RadioCard",
       "storybookId": "ui-radiocard",
       "import": "import { RadioCard } from \"@/components/ui/radio-card\";",
@@ -1580,17 +1695,6 @@
         "Focus",
         "Disabled",
         "Disabled Checked"
-      ]
-    },
-    {
-      "name": "ReadingPanel",
-      "storybookId": "design-site-readingpanel",
-      "import": null,
-      "purpose": "ScrollPanel's reason to exist, shown live: code holds the real viewport element, reads how far it has\nscrolled and scrolls it back. Every chapter is invented.",
-      "description": "ScrollPanel's reason to exist, shown live: code holds the real viewport element, reads how far it has\nscrolled and scrolls it back. Every chapter is invented.",
-      "props": [],
-      "stories": [
-        "Default"
       ]
     },
     {
@@ -1824,45 +1928,6 @@
       ]
     },
     {
-      "name": "SegmentedExample",
-      "storybookId": "design-site-segmentedexample",
-      "import": null,
-      "purpose": "One live SegmentedControl on the design site, keeping its own choice: the library layout (icon variant),\nthe note format or the note mode (text variant).",
-      "description": "One live SegmentedControl on the design site, keeping its own choice: the library layout (icon variant),\nthe note format or the note mode (text variant).",
-      "props": [
-        {
-          "name": "kind",
-          "type": "enum",
-          "values": [
-            "layout",
-            "format",
-            "mode"
-          ],
-          "required": true
-        },
-        {
-          "name": "end",
-          "type": "boolean",
-          "default": "false"
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "default": "false"
-        },
-        {
-          "name": "className",
-          "type": "string"
-        }
-      ],
-      "stories": [
-        "Format",
-        "Layout",
-        "Mode End Selected",
-        "Disabled"
-      ]
-    },
-    {
       "name": "Select",
       "storybookId": "ui-select",
       "import": null,
@@ -1871,6 +1936,20 @@
       "props": [],
       "stories": [
         "Default"
+      ]
+    },
+    {
+      "name": "SentToastButton",
+      "storybookId": "design-site-toastexamples",
+      "import": null,
+      "purpose": "A button that fires the contact form's success toast ((app)/contact/contact-form.tsx), with the page's own\nToaster mounted beside it (the design site has no app layout).",
+      "description": "A button that fires the contact form's success toast ((app)/contact/contact-form.tsx), with the page's own\nToaster mounted beside it (the design site has no app layout).",
+      "props": [],
+      "stories": [
+        "Default",
+        "Sent",
+        "Unused",
+        "Held Open"
       ]
     },
     {
@@ -1908,8 +1987,8 @@
       "name": "SettingsTabs",
       "storybookId": "design-site-settingstabs",
       "import": null,
-      "purpose": "Live Tabs as Settings builds them (keepall-design-system skill), across or stacked beside the panel, with or without icons.",
-      "description": "Live Tabs as Settings builds them (keepall-design-system skill), across or stacked beside the panel, with or without icons.",
+      "purpose": "The Settings tabs ((app)/settings/settings-tabs.tsx) with their sections, labels and classes. The app picks the\nlayout by screen width and keeps the section in the URL; here `orientation` fixes it, and the tab is local.\nVertical is the medium-screen column with icons; horizontal is the phone's row of labels.",
+      "description": "The Settings tabs ((app)/settings/settings-tabs.tsx) with their sections, labels and classes. The app picks the\nlayout by screen width and keeps the section in the URL; here `orientation` fixes it, and the tab is local.\nVertical is the medium-screen column with icons; horizontal is the phone's row of labels.",
       "props": [
         {
           "name": "orientation",
@@ -1918,18 +1997,12 @@
             "horizontal",
             "vertical"
           ],
-          "default": "horizontal"
-        },
-        {
-          "name": "icons",
-          "type": "boolean",
-          "default": "true"
+          "default": "vertical"
         }
       ],
       "stories": [
-        "Horizontal",
         "Vertical",
-        "Text Only"
+        "Horizontal"
       ]
     },
     {
@@ -2095,43 +2168,18 @@
       ]
     },
     {
-      "name": "SortSelect",
-      "storybookId": "design-site-sortselect",
+      "name": "SortMenu",
+      "storybookId": "design-site-selectexamples",
       "import": null,
-      "purpose": "A live, labelled sort Select built from the full assembly (keepall-design-system skill), at a button size.",
-      "description": "A live, labelled sort Select built from the full assembly (keepall-design-system skill), at a button size.",
-      "props": [
-        {
-          "name": "size",
-          "type": "Exclude",
-          "default": "md"
-        },
-        {
-          "name": "defaultValue",
-          "type": "unknown[number]",
-          "default": "newest"
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "default": "false"
-        },
-        {
-          "name": "open",
-          "type": "boolean",
-          "description": "Holds the popup open, for SelectSpecimen."
-        },
-        {
-          "name": "container",
-          "type": "HTMLElement",
-          "description": "Where the popup is portalled; the body by default. Given, the trigger leaves the tab order, as SelectSpecimen is a picture."
-        }
-      ],
+      "purpose": "The library top bar's sort menu (library-top-bar.tsx): an icon-only ShellTopMenu.",
+      "description": "The library top bar's sort menu (library-top-bar.tsx): an icon-only ShellTopMenu.",
+      "props": [],
       "stories": [
-        "Default",
-        "Large",
-        "Disabled",
-        "Specimen"
+        "Sort",
+        "Columns",
+        "Type",
+        "Held Open",
+        "Small"
       ]
     },
     {
@@ -2229,19 +2277,6 @@
         "Compact",
         "Hover",
         "Focus"
-      ]
-    },
-    {
-      "name": "ToastButtons",
-      "storybookId": "design-site-toastbuttons",
-      "import": null,
-      "purpose": "Buttons that fire real toasts, with the page's own Toaster mounted beside them (the design site has no app layout).",
-      "description": "Buttons that fire real toasts, with the page's own Toaster mounted beside them (the design site has no app layout).",
-      "props": [],
-      "stories": [
-        "Default",
-        "Success",
-        "Held Open"
       ]
     },
     {
@@ -2377,43 +2412,6 @@
         "Default",
         "Top",
         "Unstyled"
-      ]
-    },
-    {
-      "name": "TooltipSpecimen",
-      "storybookId": "design-site-tooltipexamples",
-      "import": null,
-      "purpose": "The real tooltip held open for the page: Tooltip's own parts with the popup portalled into this example\ninstead of the body, so it sits in the page flow beside its trigger. Inert, so it is a picture, not a control.",
-      "description": "The real tooltip held open for the page: Tooltip's own parts with the popup portalled into this example\ninstead of the body, so it sits in the page flow beside its trigger. Inert, so it is a picture, not a control.",
-      "props": [
-        {
-          "name": "content",
-          "type": "enum",
-          "values": [
-            "name",
-            "shortcut",
-            "long"
-          ],
-          "required": true
-        },
-        {
-          "name": "side",
-          "type": "enum",
-          "values": [
-            "bottom",
-            "top",
-            "inline-start",
-            "inline-end"
-          ],
-          "default": "bottom"
-        }
-      ],
-      "stories": [
-        "Specimen",
-        "Specimen Long",
-        "Specimen Inline End",
-        "Shortcut",
-        "Toolbar"
       ]
     },
     {

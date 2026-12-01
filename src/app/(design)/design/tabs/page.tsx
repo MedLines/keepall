@@ -11,26 +11,18 @@ export function generateMetadata(): Metadata {
 
 export default function TabsPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "horizontal" | "vertical" | "textOnly") =>
-    ({ id, title: t(`tabs.sections.${id}.title`), description: t(`tabs.sections.${id}.description`) });
-
   return (
     <DesignShell slug="tabs" title={t("pages.tabs")} lede={t("tabs.lede")}>
-      {(["horizontal", "vertical", "textOnly"] as const).map((id) => (
-        <DesignSection key={id} {...section(id)}>
-          <ExampleGrid>
-            <DesignExample label={t(`tabs.sections.${id}.title`)}>
-              <SettingsTabs orientation={id === "vertical" ? "vertical" : "horizontal"} icons={id !== "textOnly"} />
-            </DesignExample>
-          </ExampleGrid>
-        </DesignSection>
-      ))}
+      <DesignSection id="inApp" title={t("tabs.sections.inApp.title")} description={t("tabs.sections.inApp.description")}>
+        <ExampleGrid>
+          <DesignExample label={t("tabs.captions.vertical")} className="hidden md:flex"><SettingsTabs /></DesignExample>
+          <DesignExample label={t("tabs.captions.horizontal")}><SettingsTabs orientation="horizontal" /></DesignExample>
+        </ExampleGrid>
+      </DesignSection>
 
-      <DesignUsage
-        labels={{ title: t("usage.title"), description: t("usage.description"), use: t("usage.use"), instead: t("usage.instead") }}
-        use={t("tabs.use")}
-        instead={t("tabs.instead")}
-      />
+      <DesignSection id="usage" title={t("usage.title")} description={t("usage.description")}>
+        <DesignUsage useLabel={t("usage.use")} use={t("tabs.use")} insteadLabel={t("usage.instead")} instead={t("tabs.instead")} />
+      </DesignSection>
     </DesignShell>
   );
 }

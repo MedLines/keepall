@@ -1,61 +1,48 @@
 import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
+import { ThemeControl } from "@/app/theme-control";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { ContentTooltip, TooltipSpecimen, TooltipToolbar } from "./tooltip-examples";
+import { CardMetadataExample, HeldTooltip, PaletteExample, UndoExample, type HeldPlace } from "./tooltip-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("tooltip", getTranslations("en", "SiteDesign")("tooltip.lede"));
 }
 
-const SIDES = { bottom: "bottom", top: "top", "inline-start": "inlineStart", "inline-end": "inlineEnd" } as const;
-/** The content kind the placement examples show (a name), not interface text. */
-const NAME = "name" as const;
-const CONTENTS = { name: "name", shortcut: "shortcut", long: "sentence" } as const;
+const HELD: readonly Exclude<HeldPlace, "inlineStart">[] = ["expand", "preview", "collection", "sidebar"];
 
 export default function TooltipPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "placement" | "anatomy" | "content" | "group") =>
+  const section = (id: "held" | "live") =>
     ({ id, title: t(`tooltip.sections.${id}.title`), description: t(`tooltip.sections.${id}.description`) });
 
   return (
     <DesignShell slug="tooltip" title={t("pages.tooltip")} lede={t("tooltip.lede")}>
-      <DesignSection {...section("placement")}>
-        <ExampleGrid className="grid-cols-2 lg:grid-cols-4">
-          {(Object.keys(SIDES) as Array<keyof typeof SIDES>).map((side) => (
-            <DesignExample key={side} label={t(`tooltip.${SIDES[side]}`)}><TooltipSpecimen content={NAME} side={side} /></DesignExample>
-          ))}
+      <DesignSection {...section("held")}>
+        <ExampleGrid className="sm:grid-cols-2">
+          {HELD.map((place) => <DesignExample key={place} label={t(`tooltip.captions.${place}`)}><HeldTooltip place={place} /></DesignExample>)}
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("anatomy")}>
-        <ExampleGrid className="sm:grid-cols-3">
-          {(Object.keys(CONTENTS) as Array<keyof typeof CONTENTS>).map((content) => (
-            <DesignExample key={content} label={t(`tooltip.${CONTENTS[content]}`)}><TooltipSpecimen content={content} /></DesignExample>
-          ))}
+      <DesignSection {...section("live")}>
+        <ExampleGrid className="sm:grid-cols-2">
+          <DesignExample label={t("tooltip.captions.theme")}><ThemeControl compact /></DesignExample>
+          <DesignExample label={t("tooltip.captions.undo")}><UndoExample /></DesignExample>
+          <DesignExample label={t("tooltip.captions.metadata")}><CardMetadataExample /></DesignExample>
+          <DesignExample label={t("tooltip.captions.palette")}><PaletteExample /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("content")}>
-        <ExampleGrid className="sm:grid-cols-3">
-          {(Object.keys(CONTENTS) as Array<keyof typeof CONTENTS>).map((content) => (
-            <DesignExample key={content} label={t(`tooltip.${CONTENTS[content]}`)}><ContentTooltip content={content} /></DesignExample>
-          ))}
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignSection {...section("group")}>
+      <DesignSection id="unused" title={t("unused.title")} description={t("unused.description")}>
         <ExampleGrid>
-          <DesignExample label={t("tooltip.toolbar")}><TooltipToolbar /></DesignExample>
+          <DesignExample label={t("tooltip.captions.inlineStart")}><div className="w-full max-w-72"><HeldTooltip place="inlineStart" /></div></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignUsage
-        labels={{ title: t("usage.title"), description: t("usage.description"), use: t("usage.use"), instead: t("usage.instead") }}
-        use={t("tooltip.use")}
-        instead={t("tooltip.instead")}
-      />
+      <DesignSection id="usage" title={t("usage.title")} description={t("usage.description")}>
+        <DesignUsage useLabel={t("usage.use")} use={t("tooltip.use")} insteadLabel={t("usage.instead")} instead={t("tooltip.instead")} />
+      </DesignSection>
     </DesignShell>
   );
 }

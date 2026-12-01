@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { ToastButtons, ToastsHeldOpen } from "./toast-examples";
+import { SentToastButton, ToastsHeldOpen, UnusedToastButtons } from "./toast-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("toaster", getTranslations("en", "SiteDesign")("toaster.lede"));
@@ -11,28 +11,32 @@ export function generateMetadata(): Metadata {
 
 export default function ToasterPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "live" | "anatomy") =>
+  const section = (id: "live" | "held") =>
     ({ id, title: t(`toaster.sections.${id}.title`), description: t(`toaster.sections.${id}.description`) });
 
   return (
     <DesignShell slug="toaster" title={t("pages.toaster")} lede={t("toaster.lede")}>
       <DesignSection {...section("live")}>
         <ExampleGrid>
-          <DesignExample label={t("toaster.liveCaption")}><ToastButtons /></DesignExample>
+          <DesignExample label={t("toaster.captions.live")}><SentToastButton /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("anatomy")}>
+      <DesignSection {...section("held")}>
         <ExampleGrid>
-          <DesignExample label={t("toaster.heldCaption")}><ToastsHeldOpen /></DesignExample>
+          <DesignExample label={t("toaster.captions.held")}><ToastsHeldOpen /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignUsage
-        labels={{ title: t("usage.title"), description: t("usage.description"), use: t("usage.use"), instead: t("usage.instead") }}
-        use={t("toaster.use")}
-        instead={t("toaster.instead")}
-      />
+      <DesignSection id="unused" title={t("unused.title")} description={t("unused.description")}>
+        <ExampleGrid>
+          <DesignExample label={t("toaster.captions.unused")}><UnusedToastButtons /></DesignExample>
+        </ExampleGrid>
+      </DesignSection>
+
+      <DesignSection id="usage" title={t("usage.title")} description={t("usage.description")}>
+        <DesignUsage useLabel={t("usage.use")} use={t("toaster.use")} insteadLabel={t("usage.instead")} instead={t("toaster.instead")} />
+      </DesignSection>
     </DesignShell>
   );
 }

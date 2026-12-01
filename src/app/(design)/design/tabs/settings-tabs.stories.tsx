@@ -10,6 +10,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {};
-export const Vertical: Story = { args: { orientation: "vertical" } };
-export const TextOnly: Story = { args: { icons: false } };
+export const Vertical: Story = {};
+export const Horizontal: Story = { args: { orientation: "horizontal" } };

@@ -2,64 +2,61 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { TextField } from "@/components/ui/text-field";
 import { useTranslations } from "@/i18n/use-translations";
+import { ItemOrganizerDrawer } from "@/app/item-organizer-drawer";
 import { InlineLayer } from "../inline-layer";
 
-function DrawerFields() {
+const COLLECTIONS = ["reading", "recipes", "trips"] as const;
+const TAGS = ["coast", "weekend"] as const;
+
+/** The real item organizer drawer (item-organizer-drawer.tsx) on invented collections and tags, keeping its own changes. */
+function Organizer({ open, onOpenChange, side = "right", disabled = false, container }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  side?: "left" | "right";
+  disabled?: boolean;
+  container?: HTMLElement;
+}) {
   const t = useTranslations("SiteDesign");
-  return <>
-    <TextField label={t("sideDrawer.linkLabel")} defaultValue={t("sideDrawer.linkValue")} />
-    <TextField label={t("sideDrawer.titleLabel")} defaultValue={t("sideDrawer.titleValue")} />
-    <TextField label={t("sideDrawer.collectionLabel")} defaultValue={t("sideDrawer.collectionValue")} />
-  </>;
+  const names = { reading: t("samples.collectionOne"), recipes: t("samples.collectionTwo"), trips: t("samples.collectionThree") };
+  const suggestions = COLLECTIONS.map((id) => ({ id, name: names[id] }));
+  const [collection, setCollection] = useState<string | null>(names.reading);
+  const [tags, setTags] = useState<string[]>([t("samples.tagOne")]);
+  const tagSuggestions = [t("samples.tagOne"), t("samples.tagTwo")].map((name, index) => ({ id: TAGS[index], name }));
+  return (
+    <ItemOrganizerDrawer open={open} onOpenChange={onOpenChange} side={side} container={container}
+      itemTitle={t("samples.title")}
+      tags={tags.map((name) => ({ id: name, name }))}
+      collections={collection ? [{ id: collection, name: collection }] : []}
+      tagSuggestions={tagSuggestions} collectionSuggestions={suggestions}
+      disabled={disabled} pendingTag={false} pendingCollection={false} tagError={null} collectionError={null}
+      onAddTag={(name) => setTags((current) => current.includes(name) ? current : [...current, name])}
+      onRemoveTag={(id) => setTags((current) => current.filter((name) => name !== id))}
+      onMoveToCollection={setCollection}
+      onMoveToUnsorted={() => setCollection(null)} />
+  );
 }
 
-/**
- * A button that opens the real SideDrawer from one edge, with a scrolling body and an action footer.
- */
-export function DrawerDemo({ side = "right" }: { side?: "left" | "right" }) {
+/** A button that opens the organizer drawer from one edge, as an item's Organize action does. */
+export function OrganizerDrawerDemo({ side = "right" }: { side?: "left" | "right" }) {
   const t = useTranslations("SiteDesign");
   const [open, setOpen] = useState(false);
-  const right = side === "right";
   return <>
-    <Button onClick={() => setOpen(true)}>{t(right ? "sideDrawer.openRight" : "sideDrawer.openLeft")}</Button>
-    <SideDrawer open={open} side={side} onOpenChange={setOpen}
-      title={t(right ? "sideDrawer.title" : "sideDrawer.leftTitle")}
-      description={t(right ? "sideDrawer.description" : "sideDrawer.leftDescription")}>
-      <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade overscroll-contain">
-        <div className="flex flex-col gap-5 px-7 pb-6"><DrawerFields /></div>
-      </ScrollArea>
-      <div className="flex shrink-0 justify-end gap-2 border-t border-border-control px-7 py-4">
-        <Button size="lg" onClick={() => setOpen(false)}>{t("sideDrawer.cancel")}</Button>
-        <Button size="lg" variant="primary" onClick={() => setOpen(false)}>{t("sideDrawer.save")}</Button>
-      </div>
-    </SideDrawer>
+    <Button onClick={() => setOpen(true)}>{t("sideDrawer.open")}</Button>
+    <Organizer open={open} onOpenChange={setOpen} side={side} />
   </>;
 }
 
 const keepOpen = () => {};
 
 /**
- * The real SideDrawer held open in place: portalled into an InlineLayer, not modal, inert. Its popup keeps the
- * window's height (h-dvh), so the box shows the top of it: the header, and the fields when `body` is on.
+ * The organizer drawer held open in place: portalled into an InlineLayer, not modal, inert. Its popup keeps the
+ * window's height (h-dvh), so the box shows the top of it. `disabled` is the drawer while a change saves.
  */
-export function DrawerHeldOpen({ description = true, closeDisabled = false, body = true, className = "h-120" }: { description?: boolean; closeDisabled?: boolean; body?: boolean; className?: string }) {
-  const t = useTranslations("SiteDesign");
+export function DrawerHeldOpen({ disabled = false, className = "h-120" }: { disabled?: boolean; className?: string }) {
   return (
     <InlineLayer className={`rounded-panel border border-border-control bg-bg-shell ${className}`}>
-      {(container) => (
-        <SideDrawer open onOpenChange={keepOpen} container={container} closeDisabled={closeDisabled} widthClassName="w-full max-w-120"
-          title={t("sideDrawer.title")} description={description ? t("sideDrawer.description") : undefined}>
-          {body ? (
-            <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade overscroll-contain">
-              <div className="flex flex-col gap-5 px-7 pb-6"><DrawerFields /></div>
-            </ScrollArea>
-          ) : null}
-        </SideDrawer>
-      )}
+      {(container) => <Organizer open onOpenChange={keepOpen} container={container} disabled={disabled} />}
     </InlineLayer>
   );
 }

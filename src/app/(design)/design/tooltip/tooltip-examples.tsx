@@ -1,69 +1,102 @@
 "use client";
 
-import { useState } from "react";
-import { IconButton } from "@/components/ui/button";
-import { DeleteIcon, EditIcon, GridIcon, PinIcon } from "@/components/ui/icons";
-import { TOOLTIP_CLASS, Tooltip, TooltipPrimitive, TooltipProvider } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { useState, type ReactElement } from "react";
+import { Button, IconButton } from "@/components/ui/button";
+import { CollectionIcon, EyeIcon, LibraryIcon, MoreIcon } from "@/components/ui/icons";
+import { TOOLTIP_CLASS, TooltipPrimitive } from "@/components/ui/tooltip";
+import { DEFAULT_SHORTCUTS, shortcutLabel } from "@/domain/keyboard-shortcuts";
 import { useTranslations } from "@/i18n/use-translations";
+import { cn } from "@/lib/utils";
+import { PaletteSection } from "@/app/image-tool-results";
+import { LibraryCardMetadata } from "@/app/library-card-content";
+import { ShellPanelIcon } from "@/app/shell-panel-icon";
+import { SHELL_NAV_ITEM, SHELL_NAV_ITEM_IDLE } from "@/app/shell-styles";
+import { UndoNotice } from "@/app/undo-notice";
+import { InlineLayer, IN_PLACE } from "../inline-layer";
 
-export type TipSide = "bottom" | "top" | "inline-start" | "inline-end";
-export type TipContent = "name" | "shortcut" | "long";
+export type HeldPlace = "expand" | "preview" | "collection" | "sidebar" | "inlineStart";
 
-/** A live button with a name, a name and shortcut, or a sentence that wraps. */
-export function ContentTooltip({ content }: { content: TipContent }) {
-  const t = useTranslations("SiteDesign");
-  if (content === "name") return <Tooltip content={t("tooltip.edit")} describe={false}><IconButton aria-label={t("tooltip.edit")}><EditIcon /></IconButton></Tooltip>;
-  if (content === "shortcut") return <Tooltip content={t("tooltip.gridShortcut")}><IconButton aria-label={t("tooltip.grid")}><GridIcon /></IconButton></Tooltip>;
-  return <Tooltip content={t("tooltip.long")} className="max-w-48"><IconButton aria-label={t("tooltip.pin")}><PinIcon /></IconButton></Tooltip>;
-}
+const SIDE = { expand: "bottom", preview: "bottom", collection: "top", sidebar: "inline-end", inlineStart: "inline-start" } as const;
+const ALIGN = { expand: "items-start justify-center pt-2", preview: "items-start justify-center pt-2", collection: "items-end justify-center pb-2", sidebar: "items-center ps-4", inlineStart: "items-center justify-end pe-4" } as const;
+const noop = () => {};
 
-/** A toolbar of tooltipped buttons sharing one provider, so the second hint opens without the delay. */
-export function TooltipToolbar() {
-  const t = useTranslations("SiteDesign");
+/**
+ * A real tooltip held open beside the trigger it has in the app: Tooltip's parts portalled into an InlineLayer,
+ * with the trigger left hit-testable for the button spec, out of the tab order. Flipping is off, so the
+ * tooltip keeps its side wherever the page is scrolled.
+ */
+export function HeldTooltip({ place }: { place: HeldPlace }) {
+  const topBar = useTranslations("LibraryTopBar");
+  const common = useTranslations("Common");
+  const library = useTranslations("Library");
+  const site = useTranslations("SiteDesign");
+  const collection = site("samples.collectionOne");
+  const held: Record<HeldPlace, { content: string; trigger: ReactElement }> = {
+    expand: { content: topBar("expandSidebar"), trigger: <IconButton size="lg" tabIndex={-1} aria-label={topBar("expand")} aria-expanded={false}><ShellPanelIcon open={false} /></IconButton> },
+    preview: {
+      content: common("withShortcut", { label: topBar("previewTooltip"), shortcut: shortcutLabel(DEFAULT_SHORTCUTS.preview) }),
+      trigger: <Button size="lg" tabIndex={-1} aria-label={topBar("preview")} className="shrink-0"><EyeIcon /><span>{topBar("preview")}</span></Button>,
+    },
+    collection: {
+      content: collection,
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's metadata pill, as in library-card-content.tsx
+      trigger: <button type="button" tabIndex={-1} className="library-card-metadata-pill max-w-full rounded-full" aria-label={collection}><CollectionIcon className="size-4 shrink-0" /><span className="truncate">{collection}</span></button>,
+    },
+    sidebar: {
+      content: library("allItems"),
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a collapsed sidebar row, as in library-shell.tsx
+      trigger: <button type="button" tabIndex={-1} aria-label={library("allItems")} className={cn(`${SHELL_NAV_ITEM} ${SHELL_NAV_ITEM_IDLE} mx-auto size-10 justify-center px-0`)}><span className="flex size-4.5 shrink-0 items-center justify-center"><LibraryIcon /></span></button>,
+    },
+    inlineStart: { content: site("tooltip.captions.inlineStart"), trigger: <IconButton tabIndex={-1} aria-label={site("tooltip.captions.inlineStart")}><MoreIcon /></IconButton> },
+  };
+  const { content, trigger } = held[place];
   return (
-    <TooltipProvider delay={350}>
-      <div className="flex gap-2">
-        <Tooltip content={t("tooltip.edit")} describe={false}><IconButton aria-label={t("tooltip.edit")}><EditIcon /></IconButton></Tooltip>
-        <Tooltip content={t("tooltip.pin")} describe={false}><IconButton aria-label={t("tooltip.pin")}><PinIcon /></IconButton></Tooltip>
-        <Tooltip content={t("tooltip.delete")} describe={false}><IconButton variant="danger-ghost" aria-label={t("tooltip.delete")}><DeleteIcon /></IconButton></Tooltip>
-      </div>
-    </TooltipProvider>
+    <InlineLayer measuredTrigger className={`flex h-28 ${ALIGN[place]} ${place === "collection" ? "library-card-metadata text-xs text-text-secondary" : ""}`}>
+      {(container) => (
+        <TooltipPrimitive.Root open>
+          <TooltipPrimitive.Trigger render={trigger} />
+          <div inert>
+            <TooltipPrimitive.Portal container={container}>
+              <TooltipPrimitive.Positioner side={SIDE[place]} sideOffset={8} collisionAvoidance={IN_PLACE}>
+                <TooltipPrimitive.Popup className={TOOLTIP_CLASS}>{content}</TooltipPrimitive.Popup>
+              </TooltipPrimitive.Positioner>
+            </TooltipPrimitive.Portal>
+          </div>
+        </TooltipPrimitive.Root>
+      )}
+    </InlineLayer>
   );
 }
 
-/** Held-open examples keep their side and alignment instead of flipping near the viewport edge. */
-const HOLD_SIDE = { side: "none", align: "none" } as const;
+/** The real undo notice (undo-notice.tsx), paused so it stays; its Dismiss button has the tooltip. */
+export function UndoExample() {
+  const t = useTranslations("Library");
+  const site = useTranslations("SiteDesign");
+  const [shown, setShown] = useState(true);
+  const label = site("samples.title");
+  return shown
+    ? <div className="w-full max-w-96"><UndoNotice message={t("movedToTrash", { count: 1, label })} undoLabel={t("undoMoveToTrash", { count: 1, label })} busy={false} paused onUndo={() => setShown(false)} onDismiss={() => setShown(false)} /></div>
+    : <Button size="sm" onClick={() => setShown(true)}>{t("movedToTrash", { count: 1, label })}</Button>;
+}
 
-/** Where the trigger sits in a specimen, so the tooltip has room on its side. */
-const SPECIMEN_ALIGN: Record<TipSide, string> = { bottom: "pt-2", top: "items-end pb-2", "inline-start": "items-center", "inline-end": "items-center" };
-
-/**
- * The real tooltip held open for the page: Tooltip's own parts with the popup portalled into this example
- * instead of the body, so it sits in the page flow beside its trigger. Inert, so it is a picture, not a control.
- */
-export function TooltipSpecimen({ content, side = "bottom" }: { content: TipContent; side?: TipSide }) {
-  const t = useTranslations("SiteDesign");
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const kind = {
-    name: { text: t("tooltip.edit"), label: t("tooltip.edit"), icon: <EditIcon /> },
-    shortcut: { text: t("tooltip.gridShortcut"), label: t("tooltip.grid"), icon: <GridIcon /> },
-    long: { text: t("tooltip.long"), label: t("tooltip.pin"), icon: <PinIcon /> },
-  }[content];
+/** The real card metadata (library-card-content.tsx): the collection pill and the tag count, each with a tooltip. */
+export function CardMetadataExample() {
+  const site = useTranslations("SiteDesign");
   return (
-    <div ref={setContainer} inert className={`relative flex h-28 w-full justify-center ${SPECIMEN_ALIGN[side]}`}>
-      {container ? (
-        <TooltipPrimitive.Root open>
-          <TooltipPrimitive.Trigger render={<IconButton aria-label={kind.label} />}>{kind.icon}</TooltipPrimitive.Trigger>
-          {/* TooltipContent's parts and surface, with collision flipping off: in the page flow the held-open
-              tooltip stays on its side however the page is scrolled. */}
-          <TooltipPrimitive.Portal container={container}>
-            <TooltipPrimitive.Positioner side={side} sideOffset={8} collisionAvoidance={HOLD_SIDE}>
-              <TooltipPrimitive.Popup className={cn(TOOLTIP_CLASS, content === "long" && "max-w-48")}>{kind.text}</TooltipPrimitive.Popup>
-            </TooltipPrimitive.Positioner>
-          </TooltipPrimitive.Portal>
-        </TooltipPrimitive.Root>
-      ) : null}
+    <div className="w-full max-w-72">
+      <LibraryCardMetadata collections={[{ id: "reading", name: site("samples.collectionOne") }]}
+        tags={[{ id: "coast", name: site("samples.tagOne") }, { id: "weekend", name: site("samples.tagTwo") }]}
+        onBrowseCollection={noop} onBrowseTag={noop} onRemoveTag={noop} />
     </div>
   );
 }
+
+const PALETTE = ["#1f4e5f", "#3f8f8a", "#9cc9b8", "#e8d8b0", "#c8643b", "#5b3a29"];
+
+/** The real colour palette (image-tool-results.tsx): swatches sharing one TooltipProvider. */
+export function PaletteExample() {
+  const [copied, setCopied] = useState<string | null>(null);
+  return <div className="w-full max-w-80"><PaletteSection palette={PALETTE} copied={copied} allowLibrarySearch={false} onCopy={(value) => setCopied(value)} /></div>;
+}
+
+

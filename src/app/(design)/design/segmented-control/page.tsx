@@ -3,64 +3,30 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { SegmentedExample } from "./segmented-example";
+import { LibraryLayoutSwitch, NoteControls, PdfControls } from "./segmented-examples";
 
 export function generateMetadata(): Metadata {
   return designMetadata("segmented-control", getTranslations("en", "SiteDesign")("segmentedControl.lede"));
 }
 
-/** The preview toolbar's control height (library-content.css): 36px, the md button height. */
-const VIEWER_SIZE = "[--viewer-control-size:--spacing(9)]";
-
 export default function SegmentedControlPage() {
   const t = getTranslations("en", "SiteDesign");
-  const section = (id: "variants" | "sizes" | "states") =>
-    ({ id, title: t(`segmentedControl.sections.${id}.title`), description: t(`segmentedControl.sections.${id}.description`) });
-
+  const caption = (id: "layout" | "noteControls" | "pdfPage" | "pdfPreview" | "pdfLoading") => t(`segmentedControl.captions.${id}`);
   return (
     <DesignShell slug="segmented-control" title={t("pages.segmentedControl")} lede={t("segmentedControl.lede")}>
-      <DesignSection {...section("variants")}>
+      <DesignSection id="inApp" title={t("segmentedControl.sections.inApp.title")} description={t("segmentedControl.sections.inApp.description")}>
         <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("segmentedControl.icon")}>
-            <SegmentedExample kind="layout" />
-          </DesignExample>
-          <DesignExample label={t("segmentedControl.text")}>
-            <SegmentedExample kind="format" className="w-64" />
-          </DesignExample>
+          <DesignExample label={caption("layout")}><LibraryLayoutSwitch /></DesignExample>
+          <DesignExample label={caption("noteControls")}><NoteControls /></DesignExample>
+          <DesignExample label={caption("pdfPage")} className="sm:col-span-2"><PdfControls /></DesignExample>
+          <DesignExample label={caption("pdfPreview")} className="sm:col-span-2"><PdfControls controlSize="md" preview /></DesignExample>
+          <DesignExample label={caption("pdfLoading")} className="sm:col-span-2"><PdfControls loading /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
-      <DesignSection {...section("sizes")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("segmentedControl.lg")}>
-            <SegmentedExample kind="layout" />
-            <SegmentedExample kind="mode" className="w-56" />
-          </DesignExample>
-          <DesignExample label={t("segmentedControl.md")}>
-            <SegmentedExample kind="mode" className={`w-56 ${VIEWER_SIZE}`} />
-          </DesignExample>
-        </ExampleGrid>
+      <DesignSection id="usage" title={t("usage.title")} description={t("usage.description")}>
+        <DesignUsage useLabel={t("usage.use")} use={t("segmentedControl.use")} insteadLabel={t("usage.instead")} instead={t("segmentedControl.instead")} />
       </DesignSection>
-
-      <DesignSection {...section("states")}>
-        <ExampleGrid className="sm:grid-cols-3">
-          <DesignExample label={t("segmentedControl.start")}>
-            <SegmentedExample kind="format" className="w-60" />
-          </DesignExample>
-          <DesignExample label={t("segmentedControl.end")}>
-            <SegmentedExample kind="format" end className="w-60" />
-          </DesignExample>
-          <DesignExample label={t("segmentedControl.disabled")}>
-            <SegmentedExample kind="format" disabled className="w-60" />
-          </DesignExample>
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignUsage
-        labels={{ title: t("usage.title"), description: t("usage.description"), use: t("usage.use"), instead: t("usage.instead") }}
-        use={t("segmentedControl.use")}
-        instead={t("segmentedControl.instead")}
-      />
     </DesignShell>
   );
 }
