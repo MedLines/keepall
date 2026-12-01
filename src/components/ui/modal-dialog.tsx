@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog } from "./dialog";
+import { Dialog, type DialogRootChangeEventDetails } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
 import type { FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } from "react";
 import { ScrollArea } from "./scroll-area";
@@ -26,7 +26,7 @@ export function ModalDialog({
   children?: ReactNode;
   footer: ReactNode;
   onSubmit?: () => void;
-  onDismiss?: (details: Dialog.Root.ChangeEventDetails) => void;
+  onDismiss?: (details: DialogRootChangeEventDetails) => void;
   onFocusCapture?: FocusEventHandler<HTMLElement>;
   initialFocus?: RefObject<HTMLElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
