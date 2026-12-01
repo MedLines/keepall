@@ -1,70 +1,82 @@
 "use client";
 
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
-import { ChevronDownIcon, CopyIcon, DeleteIcon, DownloadIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
+import { useState } from "react";
+import { iconButtonClassName } from "@/components/ui/button";
+import { ChevronDownIcon, DeleteIcon, LinkIcon, MoreIcon, NoteIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { Menu } from "@/components/ui/menu";
 import { menuItemClassName } from "@/components/ui/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
+import { CaptureTypeMenu } from "@/app/capture-type-menu";
 import { IN_PLACE, InlineLayer } from "../inline-layer";
 
 const noop = () => {};
 
-/** Which row an open look draws highlighted, as under the pointer or the arrow keys. */
-export type MenuHighlight = "none" | "pin" | "edit" | "trash";
-
-/** The item rows the demos share; `highlight` marks one row the way Base UI marks the active one. */
-function MenuItems({ highlight = "none", twoLines = false }: { highlight?: MenuHighlight; twoLines?: boolean }) {
-  const t = useTranslations("SiteDesign");
-  const on = (row: MenuHighlight) => (row === highlight ? { "data-highlighted": "" } : {});
-  return <>
-    <Menu.Item className={menuItemClassName()} {...on("edit")}><EditIcon />{t("menu.edit")}</Menu.Item>
-    <Menu.Item className={menuItemClassName()} {...on("pin")}><PinIcon />{t("menu.pin")}</Menu.Item>
-    <Menu.Item className={menuItemClassName()}><CopyIcon />{t("menu.copyLink")}</Menu.Item>
-    <Menu.Item className={menuItemClassName()}><DownloadIcon />{t("menu.download")}</Menu.Item>
-    {twoLines ? (
-      <Menu.Item className={menuItemClassName({ layout: "none", className: "grid gap-0.5" })}>
-        <span>{t("menu.recentlyAdded")}</span>
-        <span className="text-xs text-text-secondary">{t("menu.recentlyAddedDetail")}</span>
-      </Menu.Item>
-    ) : null}
-    <Menu.Separator />
-    <Menu.Item className={menuItemClassName({ tone: "danger" })} {...on("trash")}><DeleteIcon />{t("menu.moveToTrash")}</Menu.Item>
-  </>;
+/** The capture drawer's Save as menu (capture-type-menu.tsx), live. */
+export function SaveAsMenuDemo() {
+  const [value, setValue] = useState<"link" | "note">("link");
+  return <CaptureTypeMenu value={value} disabled={false} onChange={setValue} />;
 }
 
-/** The real Menu from an icon button or a text button, with the skill's Menu assembly. Every value is invented. */
-export function MenuDemo({ trigger }: { trigger: "icon" | "text" }) {
-  const t = useTranslations("SiteDesign");
+/**
+ * A folder card's menu held open in place (InlineLayer): RowActionMenu's popup and native scroller
+ * (row-action-menu.tsx) with the items library-organization-card.tsx gives it. RowActionMenu portals to the body,
+ * so this is its composition with Menu's root, not modal; the trigger is the card's actions button.
+ */
+export function FolderMenuOpenLook({ highlight }: { highlight: "open" | "delete" }) {
+  const t = useTranslations("LibraryOrganizationCard");
+  const s = useTranslations("SiteDesign");
+  const name = s("itemCard.collection");
+  const on = (row: "open" | "delete") => (row === highlight ? { "data-highlighted": "" } : {});
   return (
-    <Menu.Root modal={false}>
-      {trigger === "icon"
-        ? <Menu.Trigger className={iconButtonClassName()} aria-label={t("menu.itemActions")}><MoreIcon /></Menu.Trigger>
-        : <Menu.Trigger className={buttonClassName()}><span>{t("menu.actions")}</span><ChevronDownIcon /></Menu.Trigger>}
-      <Menu.Portal>
-        <Menu.Positioner align={trigger === "icon" ? "end" : "start"} sideOffset={4} collisionPadding={8} className="z-[60]">
-          <Menu.Popup aria-label={t("menu.itemActions")} className="w-56">
-            <MenuItems />
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
-
-/** The same Menu held open in place (InlineLayer), with one row highlighted. */
-export function MenuOpenLook({ highlight, twoLines = false }: { highlight: MenuHighlight; twoLines?: boolean }) {
-  const t = useTranslations("SiteDesign");
-  return (
-    <InlineLayer className={twoLines ? "h-96" : "h-80"}>
+    <InlineLayer className="h-56">
       {(container) => (
         <Menu.Root open onOpenChange={noop} modal={false}>
           <div className="flex justify-center pt-4">
-            <Menu.Trigger className={iconButtonClassName()} aria-label={t("menu.itemActions")}><MoreIcon /></Menu.Trigger>
+            {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- library-organization-card.tsx's actions chrome, copied as is. */}
+            <Menu.Trigger render={<button type="button" aria-label={t("actions", { name })} className="library-card-actions library-card-media-chrome relative flex size-11 items-center justify-center" />}>
+              <MoreIcon className="size-4" />
+            </Menu.Trigger>
           </div>
           <Menu.Portal container={container}>
-            <Menu.Positioner side="bottom" align="center" sideOffset={4} collisionAvoidance={IN_PLACE} className="z-[60]">
-              <Menu.Popup aria-label={t("menu.itemActions")} className="w-60">
-                <MenuItems highlight={highlight} twoLines={twoLines} />
+            <Menu.Positioner align="center" sideOffset={4} collisionPadding={8} collisionAvoidance={IN_PLACE} className="z-[60]">
+              <Menu.Popup aria-label={t("actionsFor", { name })} className="row-action-popup flex max-h-(--available-height) w-56 max-w-[calc(100vw-1rem)] flex-col overflow-hidden cursor-default">
+                <div className="row-action-scroll ui-scrollbar flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+                  <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} {...on("open")}><LinkIcon />{t("openInNewTab")}</Menu.Item>
+                  <Menu.Separator />
+                  <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} {...on("delete")}><DeleteIcon />{t("deleteFolder")}</Menu.Item>
+                </div>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      )}
+    </InlineLayer>
+  );
+}
+
+/** The Save as menu held open in place, as capture-type-menu.tsx builds it, with Link chosen. */
+export function SaveAsMenuOpenLook() {
+  const t = useTranslations("Capture");
+  return (
+    <InlineLayer className="h-48">
+      {(container) => (
+        <Menu.Root open onOpenChange={noop} modal={false}>
+          <div className="flex justify-center pt-4">
+            <Menu.Trigger className={iconButtonClassName({ size: "sm" })} aria-label={t("changeType")}><ChevronDownIcon /></Menu.Trigger>
+          </div>
+          <Menu.Portal container={container}>
+            <Menu.Positioner align="center" sideOffset={4} collisionPadding={8} collisionAvoidance={IN_PLACE} className="z-[80]">
+              <Menu.Popup aria-label={t("saveAs")} className="w-44 max-w-[calc(100vw-1rem)]">
+                <Menu.RadioGroup value="link">
+                  {(["link", "note"] as const).map((type) => (
+                    <Menu.RadioItem key={type} value={type} {...(type === "link" ? { "data-highlighted": "" } : {})}
+                      className="ui-menu-item flex items-center gap-2 text-sm outline-none data-[highlighted]:bg-bg-active data-[disabled]:opacity-50">
+                      {type === "link" ? <LinkIcon className="size-4" /> : <NoteIcon className="size-4" />}
+                      <span>{t(`saveAsType.${type}`)}</span>
+                      <Menu.RadioItemIndicator className="ms-auto"><SelectionCheckedIcon className="size-4" /></Menu.RadioItemIndicator>
+                    </Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

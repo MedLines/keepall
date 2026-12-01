@@ -3,26 +3,21 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { CompareDialogDemo, CompareDialogOpenLook, NestedDialogDemo } from "./dialog-demo";
+import { NoteCompareDemo } from "./dialog-demo";
 
 export function generateMetadata(): Metadata {
   return designMetadata("dialog", getTranslations("en", "SiteDesign")("dialog.lede"));
 }
 
+// The app's Dialog surfaces (the compare view, the jump palette, Quick Preview, the image viewer) portal to the
+// body and take no container, so they can't be held open in place: the page opens the real compare view live.
 export default function DialogPage() {
   const t = getTranslations("en", "SiteDesign");
   return (
     <DesignShell slug="dialog" title={t("pages.dialog")} lede={t("dialog.lede")}>
       <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("dialog.sections.tryIt")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("dialog.examples.wide")}><CompareDialogDemo /></DesignExample>
-          <DesignExample label={t("dialog.examples.nested")}><NestedDialogDemo /></DesignExample>
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignSection id="anatomy" title={t("componentGuide.anatomy")} description={t("dialog.sections.anatomy")}>
         <ExampleGrid>
-          <DesignExample label={t("dialog.examples.wide")}><CompareDialogOpenLook /></DesignExample>
+          <DesignExample label={t("dialog.usages.compare")}><NoteCompareDemo /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 

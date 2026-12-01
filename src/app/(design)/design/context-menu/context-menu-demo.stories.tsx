@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fireEvent, within } from "storybook/test";
-import { ContextMenuDemo, ContextMenuOpenLook } from "./context-menu-demo";
+import { LogoMenuDemo, LogoMenuOpenLook } from "./context-menu-demo";
 
 const meta = {
   title: "Design site/ContextMenuDemo",
-  component: ContextMenuDemo,
-  parameters: { layout: "centered" },
-} satisfies Meta<typeof ContextMenuDemo>;
+  component: LogoMenuDemo,
+  parameters: { layout: "centered", nextjs: { appDirectory: true, navigation: { pathname: "/design/context-menu" } } },
+} satisfies Meta<typeof LogoMenuDemo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -14,8 +14,8 @@ type Story = StoryObj<typeof meta>;
 export const Closed: Story = {};
 export const Open: Story = {
   play: async ({ canvasElement }) => {
-    fireEvent.contextMenu(within(canvasElement).getByText("Right-click or long-press this card"));
+    fireEvent.contextMenu(within(canvasElement).getByText("keepall"));
   },
 };
-/** Held open in place, anchored where a right-click would land. */
-export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><ContextMenuOpenLook /></div> };
+/** Held open in place, anchored where a right-click on the mark would land. */
+export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><LogoMenuOpenLook /></div> };

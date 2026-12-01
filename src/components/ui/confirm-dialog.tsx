@@ -2,7 +2,8 @@
 
 import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import { useContext, type ComponentProps, type ReactNode, type RefObject } from "react";
+import { DialogContainerContext } from "./modal-dialog";
 import { CloseIcon } from "@/components/ui/icons";
 import { Button, buttonClassName, iconButtonClassName } from "./button";
 
@@ -26,7 +27,7 @@ type ConfirmDialogProps = {
   /**
    * Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays
    * usable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to
-   * the body and is modal.
+   * the body and is modal, unless a DialogContainerContext above it provides one.
    */
   container?: ComponentProps<typeof Dialog.Portal>["container"];
 };
@@ -53,9 +54,11 @@ export function ConfirmDialog({
   confirmRef,
   onConfirm,
   onOpenChange,
-  container,
+  container: containerProp,
 }: ConfirmDialogProps) {
   const t = useTranslations("Dialogs");
+  const inherited = useContext(DialogContainerContext);
+  const container = containerProp ?? inherited;
   const cancelLabel = cancelLabelProp ?? t("cancel");
   const pendingLabel = pendingLabelProp ?? t("working");
   return (

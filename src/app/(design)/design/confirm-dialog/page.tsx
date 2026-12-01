@@ -11,28 +11,29 @@ export function generateMetadata(): Metadata {
 
 export default function ConfirmDialogPage() {
   const t = getTranslations("en", "SiteDesign");
+  const caption = (key: "emptyTrash" | "emptyTrashFails" | "deleteCollection" | "emptyTrashBusy" | "replaceLibrary" | "emptyTrashError") => t(`confirmDialog.usages.${key}`);
   return (
     <DesignShell slug="confirm-dialog" title={t("pages.confirmDialog")} lede={t("confirmDialog.lede")}>
       <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("confirmDialog.sections.tryIt")}>
         <ExampleGrid className="sm:grid-cols-3">
-          <DesignExample label={t("confirmDialog.examples.default")}><ConfirmDialogDemo kind="delete" /></DesignExample>
-          <DesignExample label={t("confirmDialog.examples.details")}><ConfirmDialogDemo kind="trash" /></DesignExample>
-          <DesignExample label={t("confirmDialog.examples.fails")}><ConfirmDialogDemo kind="fails" /></DesignExample>
+          <DesignExample label={caption("emptyTrash")}><ConfirmDialogDemo usage="emptyTrash" /></DesignExample>
+          <DesignExample label={caption("deleteCollection")}><ConfirmDialogDemo usage="deleteCollection" /></DesignExample>
+          <DesignExample label={caption("emptyTrashFails")}><ConfirmDialogDemo usage="emptyTrash" fails /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
       <DesignSection id="anatomy" title={t("componentGuide.anatomy")} description={t("confirmDialog.sections.anatomy")}>
         <ExampleGrid>
-          <DesignExample label={t("confirmDialog.examples.details")}><ConfirmDialogOpenLook kind="details" /></DesignExample>
+          <DesignExample label={caption("deleteCollection")}><ConfirmDialogOpenLook usage="deleteCollection" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
       <DesignSection id="states" title={t("confirmDialog.sections.states.title")} description={t("confirmDialog.sections.states.description")}>
         <ExampleGrid className="lg:grid-cols-2">
-          <DesignExample label={t("confirmDialog.examples.default")}><ConfirmDialogOpenLook kind="default" /></DesignExample>
-          <DesignExample label={t("confirmDialog.examples.busy")}><ConfirmDialogOpenLook kind="busy" /></DesignExample>
-          <DesignExample label={t("confirmDialog.examples.busyCancel")}><ConfirmDialogOpenLook kind="busyCancel" /></DesignExample>
-          <DesignExample label={t("confirmDialog.examples.error")}><ConfirmDialogOpenLook kind="error" /></DesignExample>
+          <DesignExample label={caption("emptyTrash")}><ConfirmDialogOpenLook usage="emptyTrash" /></DesignExample>
+          <DesignExample label={caption("emptyTrashBusy")}><ConfirmDialogOpenLook usage="emptyTrash" state="busy" /></DesignExample>
+          <DesignExample label={caption("emptyTrashError")}><ConfirmDialogOpenLook usage="emptyTrash" state="error" /></DesignExample>
+          <DesignExample label={caption("replaceLibrary")}><ConfirmDialogOpenLook usage="replaceLibrary" state="busy" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 

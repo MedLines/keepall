@@ -11,26 +11,28 @@ export function generateMetadata(): Metadata {
 
 export default function ModalDialogPage() {
   const t = getTranslations("en", "SiteDesign");
+  const caption = (key: "editNote" | "editNoteSaving" | "linkConflict" | "importProgress") => t(`modalDialog.usages.${key}`);
   return (
     <DesignShell slug="modal-dialog" title={t("pages.modalDialog")} lede={t("modalDialog.lede")}>
       <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("modalDialog.sections.tryIt")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("modalDialog.examples.compact")}><ModalDialogDemo kind="compact" /></DesignExample>
-          <DesignExample label={t("modalDialog.examples.editor")}><ModalDialogDemo kind="editor" /></DesignExample>
+        <ExampleGrid className="sm:grid-cols-3">
+          <DesignExample label={caption("editNote")}><ModalDialogDemo usage="editNote" /></DesignExample>
+          <DesignExample label={caption("linkConflict")}><ModalDialogDemo usage="linkConflict" /></DesignExample>
+          <DesignExample label={caption("importProgress")}><ModalDialogDemo usage="importProgress" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
       <DesignSection id="sizes" title={t("modalDialog.sections.sizes.title")} description={t("modalDialog.sections.sizes.description")}>
         <ExampleGrid>
-          <DesignExample label={t("modalDialog.examples.compact")}><ModalDialogOpenLook kind="compact" /></DesignExample>
-          <DesignExample label={t("modalDialog.examples.editor")}><ModalDialogOpenLook kind="editor" /></DesignExample>
+          <DesignExample label={caption("linkConflict")}><ModalDialogOpenLook usage="linkConflict" /></DesignExample>
+          <DesignExample label={caption("editNote")}><ModalDialogOpenLook usage="editNote" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
       <DesignSection id="states" title={t("modalDialog.sections.states.title")} description={t("modalDialog.sections.states.description")}>
         <ExampleGrid className="lg:grid-cols-2">
-          <DesignExample label={t("modalDialog.examples.saving")}><ModalDialogOpenLook kind="saving" /></DesignExample>
-          <DesignExample label={t("modalDialog.examples.footerOnly")}><ModalDialogOpenLook kind="footerOnly" /></DesignExample>
+          <DesignExample label={caption("editNoteSaving")}><ModalDialogOpenLook usage="editNote" busy /></DesignExample>
+          <DesignExample label={caption("importProgress")}><ModalDialogOpenLook usage="importProgress" /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 

@@ -1,17 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ControlSelectDemo, HoverListOpenLook, SortSelectDemo } from "./menu-hover-list-demo";
+import { SortMenuDemo, SortMenuOpenLook, TypeFilterDemo } from "./menu-hover-list-demo";
 
 const meta = {
   title: "Design site/MenuHoverListDemo",
-  component: HoverListOpenLook,
+  component: SortMenuOpenLook,
   parameters: { layout: "centered" },
   args: { selected: "newest" },
-} satisfies Meta<typeof HoverListOpenLook>;
+  decorators: [(Story) => <div className="w-96"><Story /></div>],
+} satisfies Meta<typeof SortMenuOpenLook>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OpenLook: Story = {};
-export const OpenLookThirdRow: Story = { args: { selected: "title" } };
-export const SortSelect: Story = { render: () => <SortSelectDemo /> };
-export const ControlSelect: Story = { render: () => <ControlSelectDemo /> };
+export const OpenLookOldest: Story = { args: { selected: "oldest" } };
+export const SortMenu: Story = { render: () => <SortMenuDemo /> };
+export const TypeFilter: Story = { render: () => <TypeFilterDemo /> };

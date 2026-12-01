@@ -2,10 +2,17 @@
 
 import { Dialog } from "./dialog";
 import { useTranslations } from "@/i18n/use-translations";
-import type { ComponentProps, FocusEventHandler, KeyboardEventHandler, ReactNode, RefObject } from "react";
+import { createContext, useContext, type ComponentProps, type FocusEventHandler, type KeyboardEventHandler, type ReactNode, type RefObject } from "react";
 import { ScrollArea } from "./scroll-area";
 import { CloseIcon } from "@/components/ui/icons";
 import { iconButtonClassName } from "./button";
+
+/**
+ * The `container` a ModalDialog or ConfirmDialog below it uses when it passes none: a page that lays a whole app
+ * composite out in place (the design site's open looks) provides it, so the composite's own dialog draws there.
+ * Nothing provides it in the app, so dialogs there portal to the body.
+ */
+export const DialogContainerContext = createContext<ComponentProps<typeof Dialog.Portal>["container"]>(undefined);
 
 /**
  * Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.
@@ -14,7 +21,7 @@ import { iconButtonClassName } from "./button";
  */
 export function ModalDialog({
   open, onOpenChange, title, description, busy = false, closeLabel,
-  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp, container,
+  size = "compact", children, footer, onSubmit, onDismiss, onFocusCapture, initialFocus, onKeyDown, onKeyUp, container: containerProp,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,11 +41,13 @@ export function ModalDialog({
   /**
    * Draw the dialog inside this element instead of the document body, and not modal, so the page around it stays
    * usable: for a dialog laid into a page, such as the design site's open looks. Left out, the dialog portals to
-   * the body and is modal.
+   * the body and is modal, unless a DialogContainerContext above it provides one.
    */
   container?: ComponentProps<typeof Dialog.Portal>["container"];
 }) {
   const t = useTranslations("Dialogs");
+  const inherited = useContext(DialogContainerContext);
+  const container = containerProp ?? inherited;
   const content = <>
     {children ? (
       <ScrollArea className="flex min-h-0 flex-1 flex-col" viewportClassName="scroll-fade min-h-0 flex-1">

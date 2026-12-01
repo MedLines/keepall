@@ -4,126 +4,108 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTranslations } from "@/i18n/use-translations";
+import { isolate } from "@/i18n/bidi";
+import type { CollectionDeleteDestination } from "@/persistence/collections";
+import { ImportProgress } from "@/app/backup-panel";
+import { CollectionDeleteOptions } from "@/app/collection-delete-options";
 import { InlineLayer } from "../inline-layer";
 
-/**
- * delete, trash and fails run a pretend action on confirm (fails ends on the error line). busy and busyCancel
- * open while the action is already running; error opens on a failed attempt.
- */
-export type ConfirmDialogDemoKind = "delete" | "trash" | "fails" | "busy" | "busyCancel" | "error";
+// Each usage is a ConfirmDialog as its call site builds it, with the app's own copy; only the data is invented.
+// The call sites act on the library (IndexedDB), which the design site never opens, so confirming here pretends.
 
 /** How long the demo pretends the action runs. */
 const PENDING_MS = 1200;
-/** How long a dialog that opens busy stays busy, so the state can be read. */
-const OPEN_BUSY_MS = 3000;
+/** Invented counts for the Empty Trash and Replace library copy. */
+const TRASH_COUNT = 12;
+const RESTORE = { total: 120, completed: 38 };
+
+/** The confirmations the page shows, each named for its call site. */
+export type ConfirmUsage = "emptyTrash" | "deleteCollection" | "replaceLibrary";
+
+type DialogState = { busy?: boolean; error?: string | null; cancelPending?: boolean };
+
+/** The props one call site passes, in the given state. */
+function useConfirmUsage(usage: ConfirmUsage) {
+  const trash = useTranslations("TrashActions");
+  const view = useTranslations("LibraryView");
+  const backup = useTranslations("BackupPanel");
+  const t = useTranslations("SiteDesign");
+  const [destination, setDestination] = useState<CollectionDeleteDestination>("unsorted");
+  return (state: DialogState, onCancelWhileBusy?: () => void) => {
+    if (usage === "emptyTrash") {
+      // library-trash-actions.tsx, "all" confirmation.
+      return {
+        title: trash("emptyTitle"), description: trash("emptyDescription", { count: TRASH_COUNT }),
+        confirmLabel: trash("emptyTrash"), pendingLabel: trash("deleting"), children: null,
+      };
+    }
+    if (usage === "deleteCollection") {
+      // library.tsx, deleteCollectionTarget.
+      return {
+        title: view("deleteCollectionTitle"), description: view("deleteCollectionDescription", { name: isolate(t("confirmDialog.collectionName")) }),
+        confirmLabel: view("deleteCollection"), pendingLabel: view("deleting"),
+        children: <CollectionDeleteOptions value={destination} busy={Boolean(state.busy)} onChange={setDestination} />,
+      };
+    }
+    // backup-panel.tsx, Replace library while the backup restores.
+    return {
+      title: backup("restoringTitle"), description: backup("restoringDescription", { count: RESTORE.total, name: t("confirmDialog.backupName") }),
+      confirmLabel: backup("confirmReplacement"), pendingLabel: backup("operations.restore"),
+      cancelLabel: backup("cancelImport"), onCancelWhileBusy,
+      children: <ImportProgress progress={{ phase: "restoring-items", ...RESTORE }} cancelling={Boolean(state.cancelPending)} />,
+    };
+  };
+}
 
 /**
- * A danger-ghost entry point that opens the real ConfirmDialog in one of its states. Every value is invented.
+ * A live entry point that opens the call site's ConfirmDialog. Confirming pretends to run; `fails` ends on the
+ * call site's own error line. The entry buttons are the call sites' (Empty Trash in the Trash top bar, Delete
+ * collection in the collection's menu).
  */
-export function ConfirmDialogDemo({ kind }: { kind: ConfirmDialogDemoKind }) {
-  const t = useTranslations("SiteDesign");
+export function ConfirmDialogDemo({ usage, fails = false }: { usage: Exclude<ConfirmUsage, "replaceLibrary">; fails?: boolean }) {
+  const trash = useTranslations("TrashActions");
+  const view = useTranslations("LibraryView");
+  const props = useConfirmUsage(usage);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [cancelPending, setCancelPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const deleteText = { title: t("confirmDialog.deleteTitle"), description: t("confirmDialog.deleteDescription"), confirm: t("confirmDialog.deleteConfirm"), pending: t("confirmDialog.deleting") };
-  const collectionText = { title: t("confirmDialog.collectionTitle"), description: t("confirmDialog.collectionDescription"), confirm: t("confirmDialog.collectionConfirm"), pending: t("confirmDialog.deleting") };
-  const text = {
-    delete: deleteText,
-    trash: { title: t("confirmDialog.trashTitle"), description: t("confirmDialog.trashDescription"), confirm: t("confirmDialog.trashConfirm"), pending: t("confirmDialog.emptying") },
-    fails: collectionText,
-    busy: deleteText,
-    busyCancel: deleteText,
-    error: collectionText,
-  }[kind];
-
-  function run(ms: number, then: () => void) {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(then, ms);
-  }
-
-  function openDialog() {
-    setCancelPending(false);
-    setError(kind === "error" ? t("confirmDialog.error") : null);
-    setBusy(kind === "busy" || kind === "busyCancel");
-    setOpen(true);
-    if (kind === "busy") run(OPEN_BUSY_MS, () => { setBusy(false); setOpen(false); });
-    if (kind === "busyCancel") run(OPEN_BUSY_MS, () => setBusy(false));
-  }
-
   function confirm() {
     setBusy(true);
     setError(null);
-    run(PENDING_MS, () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
       setBusy(false);
-      if (kind === "fails" || kind === "error") setError(t("confirmDialog.error"));
+      if (fails) setError(trash("actionFailed"));
       else setOpen(false);
-    });
-  }
-
-  function cancelWhileBusy() {
-    setCancelPending(true);
-    run(PENDING_MS, () => { setBusy(false); setCancelPending(false); setOpen(false); });
+    }, PENDING_MS);
   }
 
   return <>
-    <Button variant="danger-ghost" onClick={openDialog}>{text.confirm}</Button>
-    <ConfirmDialog
-      open={open}
-      busy={busy}
-      error={error}
-      title={text.title}
-      description={text.description}
-      confirmLabel={text.confirm}
-      pendingLabel={text.pending}
-      onCancelWhileBusy={kind === "busyCancel" ? cancelWhileBusy : undefined}
-      cancelPending={cancelPending}
-      onConfirm={confirm}
-      onOpenChange={setOpen}
-    >
-      {kind === "trash" ? <p className="text-sm text-text-secondary">{t("confirmDialog.trashDetails")}</p> : null}
-    </ConfirmDialog>
+    <Button variant="danger-ghost" onClick={() => { setError(null); setOpen(true); }}>
+      {usage === "emptyTrash" ? trash("emptyTrash") : view("deleteCollection")}
+    </Button>
+    <ConfirmDialog open={open} busy={busy} error={error} {...props({ busy })} onConfirm={confirm} onOpenChange={(next) => { if (!next) setError(null); setOpen(next); }} />
   </>;
 }
 
 const noop = () => {};
 
-/** The states the page holds open in place. */
-export type ConfirmDialogLookKind = "default" | "details" | "busy" | "busyCancel" | "error";
-
 /**
- * The real ConfirmDialog held open in place (InlineLayer) in one state: drawn into the box through its
- * `container`, which also makes it not modal. Every value is invented.
+ * The call site's ConfirmDialog held open in place (InlineLayer, through the dialog's container) in a state the
+ * app reaches: idle, busy, busy with Cancel still allowed (Replace library only), or after a failed attempt.
  */
-export function ConfirmDialogOpenLook({ kind }: { kind: ConfirmDialogLookKind }) {
-  const t = useTranslations("SiteDesign");
-  const busy = kind === "busy" || kind === "busyCancel";
-  const text = kind === "details"
-    ? { title: t("confirmDialog.trashTitle"), description: t("confirmDialog.trashDescription"), confirm: t("confirmDialog.trashConfirm") }
-    : kind === "error"
-      ? { title: t("confirmDialog.collectionTitle"), description: t("confirmDialog.collectionDescription"), confirm: t("confirmDialog.collectionConfirm") }
-      : { title: t("confirmDialog.deleteTitle"), description: t("confirmDialog.deleteDescription"), confirm: t("confirmDialog.deleteConfirm") };
+export function ConfirmDialogOpenLook({ usage, state = "idle" }: { usage: ConfirmUsage; state?: "idle" | "busy" | "error" }) {
+  const trash = useTranslations("TrashActions");
+  const props = useConfirmUsage(usage);
+  const busy = state === "busy";
   return (
-    <InlineLayer className="h-80 rounded-panel bg-bg-canvas">
+    <InlineLayer className={`${usage === "emptyTrash" ? "h-80" : "h-112"} rounded-panel bg-bg-canvas`}>
       {(container) => (
-        <ConfirmDialog
-          open
-          container={container}
-          busy={busy}
-          error={kind === "error" ? t("confirmDialog.error") : null}
-          title={text.title}
-          description={text.description}
-          confirmLabel={text.confirm}
-          pendingLabel={t("confirmDialog.deleting")}
-          onCancelWhileBusy={kind === "busyCancel" ? noop : undefined}
-          onConfirm={noop}
-          onOpenChange={noop}
-        >
-          {kind === "details" ? <p className="text-sm text-text-secondary">{t("confirmDialog.trashDetails")}</p> : null}
-        </ConfirmDialog>
+        <ConfirmDialog open container={container} busy={busy} error={state === "error" ? trash("actionFailed") : null}
+          {...props({ busy }, noop)} onConfirm={noop} onOpenChange={noop} />
       )}
     </InlineLayer>
   );

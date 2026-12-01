@@ -2,120 +2,77 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { TextField } from "@/components/ui/text-field";
 import { useTranslations } from "@/i18n/use-translations";
+import type { NoteItem } from "@/domain/note";
+import { CaptureImportProgressDialog, type CaptureImportProgress } from "@/app/capture-import-progress";
+import { CaptureLinkConflictDialog, type CaptureLinkConflict } from "@/app/capture-link-conflict-dialog";
+import { NoteItemEditDialog } from "@/app/item-edit-dialog";
 import { InlineLayer } from "../inline-layer";
 
-/** compact and editor are the two sizes; saving opens mid-save; footerOnly has no body. */
-export type ModalDialogDemoKind = "compact" | "editor" | "saving" | "footerOnly";
+// Each usage is the app's own dialog component (its ModalDialog inside) on invented data. Saving pretends: the
+// real callers write to the library, which the design site never opens.
 
 /** How long the demo pretends a save runs. */
 const PENDING_MS = 1000;
-/** How long a dialog that opens mid-save stays busy, so the state can be read. */
-const OPEN_BUSY_MS = 3000;
-const PARAGRAPHS = ["paragraphOne", "paragraphTwo", "paragraphThree", "paragraphFour"] as const;
+// A fixed date keeps the server and the browser rendering the same values.
+const EDITED = Date.UTC(2026, 9, 14, 12);
 
-/** The body for each kind. footerOnly passes no children at all, so ModalDialog draws no body area. */
-function ModalDialogBody({ kind, busy }: { kind: Exclude<ModalDialogDemoKind, "footerOnly">; busy: boolean }) {
+/** The dialogs the page shows, each named for the app component that owns it. */
+export type ModalUsage = "editNote" | "linkConflict" | "importProgress";
+
+function useFixtures() {
   const t = useTranslations("SiteDesign");
-  if (kind === "editor") return <>
-    <TextField label={t("modalDialog.titleLabel")} defaultValue={t("modalDialog.titleValue")} disabled={busy} size="lg" />
-    {/* The paragraphs twice, so the body scrolls between the fixed header and footer. */}
-    {[...PARAGRAPHS, ...PARAGRAPHS].map((key, index) => (
-      <p key={index} className="text-sm leading-relaxed text-text-primary">{t(`modalDialog.${key}`)}</p>
-    ))}
-  </>;
-  return <TextField label={t("modalDialog.nameLabel")} defaultValue={t("modalDialog.nameValue")} disabled={busy} size="lg" />;
+  const note: NoteItem = {
+    id: "design-note", type: "note", title: t("modalDialog.noteTitle"), content: t("modalDialog.noteContent"),
+    tagIds: [], collectionIds: [], createdAt: EDITED, updatedAt: EDITED,
+  };
+  const conflict: CaptureLinkConflict = {
+    itemId: "design-link", existingCollectionName: t("modalDialog.collection"), nextCollectionName: t("modalDialog.collectionTwo"),
+    existingTagNames: [t("modalDialog.tag")], nextTagNames: [t("modalDialog.tagTwo")], askCollection: true, askTags: true,
+  };
+  const progress: CaptureImportProgress = { stage: "saving", done: 7, total: 24, fileName: t("modalDialog.fileName"), saved: 6, failed: 1 };
+  return { note, conflict, progress };
+}
+
+/** The usage's dialog, open, in the given state. */
+function UsageDialog({ usage, open, busy, onClose, onSave }: { usage: ModalUsage; open: boolean; busy: boolean; onClose: () => void; onSave: () => void }) {
+  const { note, conflict, progress } = useFixtures();
+  if (usage === "editNote") return <NoteItemEditDialog item={note} open={open} busy={busy} error={null} onOpenChange={(next) => { if (!next) onClose(); }} onSave={onSave} />;
+  if (usage === "linkConflict") return <CaptureLinkConflictDialog conflict={open ? conflict : null} busy={busy} onConfirm={onSave} onCancel={onClose} />;
+  return <CaptureImportProgressDialog progress={open ? progress : null} cancelling={busy} onCancel={onClose} />;
 }
 
 /**
- * A button that opens the real ModalDialog in one of its sizes or states. Saving pretends to run for a moment,
- * then closes. Every value is invented.
+ * A live entry point that opens the app's dialog: the note editor from a card's Edit, the Already saved choice
+ * the capture drawer asks, or the file import's progress. Saving pretends to run for a moment, then closes.
  */
-export function ModalDialogDemo({ kind }: { kind: ModalDialogDemoKind }) {
+export function ModalDialogDemo({ usage }: { usage: ModalUsage }) {
   const t = useTranslations("SiteDesign");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  function later(ms: number, then: () => void) {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(then, ms);
-  }
-
-  function openDialog() {
-    setOpen(true);
-    setBusy(kind === "saving");
-    if (kind === "saving") later(OPEN_BUSY_MS, () => setBusy(false));
-  }
-
   function save() {
     setBusy(true);
-    later(PENDING_MS, () => { setBusy(false); setOpen(false); });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setBusy(false); setOpen(false); }, PENDING_MS);
   }
-
-  const text = {
-    compact: { title: t("modalDialog.renameTitle"), description: t("modalDialog.renameDescription"), action: t("modalDialog.save") },
-    saving: { title: t("modalDialog.renameTitle"), description: t("modalDialog.renameDescription"), action: t("modalDialog.save") },
-    editor: { title: t("modalDialog.editTitle"), description: t("modalDialog.editDescription"), action: t("modalDialog.save") },
-    footerOnly: { title: t("modalDialog.exportTitle"), description: t("modalDialog.exportDescription"), action: t("modalDialog.export") },
-  }[kind];
-
   return <>
-    <Button onClick={openDialog}>{text.title}</Button>
-    <ModalDialog
-      open={open}
-      busy={busy}
-      size={kind === "editor" ? "editor" : "compact"}
-      title={text.title}
-      description={text.description}
-      onOpenChange={setOpen}
-      onSubmit={save}
-      footer={<>
-        <Button size="lg" disabled={busy} onClick={() => setOpen(false)}>{t("componentGuide.cancel")}</Button>
-        <Button type="submit" variant="primary" size="lg" disabled={busy}>{busy ? t("modalDialog.saving") : text.action}</Button>
-      </>}
-    >
-      {kind === "footerOnly" ? null : <ModalDialogBody kind={kind} busy={busy} />}
-    </ModalDialog>
+    <Button onClick={() => setOpen(true)}>{t(`modalDialog.open.${usage}`)}</Button>
+    <UsageDialog usage={usage} open={open} busy={busy} onClose={() => setOpen(false)} onSave={save} />
   </>;
 }
 
 const noop = () => {};
 
 /**
- * The real ModalDialog held open in place (InlineLayer) at a size or in a state: drawn into the box through its
- * `container`, which also makes it not modal. Every value is invented.
+ * The app's dialog held open in place (InlineLayer, whose DialogContainerContext its ModalDialog picks up). The
+ * Already saved dialog names its radio groups, so a page shows it once: two copies would share one group.
  */
-export function ModalDialogOpenLook({ kind }: { kind: ModalDialogDemoKind }) {
-  const t = useTranslations("SiteDesign");
-  const busy = kind === "saving";
-  const editor = kind === "editor";
-  const title = editor ? t("modalDialog.editTitle") : kind === "footerOnly" ? t("modalDialog.exportTitle") : t("modalDialog.renameTitle");
-  const description = editor ? t("modalDialog.editDescription") : kind === "footerOnly" ? t("modalDialog.exportDescription") : t("modalDialog.renameDescription");
-  const action = kind === "footerOnly" ? t("modalDialog.export") : t("modalDialog.save");
+export function ModalDialogOpenLook({ usage, busy = false }: { usage: ModalUsage; busy?: boolean }) {
   return (
-    <InlineLayer className={`${editor ? "h-184" : "h-96"} rounded-panel bg-bg-canvas`}>
-      {(container) => (
-        <ModalDialog
-          open
-          container={container}
-          busy={busy}
-          size={editor ? "editor" : "compact"}
-          title={title}
-          description={description}
-          onOpenChange={noop}
-          onSubmit={noop}
-          footer={<>
-            <Button size="lg" disabled={busy}>{t("componentGuide.cancel")}</Button>
-            <Button type="submit" variant="primary" size="lg" disabled={busy}>{busy ? t("modalDialog.saving") : action}</Button>
-          </>}
-        >
-          {kind === "footerOnly" ? null : <ModalDialogBody kind={kind} busy={busy} />}
-        </ModalDialog>
-      )}
+    <InlineLayer className={`${usage === "editNote" ? "h-184" : usage === "linkConflict" ? "h-160" : "h-112"} rounded-panel bg-bg-canvas`}>
+      {() => <UsageDialog usage={usage} open busy={busy} onClose={noop} onSave={noop} />}
     </InlineLayer>
   );
 }

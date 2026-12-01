@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { DialogContainerContext } from "@/components/ui/modal-dialog";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,7 +21,8 @@ export function InlineLayer({ className, measuredTrigger = false, children }: {
   children: (container: HTMLElement) => ReactNode;
 }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const content = container ? children(container) : null;
+  // An app composite rendered here (its ModalDialog or ConfirmDialog inside) draws its dialog in the box too.
+  const content = container ? <DialogContainerContext value={container}>{children(container)}</DialogContainerContext> : null;
   return (
     <div aria-hidden="true" className={cn("relative isolate w-full transform-gpu overflow-hidden", className)}>
       {measuredTrigger ? content : <div inert className="contents">{content}</div>}

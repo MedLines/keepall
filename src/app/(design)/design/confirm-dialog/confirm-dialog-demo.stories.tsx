@@ -6,20 +6,20 @@ const meta = {
   title: "Design site/ConfirmDialogDemo",
   component: ConfirmDialogDemo,
   parameters: { layout: "centered" },
-  args: { kind: "delete" },
-  argTypes: { kind: { control: "inline-radio", options: ["delete", "trash", "fails", "busy", "busyCancel", "error"] } },
+  args: { usage: "emptyTrash" },
+  argTypes: { usage: { control: "inline-radio", options: ["emptyTrash", "deleteCollection"] } },
 } satisfies Meta<typeof ConfirmDialogDemo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
-export const OpenWithDetails: Story = {
-  args: { kind: "trash" },
+export const DeleteCollectionOpen: Story = {
+  args: { usage: "deleteCollection" },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button"));
   },
 };
-export const OpenWithError: Story = { ...OpenWithDetails, args: { kind: "error" } };
 /** Held open in place through ConfirmDialog's container. */
-export const OpenLook: Story = { render: () => <div className="w-160 max-w-full"><ConfirmDialogOpenLook kind="busyCancel" /></div> };
+export const OpenLookReplaceLibrary: Story = { render: () => <div className="w-160 max-w-full"><ConfirmDialogOpenLook usage="replaceLibrary" state="busy" /></div> };
+export const OpenLookEmptyTrashError: Story = { render: () => <div className="w-160 max-w-full"><ConfirmDialogOpenLook usage="emptyTrash" state="error" /></div> };

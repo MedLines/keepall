@@ -3,7 +3,7 @@ import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { DesignUsage } from "../design-usage";
-import { DrawerDemo, DrawerOpenLook } from "./drawer-demo";
+import { DrawerDemo } from "./drawer-demo";
 
 export function generateMetadata(): Metadata {
   return designMetadata("drawer", getTranslations("en", "SiteDesign")("drawer.lede"));
@@ -13,22 +13,9 @@ export default function DrawerPage() {
   const t = getTranslations("en", "SiteDesign");
   return (
     <DesignShell slug="drawer" title={t("pages.drawer")} lede={t("drawer.lede")}>
-      <DesignSection id="try-it" title={t("componentGuide.tryIt")} description={t("drawer.sections.tryIt")}>
-        <ExampleGrid className="sm:grid-cols-2">
-          <DesignExample label={t("drawer.examples.right")}><DrawerDemo side="right" /></DesignExample>
-          <DesignExample label={t("drawer.examples.left")}><DrawerDemo side="left" /></DesignExample>
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignSection id="anatomy" title={t("componentGuide.anatomy")} description={t("drawer.sections.anatomy")}>
+      <DesignSection id="in-the-app" title={t("drawer.sections.inApp.title")} description={t("drawer.sections.inApp.description")}>
         <ExampleGrid>
-          <DesignExample label={t("drawer.examples.right")}><DrawerOpenLook side="right" /></DesignExample>
-        </ExampleGrid>
-      </DesignSection>
-
-      <DesignSection id="sides" title={t("drawer.sections.sides.title")} description={t("drawer.sections.sides.description")}>
-        <ExampleGrid>
-          <DesignExample label={t("drawer.examples.left")}><DrawerOpenLook side="left" /></DesignExample>
+          <DesignExample label={t("componentGuide.notUsed")}><DrawerDemo /></DesignExample>
         </ExampleGrid>
       </DesignSection>
 
