@@ -34,11 +34,13 @@ type Props<T extends string> = {
   /** Associate a visible <label htmlFor> with a full-width form field. */
   id?: string;
   /**
-   * - toolbar: an lg icon square with iconOnly, otherwise an md text trigger (36px).
+   * - toolbar: an lg icon square with iconOnly, otherwise a text trigger at `size` (md, 36px, by default).
    * - field: full-width form control paired with a visible label.
    * - control: 44px settings-row trigger, the same button as the Theme control beside it.
    */
   variant?: "toolbar" | "field" | "control";
+  /** The toolbar text trigger's button size: md (36px) by default, lg (44px) in a row of 44px controls. */
+  size?: "md" | "lg";
 };
 
 /**
@@ -60,13 +62,14 @@ export function ShellTopMenu<T extends string>({
   portalContainer,
   id,
   variant = "toolbar",
+  size = "md",
 }: Props<T>) {
   const tooltipId = useId();
   const common = useTranslations("Common");
   const field = variant === "field";
   const triggerClassName = variant === "control"
     ? buttonClassName({ size: "lg", className })
-    : iconOnly ? iconButtonClassName({ size: "lg", className: `${emphasized ? "ui-selected" : ""} ${className}` }) : buttonClassName({ variant: emphasized ? "primary" : "secondary", className });
+    : iconOnly ? iconButtonClassName({ size: "lg", className: `${emphasized ? "ui-selected" : ""} ${className}` }) : buttonClassName({ variant: emphasized ? "primary" : "secondary", size, className });
   const activeOption =
     options.find((option) => option.value === value) ?? options[0];
 
