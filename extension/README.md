@@ -502,8 +502,12 @@ survive reopening the same draft. The UI never supplies an item URL to this acti
 ## Local preview bundle
 
 `pnpm build:extension` builds `src/extension/note-preview.js` into the unpacked
-extension and collects third-party licenses. `pnpm check:extension` verifies the
-committed output is deterministic, includes licenses, and contains no eval. The
+extension and writes `THIRD_PARTY_NOTICES.txt`: every package the bundle contains,
+plus Tailwind (its preflight is in `drawer-styles.js`) and Inter, with licence and NOTICE
+texts (`scripts/licenses/notices.mjs`). `pnpm check:extension` verifies the committed
+output is deterministic, that every licence has its text and passes the licence
+allowlist, that the bundled Inter matches `@fontsource-variable/inter`, and that the
+bundle contains no eval. The
 packaging script runs both before creating the ZIP and removes the development key.
 The builder uses the installed Next webpack and SWC APIs without adding a package;
 check these APIs and rerun the deterministic/security tests when upgrading Next.

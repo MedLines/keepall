@@ -14,6 +14,7 @@ import { siteHelpMessages } from "./ar/site-help";
 import { siteBlogMessages } from "./ar/site-blog";
 import { siteChangelogMessages } from "./ar/site-changelog";
 import { sitePrivacyMessages } from "./ar/site-privacy";
+import { siteLicensesMessages } from "./ar/site-licenses";
 import { siteDesignMessages } from "./ar/site-design";
 
 /**
@@ -37,6 +38,7 @@ export const ar: Messages = {
   ...siteBlogMessages,
   ...siteChangelogMessages,
   ...sitePrivacyMessages,
+  ...siteLicensesMessages,
   ...siteDesignMessages,
   DocumentTitle: {
     page: "{page} · Keepall",
@@ -854,6 +856,7 @@ export const ar: Messages = {
     contact: "التواصل",
     changelog: "سجل التغييرات",
     privacy: "الخصوصية",
+    licenses: "التراخيص",
     helpAndGuides: "المساعدة والأدلة",
     tabsLabel: "الإعدادات",
     tabs: {

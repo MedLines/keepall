@@ -19,6 +19,7 @@ export const siteShellMessages: CatalogueOf<typeof english> = {
     about: "حول Keepall",
     changelog: "سجل التغييرات",
     privacy: "الخصوصية",
+    licenses: "التراخيص",
     storageAndBackups: "التخزين والنسخ الاحتياطية",
     extensionPrivacy: "خصوصية الإضافة",
     chromeExtension: "إضافة Chrome ↗",

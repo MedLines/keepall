@@ -21,6 +21,7 @@ export const siteShellMessages = {
     about: "About",
     changelog: "Changelog",
     privacy: "Privacy",
+    licenses: "Licenses",
     storageAndBackups: "Storage & backups",
     extensionPrivacy: "Extension privacy",
     chromeExtension: "Chrome extension ↗",

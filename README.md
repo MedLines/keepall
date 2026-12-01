@@ -145,4 +145,4 @@ Keep pull requests focused, use pnpm, and run `pnpm lint`, `pnpm typecheck`, and
 
 Keepall is licensed under the [MIT License](LICENSE).
 
-Third-party dependencies and assets retain their own licenses. The Inter font bundled with the Chrome extension is licensed under the [SIL Open Font License](extension/INTER-LICENSE.txt).
+Third-party dependencies and assets retain their own licenses. The website lists them at [/licenses](https://www.keepall.app/licenses), generated from `node_modules` by `scripts/prepare-licenses.mjs`; the Chrome extension carries its own in [extension/THIRD_PARTY_NOTICES.txt](extension/THIRD_PARTY_NOTICES.txt), Inter's SIL Open Font License included.

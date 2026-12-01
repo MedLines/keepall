@@ -3,7 +3,7 @@ import { isWebsitePathname, siteLanguageFor, siteLanguageOf, sitePath } from "./
 
 test.each([
   "/about", "/help", "/help/storage-and-backups", "/contact", "/changelog",
-  "/privacy", "/extension-privacy", "/blog", "/blog/design-references",
+  "/privacy", "/licenses", "/fr/licenses", "/extension-privacy", "/blog", "/blog/design-references",
   "/fr/about", "/fr/help", "/fr/help/storage-and-backups", "/fr/blog/design-references",
   "/ar/about", "/ar/help/storage-and-backups",
   "/es/about", "/es/help/storage-and-backups",

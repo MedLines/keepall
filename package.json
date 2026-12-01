@@ -4,9 +4,9 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "dev": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && next dev --turbopack",
+    "dev": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && node scripts/prepare-licenses.mjs --warn && next dev --turbopack",
     "dev:agentation": "agentation-mcp server --port 4747",
-    "build": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && next build --webpack",
+    "build": "node scripts/prepare-pdf-assets.mjs && node scripts/prepare-ocr-assets.mjs && node scripts/prepare-licenses.mjs && next build --webpack",
     "start": "next start",
     "lint": "oxlint && pnpm lint:css",
     "lint:baseline": "OUTTRUE_BASELINE=off oxlint -f json . | outtrue-baseline lint/design-system-baseline.json",
