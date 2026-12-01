@@ -2312,7 +2312,7 @@
         {
           "name": "container",
           "type": "ComponentProps[\"container\"]",
-          "description": "Draw the drawer inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a drawer laid into a page, such as the design site's open looks. Left out, the drawer portals to\nthe body and is modal."
+          "description": "Draw the drawer inside this element instead of the document body, and not modal, so the page around it stays\nusable: for a drawer laid into a page, such as the design site's open looks. Left out, the drawer portals to\nthe body and is modal. In a container the drawer takes the container's height and width at most, not the window's."
         },
         {
           "name": "children",

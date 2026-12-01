@@ -50,10 +50,11 @@ export function OrganizerDrawerDemo({ side = "right" }: { side?: "left" | "right
 const keepOpen = () => {};
 
 /**
- * The organizer drawer held open in place: portalled into an InlineLayer, not modal, inert. Its popup keeps the
- * window's height (h-dvh), so the box shows the top of it. `disabled` is the drawer while a change saves.
+ * The organizer drawer held open in place: portalled into an InlineLayer, not modal, inert. With a container the
+ * popup takes the box's height, so the box is tall enough for the whole drawer, Done included, without its body
+ * scrolling. `disabled` is the drawer while a change saves.
  */
-export function DrawerHeldOpen({ disabled = false, className = "h-120" }: { disabled?: boolean; className?: string }) {
+export function DrawerHeldOpen({ disabled = false, className = "h-160 max-sm:h-172" }: { disabled?: boolean; className?: string }) {
   return (
     <InlineLayer className={`rounded-panel border border-border-control bg-bg-shell ${className}`}>
       {(container) => <Organizer open onOpenChange={keepOpen} container={container} disabled={disabled} />}
