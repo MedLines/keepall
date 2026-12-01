@@ -29,7 +29,7 @@ export const siteDesignComponentsTwo = {
   scrollArea: {
     lede: "A scrolling box with Keepall’s thin overlay scrollbar, in place of the browser’s own. On touch screens it scrolls natively.",
     use: "Drawer, dialog and panel bodies, and the list inside a Select popup.",
-    instead: "ScrollPanel when code needs the viewport element. Inside an action menu, a native ui-scrollbar box.",
+    instead: "ScrollPanel when code needs the viewport element. Inside an action menu, a native box with its bar hidden and a faded edge.",
     sections: {
       inApp: { title: "In the app", description: "The bar rests narrow and faint, shows while you scroll or hover, and widens under the pointer. scroll-fade fades the edge the content scrolls under; when everything fits, no track is drawn." },
     },

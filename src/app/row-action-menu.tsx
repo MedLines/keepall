@@ -38,8 +38,9 @@ export function RowActionMenu({ children, trigger, menu, label, disabled, trigge
             return (finalFocus ?? triggerRef).current;
           }}
         >
-          {/* A native scroller keeps the menuitems owned by role="menu"; ScrollArea's focusable viewport would sit between them. */}
-          <div className="row-action-scroll ui-scrollbar flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+          {/* A native scroller keeps the menuitems owned by role="menu"; ScrollArea's focusable viewport would sit between them.
+              Its bar is hidden and scroll-fade shows there is more. */}
+          <div className="row-action-scroll ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
             <RowMenuContent renderMenu={menu} />
           </div>
         </Menu.Popup>

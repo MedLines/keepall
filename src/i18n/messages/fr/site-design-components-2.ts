@@ -28,7 +28,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
   scrollArea: {
     lede: "Une zone défilante avec la fine barre de défilement superposée de Keepall, à la place de celle du navigateur. Sur écran tactile, elle défile nativement.",
     use: "Le corps des tiroirs, dialogues et panneaux, et la liste dans la fenêtre d’un Select.",
-    instead: "ScrollPanel quand le code a besoin de l’élément viewport. Dans un menu d’actions, une zone native ui-scrollbar.",
+    instead: "ScrollPanel quand le code a besoin de l’élément viewport. Dans un menu d’actions, une zone native à la barre masquée, avec un bord estompé.",
     sections: {
       inApp: { title: "Dans l’application", description: "Au repos, la barre est fine et discrète ; elle apparaît quand on défile ou survole, et s’élargit sous le pointeur. scroll-fade estompe le bord sous lequel le contenu défile ; quand tout tient, aucune piste n’est dessinée." },
     },

@@ -169,7 +169,7 @@ export function LibraryBulkToolbar({
                 : focusSearchAfterClose.current ? document.getElementById("library-search")
                 : restoreTriggerFocus.current ? triggerRef.current : false}
             >
-              <div className="ui-scrollbar flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+              <div className="ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
               {!allVisibleSelected ? (
                 <Menu.Item className={menuItemClassName({ layout: "none", className: "text-start" })} onClick={onSelectAllVisible}>
                   {t("selectAll")}

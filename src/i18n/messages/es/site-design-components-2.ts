@@ -28,7 +28,7 @@ export const siteDesignComponentsTwo: CatalogueOf<typeof english> = {
   scrollArea: {
     lede: "Una caja con desplazamiento y la fina barra superpuesta de Keepall, en lugar de la del navegador. En pantallas táctiles se desplaza de forma nativa.",
     use: "El cuerpo de paneles deslizantes, diálogos y paneles, y la lista dentro de la ventana de un Select.",
-    instead: "ScrollPanel cuando el código necesita el elemento viewport. Dentro de un menú de acciones, una caja nativa ui-scrollbar.",
+    instead: "ScrollPanel cuando el código necesita el elemento viewport. Dentro de un menú de acciones, una caja nativa con la barra oculta y un borde difuminado.",
     sections: {
       inApp: { title: "En la aplicación", description: "La barra reposa estrecha y tenue, aparece al desplazarte o pasar el cursor, y se ensancha bajo el puntero. scroll-fade difumina el borde bajo el que se desplaza el contenido; cuando todo cabe, no se dibuja ninguna pista." },
     },

@@ -40,7 +40,7 @@ export function FolderMenuOpenLook({ highlight }: { highlight: "open" | "delete"
           <Menu.Portal container={container}>
             <Menu.Positioner align="center" sideOffset={4} collisionPadding={8} collisionAvoidance={IN_PLACE} className="z-[60]">
               <Menu.Popup aria-label={t("actionsFor", { name })} className="row-action-popup flex max-h-(--available-height) w-56 max-w-[calc(100vw-1rem)] flex-col overflow-hidden cursor-default">
-                <div className="row-action-scroll ui-scrollbar flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+                <div className="row-action-scroll ui-scrollbar-hidden scroll-fade flex min-h-0 flex-col overflow-y-auto overscroll-contain">
                   <Menu.Item className={menuItemClassName({ layout: "none", className: "w-auto items-center gap-2 outline-none" })} {...on("open")}><LinkIcon />{t("openInNewTab")}</Menu.Item>
                   <Menu.Separator />
                   <Menu.Item className={menuItemClassName({ tone: "danger", layout: "none", className: "w-auto items-center gap-2 outline-none" })} {...on("delete")}><DeleteIcon />{t("deleteFolder")}</Menu.Item>
