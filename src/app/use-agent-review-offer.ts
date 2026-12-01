@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { agentDisplayName } from "@/domain/agent-review";
 import { AGENT_CHANGES_CHANNEL, listOpenProposals } from "@/persistence/agent-changes";
+import { useLibraryFixture } from "./library-fixture";
 
 /** Links from before the review page existed opened the review in the library; they now lead to /review. */
 export const AGENT_REVIEW_PARAM = "agent-review";
@@ -20,8 +21,10 @@ export async function readAgentReviewOffer(): Promise<AgentReviewOffer | null> {
 /** Whether an agent's suggestions wait for review, kept current as agents suggest more and reviews finish. */
 export function useAgentReviewOffer() {
   const [offer, setOffer] = useState<AgentReviewOffer | null>(null);
+  const fixture = useLibraryFixture() !== null;
 
   useEffect(() => {
+    if (fixture) return;
     if (new URLSearchParams(window.location.search).has(AGENT_REVIEW_PARAM)) {
       window.location.replace("/review");
       return;
@@ -38,7 +41,7 @@ export function useAgentReviewOffer() {
       mounted = false;
       channel.close();
     };
-  }, []);
+  }, [fixture]);
 
   return { offer };
 }
