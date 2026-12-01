@@ -62,23 +62,24 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
   shadows: {
     lede: "Les ombres détachent une surface du fond. Les bords, menus, actions principales et images prennent une couleur plus profonde ou plus claire dans le thème sombre ; les autres sont identiques dans les deux.",
     sections: {
-      elevation: { title: "Élévation", description: "Chaque jeton d’ombre sur une surface, dans le thème clair et dans le thème sombre." },
+      elevation: { title: "Élévation", description: "Chaque jeton d’ombre, du plus bas au plus haut, dans le thème actuel. Changez de thème dans la barre latérale pour comparer." },
+      values: { title: "Valeurs", description: "Chaque couche de chaque jeton d’ombre, longueurs en px. Une cellule vide vaut zéro ; une seule couleur sur les deux colonnes de thème signifie que les deux thèmes la partagent." },
     },
     layer: {
       black: "Noir {percent} %",
       white: "Blanc {percent} %",
     },
     spec: {
-      geometry: "Géométrie",
-      colorLight: "Couleur dans le thème clair",
-      colorDark: "Couleur dans le thème sombre",
-      colorBoth: "Couleur dans les deux thèmes",
-      layer: "Couche",
+      token: "Jeton",
       x: "X",
       y: "Y",
       blur: "Flou",
       spread: "Étendue",
-      px: "{value} px",
+      light: "Clair",
+      dark: "Sombre",
+    },
+    sample: {
+      action: "Enregistrer",
     },
     uses: {
       edge: "Pas encore utilisé dans l’app",

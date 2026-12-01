@@ -62,23 +62,24 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
   shadows: {
     lede: "Las sombras separan una superficie del fondo. Los bordes, menús, acciones principales e imágenes usan un color más profundo o más claro en el tema oscuro; el resto es igual en ambos.",
     sections: {
-      elevation: { title: "Elevación", description: "Cada token de sombra sobre una superficie, en el tema claro y en el oscuro." },
+      elevation: { title: "Elevación", description: "Cada token de sombra, del más bajo al más alto, en el tema actual. Cambia el tema en la barra lateral para comparar." },
+      values: { title: "Valores", description: "Cada capa de cada token de sombra, longitudes en px. Una celda vacía es cero; un solo color en ambas columnas de tema significa que ambos temas lo comparten." },
     },
     layer: {
       black: "Negro {percent} %",
       white: "Blanco {percent} %",
     },
     spec: {
-      geometry: "Geometría",
-      colorLight: "Color en el tema claro",
-      colorDark: "Color en el tema oscuro",
-      colorBoth: "Color en ambos temas",
-      layer: "Capa",
+      token: "Token",
       x: "X",
       y: "Y",
       blur: "Desenfoque",
       spread: "Extensión",
-      px: "{value} px",
+      light: "Claro",
+      dark: "Oscuro",
+    },
+    sample: {
+      action: "Guardar",
     },
     uses: {
       edge: "Aún no se usa en la app",

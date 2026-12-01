@@ -1,143 +1,136 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { ScrollPanel } from "@/components/ui/scroll-panel";
 import { getTranslations } from "@/i18n/server";
-import { readColorRoles } from "../colors/color-roles";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
-import { ThemeStage, TokenGrid, type Palette, type Theme } from "../foundation-parts";
-import { SHADOW_TOKENS, readAppSource, readShadows, shadowInk, shadowLayers, usesToken, type ShadowLayer } from "../foundation-tokens";
+import { SHADOW_TOKENS, readAppSource, readShadows, shadowInk, shadowLayers, usesToken, type ShadowLayer, type ShadowToken } from "../foundation-tokens";
 
 export function generateMetadata(): Metadata {
   return designMetadata("shadows", getTranslations("en", "SiteDesign")("shadows.lede"));
 }
 
-const THEMES: readonly Theme[] = ["light", "dark"];
+/** Written out whole so Tailwind generates each class; the specimens follow the page's theme through them. */
+const SHADOW_CLASS: Record<ShadowToken, string> = {
+  edge: "shadow-edge",
+  "thumbnail-edge": "shadow-thumbnail-edge",
+  card: "shadow-card",
+  "action-primary": "shadow-action-primary",
+  "action-primary-hover": "shadow-action-primary-hover",
+  panel: "shadow-panel",
+  menu: "shadow-menu",
+  inspect: "shadow-inspect",
+  image: "shadow-image",
+};
 
-const sameGeometry = (a: readonly ShadowLayer[], b: readonly ShadowLayer[]) =>
-  a.length === b.length && a.every((layer, index) => ["x", "y", "blur", "spread"].every((key) => layer[key as "x"] === b[index][key as "x"]));
-
-/** One theme's layer geometry as a small table: Layer only for several layers, X only when a layer uses it. */
-function GeometryTable({ layers }: { layers: readonly ShadowLayer[] }) {
-  const t = getTranslations("en", "SiteDesign");
-  const several = layers.length > 1;
-  const showX = layers.some((layer) => layer.x !== 0);
-  const px = (value: number) => t("shadows.spec.px", { value: String(value) });
-  const head = "pb-2 text-xs font-medium whitespace-nowrap text-text-secondary";
-  const cell = "py-2 text-sm tabular-nums whitespace-nowrap";
-  const columns = [showX ? "x" : null, "y", "blur", "spread"].filter((key) => key !== null) as ("x" | "y" | "blur" | "spread")[];
-  return (
-    <table className="w-full border-collapse">
-      <thead>
-        <tr className="border-b border-border-control">
-          {several ? <th scope="col" className={`${head} text-start`}>{t("shadows.spec.layer")}</th> : null}
-          {columns.map((key) => <th key={key} scope="col" className={`${head} ps-4 text-end`}>{t(`shadows.spec.${key}`)}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {layers.map((layer, index) => (
-          <tr key={index} className="border-b border-border-control last:border-b-0">
-            {several ? <th scope="row" className={`${cell} text-start font-normal text-text-secondary`}>{index + 1}</th> : null}
-            {columns.map((key) => <td key={key} className={`${cell} ps-4 text-end`}>{px(layer[key])}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+/** How far a shadow reaches: its deepest layer's offset plus blur, then its spread. Orders the scale lowest first. */
+const reach = (layers: readonly ShadowLayer[]) => Math.max(...layers.map((layer) => Math.abs(layer.y) + layer.blur + Math.max(layer.spread, 0) / 10));
 
 /**
- * One theme's layer colours on that theme's surface: per layer, a tile casting exactly that layer, then its
- * name ("Black 6%"), in the geometry table's order. With no theme (both themes share the colours) it sits on
- * the card's own surface.
+ * A token's specimen on the raised surface, in the context it is drawn in where that matters: the primary
+ * action on the real Button, the card on the library canvas with the card surface, the menu on the real
+ * popover surface. Every other token is a plain surface tile.
  */
-function ColorCell({ layers, theme, palette, label, numbered }: { layers: readonly ShadowLayer[]; theme: Theme | null; palette: Palette; label: string; numbered: boolean }) {
-  const t = getTranslations("en", "SiteDesign");
-  const frame = (children: ReactNode) => theme
-    ? <ThemeStage theme={theme} palette={palette} className="flex flex-col gap-3 px-5 py-4">{children}</ThemeStage>
-    : <div className="flex flex-col gap-3 px-5 py-4 [--stage-muted:var(--color-text-secondary)] [--stage-surface:var(--color-bg-surface)]">{children}</div>;
-  return frame(
-    <>
-      <p className="text-xs text-(--stage-muted)">{label}</p>
-      <ul className="flex flex-col gap-3">
-        {layers.map((layer, index) => {
-          const { ink, percent } = shadowInk(layer.color);
-          const name = ink === "other" ? layer.color : t(`shadows.layer.${ink}`, { percent: String(percent) });
-          const cast = `${layer.x}px ${layer.y}px ${layer.blur}px ${layer.spread}px ${layer.color}`;
-          return (
-            <li key={index} className="flex items-center gap-3 text-sm tabular-nums whitespace-nowrap">
-              {numbered ? <span className="w-3 text-xs text-(--stage-muted)">{index + 1}</span> : null}
-              {/* Inline style: a runtime value, this one layer as read from tokens.css. Custom properties pass shadcn/no-inline-styles outright. */}
-              <span aria-hidden="true" className="size-6 shrink-0 rounded-control-xs bg-(--stage-surface) shadow-(--cast)" style={{ "--cast": cast } as CSSProperties} />
-              <span>{name}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </>,
+function Specimen({ name }: { name: ShadowToken }) {
+  const tile = `rounded-control-xl bg-bg-surface ${SHADOW_CLASS[name]}`;
+  const specimens: Partial<Record<ShadowToken, ReactNode>> = {
+    "action-primary": <Button variant="primary" size="lg">{getTranslations("en", "SiteDesign")("shadows.sample.action")}</Button>,
+    card: <span className="library-card block h-24 w-32 rounded-card bg-bg-card" />,
+    menu: <span className="ui-popover block h-24 w-36" />,
+    // A capture thumbnail: a picture in a small raised tile, where the edge keeps a pale image off the panel.
+    "thumbnail-edge": (
+      <span className={`block size-20 overflow-hidden rounded-control-md bg-bg-raised ${SHADOW_CLASS[name]}`}>
+        <Image src="/icons/icon-512.png" alt="" width={80} height={80} className="size-full object-cover" />
+      </span>
+    ),
+  };
+  return (
+    <div aria-hidden="true" inert className={`grid h-48 place-items-center p-10 ${name === "card" ? "bg-bg-canvas" : name === "thumbnail-edge" ? "bg-bg-surface" : "bg-bg-raised"}`}>
+      {specimens[name] ?? <span className={`block h-24 w-32 ${tile}`} />}
+    </div>
   );
 }
 
 export default function ShadowsPage() {
   const t = getTranslations("en", "SiteDesign");
   const css = readFileSync(join(process.cwd(), "src/app/styles/tokens.css"), "utf8");
-  const palette = new Map(readColorRoles(css).map((role) => [role.name, role]));
   const shadows = new Map(readShadows(css).map((shadow) => [shadow.name, shadow]));
   const source = readAppSource();
+  const tokens = SHADOW_TOKENS.flatMap((name) => {
+    const shadow = shadows.get(name);
+    return shadow ? [{ name, light: shadowLayers(shadow.light), dark: shadowLayers(shadow.dark) }] : [];
+  }).sort((a, b) => reach(a.light) - reach(b.light));
+  const showX = tokens.some((token) => token.light.some((layer) => layer.x !== 0));
+  // Lengths are bare numbers (the section says they are in px), so every column fits a phone.
+  const px = (value: number) => (value ? String(value) : "");
+  const colorName = (color: string) => {
+    const { ink, percent } = shadowInk(color);
+    return ink === "other" ? color : t(`shadows.layer.${ink}`, { percent: String(percent) });
+  };
+  const columns = (showX ? ["x"] : []).concat(["y", "blur", "spread"]) as ("x" | "y" | "blur" | "spread")[];
+  const head = "px-2 pb-3 sm:px-3 text-xs font-medium whitespace-nowrap text-text-secondary";
+  const cell = "px-2 py-2.5 sm:px-3 text-sm tabular-nums whitespace-nowrap";
 
   return (
     <DesignShell slug="shadows" title={t("pages.shadows")} lede={t("shadows.lede")}>
       <DesignSection id="elevation" title={t("shadows.sections.elevation.title")} description={t("shadows.sections.elevation.description")}>
-        <TokenGrid className="sm:grid-cols-2">
-          {SHADOW_TOKENS.map((name) => {
-            const shadow = shadows.get(name);
-            if (!shadow) return null;
-            const layers = { light: shadowLayers(shadow.light), dark: shadowLayers(shadow.dark) };
-            const geometryShared = sameGeometry(layers.light, layers.dark);
-            const colorsShared = layers.light.every((layer, index) => layer.color === layers.dark[index]?.color);
-            const numbered = layers.light.length > 1;
-            return (
-              <li key={name} className="flex flex-col overflow-hidden rounded-panel border border-border-control bg-bg-surface">
-                <div aria-hidden="true" inert className="grid grid-cols-2 overflow-hidden">
-                  {THEMES.map((theme) => (
-                    <ThemeStage key={theme} theme={theme} palette={palette} vars={{ "--specimen-shadow": shadow[theme] }} className="grid h-36 place-items-center p-8">
-                      <span className="size-full rounded-control-xl bg-(--stage-surface) shadow-(--specimen-shadow)" />
-                    </ThemeStage>
-                  ))}
-                </div>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {tokens.map(({ name }) => (
+            <li key={name} className="flex flex-col overflow-hidden rounded-panel border border-border-control bg-bg-surface">
+              <Specimen name={name} />
+              <div className="flex-1 border-t border-border-control px-5 py-4">
+                <p className="text-base font-medium">{t(`shadows.tokens.${name}`)}</p>
+                <p className="mt-0.5 font-mono text-xs whitespace-nowrap text-text-secondary">{SHADOW_CLASS[name]}</p>
+                <p className="mt-2 text-xs text-text-secondary text-pretty">{usesToken(source, "shadow", name) ? t(`shadows.uses.${name}`) : t("notUsedYet")}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </DesignSection>
 
-                <div className="border-t border-border-control px-5 pt-4 pb-3">
-                  <p className="mb-2 text-xs font-medium text-text-secondary">{t("shadows.spec.geometry")}</p>
-                  {geometryShared ? <GeometryTable layers={layers.light} /> : (
-                    <div className="grid grid-cols-2 gap-5">
-                      {THEMES.map((theme) => <GeometryTable key={theme} layers={layers[theme]} />)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Clipped, so a tile's cast stays inside its own theme's cell. */}
-                <div className="overflow-hidden border-t border-border-control">
-                  {colorsShared
-                    ? <ColorCell layers={layers.light} theme={null} palette={palette} label={t("shadows.spec.colorBoth")} numbered={numbered} />
-                    : (
-                      <div className="grid grid-cols-2">
-                        {THEMES.map((theme) => (
-                          <ColorCell key={theme} layers={layers[theme]} theme={theme} palette={palette} label={t(theme === "light" ? "shadows.spec.colorLight" : "shadows.spec.colorDark")} numbered={numbered} />
-                        ))}
-                      </div>
-                    )}
-                </div>
-
-                <div className="flex-1 border-t border-border-control px-5 py-4">
-                  <p className="text-sm font-medium">{t(`shadows.tokens.${name}`)}</p>
-                  <p className="mt-0.5 font-mono text-xs whitespace-nowrap text-text-secondary">{`shadow-${name}`}</p>
-                  <p className="mt-1.5 text-xs text-text-secondary text-pretty">{usesToken(source, "shadow", name) ? t(`shadows.uses.${name}`) : t("notUsedYet")}</p>
-                </div>
-              </li>
-            );
-          })}
-        </TokenGrid>
+      <DesignSection id="values" title={t("shadows.sections.values.title")} description={t("shadows.sections.values.description")}>
+        <div className="rounded-panel border border-border-control bg-bg-surface px-2 py-4 sm:px-3">
+          {/* Scrolls sideways only if a narrow screen still cannot fit every column. */}
+          <ScrollPanel orientation="horizontal">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-border-control">
+                  <th scope="col" className={`${head} text-start max-sm:hidden`}>{t("shadows.spec.token")}</th>
+                  {columns.map((key) => <th key={key} scope="col" className={`${head} text-end`}>{t(`shadows.spec.${key}`)}</th>)}
+                  <th scope="col" className={`${head} text-start`}>{t("shadows.spec.light")}</th>
+                  <th scope="col" className={`${head} text-start`}>{t("shadows.spec.dark")}</th>
+                </tr>
+              </thead>
+              {tokens.map(({ name, light, dark }) => (
+                <tbody key={name} className="border-b border-border-control last:border-b-0">
+                  {/* On phones the token heads its own rows instead of taking a column. */}
+                  <tr className="sm:hidden">
+                    <th scope="rowgroup" colSpan={columns.length + 2} className="px-2 pt-3 text-start font-mono sm:px-3 text-xs font-normal text-text-secondary">{SHADOW_CLASS[name]}</th>
+                  </tr>
+                  {light.map((layer, index) => {
+                    const darkColor = dark[index]?.color ?? "";
+                    const shared = layer.color === darkColor;
+                    return (
+                      <tr key={index}>
+                        {index === 0 ? (
+                          <th scope="rowgroup" rowSpan={light.length} className={`${cell} align-top text-start font-mono text-xs font-normal max-sm:hidden`}>{SHADOW_CLASS[name]}</th>
+                        ) : null}
+                        {columns.map((key) => <td key={key} className={`${cell} text-end`}>{px(layer[key])}</td>)}
+                        {shared
+                          ? <td colSpan={2} className={cell}>{colorName(layer.color)}</td>
+                          : <><td className={cell}>{colorName(layer.color)}</td><td className={cell}>{colorName(darkColor)}</td></>}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              ))}
+            </table>
+          </ScrollPanel>
+        </div>
       </DesignSection>
     </DesignShell>
   );

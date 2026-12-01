@@ -63,23 +63,24 @@ export const siteDesignFoundationsMessages = {
   shadows: {
     lede: "Shadows lift a surface off the canvas. Edges, menus, primary actions and images take a deeper or lighter color in the dark theme; the rest are the same in both.",
     sections: {
-      elevation: { title: "Elevation", description: "Every shadow token on a surface, in the light theme and the dark one." },
+      elevation: { title: "Elevation", description: "Every shadow token from the lowest to the highest, drawn in the current theme. Switch the theme in the sidebar to compare." },
+      values: { title: "Values", description: "Every layer of every shadow token, lengths in px. A blank cell is zero; one color across both theme columns means both themes share it." },
     },
     layer: {
       black: "Black {percent}%",
       white: "White {percent}%",
     },
     spec: {
-      geometry: "Geometry",
-      colorLight: "Color in the light theme",
-      colorDark: "Color in the dark theme",
-      colorBoth: "Color in both themes",
-      layer: "Layer",
+      token: "Token",
       x: "X",
       y: "Y",
       blur: "Blur",
       spread: "Spread",
-      px: "{value} px",
+      light: "Light",
+      dark: "Dark",
+    },
+    sample: {
+      action: "Save",
     },
     uses: {
       edge: "Not used in the app yet",
