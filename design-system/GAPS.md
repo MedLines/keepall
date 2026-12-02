@@ -59,7 +59,23 @@ The `uiMotion` tiers are springs (duration plus bounce). Figma keeps only their 
 
 ## Non-visual components
 
-`MotionProvider` renders no design surface of its own; it only makes Motion animations follow the reduced-motion setting.
+`MotionProvider` renders no design surface of its own; it only makes Motion animations follow the reduced-motion setting. `DirectionProvider` only passes the reading direction to Base UI.
+
+## Base UI parts
+
+`ContextMenu`, `Dialog`, `Drawer`, `Select` and `Tabs` in `src/components/ui/primitives` re-export Base UI's parts for composing. They have no look of their own until a composed part styles them, so Figma draws those parts instead: `Menu` and `RowActionMenu` for menus, `ConfirmDialog` and `ModalDialog` for dialogs, `SideDrawer` for drawers and `ShellTopMenu` for selects.
+
+## App screens
+
+`AgentReviewPanel`, `AgentsPanel`, `ConnectAgentPanel`, `JumpPalette`, `LanguageSetting`, `LibraryShell`, `NoteDiffView` and `SuggestionSummary` are whole screens and panels in the app, composed from parts the library already draws. Storybook lists them so agents can find them; the Figma library documents the parts, not every screen built from them.
+
+## Design site examples
+
+The design site's frame and specimens (`DesignChrome`, `DesignPager`, `DesignSearch`, `DesignSection`, `DesignUsage`, `TokenCard`, `ColorSwatch`, `InlineLayer`, `HeldTooltip`, `IntroScene`) and its live examples (the `…Demo` entries, `EditItemNotes`, `NotePreview`, `PreviewNote`, `PdfControls`, `SentToastButton`, `SettingsTabs`, `SortMenu` and `SortMenuOpenLook`) are Storybook entries under "Design site". Each shows an existing part at one of its call sites, so Figma shows that part once, on its own page.
+
+## Defaults outside props
+
+`TextField` passes `size` to `fieldClassName()`, whose own default is `lg`, so the components manifest sees no default on `TextField` itself. `parity.config.json` records the default under `implicitDefaults`, and the parity check compares Figma's default with it. Declaring `size = "lg"` on `TextField` in code would remove this gap.
 
 ## Caller-sized variants
 
