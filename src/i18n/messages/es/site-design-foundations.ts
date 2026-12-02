@@ -82,7 +82,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       action: "Guardar",
     },
     uses: {
-      edge: "Aún no se usa en la app",
       "thumbnail-edge": "Miniaturas de archivos capturados",
       card: "Tarjetas de la biblioteca",
       "action-primary": "Botones principales",
@@ -90,10 +89,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "El panel de la biblioteca",
       menu: "Menús, ventanas emergentes, paneles laterales, la barra lateral del móvil y notificaciones",
       inspect: "El inspector",
-      image: "La clase media-elevated, que ninguna pantalla usa aún",
     },
     tokens: {
-      edge: "Borde",
       "thumbnail-edge": "Borde de miniatura",
       card: "Tarjeta",
       "action-primary": "Acción principal",
@@ -101,7 +98,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Panel",
       menu: "Menú",
       inspect: "Inspector",
-      image: "Imagen",
     },
   },
   motion: {
@@ -109,7 +105,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       tiers: { title: "Niveles de resorte", description: "Los tres resortes de uiMotion, cada uno sobre lo que anima en la app. Cada uno se cierra más rápido de lo que se abre." },
       timings: { title: "Duraciones", description: "Duraciones fijas para transiciones CSS fuera de los niveles de resorte, cada una en el control que la usa." },
-      easing: { title: "Curva", description: "La curva común de las transiciones CSS. Reproducir cambia un control segmentado real, cuyo indicador se desliza con esta curva, mientras un punto la traza en el mismo tiempo." },
+      easing: { title: "Curva", description: "Las curvas de las transiciones CSS: la curva común, y una para los paneles laterales y otra para el logotipo. Reproducir anima la pieza real con su curva, o pasa el puntero o enfoca el logotipo, mientras un punto traza la curva en el mismo tiempo." },
     },
     tiers: {
       fast: { name: "Rápido", use: "Menús y ventanas emergentes" },
@@ -133,10 +129,12 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "Reproducir la espera del marcador",
-      standard: "Reproducir",
+      easing: "Reproducir",
     },
     easings: {
       standard: "Estándar",
+      drawer: "Panel lateral: los paneles laterales y su fondo",
+      logo: "Logotipo: las capas del símbolo al separarse",
     },
     examples: {
       showNotice: "Mostrar aviso",

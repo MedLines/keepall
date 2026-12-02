@@ -35,7 +35,7 @@ Callbacks (`on*`), refs, `className`-style props, portal containers, `id`, `chil
 
 ## Shadows
 
-Figma colour variables hold only a shadow's colour. Offsets, blur and spread live in effect styles on the nodes. `--shadow-image` has three layers, so Figma splits its colours into `shadow/image-1`, `-2` and `-3`, all pointing at `var(--shadow-image)`. The parity check compares each colour with the matching layer, in order.
+Figma colour variables hold only a shadow's colour. Offsets, blur and spread live in effect styles on the nodes. `--shadow-inspect` has two layers, so Figma splits its colours into `shadow/inspect-1` and `-2`, both pointing at `var(--shadow-inspect)`. The parity check compares each colour with the matching layer, in order.
 
 ## Units
 

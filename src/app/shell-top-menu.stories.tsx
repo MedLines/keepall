@@ -16,7 +16,7 @@ const meta = {
   title: "Shell/ShellTopMenu",
   component: ShellTopMenu,
   args: { ariaLabel: "Sort", value: "newest", options: sortOptions, onChange: fn() },
-  argTypes: { variant: { control: "inline-radio", options: ["toolbar", "field", "control"] }, size: { control: "inline-radio", options: ["md", "lg"] } },
+  argTypes: { variant: { control: "inline-radio", options: ["toolbar", "field"] }, size: { control: "inline-radio", options: ["md", "lg"] } },
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
     return <ShellTopMenu<Sort> {...args} value={value} onChange={(next) => { setValue(next); args.onChange(next); }} />;
@@ -63,8 +63,8 @@ export const EmphasizedWithCounts: StoryObj<Meta<typeof ShellTopMenu<TypeFilter>
   play: openMenu,
 };
 
-/** Control variant: a settings-row trigger, sized and padded like the Theme control beside it. */
-export const Control: Story = { args: { variant: "control" } };
+/** Large: the 44px text trigger of a settings row, the same button as the Theme control beside it (LanguageSetting). */
+export const Large: Story = { args: { size: "lg" } };
 
 /** Field variant: a full-width form control paired with a visible label. */
 export const Field: Story = {

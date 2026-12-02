@@ -82,7 +82,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       action: "Enregistrer",
     },
     uses: {
-      edge: "Pas encore utilisé dans l’app",
       "thumbnail-edge": "Vignettes des fichiers capturés",
       card: "Cartes de la bibliothèque",
       "action-primary": "Boutons principaux",
@@ -90,10 +89,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Le panneau de la bibliothèque",
       menu: "Menus, fenêtres contextuelles, tiroirs, barre latérale sur téléphone et notifications",
       inspect: "L’inspecteur",
-      image: "La classe media-elevated, qu’aucun écran n’utilise encore",
     },
     tokens: {
-      edge: "Bord",
       "thumbnail-edge": "Bord de vignette",
       card: "Carte",
       "action-primary": "Action principale",
@@ -101,7 +98,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Panneau",
       menu: "Menu",
       inspect: "Inspecteur",
-      image: "Image",
     },
   },
   motion: {
@@ -109,7 +105,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       tiers: { title: "Niveaux de ressort", description: "Les trois ressorts de uiMotion, chacun sur ce qu’il anime dans l’app. Chacun se ferme plus vite qu’il ne s’ouvre." },
       timings: { title: "Durées", description: "Des durées fixes pour les transitions CSS hors des niveaux de ressort, chacune sur le contrôle qui l’utilise." },
-      easing: { title: "Accélération", description: "La courbe commune des transitions CSS. Lire bascule un vrai contrôle segmenté, dont le curseur glisse sur cette courbe, pendant qu’un point la trace dans le même temps." },
+      easing: { title: "Accélération", description: "Les courbes des transitions CSS : la courbe commune, et une pour les tiroirs latéraux et une pour le logo. Lire anime la vraie pièce sur sa courbe, ou survolez ou ciblez le logo, pendant qu’un point trace la courbe dans le même temps." },
     },
     tiers: {
       fast: { name: "Rapide", use: "Menus et fenêtres contextuelles" },
@@ -133,10 +129,12 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "Lire le délai d’attente",
-      standard: "Lire",
+      easing: "Lire",
     },
     easings: {
       standard: "Standard",
+      drawer: "Tiroir : les tiroirs latéraux et leur fond",
+      logo: "Logo : les couches du symbole qui s’écartent",
     },
     examples: {
       showNotice: "Afficher l’avis",

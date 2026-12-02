@@ -18,7 +18,7 @@ import { uiMotion } from "@/components/ui/motion-tokens";
 import { LibraryItemMedia } from "./library-item-media";
 import { ItemTagChips } from "./item-tag-chips";
 import type { PendingMutation } from "./library-item";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { DeleteIcon, LayersIcon } from "@/components/ui/icons";
 import { requestManualPreviewEnrich } from "./preview-enrich-coordinator";

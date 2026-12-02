@@ -284,7 +284,7 @@ html[data-shell-panel="closed"] .library-sidebar-desktop[data-ready="false"] [da
   width: 100%;
   height: 100%;
   pointer-events: none;
-  transition: transform var(--motion-flourish) cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--motion-flourish) var(--ease-logo);
 }
 
 .keepall-logo-link:is(:hover, :focus-visible) .keepall-logo-top { transform: translateY(-3px); }

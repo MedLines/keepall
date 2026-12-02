@@ -1484,10 +1484,16 @@
     {
       "name": "Menu",
       "storybookId": "ui-menu",
-      "import": null,
-      "purpose": "",
-      "description": "",
-      "props": [],
+      "import": "import { MenuTriggerScope } from \"@/components/ui/menu\";",
+      "purpose": "Clears the enclosing Menu.Root's trigger for a context menu inside it, whose Positioner anchors to the pointer.",
+      "description": "Clears the enclosing Menu.Root's trigger for a context menu inside it, whose Positioner anchors to the pointer.\n\nContextMenu.Root already wraps itself in it; nothing else needs it.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
       "stories": [
         "Default",
         "Keyboard Highlight"
@@ -2253,11 +2259,10 @@
           "type": "enum",
           "values": [
             "toolbar",
-            "field",
-            "control"
+            "field"
           ],
           "default": "toolbar",
-          "description": "- toolbar: an lg icon square with iconOnly, otherwise a text trigger at `size` (md, 36px, by default).\n- field: full-width form control paired with a visible label.\n- control: 44px settings-row trigger, the same button as the Theme control beside it."
+          "description": "- toolbar: an lg icon square with iconOnly, otherwise a text trigger at `size` (md, 36px, by default).\n- field: full-width form control paired with a visible label."
         },
         {
           "name": "size",
@@ -2267,7 +2272,7 @@
             "lg"
           ],
           "default": "md",
-          "description": "The toolbar text trigger's button size: md (36px) by default, lg (44px) in a row of 44px controls."
+          "description": "The toolbar text trigger's button size: md (36px) by default, lg (44px) in a row of 44px controls such as a settings row."
         }
       ],
       "stories": [
@@ -2281,7 +2286,7 @@
         "Hover",
         "Focus",
         "Emphasized With Counts",
-        "Control",
+        "Large",
         "Field"
       ]
     },
@@ -2655,6 +2660,11 @@
           "type": "boolean",
           "default": "false",
           "description": "Replace the shared surface entirely, for panel-style previews."
+        },
+        {
+          "name": "anchor",
+          "type": "ComponentProps[\"anchor\"]",
+          "description": "What the tooltip points at, when not its trigger as Base UI measures it. Tooltip passes the trigger without its press shrink."
         }
       ],
       "stories": [
@@ -2959,10 +2969,6 @@
     {
       "name": "SettingsIcon",
       "import": "import { SettingsIcon } from \"@/components/ui/icons\";"
-    },
-    {
-      "name": "SidebarChevronIcon",
-      "import": "import { SidebarChevronIcon } from \"@/components/ui/icons\";"
     },
     {
       "name": "SortAscIcon",
@@ -3352,6 +3358,14 @@
         "value": "150ms",
         "source": ":root"
       },
+      "--ease-drawer": {
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "source": "@theme inline"
+      },
+      "--ease-logo": {
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "source": "@theme inline"
+      },
       "--ease-standard": {
         "value": "cubic-bezier(0.2, 0, 0, 1)",
         "source": "@theme inline"
@@ -3498,14 +3512,6 @@
       },
       "--shadow-card": {
         "value": "0 2px 4px var(--theme-shadow-card)",
-        "source": "@theme inline"
-      },
-      "--shadow-edge": {
-        "value": "0 0 0 1px var(--theme-shadow-edge)",
-        "source": "@theme inline"
-      },
-      "--shadow-image": {
-        "value": "0 1px 2px var(--theme-shadow-image-1), 0 4px 12px var(--theme-shadow-image-2), 0 12px 24px -6px var(--theme-shadow-image-3)",
         "source": "@theme inline"
       },
       "--shadow-inspect": {
@@ -3846,26 +3852,6 @@
       },
       "--theme-shadow-card": {
         "value": "oklch(0 0 0 / 0.039215686)",
-        "source": ":root"
-      },
-      "--theme-shadow-edge": {
-        "light": "oklch(0 0 0 / 0.141176471)",
-        "dark": "oklch(1 0 0 / 0.141176471)",
-        "source": ":root"
-      },
-      "--theme-shadow-image-1": {
-        "light": "oklch(0 0 0 / 0.12)",
-        "dark": "oklch(0 0 0 / 0.24)",
-        "source": ":root"
-      },
-      "--theme-shadow-image-2": {
-        "light": "oklch(0 0 0 / 0.12)",
-        "dark": "oklch(0 0 0 / 0.28)",
-        "source": ":root"
-      },
-      "--theme-shadow-image-3": {
-        "light": "oklch(0 0 0 / 0.18)",
-        "dark": "oklch(0 0 0 / 0.4)",
         "source": ":root"
       },
       "--theme-shadow-inspect-1": {

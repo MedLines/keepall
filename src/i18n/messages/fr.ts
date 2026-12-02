@@ -165,7 +165,6 @@ export const fr: Messages = {
     existingTags: "Étiquettes existantes",
     removeAllTags: "Retirer toutes les étiquettes",
     done: "Terminé",
-    add: "Ajouter",
     chooseCollection: "Choisir une collection",
     chooseTag: "Choisir une étiquette",
     searchCollections: "Rechercher des collections",

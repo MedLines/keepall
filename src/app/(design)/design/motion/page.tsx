@@ -5,7 +5,7 @@ import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, bezierPoints, readTokenSources, readTokens } from "../foundation-tokens";
 import {
-  DialogDrawerExample, EasingExample, LogoExample, MenuExample, NoticeExample, PlaceholderDelayExample, PressExample, Ruler,
+  DialogDrawerExample, EasingExample, type EasingDemo, LogoExample, MenuExample, NoticeExample, PlaceholderDelayExample, PressExample, Ruler,
   SegmentedExample, type MotionExampleText,
 } from "./motion-examples";
 import { getDesignTranslations } from "@/i18n/design";
@@ -16,6 +16,13 @@ export function generateMetadata(): Metadata {
 
 type Tier = keyof typeof uiMotion;
 const TIERS = Object.keys(uiMotion) as Tier[];
+
+/** Each easing on the real part that uses it, and the timing it runs over there. */
+const EASING_DEMO: Record<(typeof MOTION_EASINGS)[number], { demo: EasingDemo; ms: (durations: Map<string, string>) => string | undefined }> = {
+  standard: { demo: "segmented", ms: (durations) => durations.get("glide") },
+  drawer: { demo: "drawer", ms: () => `${uiMotion.slow.duration * 1000}ms` },
+  logo: { demo: "logo", ms: (durations) => durations.get("flourish") },
+};
 
 const EXAMPLE_KEYS = [
   "showNotice", "noticeMessage", "undoLabel",
@@ -94,19 +101,20 @@ export default function MotionPage() {
       </DesignSection>
 
       <DesignSection {...section("easing")}>
-        <ExampleGrid>
+        <ExampleGrid className="md:grid-cols-3">
           {MOTION_EASINGS.map((name) => {
             const value = easings.get(name) ?? "";
             const points = bezierPoints(value);
+            const { demo, ms: timing } = EASING_DEMO[name];
             return (
               <DesignExample fill key={name} label={t(`motion.easings.${name}`)}>
                 <Example token={`ease-${name}`} value={(
                   <dl className="mt-1 grid grid-cols-[auto_auto] justify-center gap-x-3 gap-y-0.5">
                     <dt className="text-text-secondary">{t("motion.curve")}</dt><dd className="text-start">{points ? points.join(", ") : value}</dd>
-                    <dt className="text-text-secondary">{t("motion.duration")}</dt><dd className="text-start">{t("motion.milliseconds", { value: String(ms(durations.get("glide"))) })}</dd>
+                    <dt className="text-text-secondary">{t("motion.duration")}</dt><dd className="text-start">{t("motion.milliseconds", { value: String(ms(timing(durations))) })}</dd>
                   </dl>
                 )}>
-                  {points ? <EasingExample points={points} text={text} labels={{ play: t("motion.play.standard"), replay: t("motion.replay"), time: t("motion.axisTime"), progress: t("motion.axisProgress") }} /> : null}
+                  {points ? <EasingExample points={points} demo={demo} text={text} labels={{ play: t("motion.play.easing"), home: t("homeLabel"), replay: t("motion.replay"), time: t("motion.axisTime"), progress: t("motion.axisProgress") }} /> : null}
                 </Example>
               </DesignExample>
             );

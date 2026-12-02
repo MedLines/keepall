@@ -7,7 +7,8 @@ export type CaptureOrgDrafts = {
   collectionName: string | null;
 };
 
-type CaptureOrganization = {
+/** A tag or collection as the organizer pickers list it. */
+export type OrgNameSuggestion = {
   id: string;
   name: string;
 };
@@ -15,7 +16,7 @@ type CaptureOrganization = {
 type CaptureOrganizationKind = "collection" | "tag";
 
 /** Rank existing organizations for the compact capture picker. */
-export function rankCaptureOrganizations<T extends CaptureOrganization>(
+export function rankCaptureOrganizations<T extends OrgNameSuggestion>(
   entries: T[],
   items: Item[],
   kind: CaptureOrganizationKind,

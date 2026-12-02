@@ -57,7 +57,6 @@ import {
   SelectionCheckedIcon,
   SelectionEmptyIcon,
   SettingsIcon,
-  SidebarChevronIcon,
   SortAscIcon,
   SortDescIcon,
   TextFileIcon,
@@ -152,7 +151,6 @@ export const AllIcons: Story = {
       <IconTile name="SelectionCheckedIcon"><SelectionCheckedIcon /></IconTile>
       <IconTile name="SelectionEmptyIcon"><SelectionEmptyIcon /></IconTile>
       <IconTile name="SettingsIcon"><SettingsIcon /></IconTile>
-      <IconTile name="SidebarChevronIcon"><SidebarChevronIcon expanded={false} /></IconTile>
       <IconTile name="SortAscIcon"><SortAscIcon /></IconTile>
       <IconTile name="SortDescIcon"><SortDescIcon /></IconTile>
       <IconTile name="TextFileIcon"><TextFileIcon /></IconTile>

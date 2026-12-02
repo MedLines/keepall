@@ -16,7 +16,6 @@ export function generateMetadata(): Metadata {
 
 /** Written out whole so Tailwind generates each class; the specimens follow the page's theme through them. */
 const SHADOW_CLASS: Record<ShadowToken, string> = {
-  edge: "shadow-edge",
   "thumbnail-edge": "shadow-thumbnail-edge",
   card: "shadow-card",
   "action-primary": "shadow-action-primary",
@@ -24,7 +23,6 @@ const SHADOW_CLASS: Record<ShadowToken, string> = {
   panel: "shadow-panel",
   menu: "shadow-menu",
   inspect: "shadow-inspect",
-  image: "shadow-image",
 };
 
 /** How far a shadow reaches: its deepest layer's offset plus blur, then its spread. Orders the scale lowest first. */

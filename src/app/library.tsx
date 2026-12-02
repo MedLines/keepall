@@ -135,7 +135,7 @@ import { useItemErrorMessage } from "./item-error-message";
 import { useLibraryTypeAlternatives, useLibraryTypeLabel } from "./use-library-type-label";
 import { readShellPanelOpen, writeShellPanelOpen } from "./shell-styles";
 import { isShellMobileViewport } from "./use-shell-mobile";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import {
   decodeLibraryDragIds,
   encodeLibraryDragIds,

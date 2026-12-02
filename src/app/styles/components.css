@@ -229,11 +229,11 @@
     transform: scale(0.96);
   }
   .ui-menu-popup[data-ending-style] { transition-duration: var(--motion-fast-exit); }
-  .ui-drawer-popup { transform: translateX(0); transition: transform var(--motion-slow-enter) cubic-bezier(0.32, 0.72, 0, 1); }
+  .ui-drawer-popup { transform: translateX(0); transition: transform var(--motion-slow-enter) var(--ease-drawer); }
   .ui-drawer-popup[data-ending-style] { transition-duration: var(--motion-slow-exit); }
   .ui-drawer-popup[data-side="right"]:is([data-starting-style], [data-ending-style]) { transform: translateX(100%); }
   .ui-drawer-popup[data-side="left"]:is([data-starting-style], [data-ending-style]) { transform: translateX(-100%); }
-  .ui-backdrop.ui-drawer-backdrop { transition-duration: var(--motion-slow-enter); transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  .ui-backdrop.ui-drawer-backdrop { transition-duration: var(--motion-slow-enter); transition-timing-function: var(--ease-drawer); }
   .ui-backdrop.ui-drawer-backdrop[data-ending-style] { transition-duration: var(--motion-slow-exit); }
   @media (prefers-reduced-motion: reduce) {
     .confirm-dialog-popup, .ui-menu-popup { transition-property: opacity; }
@@ -286,9 +286,6 @@
   .media-outline, .ka-page img:not(.keepall-logo-layer) {
     outline: 1px solid var(--color-border-media);
     outline-offset: -1px;
-  }
-  .media-elevated {
-    box-shadow: var(--shadow-image);
   }
   .media-squircle {
     border-radius: var(--radius-card);

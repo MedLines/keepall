@@ -60,7 +60,7 @@ import {
 import { enrichLinkPreview } from "./enrich-link-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { consumeBulkImportIntent, getCaptureCollectionName, OPEN_CAPTURE_EVENT } from "./capture-events";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { readClipboardImageAndText } from "./read-clipboard-capture";
 import {
   captureCollectionConflict,

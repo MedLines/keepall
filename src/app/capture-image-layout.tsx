@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
  *        thumbnails, Add files and organization controls stay in place
  */
 const TIMING = { swap: 150 }; // interruptible interaction, no delayed stages
-const PANEL = { offsetY: 4, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+const PANEL = { offsetY: 4, easing: "var(--ease-standard)" };
 const OPTIONS = [
   ["gallery", "galleryTitle", "galleryDescription"],
   ["separate", "separateTitle", "separateDescription"],

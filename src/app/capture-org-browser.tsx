@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useTranslations } from "@/i18n/use-translations";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { ScrollPanel } from "@/components/ui/scroll-panel";
 
 type Props = {

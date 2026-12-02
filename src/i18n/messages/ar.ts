@@ -168,7 +168,6 @@ export const ar: Messages = {
     existingTags: "الوسوم الموجودة",
     removeAllTags: "إزالة كل الوسوم",
     done: "تم",
-    add: "إضافة",
     chooseCollection: "اختيار مجموعة",
     chooseTag: "اختيار وسم",
     searchCollections: "البحث في المجموعات",
