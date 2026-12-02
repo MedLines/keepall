@@ -249,7 +249,7 @@ export const focusedGuides: Guide[] = [
         title: "Mettre en forme une note avec Markdown",
         paragraphs: [
           "Markdown prend en charge les titres, les listes, le gras, l’italique, le surlignage, le code en ligne, les blocs de code délimités et les tableaux.",
-          "Les listes de cases à cocher affichées sont en lecture seule. Les modifications apportées au Markdown dans Modifier mettent à jour les cases.",
+          "Cochez une case d’une liste sur la page de la note : la note est enregistrée aussitôt. Les modifications apportées au Markdown dans Modifier mettent aussi à jour les cases.",
         ],
         steps: [
           "Pour un titre, commencez la ligne par # suivi d’une espace.",

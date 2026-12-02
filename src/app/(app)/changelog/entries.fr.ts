@@ -13,7 +13,7 @@ export const changelogEntries: ChangelogEntry[] = [
     sections: [
       { label: "Fixed", notes: [
         "Appuyer rapidement sur Tab ou Maj+Tab dans une boîte de dialogue ou un panneau, comme « Enregistrer un élément », « Vider la corbeille » ou l’organisation d’un élément, garde le focus clavier à l’intérieur au lieu de le déplacer sur la page derrière.",
-        "Les onglets du navigateur n’affichent plus parfois Keepall, ou un titre en anglais, au lieu du nom de la page.",
+        "Les onglets du navigateur n’affichent plus, par moments, Keepall ou un titre en anglais à la place du nom de la page.",
       ] },
     ],
   },
@@ -37,7 +37,7 @@ export const changelogEntries: ChangelogEntry[] = [
     sections: [
       { label: "New", notes: [
         "Les onglets du navigateur affichent la page ouverte, par exemple une collection, une étiquette, un élément, la corbeille ou une section des Paramètres, suivie de Keepall : plusieurs onglets ouverts se distinguent facilement.",
-        "Dans « Suggestions des agents », « Comparer » ouvre une modification de note proposée à côté de la note telle qu’elle est maintenant, ligne par ligne ou telle qu’elle s’affichera. Sur un téléphone, passez de « Maintenant » à « Après cette modification ».",
+        "Dans « Suggestions des agents », « Comparer » ouvre une modification de note proposée à côté de la note telle qu’elle est maintenant, ligne par ligne ou telle qu’elle s’affichera. Sur un téléphone, basculez entre « Maintenant » et « Après cette modification ».",
       ] },
       { label: "Improved", notes: [
         "Après l’application de suggestions, le résultat liste chaque élément modifié ou enregistré, avec un lien vers chacun.",
@@ -52,7 +52,7 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Trouvez une collection ou une étiquette depuis un seul champ de recherche, et cochez les tâches d’une note Markdown là où vous la lisez.",
     sections: [
       { label: "New", notes: [
-        "Appuyez sur Ctrl+K (Cmd+K sur Mac) ou choisissez « Aller à… » dans la barre latérale pour rechercher vos collections et vos étiquettes. Utilisez les flèches et Entrée pour en ouvrir une. Un aperçu indique son nombre d’éléments et ses ajouts les plus récents, avec Ouvrir, Épingler, Renommer et Supprimer.",
+        "Appuyez sur Ctrl+K (Cmd+K sur Mac) ou choisissez « Aller à… » dans la barre latérale pour rechercher vos collections et vos étiquettes. Utilisez les flèches et Entrée pour en ouvrir une. Un aperçu indique son nombre d’éléments et ses ajouts les plus récents, avec Ouvrir et Supprimer, ainsi qu’Épingler et Renommer pour les collections.",
         "Cochez les cases d’une liste de tâches Markdown sur la page de la note. La note est enregistrée aussitôt.",
       ] },
       { label: "Improved", notes: [

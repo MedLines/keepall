@@ -52,7 +52,7 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Encuentre una colección o una etiqueta desde un solo cuadro de búsqueda y marque las tareas de una nota Markdown donde la lee.",
     sections: [
       { label: "New", notes: [
-        "Pulse Ctrl+K (Cmd+K en un Mac) o elija Ir a… en la barra lateral para buscar sus colecciones y etiquetas. Use las flechas e Intro para abrir una. Una vista previa muestra cuántos elementos tiene y los más recientes, con Abrir, Fijar, Cambiar nombre y Eliminar.",
+        "Pulse Ctrl+K (Cmd+K en un Mac) o elija Ir a… en la barra lateral para buscar sus colecciones y etiquetas. Use las flechas e Intro para abrir una. Una vista previa muestra cuántos elementos tiene y los más recientes, con Abrir y Eliminar, además de Fijar y Cambiar nombre en las colecciones.",
         "Marque las casillas de una lista de tareas Markdown en la propia página de la nota. La nota se guarda al instante.",
       ] },
       { label: "Improved", notes: [

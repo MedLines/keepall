@@ -16,7 +16,7 @@ export const changelogEntries: ChangelogEntry[] = [
     sections: [
       { label: "Fixed", notes: [
         "Pressing Tab or Shift+Tab quickly in a dialog or drawer, such as Save item, Empty Trash, or an item's organizer, keeps keyboard focus inside it instead of moving to the page behind.",
-        "Browser tabs no longer sometimes switch back to Keepall, or to English, instead of the page's name.",
+        "Browser tabs no longer occasionally show Keepall, or an English title, instead of the page's name.",
       ] },
     ],
   },
@@ -55,7 +55,7 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Find a collection or tag from one search box, and check items off a Markdown checklist where you read it.",
     sections: [
       { label: "New", notes: [
-        "Press Ctrl+K (Cmd+K on a Mac), or choose Jump to… in the sidebar, to search your collections and tags. Use the arrow keys and Enter to open one. A preview shows how many items it holds and its newest saves, with Open, Pin, Rename, and Delete.",
+        "Press Ctrl+K (Cmd+K on a Mac), or choose Jump to… in the sidebar, to search your collections and tags. Use the arrow keys and Enter to open one. A preview shows how many items it holds and its newest saves, with Open and Delete, plus Pin and Rename for collections.",
         "Tick the boxes of a Markdown checklist on the note's own page. The note saves right away.",
       ] },
       { label: "Improved", notes: [

@@ -248,7 +248,7 @@ export const focusedGuides: Guide[] = [
         title: "Format a note with Markdown",
         paragraphs: [
           "Markdown supports headings, lists, bold text, emphasis, highlights, inline code, fenced code blocks, and tables.",
-          "Rendered checklists are read-only. Changes to the Markdown in Edit update the checkboxes.",
+          "Tick a box in a checklist on the note's page and the note saves right away. Changes to the Markdown in Edit update the boxes too.",
         ],
         steps: [
           "For a heading, start the line with # and a space.",
