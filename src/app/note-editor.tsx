@@ -1,14 +1,14 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
 import { useAssetObjectUrl } from "./use-asset-object-url";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

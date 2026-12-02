@@ -2,7 +2,7 @@
 
 import { KeyboardShortcutsSettings } from "./keyboard-shortcuts-settings";
 import { BackupPanel } from "../../backup-panel";
-import { BackupIcon, DeviceIcon, GridIcon, InternetIcon, NoteIcon, OfflineIcon } from "@/components/ui/icons";
+import { BackupIcon, DeviceIcon, GridIcon, InternetIcon, NoteIcon, OfflineIcon } from "@/components/ui/primitives/icons";
 import { ThemeControl } from "../../theme-control";
 import { LanguageSetting } from "../../language-setting";
 import { SettingsLink } from "./settings-link";

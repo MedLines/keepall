@@ -11,7 +11,7 @@ type Highlight = { x: number; y: number; width: number; height: number };
  *
  * Follow the primitive's highlight so pointer and keyboard keep the same target.
  *
- * @import import { MenuHoverList } from "@/components/ui/menu-hover-list";
+ * @import import { MenuHoverList } from "@/components/ui/primitives/menu-hover-list";
  */
 export function MenuHoverList({ children }: { children: ReactNode }) {
   const listRef = useRef<HTMLDivElement>(null);

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRightIcon } from "@/components/ui/icons";
-import { buttonClassName } from "@/components/ui/button";
+import { ArrowRightIcon } from "@/components/ui/primitives/icons";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { useSitePath } from "../../use-site-path";
 
 /**

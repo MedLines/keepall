@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { ItemPreviewContentTransition } from "./item-view-transition";
 
 import Link from "next/link";
@@ -14,7 +14,7 @@ import {
   NoteValidationError,
   type NoteItem,
 } from "@/domain/note";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { createCollection, listCollections } from "@/persistence/collections";
 import {
   assignCollectionToItem,
@@ -31,13 +31,13 @@ import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { NoteContent } from "./note-content";
 import { NoteItemEditDialog, type NoteDetailsDraft } from "./item-edit-dialog";
-import { PlusIcon } from "@/components/ui/icons";
+import { PlusIcon } from "@/components/ui/primitives/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemPageLoading } from "./library-loading-content";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";

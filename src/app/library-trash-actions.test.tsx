@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { buildNote } from "@/domain/note";
 import { emptyTrash, permanentlyDeleteItem, restoreItem, restoreItems } from "@/persistence/items";
 import { useLibraryTrashActions } from "./library-trash-actions";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 vi.mock("@/persistence/items", () => ({ emptyTrash: vi.fn(), permanentlyDeleteItem: vi.fn(), restoreItem: vi.fn(), restoreItems: vi.fn() }));
 const note = { ...buildNote({ content: "Keep me" }, { id: "note", now: 1 }), deletedAt: 2 };

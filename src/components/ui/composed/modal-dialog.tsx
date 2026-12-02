@@ -1,12 +1,12 @@
 "use client";
 
-import { Dialog, type DialogRootChangeEventDetails } from "./dialog";
+import { Dialog, type DialogRootChangeEventDetails } from "@/components/ui/primitives/dialog";
 import { useTranslations } from "@/i18n/use-translations";
 import { createContext, useContext, type ComponentProps, type FocusEventHandler, type KeyboardEventHandler, type ReactNode, type RefObject } from "react";
-import { ScrollArea } from "./scroll-area";
-import { CloseIcon } from "@/components/ui/icons";
-import { iconButtonClassName } from "./button";
-import { ScrollPanel } from "./scroll-panel";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { CloseIcon } from "@/components/ui/primitives/icons";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 /**
  * The `container` a ModalDialog or ConfirmDialog below it uses when it passes none: a page that lays a whole app
@@ -18,7 +18,7 @@ export const DialogContainerContext = createContext<ComponentProps<typeof Dialog
 /**
  * Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.
  *
- * @import import { ModalDialog } from "@/components/ui/modal-dialog";
+ * @import import { ModalDialog } from "@/components/ui/composed/modal-dialog";
  */
 export function ModalDialog({
   open, onOpenChange, title, description, busy = false, closeLabel,

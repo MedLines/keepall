@@ -1,14 +1,14 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import Link from "next/link";
-import { ArrowLeftIcon, LogoIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, LogoIcon } from "@/components/ui/primitives/icons";
 import { LogoContextMenu } from "../../logo-context-menu";
 import { GeneralSettings, InstallationSettings, StorageSettings } from "./settings-sections";
 import { SettingsTabs } from "./settings-tabs";
 import { AgentsSettings } from "./agents-settings";
 import { SettingsLink } from "./settings-link";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 /** The Settings page body. A client component so its text follows the interface language. */

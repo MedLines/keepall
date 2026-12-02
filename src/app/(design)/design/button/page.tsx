@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Button, IconButton, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
-import { ArrowRightIcon, CloseIcon, DeleteIcon, MoreIcon, PlusIcon } from "@/components/ui/icons";
+import { Button, IconButton, type ButtonSize, type ButtonVariant } from "@/components/ui/primitives/button";
+import { ArrowRightIcon, CloseIcon, DeleteIcon, MoreIcon, PlusIcon } from "@/components/ui/primitives/icons";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { getDesignTranslations } from "@/i18n/design";

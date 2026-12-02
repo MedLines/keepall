@@ -3,7 +3,7 @@
 import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { LibraryOrganizationLinkPreview } from "./library-organization-link-preview";
-import { HashIcon, ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "@/components/ui/icons";
+import { HashIcon, ImageIcon, LinkIcon, NoteIcon, VideoIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemTitles } from "./use-item-titles";
 

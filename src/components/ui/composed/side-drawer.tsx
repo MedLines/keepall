@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 import {
   Drawer,
   type DrawerRootChangeEventDetails,
-} from "./drawer";
-import { CloseIcon } from "@/components/ui/icons";
+} from "@/components/ui/primitives/drawer";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 type SideDrawerProps = {
@@ -33,7 +33,7 @@ type SideDrawerProps = {
 /**
  * Panel that slides in from the left or right edge, with a title header and close button, for capture and organizing flows.
  *
- * @import import { SideDrawer } from "@/components/ui/side-drawer";
+ * @import import { SideDrawer } from "@/components/ui/composed/side-drawer";
  */
 export function SideDrawer({
   open,

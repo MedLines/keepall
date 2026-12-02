@@ -1,15 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import {
   getServerThemeSnapshot,
   getThemeSnapshot,
   setThemePreference,
   subscribeToTheme,
 } from "./theme-preference";
-import { DarkThemeIcon, LightThemeIcon } from "@/components/ui/icons";
-import { Button, IconButton } from "@/components/ui/button";
+import { DarkThemeIcon, LightThemeIcon } from "@/components/ui/primitives/icons";
+import { Button, IconButton } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 /**

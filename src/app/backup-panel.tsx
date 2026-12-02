@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { BookmarksImport } from "./bookmarks-import";
 import { ImageFolderImport } from "./image-folder-import";
 import { BackupFolderControls } from "./(app)/settings/backup-folder-controls";
@@ -15,8 +15,8 @@ import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
 import { formatFileSize } from "@/lib/format-file-size";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
-import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "@/components/ui/icons";
-import { Button, IconButton } from "@/components/ui/button";
+import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "@/components/ui/primitives/icons";
+import { Button, IconButton } from "@/components/ui/primitives/button";
 import { useBackupValidationReason } from "./backup-validation-reason";
 
 type ImportMode = "merge" | "replace";

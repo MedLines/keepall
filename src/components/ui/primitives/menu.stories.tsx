@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
+import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/primitives/icons";
 import { iconButtonClassName } from "./button";
 import { Menu } from "./menu";
 import { menuItemClassName } from "./menu-item";
@@ -8,7 +8,7 @@ import { menuItemClassName } from "./menu-item";
 // Menu.Popup brings the shared .ui-menu-popup surface and Menu.Separator the shared hairline;
 // the caller adds only width and placement.
 const meta = {
-  title: "UI/Menu",
+  title: "UI/Primitives/Menu",
   parameters: { layout: "centered" },
   render: () => (
     <Menu.Root defaultOpen modal={false}>

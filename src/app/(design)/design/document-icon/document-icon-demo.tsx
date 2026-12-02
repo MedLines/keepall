@@ -1,6 +1,6 @@
 "use client";
 
-import { DocumentIcon } from "@/components/ui/document-icon";
+import { DocumentIcon } from "@/components/ui/primitives/document-icon";
 import type { DocumentFormat, DocumentItem } from "@/domain/document";
 import { useTranslations } from "@/i18n/use-translations";
 import { CardNote } from "@/app/library-card-details";

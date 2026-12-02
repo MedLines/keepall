@@ -83,7 +83,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: "The closed icon set. Import icons from `@/components/ui/icons` (Hugeicons glyphs, 18px by default, stroke 1.5, aria-hidden) and size them with className. File types use `DocumentIcon`. Never use emoji or another icon library.",
+        component: "The closed icon set. Import icons from `@/components/ui/primitives/icons` (Hugeicons glyphs, 18px by default, stroke 1.5, aria-hidden) and size them with className. File types use `DocumentIcon`. Never use emoji or another icon library.",
       },
     },
   },

@@ -75,7 +75,7 @@ type ButtonProps = ComponentProps<"button"> & ButtonStyle;
 /**
  * Text button for every action; pick the variant by role (one primary per surface, danger only to confirm a destructive dialog) and the size by placement.
  *
- * @import import { Button } from "@/components/ui/button";
+ * @import import { Button } from "@/components/ui/primitives/button";
  */
 export function Button({ variant = "secondary", size = "md", className, type = "button", children, ...props }: ButtonProps) {
   // Bare text becomes a span so the icon-side padding rule can see which side the icon is on.
@@ -88,7 +88,7 @@ type IconButtonProps = ComponentProps<"button"> & IconButtonStyle & { "aria-labe
 /**
  * Square icon-only button for actions an icon alone makes clear (close, more, toolbar toggles); always give it an aria-label.
  *
- * @import import { IconButton } from "@/components/ui/button";
+ * @import import { IconButton } from "@/components/ui/primitives/button";
  */
 export function IconButton({ variant = "secondary", size = "md", className, type = "button", ...props }: IconButtonProps) {
   return <button type={type} className={iconButtonClassName({ variant, size, className })} {...props} />;

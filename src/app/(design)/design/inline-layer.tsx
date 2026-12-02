@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { DialogContainerContext } from "@/components/ui/modal-dialog";
+import { DialogContainerContext } from "@/components/ui/composed/modal-dialog";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,7 +33,7 @@ export function InlineLayer({ className, measuredTrigger = false, children }: {
 }
 
 /** For a positioner inside an InlineLayer: the app parts' HELD_IN_PLACE, so the example keeps its side. */
-export { HELD_IN_PLACE as IN_PLACE } from "@/app/held-in-place";
+export { HELD_IN_PLACE as IN_PLACE } from "@/lib/held-in-place";
 
 /**
  * Whether an element has been wholly on screen once, for a held-open Select: opening scrolls its chosen item into

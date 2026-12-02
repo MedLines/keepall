@@ -125,8 +125,8 @@ for (const file of ["components.css", "library.css", "library-content.css", "ove
   const scopes = parseTokens(readFileSync(path.join(root, "src/app/styles", file), "utf8"));
   for (const [name, value] of Object.entries(scopes.root)) addOther(name, value, `src/app/styles/${file} :root`);
 }
-const { motionCssVariables } = await import(path.join(root, "src/components/ui/motion-tokens.ts"));
-for (const [name, value] of Object.entries(motionCssVariables)) addOther(name, String(value), "src/components/ui/motion-tokens.ts");
+const { motionCssVariables } = await import(path.join(root, "src/components/ui/primitives/motion-tokens.ts"));
+for (const [name, value] of Object.entries(motionCssVariables)) addOther(name, String(value), "src/components/ui/primitives/motion-tokens.ts");
 // Tailwind's default theme for the scales Keepall keeps open (see resetNamespaces for the closed ones).
 const tailwindTheme = parseTokens(readFileSync(path.join(root, "node_modules/tailwindcss/theme.css"), "utf8")).theme;
 for (const [name, value] of Object.entries(tailwindTheme)) {
@@ -135,12 +135,12 @@ for (const [name, value] of Object.entries(tailwindTheme)) {
   }
 }
 
-// The closed icon set: every *Icon export of src/components/ui/icons.tsx, plus DocumentIcon's formats.
-const shellIcons = [...readFileSync(path.join(root, "src/components/ui/icons.tsx"), "utf8").matchAll(/^export function (\w+Icon)\b/gm)].map(([, name]) => name);
+// The closed icon set: every *Icon export of src/components/ui/primitives/icons.tsx, plus DocumentIcon's formats.
+const shellIcons = [...readFileSync(path.join(root, "src/components/ui/primitives/icons.tsx"), "utf8").matchAll(/^export function (\w+Icon)\b/gm)].map(([, name]) => name);
 const documentFormats = /DocumentFormat = ([^;]+);/.exec(readFileSync(path.join(root, "src/domain/document.ts"), "utf8"))[1].split("|").map((v) => unquote(v.trim()));
 const icons = [
-  ...shellIcons.map((name) => ({ name, import: `import { ${name} } from "@/components/ui/icons";` })),
-  ...documentFormats.map((format) => ({ name: `DocumentIcon format="${format}"`, import: 'import { DocumentIcon } from "@/components/ui/document-icon";' })),
+  ...shellIcons.map((name) => ({ name, import: `import { ${name} } from "@/components/ui/primitives/icons";` })),
+  ...documentFormats.map((format) => ({ name: `DocumentIcon format="${format}"`, import: 'import { DocumentIcon } from "@/components/ui/primitives/document-icon";' })),
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 const out = {

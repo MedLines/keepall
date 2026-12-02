@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { MoreIcon } from "@/components/ui/icons";
+import { MoreIcon } from "@/components/ui/primitives/icons";
 import { iconButtonClassName } from "./button";
 import { TooltipContent, TooltipPrimitive } from "./tooltip";
 
 // TooltipContent supplies the portal, positioner and shared surface; the caller owns Root and Trigger.
 const meta = {
-  title: "UI/TooltipContent",
+  title: "UI/Primitives/TooltipContent",
   component: TooltipContent,
   args: { children: "More actions" },
   argTypes: { side: { control: "inline-radio", options: ["top", "bottom", "left", "right"] }, children: { control: "text" } },

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/primitives/icons";
 import { buttonClassName } from "./button";
 import { MenuHoverList } from "./menu-hover-list";
 import { menuItemClassName } from "./menu-item";
@@ -13,7 +13,7 @@ const options = [
 
 // Select.Popup brings the shared .ui-menu-popup surface; MenuHoverList adds the gliding highlight.
 const meta = {
-  title: "UI/Select",
+  title: "UI/Primitives/Select",
   parameters: { layout: "centered" },
   render: () => (
     <Select.Root defaultValue="newest" items={options} defaultOpen modal={false}>

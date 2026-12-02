@@ -21,7 +21,7 @@ type ToasterProps = {
 /**
  * Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.
  *
- * @import import { Toaster } from "@/components/ui/toaster";
+ * @import import { Toaster } from "@/components/ui/primitives/toaster";
  */
 export function Toaster({ id }: ToasterProps) {
   // False on the server and during hydration, true after; keeps Sonner out of SSR markup.

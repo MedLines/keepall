@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 import { useTranslations } from "@/i18n/use-translations";
 import { CaptureOrgPanel } from "@/app/capture-org-panel";
 import { NoteContent } from "@/app/note-content";

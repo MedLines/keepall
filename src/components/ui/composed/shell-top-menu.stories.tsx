@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn, userEvent, within } from "storybook/test";
-import { FilterIcon, ImageIcon, LinkIcon, NoteIcon, RelevanceIcon, SortAscIcon, SortDescIcon } from "@/components/ui/icons";
+import { FilterIcon, ImageIcon, LinkIcon, NoteIcon, RelevanceIcon, SortAscIcon, SortDescIcon } from "@/components/ui/primitives/icons";
 import { ShellTopMenu } from "./shell-top-menu";
 
 type Sort = "newest" | "relevance" | "oldest";
@@ -13,7 +13,7 @@ const sortOptions = [
 ];
 
 const meta = {
-  title: "Shell/ShellTopMenu",
+  title: "UI/Composed/ShellTopMenu",
   component: ShellTopMenu,
   args: { ariaLabel: "Sort", value: "newest", options: sortOptions, onChange: fn() },
   argTypes: { variant: { control: "inline-radio", options: ["toolbar", "field"] }, size: { control: "inline-radio", options: ["md", "lg"] } },

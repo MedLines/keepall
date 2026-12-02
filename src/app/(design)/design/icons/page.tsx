@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
-import * as shellIcons from "@/components/ui/icons";
+import * as shellIcons from "@/components/ui/primitives/icons";
 import { DesignLink } from "../design-link";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";
@@ -31,12 +31,12 @@ function IconTile({ entry, mirrorsLabel, unusedLabel }: { entry: IconEntry; mirr
 
 export default function IconsPage() {
   const t = getDesignTranslations();
-  const source = readFileSync(join(process.cwd(), "src/components/ui/icons.tsx"), "utf8");
+  const source = readFileSync(join(process.cwd(), "src/components/ui/primitives/icons.tsx"), "utf8");
   const entries = readIconCatalogue(source);
   const mirrored = entries.filter((entry) => entry.mirrors);
   const metrics = readIconMetrics(source);
   // An icon counts as used when its name appears anywhere in the app outside icons.tsx.
-  const appSource = readAppSource(["components/ui/icons.tsx"]);
+  const appSource = readAppSource(["components/ui/primitives/icons.tsx"]);
   const unused = (name: string) => !new RegExp(`\\b${name}\\b`).test(appSource);
   // DocumentIcon's file types live on its own page.
   const section = (id: "direction" | "files") => ({ id, title: t(`icons.sections.${id}.title`), description: t(`icons.sections.${id}.description`) });

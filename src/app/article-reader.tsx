@@ -5,7 +5,7 @@ import type { LinkItem } from "@/domain/link";
 import { ArticleContent } from "./article-content";
 import { useAssetObjectUrl } from "./use-asset-object-url";
 import { useArticleCapture } from "./use-article-capture";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useFormatLocale, useTranslations } from "@/i18n/use-translations";
 
 function LocalArticlePreview({ assetId }: { assetId: string }) {

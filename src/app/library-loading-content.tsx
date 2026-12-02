@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LibraryLayout, LibraryListColumns } from "@/domain/library-view";
-import { uiMotion } from "@/components/ui/motion-tokens";
+import { uiMotion } from "@/components/ui/primitives/motion-tokens";
 import { LibraryFolderArtwork } from "./library-collections";
 import { ItemPageHeader } from "./item-page-header";
 import { ITEM_PAGE_GRID } from "./item-page-styles";

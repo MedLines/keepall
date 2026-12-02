@@ -5,8 +5,8 @@ import { captureStyles } from "./capture-styles";
 import { useEffect, useState } from "react";
 import { classifyCaptureFile } from "@/domain/capture-file";
 import type { FileImportResult } from "@/persistence/file-import";
-import { ImageIcon, NoteIcon, PdfIcon, VideoIcon, UploadIcon, CloseIcon } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/button";
+import { ImageIcon, NoteIcon, PdfIcon, VideoIcon, UploadIcon, CloseIcon } from "@/components/ui/primitives/icons";
+import { IconButton } from "@/components/ui/primitives/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { fileImportFailureMessage } from "./item-error-message";
 

@@ -35,7 +35,7 @@ interface ScrollAreaProps extends ComponentPropsWithoutRef<"div"> {
 /**
  * Scrolling container with Keepall's thin overlay scrollbar (native scrolling on touch); use it for drawer, dialog and panel bodies.
  *
- * @import import { ScrollArea } from "@/components/ui/scroll-area";
+ * @import import { ScrollArea } from "@/components/ui/primitives/scroll-area";
  */
 const ScrollArea = forwardRef<
   ComponentRef<typeof ScrollAreaPrimitive.Root>,
@@ -110,7 +110,7 @@ ScrollArea.displayName = "ScrollArea";
 /**
  * The shared scrollbar track; compose it only inside ScrollArea-based primitives, never on its own.
  *
- * @import import { ScrollBar } from "@/components/ui/scroll-area";
+ * @import import { ScrollBar } from "@/components/ui/primitives/scroll-area";
  */
 const ScrollBar = forwardRef<
   ComponentRef<typeof ScrollAreaPrimitive.Scrollbar>,

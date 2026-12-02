@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "@/i18n/use-translations";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
 import { useEffect, useRef, type RefObject } from "react";
 import { NoteEditorControls } from "./note-editor-controls";
 import { NoteContent } from "./note-content";
-import { ImagesIcon, GridIcon } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
+import { ImagesIcon, GridIcon } from "@/components/ui/primitives/icons";
+import { Button } from "@/components/ui/primitives/button";
 
 /* ANIMATION STORYBOARD
  *   0ms  a layout choice swaps layers in the same reserved space

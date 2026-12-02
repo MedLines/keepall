@@ -11,7 +11,7 @@ import { ScrollBar } from "./scroll-area";
  *
  * Keep native text editing, selection and caret scrolling inside the shared track.
  *
- * @import import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+ * @import import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
  */
 export function ScrollTextarea({ className, ref, style, value, defaultValue, ...props }: ComponentProps<"textarea">) {
   const field = useRef<HTMLTextAreaElement | null>(null);

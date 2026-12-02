@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/primitives/icons";
 import type { DesignPage } from "@/app/design-site";
 import { DesignLink } from "./design-link";
 import { useDesignTranslations } from "@/i18n/design";

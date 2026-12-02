@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useTranslations } from "@/i18n/use-translations";
-import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronDownIcon, ExitFullScreenIcon, ForwardIcon, FullScreenIcon, MuteIcon, PauseIcon, PlayIcon, RewindIcon, VolumeIcon } from "@/components/ui/primitives/icons";
 import styles from "./video-player.module.css";
-import { menuItemClassName } from "@/components/ui/menu-item";
-import { IconButton } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
+import { IconButton } from "@/components/ui/primitives/button";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 
 function formatTime(value: number) {
   const seconds = Math.floor(Number.isFinite(value) ? Math.max(0, value) : 0);

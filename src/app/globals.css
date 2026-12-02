@@ -18,4 +18,4 @@
 @source not "../../.claude";
 @source not "../../lint";
 /* The scroll-container lint fixtures are deliberately bad class strings. */
-@source not "../components/ui/scroll-container-lint.test.ts";
+@source not "../components/ui/primitives/scroll-container-lint.test.ts";

@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { expect, test, vi } from "vitest";
 import { RowActionMenu } from "./row-action-menu";
 

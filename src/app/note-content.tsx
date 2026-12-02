@@ -8,7 +8,7 @@ import { remarkHighlight } from "./remark-highlight";
 import { parseNoteImageLine, toggleNoteTaskAt } from "@/domain/note";
 import { LocalAssetImage as LocalNoteImage } from "./local-asset-image";
 import { useTranslations } from "@/i18n/use-translations";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 
 type Props = {
   content: string;

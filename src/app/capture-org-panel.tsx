@@ -5,11 +5,11 @@ import { useTranslations } from "@/i18n/use-translations";
 import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 
 import { type ReactNode, type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 import { CaptureOrgBrowser } from "./capture-org-browser";
-import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "@/components/ui/primitives/icons";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 type Props = {
   tagNames: string[];

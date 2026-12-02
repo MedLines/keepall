@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 import { buttonClassName, iconButtonClassName } from "./button";
 import { Dialog } from "./dialog";
 import { ScrollPanel } from "./scroll-panel";
 
 // The raw parts, for a surface ModalDialog and ConfirmDialog don't fit (a wide compare view, a palette).
 const meta = {
-  title: "UI/Dialog",
+  title: "UI/Primitives/Dialog",
   parameters: { layout: "fullscreen" },
   render: () => (
     <Dialog.Root defaultOpen>

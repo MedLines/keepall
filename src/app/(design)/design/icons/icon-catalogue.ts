@@ -1,5 +1,5 @@
 /**
- * What the icons page says about src/components/ui/icons.tsx, read from its source at build time: the
+ * What the icons page says about src/components/ui/primitives/icons.tsx, read from its source at build time: the
  * exported icons, which of them mirror in right-to-left layouts, and the size and stroke every glyph
  * renders at. icon-catalogue.test.ts holds the list to the module's real exports.
  */

@@ -6,7 +6,7 @@ import { Toaster, toast } from "./toaster";
 
 // The Toaster is mounted once at the app root; call toast() from anywhere.
 const meta = {
-  title: "UI/Toaster",
+  title: "UI/Primitives/Toaster",
   component: Toaster,
   parameters: { layout: "fullscreen" },
   render: () => (

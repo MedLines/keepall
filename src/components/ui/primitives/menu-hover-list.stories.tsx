@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
+import { CopyIcon, DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/primitives/icons";
 import { iconButtonClassName } from "./button";
 import { Menu } from "./menu";
 import { MenuHoverList } from "./menu-hover-list";
@@ -9,7 +9,7 @@ import { menuItemClassName } from "./menu-item";
 // MenuHoverList inside a Base UI menu whose items use menuItemClassName().
 // Tones: default and danger. Disabled items keep the default tone.
 const meta = {
-  title: "UI/MenuHoverList",
+  title: "UI/Primitives/MenuHoverList",
   component: MenuHoverList,
   parameters: { layout: "centered" },
   args: { children: null },

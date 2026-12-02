@@ -11,7 +11,7 @@ import { ScrollBar } from "./scroll-area";
  *
  * Compose the registry track with a real viewport ref for virtualizers and media.
  *
- * @import import { ScrollPanel } from "@/components/ui/scroll-panel";
+ * @import import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
  */
 export function ScrollPanel({ children, className, viewportClassName, contentClassName,
   viewportRef, viewportProps, orientation = "vertical", ...props }: ComponentPropsWithoutRef<"div"> & {

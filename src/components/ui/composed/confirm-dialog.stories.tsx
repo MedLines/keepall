@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import { ConfirmDialog } from "./confirm-dialog";
 
 const meta = {
-  title: "UI/ConfirmDialog",
+  title: "UI/Composed/ConfirmDialog",
   component: ConfirmDialog,
   parameters: { layout: "fullscreen" },
   args: {

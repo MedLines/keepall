@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Button, IconButton } from "@/components/ui/button";
-import { CollectionIcon, EyeIcon, LibraryIcon, MoreIcon } from "@/components/ui/icons";
-import { TOOLTIP_CLASS, TooltipPrimitive } from "@/components/ui/tooltip";
+import { Button, IconButton } from "@/components/ui/primitives/button";
+import { CollectionIcon, EyeIcon, LibraryIcon, MoreIcon } from "@/components/ui/primitives/icons";
+import { TOOLTIP_CLASS, TooltipPrimitive } from "@/components/ui/primitives/tooltip";
 import { DEFAULT_SHORTCUTS, shortcutLabel } from "@/domain/keyboard-shortcuts";
 import { useTranslations } from "@/i18n/use-translations";
 import { cn } from "@/lib/utils";

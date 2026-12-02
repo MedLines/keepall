@@ -9,7 +9,7 @@ import { LibraryCardContent } from "../../library-card-content";
 import { ItemTypeBadge } from "../../item-type-icon";
 import { NoteContent } from "../../note-content";
 import { useTranslations } from "@/i18n/use-translations";
-import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon } from "@/components/ui/primitives/icons";
 import { useDemoSamples, type AboutDemoSamples } from "./content";
 
 const common = { tagIds: [], collectionIds: [], createdAt: 1791453600000, updatedAt: 1791453600000 };

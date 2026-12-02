@@ -26,7 +26,7 @@ function SubmenuRoot(props: ComponentProps<typeof BaseMenu.SubmenuRoot>) {
  *
  * ContextMenu.Root already wraps itself in it; nothing else needs it.
  *
- * @import import { MenuTriggerScope } from "@/components/ui/menu";
+ * @import import { MenuTriggerScope } from "@/components/ui/primitives/menu";
  */
 export function MenuTriggerScope({ children }: { children: ReactNode }) {
   return <TriggerContext value={null}>{children}</TriggerContext>;
@@ -72,6 +72,6 @@ function Separator({ className, ...props }: ComponentProps<typeof BaseMenu.Separ
  *
  * Compose Root, Trigger, Portal, Positioner and Popup; items take menuItemClassName(). Every other part is Base UI's own.
  *
- * @import import { Menu } from "@/components/ui/menu";
+ * @import import { Menu } from "@/components/ui/primitives/menu";
  */
 export const Menu = { ...BaseMenu, Root, SubmenuRoot, Trigger, Positioner, Popup, Separator };

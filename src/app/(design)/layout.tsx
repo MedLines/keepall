@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { motionCssVariables } from "@/components/ui/motion-tokens";
+import { motionCssVariables } from "@/components/ui/primitives/motion-tokens";
 import { THEME_INIT_SCRIPT } from "../theme-preference";
 import { DESIGN_ORIGIN } from "../design-site";
 import { DesignAnalytics } from "./design/design-analytics";

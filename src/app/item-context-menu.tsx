@@ -2,21 +2,21 @@
 
 import { useTranslations } from "@/i18n/use-translations";
 import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Menu } from "@/components/ui/menu";
+import { ContextMenu } from "@/components/ui/primitives/context-menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
-import { RowActionMenu } from "./row-action-menu";
+import { RowActionMenu } from "@/components/ui/composed/row-action-menu";
 import { motion, useReducedMotion } from "motion/react";
-import { uiMotion } from "@/components/ui/motion-tokens";
+import { uiMotion } from "@/components/ui/primitives/motion-tokens";
 import { normalizeCollectionName } from "@/domain/collection";
 import { normalizeTagName } from "@/domain/tag";
 import {
   ArrowRightIcon, CheckIcon, CollectionIcon, DeleteIcon, DownloadIcon, EditIcon, EyeIcon, FullScreenIcon, HashIcon, LayersIcon, LinkIcon,
   PinIcon, PlusIcon, RefreshIcon, SearchIcon,
-} from "@/components/ui/icons";
-import { menuItemClassName } from "@/components/ui/menu-item";
+} from "@/components/ui/primitives/icons";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 
 type NamedEntry = { id: string; name: string };
 

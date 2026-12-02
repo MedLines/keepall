@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ShortcutValidationError, DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, assignShortcut, shortcutFromEvent, shortcutLabel, type KeyboardShortcuts, type ShortcutAction } from "@/domain/keyboard-shortcuts";
 import { getLibraryPreferences, putKeyboardShortcut, putKeyboardShortcuts } from "@/persistence/library-preferences";
-import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import { ITEMS_CHANGED_EVENT } from "../../items-events";
 import { SHORTCUTS_CHANGED_EVENT } from "../../use-app-shortcuts";
 import { shortcutValidationMessage } from "./shortcut-validation-message";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useSitePath } from "../../use-site-path";
 

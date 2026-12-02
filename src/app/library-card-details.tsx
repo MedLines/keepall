@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { useState, type ReactElement } from "react";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { linkFaviconUrls, noteCardText } from "@/domain/card-display";
-import { DocumentIcon } from "@/components/ui/document-icon";
+import { DocumentIcon } from "@/components/ui/primitives/document-icon";
 import { SearchHighlight } from "./search-highlight";
-import { ExternalLinkIcon, LinkIcon, NoteIcon, PinIcon } from "@/components/ui/icons";
+import { ExternalLinkIcon, LinkIcon, NoteIcon, PinIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 
 /**

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { ImageItem } from "@/domain/image";
 import { LibraryItemMedia } from "./library-item-media";
-import { ImageIcon } from "@/components/ui/icons";
+import { ImageIcon } from "@/components/ui/primitives/icons";
 import { CurrentImageMenu } from "./image-actions-menu";
 import { ImageToolsPanel } from "./image-tools-panel";
 import { useNearViewport } from "./use-near-viewport";

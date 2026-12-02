@@ -6,7 +6,7 @@ import browserBookmarksThumbnail from "../../../../public/blog/browser-bookmarks
 import researchThumbnail from "../../../../public/marketing/app-pdf-reader-detail.webp";
 import screenshotThumbnail from "../../../../public/marketing/app-image-tools-detail.webp";
 import { getTranslations } from "@/i18n/server";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/primitives/icons";
 import { WebsitePage } from "../../website-page";
 import { websitePageMetadata } from "../../website-metadata";
 import { sitePath, type SiteLanguage } from "../../website-routes";

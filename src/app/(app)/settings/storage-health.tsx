@@ -2,8 +2,8 @@
 
 import { useFormatLocale, useTranslations } from "@/i18n/use-translations";
 import { useEffect, useState } from "react";
-import { RefreshIcon } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
+import { RefreshIcon } from "@/components/ui/primitives/icons";
+import { Button } from "@/components/ui/primitives/button";
 
 type StorageHealthSnapshot = {
   usage: number | null;

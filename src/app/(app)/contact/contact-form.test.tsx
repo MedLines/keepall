@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { toast } from "@/components/ui/toaster";
+import { toast } from "@/components/ui/primitives/toaster";
 import { LanguageOverrideContext } from "@/i18n/use-translations";
 import { ContactForm } from "./contact-form";
 
-vi.mock("@/components/ui/toaster", () => ({
+vi.mock("@/components/ui/primitives/toaster", () => ({
   toast: { success: vi.fn() },
   Toaster: () => null,
 }));

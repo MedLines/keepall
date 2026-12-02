@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import manifest from "@/app/manifest";
 import { oklchToHex } from "@/color-format.mjs";
-import { LogoIcon } from "@/components/ui/icons";
+import { LogoIcon } from "@/components/ui/primitives/icons";
 import { readColorRoles } from "../colors/color-roles";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignSection } from "../design-section";

@@ -20,6 +20,6 @@ function Popup({ onKeyDown, ...props }: ComponentProps<typeof BaseDrawer.Popup>)
  * Popup keeps Tab inside a modal drawer synchronously, as Dialog's does; a drawer with `modal={false}` (SideDrawer
  * given a `container`) leaves Tab alone.
  *
- * @import import { Drawer } from "@/components/ui/drawer";
+ * @import import { Drawer } from "@/components/ui/primitives/drawer";
  */
 export const Drawer = { ...BaseDrawer, Root, Popup };

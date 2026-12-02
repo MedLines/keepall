@@ -3,7 +3,7 @@ import { userEvent } from "storybook/test";
 import { RadioCard } from "./radio-card";
 
 const meta = {
-  title: "UI/RadioCard",
+  title: "UI/Primitives/RadioCard",
   component: RadioCard,
   args: { name: "story-collection", className: "w-96 text-text-primary", children: "Keep in “Weekend recipes”" },
   argTypes: { children: { control: "text" } },

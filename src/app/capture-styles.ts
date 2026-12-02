@@ -1,5 +1,5 @@
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
-import { sideDrawerHeaderStyles } from "@/components/ui/side-drawer-styles";
+import { buttonClassName, iconButtonClassName } from "@/components/ui/primitives/button";
+import { sideDrawerHeaderStyles } from "@/components/ui/composed/side-drawer-styles";
 
 /** Shared by the app and the isolated extension drawer. */
 export const captureStyles = {

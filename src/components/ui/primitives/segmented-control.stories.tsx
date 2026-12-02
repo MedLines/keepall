@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn, userEvent } from "storybook/test";
-import { GridIcon, ListIcon, MarkdownIcon, PlainTextIcon } from "@/components/ui/icons";
+import { GridIcon, ListIcon, MarkdownIcon, PlainTextIcon } from "@/components/ui/primitives/icons";
 import { SegmentedControl } from "./segmented-control";
 
 type Format = "plain" | "markdown";
@@ -18,7 +18,7 @@ const iconChoices = [
 ] as const;
 
 const meta = {
-  title: "UI/SegmentedControl",
+  title: "UI/Primitives/SegmentedControl",
   component: SegmentedControl,
   args: { label: "Note format", value: "plain", choices: textChoices, onChange: fn(), className: "w-60" },
   argTypes: {

@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentProps } from "react";
 import { NoteEditorControls } from "@/app/note-editor-controls";
 import { LanguageOverrideContext } from "@/i18n/use-translations";
-import { motionCssVariables } from "@/components/ui/motion-tokens";
+import { motionCssVariables } from "@/components/ui/primitives/motion-tokens";
 import { captureStyles } from "@/app/capture-styles";
 import { drawerLanguage } from "./drawer-i18n";
-import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon, SearchIcon, UploadIcon, ImageIcon, NoteIcon, PdfIcon, VideoIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon, SearchIcon, UploadIcon, ImageIcon, NoteIcon, PdfIcon, VideoIcon } from "@/components/ui/primitives/icons";
 
 const icons = { check: CheckIcon, close: CloseIcon, collection: CollectionIcon, tag: HashIcon, add: PlusIcon, search: SearchIcon, upload: UploadIcon, image: ImageIcon, note: NoteIcon, pdf: PdfIcon, video: VideoIcon };
 export const drawerUi = {

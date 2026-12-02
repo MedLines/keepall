@@ -4,7 +4,7 @@ import { TextField } from "./text-field";
 
 // TextField has no error prop; validation messages belong to the surrounding form.
 const meta = {
-  title: "UI/TextField",
+  title: "UI/Primitives/TextField",
   component: TextField,
   args: { label: "Collection name", className: "w-80" },
   argTypes: { label: { control: "text" }, hint: { control: "text" } },

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent } from "storybook/test";
-import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/icons";
+import { DeleteIcon, EditIcon, MoreIcon, PinIcon } from "@/components/ui/primitives/icons";
 import { IconButton } from "./button";
 import { Tooltip, TooltipProvider } from "./tooltip";
 
@@ -10,7 +10,7 @@ const openByFocus = async () => {
 };
 
 const meta = {
-  title: "UI/Tooltip",
+  title: "UI/Primitives/Tooltip",
   component: Tooltip,
   parameters: { layout: "centered" },
   args: {

@@ -1,17 +1,17 @@
 "use client";
 
-import { ContextMenu } from "@/components/ui/context-menu";
-import { Menu } from "@/components/ui/menu";
+import { ContextMenu } from "@/components/ui/primitives/context-menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useRef, useState, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from "react";
-import { heldPositionerProps } from "./held-in-place";
-import { useMoreBelow } from "./use-more-below";
+import { heldPositionerProps } from "@/lib/held-in-place";
+import { useMoreBelow } from "@/hooks/use-more-below";
 
 /**
  * Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.
  *
  * Both opening methods use the same actions, with independent Base UI triggers.
  *
- * @import import { RowActionMenu } from "@/app/row-action-menu";
+ * @import import { RowActionMenu } from "@/components/ui/composed/row-action-menu";
  */
 export function RowActionMenu({ children, trigger, menu, label, disabled, triggerRef, onOpen, finalFocus, open, portalContainer }: {
   children: (trigger: ReactNode) => ReactElement;

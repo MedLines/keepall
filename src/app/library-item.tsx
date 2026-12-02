@@ -23,7 +23,7 @@ import { prepareDocumentNavigationPreview } from "./item-navigation-snapshot";
 import { usePreviewEnrichViewport } from "./use-preview-enrich-viewport";
 import { LibrarySelectionControl } from "./library-selection-control";
 import { LibraryCardContent, LibraryCardMetadata } from "./library-card-content";
-import { DeleteIcon, MoreIcon, PlayIcon } from "@/components/ui/icons";
+import { DeleteIcon, MoreIcon, PlayIcon } from "@/components/ui/primitives/icons";
 import { ItemTypeBadge } from "./item-type-icon";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import type { MasonryPlacement } from "./library-masonry";
@@ -45,7 +45,7 @@ import {
   type VideoDetailsDraft,
   type DocumentDetailsDraft,
 } from "./item-edit-dialog";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useItemTitles } from "./use-item-titles";
 
 export type PendingMutation =

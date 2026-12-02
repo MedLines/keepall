@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import type { Collection } from "@/domain/collection";
 import type { DocumentItem } from "@/domain/document";
 import type { ImageItem } from "@/domain/image";

@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
-import { ContextMenu } from "@/components/ui/context-menu";
+import { Tooltip, TooltipProvider } from "@/components/ui/primitives/tooltip";
+import { ContextMenu } from "@/components/ui/primitives/context-menu";
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import type { ImageAnalysis } from "@/domain/image-analysis";
-import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon, OcrIcon, PaletteIcon, SearchIcon } from "@/components/ui/primitives/icons";
 import styles from "./image-tools-panel.module.css";
-import { IconButton } from "@/components/ui/button";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { IconButton } from "@/components/ui/primitives/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 
 function swatchTextColor(hex: string) {

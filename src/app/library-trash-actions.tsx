@@ -4,7 +4,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { useRef, useState, type RefObject } from "react";
 import type { Item } from "@/domain/item";
 import { emptyTrash, permanentlyDeleteItem, restoreItem, restoreItems } from "@/persistence/items";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";

@@ -4,7 +4,7 @@ import { createElement, useMemo, type ReactNode } from "react";
 import { parseArticleContent, type ArticleElement, type ArticleNode, type SavedArticle } from "@/domain/article";
 import { LocalAssetImage } from "./local-asset-image";
 import { useTranslations } from "@/i18n/use-translations";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 import "./article-content.css";
 
 function ArticleImage({ image }: { image: ArticleElement }) {

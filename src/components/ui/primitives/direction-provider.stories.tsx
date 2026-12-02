@@ -21,7 +21,7 @@ function DirectionDemo() {
 
 // Storybook's toolbar language already sets the direction; these stories force one each way.
 const meta = {
-  title: "UI/DirectionProvider",
+  title: "UI/Primitives/DirectionProvider",
   component: DirectionProvider,
   parameters: { layout: "padded" },
   args: { direction: "ltr" },

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { toast } from "@/components/ui/toaster";
+import { toast } from "@/components/ui/primitives/toaster";
 import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
-import { ArrowRightIcon } from "@/components/ui/icons";
-import { ShellTopMenu } from "../../shell-top-menu";
+import { ArrowRightIcon } from "@/components/ui/primitives/icons";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 import { useSitePath } from "../../use-site-path";
 import { contactLimits, contactReport, contactTopics, type ContactFields, type ContactTopic } from "./contact-fields";
 

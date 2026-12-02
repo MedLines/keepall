@@ -64,7 +64,7 @@
   "figmaWithoutCodeComponent": {
     "Search field": "Inline in library-top-bar.tsx; there is no SearchField component yet.",
     "Menu": "The .ui-menu-popup surface class, used inside Base UI menus; not a component.",
-    "Menu item": "The menuItemClassName() helper in src/components/ui/menu-item.ts; not a component.",
+    "Menu item": "The menuItemClassName() helper in src/components/ui/primitives/menu-item.ts; not a component.",
     "Sidebar nav item": "Inline ShellNavItem / ShellNavLink in library-shell.tsx; not exported.",
     "Sidebar section header": "Inline CollapsibleSection in library-shell.tsx; not exported.",
     "Library card": "A composition (LibraryItem) drawn for reference, not a reusable part.",

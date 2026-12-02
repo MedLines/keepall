@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn, userEvent } from "storybook/test";
-import { CloseIcon, DeleteIcon, MoreIcon } from "@/components/ui/icons";
+import { CloseIcon, DeleteIcon, MoreIcon } from "@/components/ui/primitives/icons";
 import { IconButton } from "./button";
 
 const meta = {
-  title: "UI/IconButton",
+  title: "UI/Primitives/IconButton",
   component: IconButton,
   args: { "aria-label": "More actions", children: <MoreIcon />, onClick: fn() },
   argTypes: {

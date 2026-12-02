@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useId, type ReactNode } from "react";
-import { Select } from "@/components/ui/select";
-import { TooltipContent, TooltipPrimitive } from "@/components/ui/tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { MenuHoverList } from "@/components/ui/menu-hover-list";
+import { Select } from "@/components/ui/primitives/select";
+import { TooltipContent, TooltipPrimitive } from "@/components/ui/primitives/tooltip";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { MenuHoverList } from "@/components/ui/primitives/menu-hover-list";
 import { parseLibraryType, selectedLibraryTypes, type LibraryTypeFilter, type LibraryTypeSelection } from "@/domain/library-view";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
 import {
@@ -15,9 +15,9 @@ import {
   PdfIcon,
   VideoIcon,
   CheckIcon,
-} from "@/components/ui/icons";
-import { iconButtonClassName } from "@/components/ui/button";
-import { menuItemClassName } from "@/components/ui/menu-item";
+} from "@/components/ui/primitives/icons";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 import { useLibraryTypeLabel } from "./use-library-type-label";
 

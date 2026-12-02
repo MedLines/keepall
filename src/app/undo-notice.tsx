@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
-import { Button, IconButton } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button, IconButton } from "@/components/ui/primitives/button";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 
 /** How long an undo offer stays on screen before it withdraws on its own. */
 export const UNDO_NOTICE_TIMEOUT_MS = 6000;

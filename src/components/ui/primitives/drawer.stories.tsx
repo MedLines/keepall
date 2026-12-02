@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 import { iconButtonClassName } from "./button";
 import { Drawer } from "./drawer";
 
 // The raw parts under SideDrawer, which adds the header and close button; prefer SideDrawer.
 const meta = {
-  title: "UI/Drawer",
+  title: "UI/Primitives/Drawer",
   parameters: { layout: "fullscreen" },
   render: () => (
     <Drawer.Root defaultOpen swipeDirection="right">

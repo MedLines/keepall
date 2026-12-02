@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-translations";
-import { FullScreenIcon, PauseIcon, PlayIcon } from "@/components/ui/icons";
+import { FullScreenIcon, PauseIcon, PlayIcon } from "@/components/ui/primitives/icons";
 
 export function RecordedDemo({ active, name, src, poster, onComplete }: { active: boolean; name: string; src: string; poster: ReactNode; onComplete?: () => void }) {
   const t = useTranslations("AboutRecordedDemo");

@@ -4,7 +4,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { useDocumentTitle } from "../../document-title";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { issueText, type StepIssue } from "@/domain/agent-changes";
 import { agentDisplayName, groupEffects, reviewedItems, type ReviewGroup } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";

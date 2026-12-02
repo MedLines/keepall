@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DocumentItem } from "@/domain/document";
 import { useTranslations } from "@/i18n/use-translations";
 import { getPdfThumbnail, peekPdfThumbnail } from "@/persistence/pdf-thumbnail";
-import { DocumentIcon } from "@/components/ui/document-icon";
+import { DocumentIcon } from "@/components/ui/primitives/document-icon";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { ItemViewTransition } from "./item-view-transition";
 import { peekPreviewLayout } from "@/persistence/preview-layouts";

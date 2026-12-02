@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { BackupIcon, DeviceIcon, SettingsIcon } from "@/components/ui/icons";
+import { BackupIcon, DeviceIcon, SettingsIcon } from "@/components/ui/primitives/icons";
 import { Tabs } from "./tabs";
 
 const sections = [
@@ -10,7 +10,7 @@ const sections = [
 
 // The Settings tab list: a moving indicator under three tabs, each with its panel.
 const meta = {
-  title: "UI/Tabs",
+  title: "UI/Primitives/Tabs",
   parameters: { layout: "padded" },
   render: () => (
     <Tabs.Root defaultValue="general" className="flex max-w-xl flex-col gap-4">

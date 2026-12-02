@@ -5,7 +5,7 @@ import { uiMotion } from "./motion-tokens";
 
 // Not visual: the box below slides in, or appears in place when the OS asks for reduced motion.
 const meta = {
-  title: "UI/MotionProvider",
+  title: "UI/Primitives/MotionProvider",
   component: MotionProvider,
   args: {
     children: (

@@ -4,7 +4,7 @@ import type { LinkItem } from "@/domain/link";
 import { linkScreenshots } from "@/domain/link-screenshot";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { useTranslations } from "@/i18n/use-translations";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 /** `screenshot` is the screenshot's 1-based number, or null for the page preview. */
 type StripOption = { assetId: string; screenshot: number | null };

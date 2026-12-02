@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import * as shellIcons from "@/components/ui/icons";
+import * as shellIcons from "@/components/ui/primitives/icons";
 import { ICONS_LEFT_OUT, readIconCatalogue, readIconMetrics } from "./icon-catalogue";
 
-const source = readFileSync(join(process.cwd(), "src/components/ui/icons.tsx"), "utf8");
+const source = readFileSync(join(process.cwd(), "src/components/ui/primitives/icons.tsx"), "utf8");
 
 test("the catalogue reads every exported icon but the brand mark", () => {
   const exported = Object.keys(shellIcons).filter((name) => name.endsWith("Icon") && !ICONS_LEFT_OUT.includes(name));

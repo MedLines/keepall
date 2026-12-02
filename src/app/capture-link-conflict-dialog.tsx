@@ -3,9 +3,9 @@
 import { useTranslations } from "@/i18n/use-translations";
 import { IsolatedText, USER_TEXT } from "@/i18n/isolated-text";
 import { useState } from "react";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { RadioCard } from "@/components/ui/radio-card";
-import { Button } from "@/components/ui/button";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
+import { RadioCard } from "@/components/ui/primitives/radio-card";
+import { Button } from "@/components/ui/primitives/button";
 
 export type CaptureLinkConflict = {
   itemId: string;

@@ -79,6 +79,6 @@ function Popup({ onKeyDown, ...props }: ComponentProps<typeof BaseDialog.Popup>)
  *
  * Compose Root, Portal, Backdrop, Viewport and Popup; overlays sit at z-[80] (z-[90] above another dialog). Popup keeps Tab inside a modal dialog synchronously, so fast key presses never reach the page behind it.
  *
- * @import import { Dialog } from "@/components/ui/dialog";
+ * @import import { Dialog } from "@/components/ui/primitives/dialog";
  */
 export const Dialog = { ...BaseDialog, Root, Popup };

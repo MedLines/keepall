@@ -5,7 +5,7 @@ import { ScrollTextarea } from "./scroll-textarea";
 const longText = Array.from({ length: 18 }, (_, index) => `Line ${index + 1}: an invented note about tide tables and low-water walks.`).join("\n");
 
 const meta = {
-  title: "UI/ScrollTextarea",
+  title: "UI/Primitives/ScrollTextarea",
   component: ScrollTextarea,
   args: {
     "aria-label": "Note",

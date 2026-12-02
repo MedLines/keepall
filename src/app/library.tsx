@@ -1,7 +1,7 @@
 "use client";
 
 import { prepareItemNavigation } from "./item-navigation-snapshot";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { backfillPreviewLayouts, loadPreviewLayouts } from "@/persistence/preview-layouts";
 import { LibraryStartupContent } from "./library-loading-content";
 import { LibraryLayoutTransition, transitionLibraryLayout } from "./item-view-transition";
@@ -84,7 +84,7 @@ import {
   pinCollection,
   unpinCollection,
 } from "@/persistence/library-preferences";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { CollectionDeleteOptions } from "./collection-delete-options";
 import { ITEMS_CHANGED_EVENT, enrichChangedItemId, isEnrichItemsChanged, PREVIEW_WELCOME_EVENT, type PreviewWelcomeDetail } from "./items-events";
 import { enrichLinkPreview } from "./enrich-link-preview";
@@ -116,7 +116,7 @@ import {
   subscribePreviewEnrichProgress,
   type PreviewEnrichProgress,
 } from "./preview-enrich-coordinator";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { wakeLinkPreviewRetries } from "./wake-link-preview-retries";
 import { LibraryItem, type PendingMutation } from "./library-item";
 import { LibraryInspect } from "./library-inspect";

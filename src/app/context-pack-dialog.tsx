@@ -1,10 +1,10 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { RadioCard } from "@/components/ui/radio-card";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@/components/ui/primitives/button";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
+import { RadioCard } from "@/components/ui/primitives/radio-card";
+import { TextField } from "@/components/ui/primitives/text-field";
 import { contextPackSlug, type ContextPack, type ContextPackSource } from "@/domain/context-pack";
 import type { Item } from "@/domain/item";
 import { formatFileSize } from "@/lib/format-file-size";

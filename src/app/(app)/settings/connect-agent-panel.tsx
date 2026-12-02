@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import { Button } from "@/components/ui/button";
-import { RadioCard } from "@/components/ui/radio-card";
+import { Button } from "@/components/ui/primitives/button";
+import { RadioCard } from "@/components/ui/primitives/radio-card";
 import type { AgentAccess } from "@/domain/agent-changes";
 import { SETUP_AGENT_NAMES, SETUP_AGENTS, type SetupAgent, type SetupInstructions } from "@/domain/agent-setup";
 import { useAccessChoices } from "./agents-panel";

@@ -1,12 +1,12 @@
 "use client";
 
-import { Dialog } from "./dialog";
+import { Dialog } from "@/components/ui/primitives/dialog";
 import { useTranslations } from "@/i18n/use-translations";
 import { useContext, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { DialogContainerContext } from "./modal-dialog";
-import { CloseIcon } from "@/components/ui/icons";
-import { Button, buttonClassName, iconButtonClassName } from "./button";
-import { ScrollPanel } from "./scroll-panel";
+import { CloseIcon } from "@/components/ui/primitives/icons";
+import { Button, buttonClassName, iconButtonClassName } from "@/components/ui/primitives/button";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -36,7 +36,7 @@ type ConfirmDialogProps = {
 /**
  * Modal confirmation for destructive actions only; the confirm button is always the danger variant and the dialog can't be dismissed while busy.
  *
- * @import import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+ * @import import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
  */
 export function ConfirmDialog({
   open,

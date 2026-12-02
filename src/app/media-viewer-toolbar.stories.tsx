@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { Button, IconButton } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Button, IconButton } from "@/components/ui/primitives/button";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/primitives/icons";
 
 function ImageSizing() {
   const [value, setValue] = useState<"fit" | "scroll">("fit");

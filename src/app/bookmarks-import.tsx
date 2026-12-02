@@ -2,13 +2,13 @@
 
 import { useTranslations } from "@/i18n/use-translations";
 import { useEffect, useId, useRef, useState } from "react";
-import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import type { BookmarksHtmlCollectionPolicy } from "@/domain/bookmarks-html";
 import { BookmarksHtmlParseError, formatSkippedBookmarksLog, importBookmarksHtmlMerge, type BookmarksHtmlImportSummary } from "@/persistence/bookmarks-html-import";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
-import { Button, type ButtonSize } from "@/components/ui/button";
-import { RadioCard } from "@/components/ui/radio-card";
+import { Button, type ButtonSize } from "@/components/ui/primitives/button";
+import { RadioCard } from "@/components/ui/primitives/radio-card";
 
 function downloadTextFile(filename: string, text: string) {
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });

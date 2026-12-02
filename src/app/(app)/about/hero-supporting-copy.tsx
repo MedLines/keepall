@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "@/i18n/server";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/primitives/icons";
 import type { SiteLanguage } from "../../website-routes";
 
 export function HeroSupportingCopy({ lang }: { lang: SiteLanguage }) {

@@ -3,6 +3,6 @@
  *
  * Compose Root, List, Tab, Indicator and Panel.
  *
- * @import import { Tabs } from "@/components/ui/tabs";
+ * @import import { Tabs } from "@/components/ui/primitives/tabs";
  */
 export { Tabs } from "@base-ui/react/tabs";

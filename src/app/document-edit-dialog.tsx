@@ -1,19 +1,19 @@
 "use client";
 
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
 import { useState } from "react";
 import { useTranslations } from "@/i18n/use-translations";
 import type { DocumentItem } from "@/domain/document";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import type { DocumentDetailsDraft } from "./item-edit-dialog";
 import { DocumentText } from "./document-content";
 import { NoteFormatControl } from "./note-format-control";
 import { useDocumentText } from "./use-document-text";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@/components/ui/primitives/button";
+import { TextField } from "@/components/ui/primitives/text-field";
 
 type Props = {
   item: DocumentItem; open: boolean; busy: boolean; error: string | null;

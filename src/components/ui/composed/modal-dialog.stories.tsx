@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { Button } from "./button";
+import { Button } from "@/components/ui/primitives/button";
 import { ModalDialog } from "./modal-dialog";
-import { TextField } from "./text-field";
+import { TextField } from "@/components/ui/primitives/text-field";
 
 const meta = {
-  title: "UI/ModalDialog",
+  title: "UI/Composed/ModalDialog",
   component: ModalDialog,
   parameters: { layout: "fullscreen" },
   args: {

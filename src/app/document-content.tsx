@@ -12,7 +12,7 @@ import { PdfViewerLoading, TextDocumentLoading } from "./document-loading-conten
 import { LibraryStartupContent } from "./library-loading-content";
 import { peekPdfThumbnail } from "@/persistence/pdf-thumbnail";
 import { peekPreviewLayout } from "@/persistence/preview-layouts";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 
 // Bound Markdown's DOM size; the original download always includes the entire file.
 const PREVIEW_CHARACTERS = 200_000;

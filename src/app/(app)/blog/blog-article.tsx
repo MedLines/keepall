@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { getTranslations } from "@/i18n/server";
 import { MarketingFooter, MarketingHeader } from "../../marketing-navigation";
 import { websitePageMetadata } from "../../website-metadata";

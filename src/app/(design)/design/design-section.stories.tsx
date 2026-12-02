@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { DesignExample, DesignSection, ExampleGrid } from "./design-section";
 
 // Invented sample text, kept out of the JSX like the site's own catalogue text.

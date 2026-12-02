@@ -1,18 +1,18 @@
 "use client";
 
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/primitives/dialog";
 import { useMemo, useRef, useState, type UIEvent } from "react";
-import { Button, iconButtonClassName } from "@/components/ui/button";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button, iconButtonClassName } from "@/components/ui/primitives/button";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import type { NoteFormat } from "@/domain/agent-changes";
 import { diffLines, type NoteDiffRow } from "@/domain/note-diff";
 import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 import { cn } from "@/lib/utils";
 import { NoteContent } from "./note-content";
-import { CloseIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 
 type Side = "now" | "after";
 type Mode = "source" | "rendered";

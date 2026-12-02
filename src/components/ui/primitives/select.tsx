@@ -12,6 +12,6 @@ function Popup({ className, ...props }: ComponentProps<typeof BaseSelect.Popup>)
  *
  * Compose Root, Trigger, Portal, Positioner, Popup and List; items take menuItemClassName(), and MenuHoverList adds the gliding highlight.
  *
- * @import import { Select } from "@/components/ui/select";
+ * @import import { Select } from "@/components/ui/primitives/select";
  */
 export const Select = { ...BaseSelect, Popup };

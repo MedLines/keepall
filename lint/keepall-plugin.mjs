@@ -213,7 +213,7 @@ const buttonClass = {
     type: "problem",
     schema: [],
     docs: { description: "Buttons take height, padding, gap, type, radius and colour from their size and variant props." },
-    messages: { denied: `"{{className}}" restyles {{component}}: {{fix}}. A className only places a button (margin, width, flex or grid placement, alignment, order, position). See Button in src/components/ui/button.tsx and ${CONVENTIONS}.` },
+    messages: { denied: `"{{className}}" restyles {{component}}: {{fix}}. A className only places a button (margin, width, flex or grid placement, alignment, order, position). See Button in src/components/ui/primitives/button.tsx and ${CONVENTIONS}.` },
   },
   create(context) {
     let bindings = new Map();
@@ -341,7 +341,7 @@ const scrollContainer = {
     schema: [],
     docs: { description: "Scrolling boxes use ScrollPanel, ScrollArea or ScrollTextarea, not a native overflow scroller." },
     messages: {
-      native: `"{{className}}" makes a native scroller, and the browser draws its own scrollbar. Scroll with ScrollArea (@/components/ui/scroll-area), ScrollPanel (@/components/ui/scroll-panel) when code needs the viewport element, or ScrollTextarea (@/components/ui/scroll-textarea) for a textarea. A native scroller hides its bar with ui-scrollbar-hidden (inside a Menu or ContextMenu popup, with scroll-fade). See "Scrolling panels" in ${CONVENTIONS}.`,
+      native: `"{{className}}" makes a native scroller, and the browser draws its own scrollbar. Scroll with ScrollArea (@/components/ui/primitives/scroll-area), ScrollPanel (@/components/ui/primitives/scroll-panel) when code needs the viewport element, or ScrollTextarea (@/components/ui/primitives/scroll-textarea) for a textarea. A native scroller hides its bar with ui-scrollbar-hidden (inside a Menu or ContextMenu popup, with scroll-fade). See "Scrolling panels" in ${CONVENTIONS}.`,
     },
   },
   create(context) {

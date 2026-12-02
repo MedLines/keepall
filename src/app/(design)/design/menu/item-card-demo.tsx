@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { MoreIcon } from "@/components/ui/icons";
+import { MoreIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import type { LinkItem } from "@/domain/link";
 import { ItemContextMenu } from "@/app/item-context-menu";

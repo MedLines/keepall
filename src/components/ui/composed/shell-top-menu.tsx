@@ -1,15 +1,15 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select } from "@/components/ui/select";
-import { TooltipContent, TooltipPrimitive } from "@/components/ui/tooltip";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { Select } from "@/components/ui/primitives/select";
+import { TooltipContent, TooltipPrimitive } from "@/components/ui/primitives/tooltip";
 import { useId, type ReactNode } from "react";
-import { MenuHoverList } from "@/components/ui/menu-hover-list";
-import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { MenuHoverList } from "@/components/ui/primitives/menu-hover-list";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/primitives/icons";
+import { buttonClassName, iconButtonClassName } from "@/components/ui/primitives/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
-import { heldPositionerProps } from "./held-in-place";
+import { heldPositionerProps } from "@/lib/held-in-place";
 
 type Option<T extends string> = {
   value: T;
@@ -51,7 +51,7 @@ type Props<T extends string> = {
 /**
  * Single-choice dropdown (Select) for the top bar and forms; use it instead of a native select.
  *
- * @import import { ShellTopMenu } from "@/app/shell-top-menu";
+ * @import import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
  */
 export function ShellTopMenu<T extends string>({
   ariaLabel,

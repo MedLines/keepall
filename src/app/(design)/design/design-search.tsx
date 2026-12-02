@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type KeyboardEvent } from "react";
-import { Dialog } from "@/components/ui/dialog";
-import { SearchIcon } from "@/components/ui/icons";
-import { menuItemClassName } from "@/components/ui/menu-item";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { Dialog } from "@/components/ui/primitives/dialog";
+import { SearchIcon } from "@/components/ui/primitives/icons";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { isolate } from "@/i18n/bidi";
 import { DESIGN_PAGES, designPath } from "@/app/design-site";
 import { useOnDesignHost } from "./design-link";

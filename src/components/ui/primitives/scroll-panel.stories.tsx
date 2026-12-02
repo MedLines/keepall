@@ -4,7 +4,7 @@ import { ScrollPanel } from "./scroll-panel";
 const rows = Array.from({ length: 30 }, (_, index) => `Page ${index + 1} of an invented field guide`);
 
 const meta = {
-  title: "UI/ScrollPanel",
+  title: "UI/Primitives/ScrollPanel",
   component: ScrollPanel,
   args: {
     className: "h-64 w-72 rounded-panel border border-border-control bg-bg-surface",

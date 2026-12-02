@@ -11,6 +11,6 @@ function Root(props: ComponentProps<typeof BaseContextMenu.Root>) {
  *
  * Compose Root, Trigger, Portal, Positioner and Popup; items take menuItemClassName().
  *
- * @import import { ContextMenu } from "@/components/ui/context-menu";
+ * @import import { ContextMenu } from "@/components/ui/primitives/context-menu";
  */
 export const ContextMenu = { ...BaseContextMenu, Root, Popup: Menu.Popup, Separator: Menu.Separator };

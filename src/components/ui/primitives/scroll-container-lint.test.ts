@@ -53,7 +53,7 @@ describe("keepall/scroll-container", () => {
   it("rejects a native scroller and names the scroll parts", () => {
     expect(classes("plain")).toEqual(["overflow-y-auto"]);
     expect(reported("plain")[0].code).toBe("keepall(scroll-container)");
-    for (const part of ["ScrollArea (@/components/ui/scroll-area)", "ScrollPanel (@/components/ui/scroll-panel)", "ScrollTextarea (@/components/ui/scroll-textarea)"]) {
+    for (const part of ["ScrollArea (@/components/ui/primitives/scroll-area)", "ScrollPanel (@/components/ui/primitives/scroll-panel)", "ScrollTextarea (@/components/ui/primitives/scroll-textarea)"]) {
       expect(reported("plain")[0].message).toContain(part);
     }
   });

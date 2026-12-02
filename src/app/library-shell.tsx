@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { Dialog } from "@/components/ui/dialog";
-import { Menu } from "@/components/ui/menu";
-import { RowActionMenu } from "./row-action-menu";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
+import { Dialog } from "@/components/ui/primitives/dialog";
+import { Menu } from "@/components/ui/primitives/menu";
+import { RowActionMenu } from "@/components/ui/composed/row-action-menu";
 import {
   type ComponentPropsWithoutRef,
   type DragEvent,
@@ -39,7 +39,7 @@ import {
   PinIcon,
   SearchIcon,
   SettingsIcon,
-} from "@/components/ui/icons";
+} from "@/components/ui/primitives/icons";
 import { useAgentReviewOffer } from "./use-agent-review-offer";
 import { useLibraryFixture } from "./library-fixture";
 import {
@@ -57,9 +57,9 @@ import { ShellPanelIcon } from "./shell-panel-icon";
 import { collectionMarkerStyle } from "./collection-marker";
 import { LogoContextMenu } from "./logo-context-menu";
 import { SidebarResizeHandle } from "./sidebar-resize-handle";
-import { menuItemClassName } from "@/components/ui/menu-item";
-import { Tooltip } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
+import { IconButton } from "@/components/ui/primitives/button";
 
 const COLLECTION_REORDER_MIME = "application/x-keepall-pinned-collection";
 

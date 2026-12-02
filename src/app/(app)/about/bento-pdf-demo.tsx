@@ -1,7 +1,7 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { TooltipPrimitive } from "@/components/ui/tooltip";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
+import { TooltipPrimitive } from "@/components/ui/primitives/tooltip";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { PdfScroll, type PdfScrollHandle } from "../../pdf-scroll";

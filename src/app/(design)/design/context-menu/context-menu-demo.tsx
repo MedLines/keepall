@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { LogoIcon } from "@/components/ui/icons";
+import { LogoIcon } from "@/components/ui/primitives/icons";
 import { LogoContextMenu } from "@/app/logo-context-menu";
 
 /** The sidebar's brand mark as library-shell.tsx draws it when the sidebar is expanded, without its link. */

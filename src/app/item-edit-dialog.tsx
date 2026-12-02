@@ -1,12 +1,12 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
 import { useEffect, useRef, useState } from "react";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
-import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import { assertLocalImageBytes, assertLocalImageFile, ImageValidationError } from "@/domain/image";
 import { NoteEditor } from "./note-editor";
 import type { ImageItem } from "@/domain/image";
@@ -18,8 +18,8 @@ import type { DocumentItem } from "@/domain/document";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
 import { DocumentEditDialog } from "./document-edit-dialog";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@/components/ui/primitives/button";
+import { TextField } from "@/components/ui/primitives/text-field";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 

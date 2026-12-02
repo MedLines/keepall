@@ -34,7 +34,7 @@ export type TooltipContentProps = {
  *
  * Portal, positioner and popup for a tooltip whose Root and Trigger are composed elsewhere (e.g. a Select trigger).
  *
- * @import import { TooltipContent } from "@/components/ui/tooltip";
+ * @import import { TooltipContent } from "@/components/ui/primitives/tooltip";
  */
 export function TooltipContent({ id, children, side = "bottom", align, sideOffset = 8, collisionPadding, container, layerClassName = "z-[100]", className, unstyled = false, anchor }: TooltipContentProps) {
   return <BaseTooltip.Portal container={container}>
@@ -62,7 +62,7 @@ export type TooltipProps = Omit<TooltipContentProps, "id" | "children" | "anchor
  *
  * A styled Base UI tooltip around any trigger element. Never use a native title attribute alongside it.
  *
- * @import import { Tooltip } from "@/components/ui/tooltip";
+ * @import import { Tooltip } from "@/components/ui/primitives/tooltip";
  */
 export function Tooltip({ content, children, delay = 350, closeDelay, disabled, describe = true, ...contentProps }: TooltipProps) {
   const id = useId();
@@ -79,13 +79,13 @@ export function Tooltip({ content, children, delay = 350, closeDelay, disabled, 
 /**
  * Shares one open delay across a group of tooltips so moving between neighbouring controls doesn't wait again.
  *
- * @import import { TooltipProvider } from "@/components/ui/tooltip";
+ * @import import { TooltipProvider } from "@/components/ui/primitives/tooltip";
  */
 export const TooltipProvider = BaseTooltip.Provider;
 
 /**
  * Base UI's Tooltip parts, for a trigger that composes its own tooltip root (a Select trigger, a custom popup); prefer Tooltip and TooltipContent.
  *
- * @import import { TooltipPrimitive } from "@/components/ui/tooltip";
+ * @import import { TooltipPrimitive } from "@/components/ui/primitives/tooltip";
  */
 export { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";

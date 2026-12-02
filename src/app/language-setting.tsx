@@ -3,7 +3,7 @@
 import { AVAILABLE_LANGUAGES, languageName, type Language } from "@/i18n/locales";
 import { setLanguagePreference } from "@/i18n/locale-preference";
 import { useLanguage, useTranslations } from "@/i18n/use-translations";
-import { ShellTopMenu } from "./shell-top-menu";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 
 /**
  * Settings row that picks the interface language and saves it on this device. Renders nothing

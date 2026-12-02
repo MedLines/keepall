@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
 import { SideDrawer } from "./side-drawer";
-import { TextField } from "./text-field";
+import { TextField } from "@/components/ui/primitives/text-field";
 
 const meta = {
-  title: "UI/SideDrawer",
+  title: "UI/Composed/SideDrawer",
   component: SideDrawer,
   parameters: { layout: "fullscreen" },
   args: {

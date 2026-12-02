@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { TooltipPrimitive } from "@/components/ui/tooltip";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { TooltipPrimitive } from "@/components/ui/primitives/tooltip";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { useCallback, useMemo, useState } from "react";
 import type { SavedArticle } from "@/domain/article";
 import { ArticleContent } from "../../article-content";
@@ -11,7 +11,7 @@ import { VideoPlayer } from "../../video-player";
 import { DemoNoteEditor } from "./demo-note-editor";
 import { NoteContent } from "../../note-content";
 import { NoteFormatControl } from "../../note-format-control";
-import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "@/components/ui/icons";
+import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "@/components/ui/primitives/icons";
 import { SamplePdf } from "./bento-pdf-demo";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDemoSamples, type AboutDemoSamples } from "./content";

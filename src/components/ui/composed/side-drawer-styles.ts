@@ -1,4 +1,4 @@
-import { iconButtonClassName } from "@/components/ui/button";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
 
 /** The drawer header's classes: SideDrawer draws them, and the extension drawer reads them by name through capture styles. */
 export const sideDrawerHeaderStyles = {

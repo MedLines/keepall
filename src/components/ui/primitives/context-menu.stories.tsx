@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fireEvent, within } from "storybook/test";
-import { CopyIcon, DeleteIcon, ExternalLinkIcon } from "@/components/ui/icons";
+import { CopyIcon, DeleteIcon, ExternalLinkIcon } from "@/components/ui/primitives/icons";
 import { ContextMenu } from "./context-menu";
 import { menuItemClassName } from "./menu-item";
 
 // Right-click (or long-press) the card to open the menu. Popup and Separator are the Menu wrapper's.
 const meta = {
-  title: "UI/ContextMenu",
+  title: "UI/Primitives/ContextMenu",
   parameters: { layout: "centered" },
   render: () => (
     <ContextMenu.Root>

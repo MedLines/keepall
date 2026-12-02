@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn, userEvent } from "storybook/test";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CloseIcon, MoreIcon, PlusIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CloseIcon, MoreIcon, PlusIcon } from "@/components/ui/primitives/icons";
 import { Button, IconButton } from "./button";
 
 const meta = {
-  title: "UI/Button",
+  title: "UI/Primitives/Button",
   component: Button,
   args: { children: "Save changes", onClick: fn() },
   argTypes: {

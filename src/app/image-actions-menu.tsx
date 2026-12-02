@@ -1,12 +1,12 @@
 "use client";
 
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useRef } from "react";
 import { useImageToolActions } from "./image-tools-panel";
-import { CloseIcon, DeleteIcon, ImageIcon, MoreIcon, OcrIcon, PaletteIcon, RefreshIcon } from "@/components/ui/icons";
-import { iconButtonClassName } from "@/components/ui/button";
-import { menuItemClassName } from "@/components/ui/menu-item";
-import { Tooltip } from "@/components/ui/tooltip";
+import { CloseIcon, DeleteIcon, ImageIcon, MoreIcon, OcrIcon, PaletteIcon, RefreshIcon } from "@/components/ui/primitives/icons";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 
 export function CurrentImageMenu({ busy, canRemove, onReplace, onRemove, label: labelProp }: {

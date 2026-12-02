@@ -2,10 +2,10 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, useRef, useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { buildNote } from "@/domain/note";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { LibraryVirtualItems } from "./library-virtual-items";
 import { LIBRARY_LIST_GAP_PX, LIBRARY_LIST_ROW_ESTIMATE_PX } from "./library-scale";
-import { ContextMenu } from "@/components/ui/context-menu";
+import { ContextMenu } from "@/components/ui/primitives/context-menu";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 

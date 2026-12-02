@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 
@@ -15,7 +15,7 @@ import { createCollection, listCollections } from "@/persistence/collections";
 import { createTag, listTags } from "@/persistence/tags";
 import { assignCollectionToItem, assignTagToItem, clearCollectionOnItem, deleteItem, getItem, unassignTagFromItem } from "@/persistence/items";
 import { getDocumentOriginal, updateDocument } from "@/persistence/documents";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { DocumentContent } from "./document-content";
 import { DocumentItemEditDialog } from "./item-edit-dialog";
 import { ItemLibraryDetails } from "./item-library-details";
@@ -25,10 +25,10 @@ import { ItemPageLoading } from "./library-loading-content";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { NoteContent } from "./note-content";
-import { DownloadIcon } from "@/components/ui/icons";
+import { DownloadIcon } from "@/components/ui/primitives/icons";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemViewTransition } from "./item-view-transition";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { isolate } from "@/i18n/bidi";
 
 type State = { itemId: string } & (

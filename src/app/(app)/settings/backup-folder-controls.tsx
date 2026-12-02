@@ -2,13 +2,13 @@
 
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useEffect, useRef, useState } from "react";
-import { BackupIcon, ClockIcon, EditIcon } from "@/components/ui/icons";
+import { BackupIcon, ClockIcon, EditIcon } from "@/components/ui/primitives/icons";
 import {
   backupFailureReason, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
   observeBackupFolderStatus, saveFolderBackup, supportsFolderBackups,
   type BackupFolderHandle, type BackupFolderSettings,
 } from "@/persistence/backup-settings";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 type View = { supported: boolean; settings?: BackupFolderSettings; permission: PermissionState; hasPendingChanges?: boolean };
 type Action = "choose" | "save" | "reconnect";

@@ -1,11 +1,11 @@
 "use client";
 
-import { Menu } from "@/components/ui/menu";
-import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "@/components/ui/icons";
-import { iconButtonClassName } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Menu } from "@/components/ui/primitives/menu";
+import { ChevronDownIcon, LinkIcon, NoteIcon, SelectionCheckedIcon } from "@/components/ui/primitives/icons";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
-import { heldPositionerProps } from "./held-in-place";
+import { heldPositionerProps } from "@/lib/held-in-place";
 
 type Props = {
   value: "link" | "note";
