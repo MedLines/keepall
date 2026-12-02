@@ -169,7 +169,7 @@ Tooltip around a trigger, and the primitive pair for a trigger that is itself a 
 - Not `variant="primary"` twice on one surface: one primary, `secondary` for the rest. Not `danger` outside a destructive confirmation: `danger-ghost` for a destructive entry point such as Empty Trash.
 - Not a native `title`: `Tooltip`.
 - Not `@base-ui/react/<part>`: `@/components/ui/<part>`.
-- Not a hand-built `fixed inset-0` layer: `ModalDialog`, `ConfirmDialog`, `SideDrawer` or the `Dialog` parts.
+- Not a hand-built `fixed inset-0` layer: `ModalDialog`, `ConfirmDialog`, `SideDrawer` or the `Dialog` parts. Exception: the full item viewer (`item-route-viewer.tsx`), a route that must render in the route's commit for its view transition; it carries a `no-rebuilt-primitives` disable comment and keeps Tab inside with `wrapTab` from `dialog.tsx`.
 - Scroll with `ScrollArea`, `ScrollPanel` (when code needs the viewport element) or `ScrollTextarea`, never an `overflow-auto` or `overflow-y-auto` box: the browser would draw its own scrollbar. A `Menu` or `ContextMenu` popup scrolls in a native box with its bar hidden, `ui-scrollbar-hidden scroll-fade overflow-y-auto` as in `row-action-menu.tsx`, because ScrollArea's focusable viewport would sit between `role="menu"` and its items; menus never show a native scrollbar. Select popups keep `ScrollArea`. `keepall/scroll-container` enforces this; anything else native takes `oxlint-disable-next-line keepall/scroll-container -- <why>`.
 - Not a toast or inline banner for undo and status in the library: `LibraryTopBar`'s `notice` slot, as `UndoNotice` does.
 - Not a type word or `DocumentIcon` for an item's type: `ItemTypeIcon` and `ItemTypeBadge` from `@/app/item-type-icon`.

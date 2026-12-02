@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
 import { useTranslations } from "@/i18n/use-translations";
+import { wrapTab } from "@/components/ui/dialog";
 
 /** Subscribe before Next's history listener so it cannot commit the return eagerly. */
 export function ItemNavigationHistory() {
@@ -28,7 +29,11 @@ export function ItemNavigationHistory() {
   return null;
 }
 
-/** Render in the route commit so shared images exist when React captures the new view. */
+/**
+ * The full item over the library, opened by the intercepted /items/[id] route; the URL is its open state, so Escape
+ * and Back both go back in history. Built by hand rather than on Dialog: it must render in the route commit so shared
+ * images exist when React captures the new view, and Dialog.Portal only mounts its popup in a later commit.
+ */
 export function ItemRouteViewer({ itemId, children }: { itemId: string; children: ReactNode }) {
   const t = useTranslations("ItemRouteViewer");
   const router = useRouter();
@@ -51,24 +56,18 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
     };
   }, [router]);
 
-  return <ItemPreviewTransition itemId={itemId}><div ref={viewerRef} data-item-route-viewer role="dialog" aria-modal="true" aria-label={t("fullItemView")} tabIndex={-1}
-    className={`fixed inset-0 z-[60] overflow-hidden bg-bg-canvas outline-none${fade ? " item-viewer-enter" : ""}`}
-    onKeyDown={event => {
-      if ((event.target as HTMLElement).closest('[role="dialog"]') !== event.currentTarget) return;
-      if (event.defaultPrevented) return;
-      if (event.key === "Escape") { event.preventDefault(); router.back(); return; }
-      if (event.key !== "Tab") return;
-      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, [tabindex]'))
-        .filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length > 0 && !node.closest("[inert]"));
-      const first = controls[0];
-      const last = controls.at(-1);
-      if (!first) { event.preventDefault(); return; }
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) {
-        event.preventDefault(); last?.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === event.currentTarget)) {
-        event.preventDefault(); first.focus();
-      }
-    }}>
-    {children}
-  </div></ItemPreviewTransition>;
+  return <ItemPreviewTransition itemId={itemId}>
+    <div ref={viewerRef} data-item-route-viewer role="dialog" aria-modal="true" aria-label={t("fullItemView")} tabIndex={-1}
+      // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a route, not a Dialog: Dialog.Portal mounts its popup a commit after the route's, so the view transition into the item would find nothing to morph to
+      className={`fixed inset-0 z-[60] overflow-hidden bg-bg-canvas outline-none${fade ? " item-viewer-enter" : ""}`}
+      onKeyDown={event => {
+        // A dialog opened from the item handles its own keys; its events still bubble here through the portal.
+        if ((event.target as HTMLElement).closest('[role="dialog"]') !== event.currentTarget) return;
+        if (event.defaultPrevented) return;
+        if (event.key === "Escape") { event.preventDefault(); router.back(); return; }
+        wrapTab(event);
+      }}>
+      {children}
+    </div>
+  </ItemPreviewTransition>;
 }
