@@ -163,6 +163,10 @@
   --perspective-*: initial;
   --aspect-*: initial;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* A side drawer and its backdrop sliding in and out: quick to move, long to settle. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The logo's layers parting on hover or focus. */
+  --ease-logo: cubic-bezier(0.2, 0.8, 0.2, 1);
   --color-black: oklch(0 0 0);
   --color-white: oklch(1 0 0);
   --font-sans: "Inter Variable", "Keepall Arabic", ui-sans-serif, system-ui, sans-serif;
