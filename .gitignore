@@ -81,3 +81,6 @@ storybook-static/
 # Cloudflare Wrangler local state
 .wrangler/
 packages/*/node_modules/
+
+# Local QA captures and release packages
+.qa/
