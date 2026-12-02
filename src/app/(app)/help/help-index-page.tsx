@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "@/i18n/server";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/primitives/icons";
 import { websitePageMetadata } from "../../website-metadata";
 import { sitePath, type SiteLanguage } from "../../website-routes";
 import { getGuide, guidesFor } from "./content";

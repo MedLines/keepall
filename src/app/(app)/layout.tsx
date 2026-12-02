@@ -12,9 +12,9 @@ import { LANGUAGE_INIT_SCRIPT } from "@/i18n/locale-preference";
 import { DocumentLanguageSync, LanguageDirectionProvider } from "@/i18n/site-language";
 import { SHELL_INIT_SCRIPT } from "../shell-styles";
 import { WEBSITE_ORIGIN } from "../website-routes";
-import { MotionProvider } from "@/components/ui/motion-provider";
-import { motionCssVariables } from "@/components/ui/motion-tokens";
-import { Toaster } from "@/components/ui/toaster";
+import { MotionProvider } from "@/components/ui/primitives/motion-provider";
+import { motionCssVariables } from "@/components/ui/primitives/motion-tokens";
+import { Toaster } from "@/components/ui/primitives/toaster";
 import "@fontsource-variable/inter";
 import "../globals.css";
 

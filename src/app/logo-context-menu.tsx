@@ -1,9 +1,9 @@
 "use client";
 
-import { ContextMenu } from "@/components/ui/context-menu";
+import { ContextMenu } from "@/components/ui/primitives/context-menu";
 import Link from "next/link";
 import type { ReactElement } from "react";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "./use-site-path";
 

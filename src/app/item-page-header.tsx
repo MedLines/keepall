@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftIcon, LinkIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, LinkIcon } from "@/components/ui/primitives/icons";
 import { ThemeControl } from "./theme-control";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDocumentTitle } from "./document-title";
 

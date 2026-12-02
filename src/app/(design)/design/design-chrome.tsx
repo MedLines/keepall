@@ -2,11 +2,11 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Button, buttonClassName, IconButton } from "@/components/ui/button";
-import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/icons";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SideDrawer } from "@/components/ui/side-drawer";
+import { Button, buttonClassName, IconButton } from "@/components/ui/primitives/button";
+import { ArrowRightIcon, DarkThemeIcon, LightThemeIcon, LogoIcon, PanelIcon, SearchIcon } from "@/components/ui/primitives/icons";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { SideDrawer } from "@/components/ui/composed/side-drawer";
 import { DESIGN_GROUPS, DESIGN_PAGES, designSlugFromPath, type DesignPage } from "@/app/design-site";
 import { getServerThemeSnapshot, getThemeSnapshot, setThemePreference, subscribeToTheme, type ThemePreference } from "@/app/theme-preference";
 import { WEBSITE_ORIGIN } from "@/app/website-routes";

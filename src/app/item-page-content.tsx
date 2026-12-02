@@ -12,7 +12,7 @@ import { DocumentItemPage } from "./document-item-page";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { ItemPageLoading } from "./library-loading-content";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 export function ItemPageContent({ itemId, returnHref }: { itemId: string; returnHref: string }) {

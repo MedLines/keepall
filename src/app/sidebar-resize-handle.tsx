@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, useMotionValue, useReducedMotion } from "motion/react";
-import { uiMotion } from "@/components/ui/motion-tokens";
+import { uiMotion } from "@/components/ui/primitives/motion-tokens";
 import { useLayoutEffect, useRef } from "react";
 import { useTranslations } from "@/i18n/use-translations";
 import { isRightToLeft } from "@/lib/reading-direction";

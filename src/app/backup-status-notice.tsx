@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { observeBackupFolderSettings, supportsFolderBackups, type BackupFolderSettings } from "@/persistence/backup-settings";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Issue = { key: string; needsAccess: boolean };

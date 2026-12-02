@@ -6,9 +6,9 @@ import { captureStyles } from "./capture-styles";
 
 import { DEFAULT_SHORTCUTS, shortcutMatches } from "@/domain/keyboard-shortcuts";
 import { useAppShortcuts } from "./use-app-shortcuts";
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 
 import { type ClipboardEvent, type FormEvent, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import {
@@ -67,12 +67,12 @@ import {
   captureTagConflict,
 } from "@/domain/link";
 import type { CaptureOrgDrafts } from "@/domain/capture-org";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SideDrawer } from "@/components/ui/composed/side-drawer";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
-import { CheckIcon, CloseIcon, UploadIcon, NoteIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, UploadIcon, NoteIcon } from "@/components/ui/primitives/icons";
 import { BulkFileImport } from "./bulk-file-import";
 import { BookmarksImport } from "./bookmarks-import";
 import { importFiles, type FileImportResult } from "@/persistence/file-import";
@@ -80,10 +80,10 @@ import { CaptureImageLayout } from "./capture-image-layout";
 import { CaptureFileList } from "./capture-file-list";
 import { CaptureTypeMenu } from "./capture-type-menu";
 import { CAPTURE_FILE_ACCEPT, classifyCaptureFile } from "@/domain/capture-file";
-import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import { CaptureImportProgressDialog, type CaptureImportProgress } from "./capture-import-progress";
 import { DocumentText } from "./document-content";
-import { Button, iconButtonClassName } from "@/components/ui/button";
+import { Button, iconButtonClassName } from "@/components/ui/primitives/button";
 
 
 const CAPTURE_PREVIEW_CLASS = "flex min-h-0 max-h-36 shrink-0 flex-col rounded-input border border-border-control bg-bg-control";

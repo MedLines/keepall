@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button } from "@/components/ui/primitives/button";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { useTranslations } from "@/i18n/use-translations";
 import { isolate } from "@/i18n/bidi";
 import type { CollectionDeleteDestination } from "@/persistence/collections";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { useTranslations } from "@/i18n/use-translations";
 
 import Link from "next/link";
@@ -11,7 +11,7 @@ import type { VideoItem } from "@/domain/video";
 import type { Tag } from "@/domain/tag";
 import type { Collection } from "@/domain/collection";
 import { resolveItemCollections, resolveItemTags } from "@/domain/item";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { createTag, listTags } from "@/persistence/tags";
 import { createCollection, listCollections } from "@/persistence/collections";
 import { assignCollectionToItem, clearCollectionOnItem, assignTagToItem, deleteItem, getItem, unassignTagFromItem } from "@/persistence/items";
@@ -22,14 +22,14 @@ import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
 import { ItemLibraryDetails } from "./item-library-details";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
-import { DownloadIcon, VideoIcon } from "@/components/ui/icons";
+import { DownloadIcon, VideoIcon } from "@/components/ui/primitives/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ItemMediaFrame } from "./item-media-frame";
 import { VideoPlayer } from "./video-player";
 import { ITEM_DETAILS_CONTROL, ITEM_DETAILS_POSITION, ITEM_MEDIA_HEIGHT, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";
 

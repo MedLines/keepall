@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
 import { useTranslations } from "@/i18n/use-translations";
-import { wrapTab } from "@/components/ui/dialog";
+import { wrapTab } from "@/components/ui/primitives/dialog";
 
 /** Subscribe before Next's history listener so it cannot commit the return eagerly. */
 export function ItemNavigationHistory() {

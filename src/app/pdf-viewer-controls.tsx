@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "@/i18n/use-translations";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { ShellTopMenu } from "./shell-top-menu";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/primitives/icons";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
-import { IconButton } from "@/components/ui/button";
-import { fieldClassName } from "@/components/ui/text-field";
+import { IconButton } from "@/components/ui/primitives/button";
+import { fieldClassName } from "@/components/ui/primitives/text-field";
 
 const ZOOM_LEVELS = ["0.75", "1", "1.5", "2"];
 

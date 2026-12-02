@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoIcon } from "@/components/ui/icons";
+import { LogoIcon } from "@/components/ui/primitives/icons";
 
 export function PublicHeader() {
   return (

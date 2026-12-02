@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { RelevanceIcon, SortAscIcon, SortDescIcon } from "@/components/ui/icons";
+import { RelevanceIcon, SortAscIcon, SortDescIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import type { LibrarySort, LibraryTypeSelection } from "@/domain/library-view";
 import { LibraryTypeFilterMenu } from "@/app/library-type-filter-menu";
 import type { LibrarySidebarCounts } from "@/app/library-sidebar-counts";
-import { ShellTopMenu } from "@/app/shell-top-menu";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 import { InlineLayer, useOnScreen } from "../inline-layer";
 
 /** The sort options library-top-bar.tsx passes while a search can sort by relevance. */

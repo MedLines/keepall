@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { ItemOrganizerDrawer } from "@/app/item-organizer-drawer";
 import { InlineLayer } from "../inline-layer";
 import { useDesignTranslations } from "@/i18n/design";

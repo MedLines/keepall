@@ -1,7 +1,7 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollTextarea } from "@/components/ui/scroll-textarea";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollTextarea } from "@/components/ui/primitives/scroll-textarea";
 
 import { useEffect, useId, useRef } from "react";
 import {
@@ -14,13 +14,13 @@ import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
 import { linkCanManualPreviewFetch } from "@/domain/preview-enrich";
 import { itemMediaLayoutId } from "@/domain/library-view";
-import { uiMotion } from "@/components/ui/motion-tokens";
+import { uiMotion } from "@/components/ui/primitives/motion-tokens";
 import { LibraryItemMedia } from "./library-item-media";
 import { ItemTagChips } from "./item-tag-chips";
 import type { PendingMutation } from "./library-item";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { ItemOrganizerDrawer } from "./item-organizer-drawer";
-import { DeleteIcon, LayersIcon } from "@/components/ui/icons";
+import { DeleteIcon, LayersIcon } from "@/components/ui/primitives/icons";
 import { requestManualPreviewEnrich } from "./preview-enrich-coordinator";
 import { NoteContent } from "./note-content";
 import { NoteEditor } from "./note-editor";
@@ -29,7 +29,7 @@ import {
   type KeyboardEvent,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemTitles } from "./use-item-titles";
 import { inlineArrowStep } from "@/lib/reading-direction";

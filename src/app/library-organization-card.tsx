@@ -1,15 +1,15 @@
 "use client";
 
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useRef } from "react";
 import type { OrganizationPreview } from "@/domain/organization-preview";
 import type { LibraryLayout } from "@/domain/library-view";
 import { LibraryFolderArtwork } from "./library-collections";
 import { LibraryTagArtwork } from "./library-tags";
 import { LibrarySelectionControl } from "./library-selection-control";
-import { RowActionMenu } from "./row-action-menu";
-import { DeleteIcon, LinkIcon, MoreIcon } from "@/components/ui/icons";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { RowActionMenu } from "@/components/ui/composed/row-action-menu";
+import { DeleteIcon, LinkIcon, MoreIcon } from "@/components/ui/primitives/icons";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

@@ -4,7 +4,7 @@ import { DEFAULT_SHORTCUTS } from "@/domain/keyboard-shortcuts";
 import type { ShortcutAction } from "@/domain/keyboard-shortcuts";
 import { putKeyboardShortcuts } from "@/persistence/library-preferences";
 import { SHORTCUTS_CHANGED_EVENT, useAppShortcuts } from "./use-app-shortcuts";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 function Harness({ action }: { action: () => void }) {
   const shortcuts = useAppShortcuts({ capture: action });

@@ -2,19 +2,19 @@
 
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
-import { Dialog } from "@/components/ui/dialog";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Dialog } from "@/components/ui/primitives/dialog";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { itemListTitle, type Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
 import { NoteContent } from "./note-content";
 import { DocumentContent } from "./document-content";
 import { getVideoBlob } from "@/persistence/videos";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, ExternalLinkIcon, FullScreenIcon, LinkIcon, NoteIcon } from "@/components/ui/icons";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, ExternalLinkIcon, FullScreenIcon, LinkIcon, NoteIcon } from "@/components/ui/primitives/icons";
 import { ItemTypeIcon } from "./item-type-icon";
 import { MediaViewerToolbar } from "./media-viewer-toolbar";
 import { linkCardHost } from "@/domain/card-display";
@@ -24,7 +24,7 @@ import { LinkScreenshotStrip, linkStripOptions } from "./link-screenshot-strip";
 import { useThumbnailObjectUrl } from "./use-thumbnail-object-url";
 import { VideoPlayer } from "./video-player";
 import { ItemPreviewContentTransition, ItemPreviewTransition, ItemViewTransition } from "./item-view-transition";
-import { Button, IconButton, buttonClassName, iconButtonClassName } from "@/components/ui/button";
+import { Button, IconButton, buttonClassName, iconButtonClassName } from "@/components/ui/primitives/button";
 import { inlineArrowStep } from "@/lib/reading-direction";
 
 type Props = {

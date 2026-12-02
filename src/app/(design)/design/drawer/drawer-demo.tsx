@@ -1,8 +1,8 @@
 "use client";
 
-import { buttonClassName, iconButtonClassName } from "@/components/ui/button";
-import { Drawer } from "@/components/ui/drawer";
-import { CloseIcon } from "@/components/ui/icons";
+import { buttonClassName, iconButtonClassName } from "@/components/ui/primitives/button";
+import { Drawer } from "@/components/ui/primitives/drawer";
+import { CloseIcon } from "@/components/ui/primitives/icons";
 import { useDesignTranslations } from "@/i18n/design";
 
 /**

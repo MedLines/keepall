@@ -1,12 +1,12 @@
 "use client";
 
 import { ArticleReader } from "./article-reader";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 import Link from "next/link";
 import { ItemPageLoading } from "./library-loading-content";
 import { useRouter } from "next/navigation";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { useEffect, useRef, useState } from "react";
 import { linkCardHost } from "@/domain/card-display";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
@@ -32,12 +32,12 @@ import { LibraryItemMedia } from "./library-item-media";
 import { LinkScreenshotsSection } from "./link-screenshots-section";
 import { NoteContent } from "./note-content";
 import { LinkItemEditDialog, type LinkDetailsDraft } from "./item-edit-dialog";
-import { LinkIcon } from "@/components/ui/icons";
+import { LinkIcon } from "@/components/ui/primitives/icons";
 import { ItemPageHeader } from "./item-page-header";
 import { ITEM_DETAILS_POSITION, ITEM_PAGE_GRID, ITEM_PAGE_SCROLL } from "./item-page-styles";
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
 import { ItemPreviewContentTransition } from "./item-view-transition";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";

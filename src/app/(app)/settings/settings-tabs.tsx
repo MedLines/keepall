@@ -1,12 +1,12 @@
 "use client";
 
-import { Tabs } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/primitives/tabs";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { AgentIcon, ArrowRightIcon, BackupIcon, GridIcon, HelpIcon, SettingsIcon } from "@/components/ui/icons";
+import { AgentIcon, ArrowRightIcon, BackupIcon, GridIcon, HelpIcon, SettingsIcon } from "@/components/ui/primitives/icons";
 import { useShellMobile } from "../../use-shell-mobile";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "../../use-site-path";
 import { useDocumentTitle } from "../../document-title";

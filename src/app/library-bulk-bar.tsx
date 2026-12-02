@@ -2,18 +2,18 @@
 
 
 import { focusIsUnclaimed } from "./focus-handoff";
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/primitives/menu";
 import { useLayoutEffect, useRef, useState } from "react";
 import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
-import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "@/components/ui/icons";
-import { Button, buttonClassName } from "@/components/ui/button";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "@/components/ui/primitives/icons";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { languageDirection } from "@/i18n/locales";
 import { useLanguage, useTranslations, type Translations } from "@/i18n/use-translations";
-import { useMoreBelow } from "./use-more-below";
+import { useMoreBelow } from "@/hooks/use-more-below";
 
 export type BulkPanel = null | "delete" | "organize";
 

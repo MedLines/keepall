@@ -6,7 +6,7 @@ import type { Item } from "@/domain/item";
 import { LibraryMainGrid, type LibraryPreviewHandle } from "./library-main-grid";
 import { DEFAULT_SHORTCUTS } from "@/domain/keyboard-shortcuts";
 import { putKeyboardShortcuts } from "@/persistence/library-preferences";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 const notes = ["Alpha", "Beta", "Gamma"].map((title, i) => buildNote(
   { title, content: `${title} body` }, { id: title.toLowerCase(), now: i },

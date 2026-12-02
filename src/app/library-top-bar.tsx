@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import type {
   LibraryLayout,
   LibraryListColumns,
@@ -30,14 +30,14 @@ import {
   SearchIcon,
   SortAscIcon,
   SortDescIcon,
-} from "@/components/ui/icons";
+} from "@/components/ui/primitives/icons";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
 import { LibraryTypeFilterMenu } from "./library-type-filter-menu";
 import { ShellPanelIcon } from "./shell-panel-icon";
-import { ShellTopMenu } from "./shell-top-menu";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 import { ThemeControl } from "./theme-control";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Button, IconButton } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { Button, IconButton } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

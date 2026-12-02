@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { GridIcon, ListIcon } from "@/components/ui/icons";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { GridIcon, ListIcon } from "@/components/ui/primitives/icons";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
 import { DEFAULT_SHORTCUTS, shortcutLabel } from "@/domain/keyboard-shortcuts";
 import type { LibraryLayout } from "@/domain/library-view";
 import { useTranslations } from "@/i18n/use-translations";

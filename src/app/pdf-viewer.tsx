@@ -11,7 +11,7 @@ import { usePdfDocument } from "./use-pdf-document";
 import { PdfScroll, type PdfScrollHandle } from "./pdf-scroll";
 import { usePdfPageSizes } from "./use-pdf-page-sizes";
 import { PdfLoadingPaper, PdfViewerLoading } from "./document-loading-content";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
 
 
 export function PdfViewer({ item, controlSize }: { item: DocumentItem; controlSize?: ViewerControlSize }) {

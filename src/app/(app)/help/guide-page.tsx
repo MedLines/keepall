@@ -3,15 +3,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/server";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/primitives/icons";
 import { websitePageMetadata } from "../../website-metadata";
 import { sitePath, type SiteLanguage } from "../../website-routes";
 import { getGuide, guidesFor } from "./content";
 import { guideGroups } from "./guides";
 import { GuideFigure } from "./guide-visual";
 import { HelpShell } from "./help-shell";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 /** /help/[slug] and /fr/help/[slug]. The route files only pick the language. */
 export function guideStaticParams(lang: SiteLanguage) {

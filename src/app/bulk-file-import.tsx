@@ -5,7 +5,7 @@ import { CAPTURE_FILE_ACCEPT, classifyCaptureFile } from "@/domain/capture-file"
 import { readImageDirectory as readDirectory, type ImageDirectoryPicker } from "./read-image-directory";
 import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 import { abortable } from "@/lib/abortable";
-import { Button, type ButtonSize } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

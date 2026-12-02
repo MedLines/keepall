@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/primitives/button";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { itemNoteFormat, type StepEffect } from "@/domain/agent-changes";
 import { agentDisplayName, effectsByItem, groupEffects, suggestedDecision, type ItemDecision, type ReviewGroupTitle } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
@@ -22,7 +22,7 @@ import { registerVideoPosterMaker } from "@/persistence/agent-files";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { NoteCompareButton } from "./note-diff-view";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "@/components/ui/primitives/icons";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
 import { useAgentText } from "./agent-text";

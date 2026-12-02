@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { useTranslations } from "@/i18n/use-translations";
 import { NoteContent } from "@/app/note-content";
 import { useDesignTranslations } from "@/i18n/design";

@@ -2,13 +2,13 @@
 
 import { captureStyles } from "./capture-styles";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
+import { Dialog } from "@/components/ui/primitives/dialog";
 import { useMemo, useState } from "react";
-import { CloseIcon, SearchIcon } from "@/components/ui/icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 type Props = {
   kind: "collection" | "tag";

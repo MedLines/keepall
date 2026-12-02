@@ -1,13 +1,13 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask, TextLayer } from "pdfjs-dist";
 import "./pdf-viewer.css";
 import { useTranslations } from "@/i18n/use-translations";
 import { PdfLoadingPaper } from "./document-loading-content";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 export function PdfPage({ document, number, zoom, viewportSize }: { document: PDFDocumentProxy; number: number; zoom: string; viewportSize?: { width: number; height: number } }) {
   const t = useTranslations("PdfPage");

@@ -1,8 +1,8 @@
 "use client";
 
-import { ModalDialog } from "@/components/ui/modal-dialog";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import type { FileImportStage } from "@/domain/capture-file";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 export type CaptureImportProgress = {

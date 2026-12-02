@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, buttonClassName } from "@/components/ui/button";
-import { RadioCard } from "@/components/ui/radio-card";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
+import { RadioCard } from "@/components/ui/primitives/radio-card";
 import type { AgentAccess, StepSummary } from "@/domain/agent-changes";
 import { agentDisplayName, type DigestLine, type ItemChange } from "@/domain/agent-review";
 import type { KeptNote } from "@/persistence/agent-changes";

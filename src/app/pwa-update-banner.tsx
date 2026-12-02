@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 
 type PwaUpdateBannerProps = {

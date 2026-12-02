@@ -106,7 +106,7 @@ test("collection browser in the capture drawer keeps Tab inside", async ({ page 
   await expectTabTrapped(page, dialog, dialog.getByRole("button", { name: "Close" }), dialog.getByRole("button").last());
 });
 
-// Drawers share Dialog's trap through the Drawer wrapper (src/components/ui/drawer.tsx).
+// Drawers share Dialog's trap through the Drawer wrapper (src/components/ui/primitives/drawer.tsx).
 for (const language of ["en", "ar"]) {
   for (const width of [1280, 390]) {
     test.describe(`drawers at ${width}px in ${language}`, () => {

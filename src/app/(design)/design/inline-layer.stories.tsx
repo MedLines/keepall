@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { iconButtonClassName } from "@/components/ui/button";
-import { DeleteIcon, EditIcon, MoreIcon } from "@/components/ui/icons";
-import { Menu } from "@/components/ui/menu";
-import { menuItemClassName } from "@/components/ui/menu-item";
+import { iconButtonClassName } from "@/components/ui/primitives/button";
+import { DeleteIcon, EditIcon, MoreIcon } from "@/components/ui/primitives/icons";
+import { Menu } from "@/components/ui/primitives/menu";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
 import { InlineLayer } from "./inline-layer";
 
 // Invented sample text, kept out of the JSX like the site's own catalogue text.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SearchIcon } from "@/components/ui/icons";
-import { TextField } from "@/components/ui/text-field";
+import { SearchIcon } from "@/components/ui/primitives/icons";
+import { TextField } from "@/components/ui/primitives/text-field";
 import { DEFAULT_SHORTCUTS, shortcutLabel } from "@/domain/keyboard-shortcuts";
 import { getTranslations } from "@/i18n/server";
 import { DesignShell, designMetadata } from "../design-shell";

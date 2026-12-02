@@ -1,4 +1,4 @@
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import type { Metadata } from "next";
 import { AgentReview } from "./agent-review";
 

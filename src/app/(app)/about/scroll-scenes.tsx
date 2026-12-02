@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeftIcon, ArrowRightIcon, PlayIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, PlayIcon } from "@/components/ui/primitives/icons";
 import { RecordedDemo } from "./recorded-demo";
 import { HeroFlightLayer, useHeroFlight } from "./hero-flight";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { uiMotion } from "@/components/ui/motion-tokens";
+import { uiMotion } from "@/components/ui/primitives/motion-tokens";
 import { DesignShell, designMetadata } from "../design-shell";
 import { DesignExample, DesignSection, ExampleGrid } from "../design-section";
 import { MOTION_DELAYS, MOTION_DURATIONS, MOTION_EASINGS, bezierPoints, readTokenSources, readTokens } from "../foundation-tokens";

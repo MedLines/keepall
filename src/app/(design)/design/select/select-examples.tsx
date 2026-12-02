@@ -1,16 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { buttonClassName } from "@/components/ui/button";
-import { CheckIcon, ChevronDownIcon, ColumnsIcon, SortAscIcon, SortDescIcon } from "@/components/ui/icons";
-import { MenuHoverList } from "@/components/ui/menu-hover-list";
-import { menuItemClassName } from "@/components/ui/menu-item";
-import { Select } from "@/components/ui/select";
+import { buttonClassName } from "@/components/ui/primitives/button";
+import { CheckIcon, ChevronDownIcon, ColumnsIcon, SortAscIcon, SortDescIcon } from "@/components/ui/primitives/icons";
+import { MenuHoverList } from "@/components/ui/primitives/menu-hover-list";
+import { menuItemClassName } from "@/components/ui/primitives/menu-item";
+import { Select } from "@/components/ui/primitives/select";
 import type { LibraryListColumns, LibrarySort, LibraryTypeSelection } from "@/domain/library-view";
 import { useTranslations } from "@/i18n/use-translations";
 import { LibraryTypeFilterMenu } from "@/app/library-type-filter-menu";
 import type { LibrarySidebarCounts } from "@/app/library-sidebar-counts";
-import { ShellTopMenu } from "@/app/shell-top-menu";
+import { ShellTopMenu } from "@/components/ui/composed/shell-top-menu";
 import { InlineLayer, useOnScreen } from "../inline-layer";
 
 const noop = () => {};

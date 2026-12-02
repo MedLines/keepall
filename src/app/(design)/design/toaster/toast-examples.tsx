@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Toaster, toast } from "@/components/ui/toaster";
+import { Button } from "@/components/ui/primitives/button";
+import { Toaster, toast } from "@/components/ui/primitives/toaster";
 import { useTranslations } from "@/i18n/use-translations";
 import { InlineLayer } from "../inline-layer";
 import { useDesignTranslations } from "@/i18n/design";

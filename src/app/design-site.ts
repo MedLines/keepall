@@ -40,7 +40,7 @@ export type DesignPageName =
 
 const page = (slug: string, name: DesignPageName, group: DesignGroup | null): DesignPage => ({ slug, name, group });
 
-/** Every page in sidebar order. Components are alphabetical, one per part in src/components/ui (providers left out). */
+/** Every page in sidebar order. Components are alphabetical, one per part in src/components/ui (providers left out; the Select and Menu pages show ShellTopMenu and RowActionMenu). */
 export const DESIGN_PAGES: readonly DesignPage[] = [
   page("", "introduction", null),
   page("brand", "brand", "foundations"),

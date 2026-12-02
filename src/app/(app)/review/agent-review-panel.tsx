@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useId, useRef, type ReactNode } from "react";
-import { Button, buttonClassName } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Button, buttonClassName } from "@/components/ui/primitives/button";
+import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { itemNote, itemNoteFormat, type StepEffect, type StepIssue } from "@/domain/agent-changes";
 import type { KeptNote, SkippedStep } from "@/persistence/agent-changes";
 import { useAgentText } from "../../agent-text";
@@ -18,7 +18,7 @@ import { LibrarySelectionControl } from "../../library-selection-control";
 import { NoteCompareButton } from "../../note-diff-view";
 import { itemPageHref } from "../../item-page-navigation";
 import { ItemThumbnail } from "../../agent-item-thumbnail";
-import { ArrowLeftIcon, EyeIcon, NoteIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, EyeIcon, NoteIcon } from "@/components/ui/primitives/icons";
 import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../../use-ago";
 

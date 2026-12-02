@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 export function DemoNoteEditor({ content, label, onChange }: { content: string; label: string; onChange: (content: string) => void }) {
   const initialContent = useRef(content);

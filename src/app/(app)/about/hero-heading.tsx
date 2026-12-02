@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { TooltipPrimitive } from "@/components/ui/tooltip";
+import { TooltipPrimitive } from "@/components/ui/primitives/tooltip";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { motion, useAnimate, useReducedMotion, useSpring } from "motion/react";
 import { useTranslations } from "@/i18n/use-translations";

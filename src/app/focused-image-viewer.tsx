@@ -1,13 +1,13 @@
 "use client";
 
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/primitives/dialog";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, iconButtonClassName } from "@/components/ui/button";
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { Button, iconButtonClassName } from "@/components/ui/primitives/button";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { clampImageSlideIndex } from "@/domain/image";
 import type { Item } from "@/domain/item";
 import { LibraryItemMedia } from "./library-item-media";
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, FullScreenIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { inlineArrowStep } from "@/lib/reading-direction";
 

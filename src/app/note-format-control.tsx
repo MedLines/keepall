@@ -1,5 +1,5 @@
-import { MarkdownIcon, PlainTextIcon } from "@/components/ui/icons";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { MarkdownIcon, PlainTextIcon } from "@/components/ui/primitives/icons";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
 import { useTranslations } from "@/i18n/use-translations";
 
 type Props = {

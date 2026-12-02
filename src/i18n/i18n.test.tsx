@@ -1,4 +1,4 @@
-import { useDirection } from "@/components/ui/direction-provider";
+import { useDirection } from "@/components/ui/primitives/direction-provider";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "use-intl/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
 import { LanguageDirectionProvider } from "./site-language";
 import { IsolatedText, USER_TEXT } from "./isolated-text";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
 vi.mock("next/navigation", async (importOriginal) => ({

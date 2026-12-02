@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TextDocumentLoading } from "@/app/document-loading-content";
 import { UndoNotice } from "@/app/undo-notice";
-import { Button } from "@/components/ui/button";
-import { GridIcon, ListIcon, LogoIcon } from "@/components/ui/icons";
-import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { TextField } from "@/components/ui/text-field";
+import { Button } from "@/components/ui/primitives/button";
+import { GridIcon, ListIcon, LogoIcon } from "@/components/ui/primitives/icons";
+import { ModalDialog } from "@/components/ui/composed/modal-dialog";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { SideDrawer } from "@/components/ui/composed/side-drawer";
+import { TextField } from "@/components/ui/primitives/text-field";
 import { DesignLink } from "../design-link";
 import { InlineLayer } from "../inline-layer";
 import { ItemCardDemo } from "../menu/item-card-demo";

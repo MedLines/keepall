@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { SidebarResizeHandle } from "./sidebar-resize-handle";
 import { SIDEBAR_WIDTH_KEY } from "./shell-styles";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 beforeEach(() => localStorage.clear());
 

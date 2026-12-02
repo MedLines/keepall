@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button } from "@/components/ui/primitives/button";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import type { LinkItem } from "@/domain/link";
 import { linkCoverAssetId, linkScreenshots } from "@/domain/link-screenshot";
 import { removeLinkScreenshotImage, setLinkCoverImage } from "@/persistence/items";

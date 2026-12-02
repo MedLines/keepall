@@ -1,10 +1,10 @@
 "use client";
 
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 import type { ComponentProps, ReactNode } from "react";
-import { SideDrawer } from "@/components/ui/side-drawer";
+import { SideDrawer } from "@/components/ui/composed/side-drawer";
 import { useTranslations } from "@/i18n/use-translations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 
 export function OrganizerDrawer({
   open, onOpenChange, side, title, description, disabled, error, container, children,

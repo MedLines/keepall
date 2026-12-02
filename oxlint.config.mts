@@ -154,7 +154,6 @@ const TRANSLATED_FILES = [
   "src/app/\\(app\\)/settings/settings-sections.tsx",
   "src/app/\\(app\\)/settings/settings-tabs.tsx",
   "src/app/\\(app\\)/settings/storage-health.tsx",
-  "src/app/shell-top-menu.tsx",
   "src/app/sidebar-resize-handle.tsx",
   "src/app/theme-control.tsx",
   "src/app/undo-notice.tsx",
@@ -163,13 +162,14 @@ const TRANSLATED_FILES = [
   "src/app/video-item-page.tsx",
   "src/app/video-player.tsx",
   "src/app/website-page.tsx",
-  "src/components/ui/confirm-dialog.tsx",
-  "src/components/ui/document-icon.tsx",
-  "src/components/ui/icons.tsx",
-  "src/components/ui/modal-dialog.tsx",
-  "src/components/ui/segmented-control.tsx",
-  "src/components/ui/side-drawer.tsx",
-  "src/components/ui/toaster.tsx",
+  "src/components/ui/composed/confirm-dialog.tsx",
+  "src/components/ui/composed/modal-dialog.tsx",
+  "src/components/ui/composed/shell-top-menu.tsx",
+  "src/components/ui/composed/side-drawer.tsx",
+  "src/components/ui/primitives/document-icon.tsx",
+  "src/components/ui/primitives/icons.tsx",
+  "src/components/ui/primitives/segmented-control.tsx",
+  "src/components/ui/primitives/toaster.tsx",
 ];
 
 const SOURCE = ["src/**/*.{js,jsx,ts,tsx}"];
@@ -190,7 +190,8 @@ export default defineConfig(withBaseline({
   ],
   settings: {
     "design-system": {
-      primitives: "src/components/ui",
+      // The design system's two levels (src/components/ui/INDEX.md): primitives, and the composed parts built from them.
+      primitives: ["src/components/ui/primitives", "src/components/ui/composed"],
       functions: ["cn", "buttonClassName", "iconButtonClassName", "menuItemClassName", "fieldClassName"],
     },
   },
@@ -278,7 +279,7 @@ export default defineConfig(withBaseline({
     // Existing violations are recorded in lint/design-system-baseline.json; withBaseline below applies it.
     "design-system/classname-passthrough": "error",
     "design-system/closed-variants": "error",
-    // The parts each Base UI wrapper needs to render at all (src/components/ui/<part>.tsx): popups need their
+    // The parts each Base UI wrapper needs to render at all (src/components/ui/primitives/<part>.tsx): popups need their
     // Portal, and floating ones their Positioner. Titles, backdrops and arrows stay optional.
     "design-system/complete-composition": ["error", {
       parts: {
@@ -306,12 +307,14 @@ export default defineConfig(withBaseline({
     "design-system/no-rebuilt-primitives": "error",
     // Off: a style preference (template literals vs cn()) with many hits and little design value.
     "design-system/no-template-classname": "off",
-    "design-system/one-way-imports": ["error", { layers: ["src/components/ui", "src/components", "src/app"] }],
+    // Lowest first: a composed part imports primitives, a primitive never imports a composed part, the app imports both.
+    "design-system/one-way-imports": ["error", { layers: ["src/components/ui/primitives", "src/components/ui/composed", "src/components", "src/app"] }],
     // zIndex off: overlay z layers (z-[70], z-[80], z-[90]) are arbitrary values on purpose and
     // shadcn/no-arbitrary-values allows them; moving them to bare steps is a separate change.
     "design-system/prefer-shorthand": ["error", { zIndex: false }],
     "design-system/primitive-naming": "error",
-    "design-system/wrapped-libraries": "error",
+    // Base UI only inside primitives/: the composed parts get no pass.
+    "design-system/wrapped-libraries": ["error", { primitives: ["src/components/ui/primitives"] }],
   },
   overrides: [
     {
@@ -350,9 +353,9 @@ export default defineConfig(withBaseline({
     },
     {
       // Scrolling boxes: ScrollPanel, ScrollArea or ScrollTextarea, never a native overflow scroller (conventions:
-      // "Scrolling panels"). The scroll parts themselves live in src/components/ui.
+      // "Scrolling panels"). The scroll parts themselves live in src/components/ui/primitives.
       files: ["src/**/*.{ts,tsx}"],
-      excludeFiles: [...TESTS, "src/components/ui/**", "src/app/prototypes/**"],
+      excludeFiles: [...TESTS, "src/components/ui/primitives/**", "src/app/prototypes/**"],
       rules: { "keepall/scroll-container": "error" },
     },
     {

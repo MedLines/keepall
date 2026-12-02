@@ -1,7 +1,7 @@
 "use client";
 
-import { AgentIcon, BackupIcon, GridIcon, SettingsIcon } from "@/components/ui/icons";
-import { Tabs } from "@/components/ui/tabs";
+import { AgentIcon, BackupIcon, GridIcon, SettingsIcon } from "@/components/ui/primitives/icons";
+import { Tabs } from "@/components/ui/primitives/tabs";
 import { useTranslations } from "@/i18n/use-translations";
 import { useDesignTranslations } from "@/i18n/design";
 

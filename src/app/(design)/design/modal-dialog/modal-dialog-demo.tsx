@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives/button";
 import type { NoteItem } from "@/domain/note";
 import { CaptureImportProgressDialog, type CaptureImportProgress } from "@/app/capture-import-progress";
 import { CaptureLinkConflictDialog, type CaptureLinkConflict } from "@/app/capture-link-conflict-dialog";

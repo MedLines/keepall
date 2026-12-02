@@ -120,8 +120,8 @@
     },
     {
       "name": "Button",
-      "storybookId": "ui-button",
-      "import": "import { Button } from \"@/components/ui/button\";",
+      "storybookId": "ui-primitives-button",
+      "import": "import { Button } from \"@/components/ui/primitives/button\";",
       "purpose": "Text button for every action; pick the variant by role (one primary per surface, danger only to confirm a destructive dialog) and the size by placement.",
       "description": "Text button for every action; pick the variant by role (one primary per surface, danger only to confirm a destructive dialog) and the size by placement.",
       "props": [
@@ -339,8 +339,8 @@
     },
     {
       "name": "ConfirmDialog",
-      "storybookId": "ui-confirmdialog",
-      "import": "import { ConfirmDialog } from \"@/components/ui/confirm-dialog\";",
+      "storybookId": "ui-composed-confirmdialog",
+      "import": "import { ConfirmDialog } from \"@/components/ui/composed/confirm-dialog\";",
       "purpose": "Modal confirmation for destructive actions only; the confirm button is always the danger variant and the dialog can't be dismissed while busy.",
       "description": "Modal confirmation for destructive actions only; the confirm button is always the danger variant and the dialog can't be dismissed while busy.",
       "props": [
@@ -516,7 +516,7 @@
     },
     {
       "name": "ContextMenu",
-      "storybookId": "ui-contextmenu",
+      "storybookId": "ui-primitives-contextmenu",
       "import": null,
       "purpose": "",
       "description": "",
@@ -658,18 +658,29 @@
     },
     {
       "name": "Dialog",
-      "storybookId": "ui-dialog",
+      "storybookId": "ui-primitives-dialog",
       "import": null,
-      "purpose": "",
-      "description": "",
-      "props": [],
+      "purpose": "Tells the popups below whether to keep Tab inside: true unless the root is `modal={false}`. Dialog and Drawer wrap\ntheir Root in it; used inside `src/components/ui` only.",
+      "description": "Tells the popups below whether to keep Tab inside: true unless the root is `modal={false}`. Dialog and Drawer wrap\ntheir Root in it; used inside `src/components/ui` only.",
+      "props": [
+        {
+          "name": "modal",
+          "type": "union",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        }
+      ],
       "stories": [
         "Default"
       ]
     },
     {
       "name": "DirectionProvider",
-      "storybookId": "ui-directionprovider",
+      "storybookId": "ui-primitives-directionprovider",
       "import": null,
       "purpose": "",
       "description": "",
@@ -708,7 +719,7 @@
     {
       "name": "DocumentIcon",
       "storybookId": "foundations-documenticon",
-      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";",
+      "import": "import { DocumentIcon } from \"@/components/ui/primitives/document-icon\";",
       "purpose": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.",
       "description": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.",
       "props": [
@@ -736,7 +747,7 @@
     },
     {
       "name": "Drawer",
-      "storybookId": "ui-drawer",
+      "storybookId": "ui-primitives-drawer",
       "import": null,
       "purpose": "",
       "description": "",
@@ -803,8 +814,8 @@
     },
     {
       "name": "IconButton",
-      "storybookId": "ui-iconbutton",
-      "import": "import { IconButton } from \"@/components/ui/button\";",
+      "storybookId": "ui-primitives-iconbutton",
+      "import": "import { IconButton } from \"@/components/ui/primitives/button\";",
       "purpose": "Square icon-only button for actions an icon alone makes clear (close, more, toolbar toggles); always give it an aria-label.",
       "description": "Square icon-only button for actions an icon alone makes clear (close, more, toolbar toggles); always give it an aria-label.",
       "props": [
@@ -1483,8 +1494,8 @@
     },
     {
       "name": "Menu",
-      "storybookId": "ui-menu",
-      "import": "import { MenuTriggerScope } from \"@/components/ui/menu\";",
+      "storybookId": "ui-primitives-menu",
+      "import": "import { MenuTriggerScope } from \"@/components/ui/primitives/menu\";",
       "purpose": "Clears the enclosing Menu.Root's trigger for a context menu inside it, whose Positioner anchors to the pointer.",
       "description": "Clears the enclosing Menu.Root's trigger for a context menu inside it, whose Positioner anchors to the pointer.\n\nContextMenu.Root already wraps itself in it; nothing else needs it.",
       "props": [
@@ -1501,8 +1512,8 @@
     },
     {
       "name": "MenuHoverList",
-      "storybookId": "ui-menuhoverlist",
-      "import": "import { MenuHoverList } from \"@/components/ui/menu-hover-list\";",
+      "storybookId": "ui-primitives-menuhoverlist",
+      "import": "import { MenuHoverList } from \"@/components/ui/primitives/menu-hover-list\";",
       "purpose": "Wraps the items of a menu or select so one highlight glides between them, following both pointer and keyboard.",
       "description": "Wraps the items of a menu or select so one highlight glides between them, following both pointer and keyboard.\n\nFollow the primitive's highlight so pointer and keyboard keep the same target.",
       "props": [
@@ -1520,8 +1531,8 @@
     },
     {
       "name": "ModalDialog",
-      "storybookId": "ui-modaldialog",
-      "import": "import { ModalDialog } from \"@/components/ui/modal-dialog\";",
+      "storybookId": "ui-composed-modaldialog",
+      "import": "import { ModalDialog } from \"@/components/ui/composed/modal-dialog\";",
       "purpose": "Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.",
       "description": "Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.",
       "props": [
@@ -1638,8 +1649,8 @@
     },
     {
       "name": "MotionProvider",
-      "storybookId": "ui-motionprovider",
-      "import": "import { MotionProvider } from \"@/components/ui/motion-provider\";",
+      "storybookId": "ui-primitives-motionprovider",
+      "import": "import { MotionProvider } from \"@/components/ui/primitives/motion-provider\";",
       "purpose": "App-root provider that makes Motion animations follow the system reduced-motion setting; mount it once.",
       "description": "App-root provider that makes Motion animations follow the system reduced-motion setting; mount it once.",
       "props": [
@@ -1826,8 +1837,8 @@
     },
     {
       "name": "RadioCard",
-      "storybookId": "ui-radiocard",
-      "import": "import { RadioCard } from \"@/components/ui/radio-card\";",
+      "storybookId": "ui-primitives-radiocard",
+      "import": "import { RadioCard } from \"@/components/ui/primitives/radio-card\";",
       "purpose": "Full-width option for picking one of a few choices in a dialog; the whole card is the click target.",
       "description": "Full-width option for picking one of a few choices in a dialog; the whole card is the click target.\n\nA full-width radio option: the whole card is the label, so the text is the radio's accessible name.\nIt takes the shared pill control shape in every dialog; don't override its radius per dialog.",
       "props": [
@@ -1862,8 +1873,8 @@
     },
     {
       "name": "RowActionMenu",
-      "storybookId": "shell-rowactionmenu",
-      "import": "import { RowActionMenu } from \"@/app/row-action-menu\";",
+      "storybookId": "ui-composed-rowactionmenu",
+      "import": "import { RowActionMenu } from \"@/components/ui/composed/row-action-menu\";",
       "purpose": "Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.",
       "description": "Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.\n\nBoth opening methods use the same actions, with independent Base UI triggers.",
       "props": [
@@ -1923,8 +1934,8 @@
     },
     {
       "name": "ScrollArea",
-      "storybookId": "ui-scrollarea",
-      "import": "import { ScrollArea } from \"@/components/ui/scroll-area\";",
+      "storybookId": "ui-primitives-scrollarea",
+      "import": "import { ScrollArea } from \"@/components/ui/primitives/scroll-area\";",
       "purpose": "Scrolling container with Keepall's thin overlay scrollbar (native scrolling on touch); use it for drawer, dialog and panel bodies.",
       "description": "Scrolling container with Keepall's thin overlay scrollbar (native scrolling on touch); use it for drawer, dialog and panel bodies.",
       "props": [
@@ -1954,8 +1965,8 @@
     },
     {
       "name": "ScrollPanel",
-      "storybookId": "ui-scrollpanel",
-      "import": "import { ScrollPanel } from \"@/components/ui/scroll-panel\";",
+      "storybookId": "ui-primitives-scrollpanel",
+      "import": "import { ScrollPanel } from \"@/components/ui/primitives/scroll-panel\";",
       "purpose": "ScrollArea that exposes its real viewport element, for virtualized lists, reading position and media viewers.",
       "description": "ScrollArea that exposes its real viewport element, for virtualized lists, reading position and media viewers.\n\nCompose the registry track with a real viewport ref for virtualizers and media.",
       "props": [
@@ -1995,8 +2006,8 @@
     },
     {
       "name": "ScrollTextarea",
-      "storybookId": "ui-scrolltextarea",
-      "import": "import { ScrollTextarea } from \"@/components/ui/scroll-textarea\";",
+      "storybookId": "ui-primitives-scrolltextarea",
+      "import": "import { ScrollTextarea } from \"@/components/ui/primitives/scroll-textarea\";",
       "purpose": "Multi-line text input that scrolls inside the shared scrollbar track.",
       "description": "Multi-line text input that scrolls inside the shared scrollbar track.\n\nKeep native text editing, selection and caret scrolling inside the shared track.",
       "props": [],
@@ -2035,8 +2046,8 @@
     },
     {
       "name": "SegmentedControl",
-      "storybookId": "ui-segmentedcontrol",
-      "import": "import { SegmentedControl } from \"@/components/ui/segmented-control\";",
+      "storybookId": "ui-primitives-segmentedcontrol",
+      "import": "import { SegmentedControl } from \"@/components/ui/primitives/segmented-control\";",
       "purpose": "Two-choice switch where exactly one option is always selected; use it for view modes, not for actions.",
       "description": "Two-choice switch where exactly one option is always selected; use it for view modes, not for actions.\n\nTwo-choice segmented switch (.icon-segmented-switch). The .ui-selected thumb slides between the\nchoices over --motion-glide; the group is labelled and each choice reports aria-pressed.",
       "props": [
@@ -2101,7 +2112,7 @@
     },
     {
       "name": "Select",
-      "storybookId": "ui-select",
+      "storybookId": "ui-primitives-select",
       "import": null,
       "purpose": "",
       "description": "",
@@ -2184,8 +2195,8 @@
     },
     {
       "name": "ShellTopMenu",
-      "storybookId": "shell-shelltopmenu",
-      "import": "import { ShellTopMenu } from \"@/app/shell-top-menu\";",
+      "storybookId": "ui-composed-shelltopmenu",
+      "import": "import { ShellTopMenu } from \"@/components/ui/composed/shell-top-menu\";",
       "purpose": "Single-choice dropdown (Select) for the top bar and forms; use it instead of a native select.",
       "description": "Single-choice dropdown (Select) for the top bar and forms; use it instead of a native select.",
       "props": [
@@ -2292,8 +2303,8 @@
     },
     {
       "name": "SideDrawer",
-      "storybookId": "ui-sidedrawer",
-      "import": "import { SideDrawer } from \"@/components/ui/side-drawer\";",
+      "storybookId": "ui-composed-sidedrawer",
+      "import": "import { SideDrawer } from \"@/components/ui/composed/side-drawer\";",
       "purpose": "Panel that slides in from the left or right edge, with a title header and close button, for capture and organizing flows.",
       "description": "Panel that slides in from the left or right edge, with a title header and close button, for capture and organizing flows.",
       "props": [
@@ -2419,7 +2430,7 @@
     },
     {
       "name": "Tabs",
-      "storybookId": "ui-tabs",
+      "storybookId": "ui-primitives-tabs",
       "import": null,
       "purpose": "",
       "description": "",
@@ -2430,8 +2441,8 @@
     },
     {
       "name": "TextField",
-      "storybookId": "ui-textfield",
-      "import": "import { TextField } from \"@/components/ui/text-field\";",
+      "storybookId": "ui-primitives-textfield",
+      "import": "import { TextField } from \"@/components/ui/primitives/text-field\";",
       "purpose": "Labelled single-line text input for dialogs and forms; the visible label is also its accessible name.",
       "description": "Labelled single-line text input for dialogs and forms; the visible label is also its accessible name.\n\nA labelled text input for dialogs and forms: label above (text-sm medium), 8px gap, optional hint.\nEvery other prop (value, defaultValue, placeholder, onChange, type, …) goes to the native input.",
       "props": [
@@ -2498,8 +2509,8 @@
     },
     {
       "name": "Toaster",
-      "storybookId": "ui-toaster",
-      "import": "import { Toaster } from \"@/components/ui/toaster\";",
+      "storybookId": "ui-primitives-toaster",
+      "import": "import { Toaster } from \"@/components/ui/primitives/toaster\";",
       "purpose": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
       "description": "Mount once at the app root to show toast() notices; library undo and status notices use the top bar instead.",
       "props": [
@@ -2555,8 +2566,8 @@
     },
     {
       "name": "Tooltip",
-      "storybookId": "ui-tooltip",
-      "import": "import { Tooltip } from \"@/components/ui/tooltip\";",
+      "storybookId": "ui-primitives-tooltip",
+      "import": "import { Tooltip } from \"@/components/ui/primitives/tooltip\";",
       "purpose": "Hover and focus hint for a control, usually an icon button; never use a native title attribute instead.",
       "description": "Hover and focus hint for a control, usually an icon button; never use a native title attribute instead.\n\nA styled Base UI tooltip around any trigger element. Never use a native title attribute alongside it.",
       "props": [
@@ -2608,8 +2619,8 @@
     },
     {
       "name": "TooltipContent",
-      "storybookId": "ui-tooltipcontent",
-      "import": "import { TooltipContent } from \"@/components/ui/tooltip\";",
+      "storybookId": "ui-primitives-tooltipcontent",
+      "import": "import { TooltipContent } from \"@/components/ui/primitives/tooltip\";",
       "purpose": "The tooltip surface alone, for triggers that already compose their own Base UI tooltip root (such as a Select).",
       "description": "The tooltip surface alone, for triggers that already compose their own Base UI tooltip root (such as a Select).\n\nPortal, positioner and popup for a tooltip whose Root and Trigger are composed elsewhere (e.g. a Select trigger).",
       "props": [
@@ -2728,275 +2739,275 @@
   "icons": [
     {
       "name": "AgentIcon",
-      "import": "import { AgentIcon } from \"@/components/ui/icons\";"
+      "import": "import { AgentIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ArrowLeftIcon",
-      "import": "import { ArrowLeftIcon } from \"@/components/ui/icons\";"
+      "import": "import { ArrowLeftIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ArrowRightIcon",
-      "import": "import { ArrowRightIcon } from \"@/components/ui/icons\";"
+      "import": "import { ArrowRightIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "BackupIcon",
-      "import": "import { BackupIcon } from \"@/components/ui/icons\";"
+      "import": "import { BackupIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "CheckIcon",
-      "import": "import { CheckIcon } from \"@/components/ui/icons\";"
+      "import": "import { CheckIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ChevronDownIcon",
-      "import": "import { ChevronDownIcon } from \"@/components/ui/icons\";"
+      "import": "import { ChevronDownIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ClockIcon",
-      "import": "import { ClockIcon } from \"@/components/ui/icons\";"
+      "import": "import { ClockIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "CloseIcon",
-      "import": "import { CloseIcon } from \"@/components/ui/icons\";"
+      "import": "import { CloseIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "CollectionIcon",
-      "import": "import { CollectionIcon } from \"@/components/ui/icons\";"
+      "import": "import { CollectionIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ColumnsIcon",
-      "import": "import { ColumnsIcon } from \"@/components/ui/icons\";"
+      "import": "import { ColumnsIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "CopyIcon",
-      "import": "import { CopyIcon } from \"@/components/ui/icons\";"
+      "import": "import { CopyIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "DarkThemeIcon",
-      "import": "import { DarkThemeIcon } from \"@/components/ui/icons\";"
+      "import": "import { DarkThemeIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "DeleteIcon",
-      "import": "import { DeleteIcon } from \"@/components/ui/icons\";"
+      "import": "import { DeleteIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "DeviceIcon",
-      "import": "import { DeviceIcon } from \"@/components/ui/icons\";"
+      "import": "import { DeviceIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "DocumentIcon format=\"markdown\"",
-      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/primitives/document-icon\";"
     },
     {
       "name": "DocumentIcon format=\"pdf\"",
-      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/primitives/document-icon\";"
     },
     {
       "name": "DocumentIcon format=\"text\"",
-      "import": "import { DocumentIcon } from \"@/components/ui/document-icon\";"
+      "import": "import { DocumentIcon } from \"@/components/ui/primitives/document-icon\";"
     },
     {
       "name": "DownloadIcon",
-      "import": "import { DownloadIcon } from \"@/components/ui/icons\";"
+      "import": "import { DownloadIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "EditIcon",
-      "import": "import { EditIcon } from \"@/components/ui/icons\";"
+      "import": "import { EditIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ExitFullScreenIcon",
-      "import": "import { ExitFullScreenIcon } from \"@/components/ui/icons\";"
+      "import": "import { ExitFullScreenIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ExternalLinkIcon",
-      "import": "import { ExternalLinkIcon } from \"@/components/ui/icons\";"
+      "import": "import { ExternalLinkIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "EyeIcon",
-      "import": "import { EyeIcon } from \"@/components/ui/icons\";"
+      "import": "import { EyeIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "FilterIcon",
-      "import": "import { FilterIcon } from \"@/components/ui/icons\";"
+      "import": "import { FilterIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ForwardIcon",
-      "import": "import { ForwardIcon } from \"@/components/ui/icons\";"
+      "import": "import { ForwardIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "FullScreenIcon",
-      "import": "import { FullScreenIcon } from \"@/components/ui/icons\";"
+      "import": "import { FullScreenIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "GridIcon",
-      "import": "import { GridIcon } from \"@/components/ui/icons\";"
+      "import": "import { GridIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "HashIcon",
-      "import": "import { HashIcon } from \"@/components/ui/icons\";"
+      "import": "import { HashIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "HelpIcon",
-      "import": "import { HelpIcon } from \"@/components/ui/icons\";"
+      "import": "import { HelpIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ImageIcon",
-      "import": "import { ImageIcon } from \"@/components/ui/icons\";"
+      "import": "import { ImageIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ImagesIcon",
-      "import": "import { ImagesIcon } from \"@/components/ui/icons\";"
+      "import": "import { ImagesIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "InboxIcon",
-      "import": "import { InboxIcon } from \"@/components/ui/icons\";"
+      "import": "import { InboxIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "InternetIcon",
-      "import": "import { InternetIcon } from \"@/components/ui/icons\";"
+      "import": "import { InternetIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "KeyboardIcon",
-      "import": "import { KeyboardIcon } from \"@/components/ui/icons\";"
+      "import": "import { KeyboardIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "LayersIcon",
-      "import": "import { LayersIcon } from \"@/components/ui/icons\";"
+      "import": "import { LayersIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "LibraryIcon",
-      "import": "import { LibraryIcon } from \"@/components/ui/icons\";"
+      "import": "import { LibraryIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "LightThemeIcon",
-      "import": "import { LightThemeIcon } from \"@/components/ui/icons\";"
+      "import": "import { LightThemeIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "LinkIcon",
-      "import": "import { LinkIcon } from \"@/components/ui/icons\";"
+      "import": "import { LinkIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "ListIcon",
-      "import": "import { ListIcon } from \"@/components/ui/icons\";"
+      "import": "import { ListIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "LogoIcon",
-      "import": "import { LogoIcon } from \"@/components/ui/icons\";"
+      "import": "import { LogoIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "MarkdownFileIcon",
-      "import": "import { MarkdownFileIcon } from \"@/components/ui/icons\";"
+      "import": "import { MarkdownFileIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "MarkdownIcon",
-      "import": "import { MarkdownIcon } from \"@/components/ui/icons\";"
+      "import": "import { MarkdownIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "MoreIcon",
-      "import": "import { MoreIcon } from \"@/components/ui/icons\";"
+      "import": "import { MoreIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "MuteIcon",
-      "import": "import { MuteIcon } from \"@/components/ui/icons\";"
+      "import": "import { MuteIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "NoteIcon",
-      "import": "import { NoteIcon } from \"@/components/ui/icons\";"
+      "import": "import { NoteIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "OcrIcon",
-      "import": "import { OcrIcon } from \"@/components/ui/icons\";"
+      "import": "import { OcrIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "OfflineIcon",
-      "import": "import { OfflineIcon } from \"@/components/ui/icons\";"
+      "import": "import { OfflineIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PaletteIcon",
-      "import": "import { PaletteIcon } from \"@/components/ui/icons\";"
+      "import": "import { PaletteIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PanelIcon",
-      "import": "import { PanelIcon } from \"@/components/ui/icons\";"
+      "import": "import { PanelIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PauseIcon",
-      "import": "import { PauseIcon } from \"@/components/ui/icons\";"
+      "import": "import { PauseIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PdfIcon",
-      "import": "import { PdfIcon } from \"@/components/ui/icons\";"
+      "import": "import { PdfIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PinIcon",
-      "import": "import { PinIcon } from \"@/components/ui/icons\";"
+      "import": "import { PinIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PlainTextIcon",
-      "import": "import { PlainTextIcon } from \"@/components/ui/icons\";"
+      "import": "import { PlainTextIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PlayIcon",
-      "import": "import { PlayIcon } from \"@/components/ui/icons\";"
+      "import": "import { PlayIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "PlusIcon",
-      "import": "import { PlusIcon } from \"@/components/ui/icons\";"
+      "import": "import { PlusIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "RefreshIcon",
-      "import": "import { RefreshIcon } from \"@/components/ui/icons\";"
+      "import": "import { RefreshIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "RelevanceIcon",
-      "import": "import { RelevanceIcon } from \"@/components/ui/icons\";"
+      "import": "import { RelevanceIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "RewindIcon",
-      "import": "import { RewindIcon } from \"@/components/ui/icons\";"
+      "import": "import { RewindIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SearchIcon",
-      "import": "import { SearchIcon } from \"@/components/ui/icons\";"
+      "import": "import { SearchIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SelectionCheckedIcon",
-      "import": "import { SelectionCheckedIcon } from \"@/components/ui/icons\";"
+      "import": "import { SelectionCheckedIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SelectionEmptyIcon",
-      "import": "import { SelectionEmptyIcon } from \"@/components/ui/icons\";"
+      "import": "import { SelectionEmptyIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SettingsIcon",
-      "import": "import { SettingsIcon } from \"@/components/ui/icons\";"
+      "import": "import { SettingsIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SortAscIcon",
-      "import": "import { SortAscIcon } from \"@/components/ui/icons\";"
+      "import": "import { SortAscIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "SortDescIcon",
-      "import": "import { SortDescIcon } from \"@/components/ui/icons\";"
+      "import": "import { SortDescIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "TextFileIcon",
-      "import": "import { TextFileIcon } from \"@/components/ui/icons\";"
+      "import": "import { TextFileIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "UndoIcon",
-      "import": "import { UndoIcon } from \"@/components/ui/icons\";"
+      "import": "import { UndoIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "UploadIcon",
-      "import": "import { UploadIcon } from \"@/components/ui/icons\";"
+      "import": "import { UploadIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "VideoIcon",
-      "import": "import { VideoIcon } from \"@/components/ui/icons\";"
+      "import": "import { VideoIcon } from \"@/components/ui/primitives/icons\";"
     },
     {
       "name": "VolumeIcon",
-      "import": "import { VolumeIcon } from \"@/components/ui/icons\";"
+      "import": "import { VolumeIcon } from \"@/components/ui/primitives/icons\";"
     }
   ],
   "tokens": {
@@ -4058,27 +4069,27 @@
       },
       "--motion-fast-enter": {
         "value": "80ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--motion-fast-exit": {
         "value": "60ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--motion-moderate-enter": {
         "value": "160ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--motion-moderate-exit": {
         "value": "120ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--motion-slow-enter": {
         "value": "240ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--motion-slow-exit": {
         "value": "160ms",
-        "source": "src/components/ui/motion-tokens.ts"
+        "source": "src/components/ui/primitives/motion-tokens.ts"
       },
       "--radius-2xl": {
         "value": "1rem",

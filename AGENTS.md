@@ -43,7 +43,7 @@ Local-first personal library. Phase 1 is a complete local product; later phases 
 
 Storybook is the closed list of UI parts. Run `pnpm storybook`; the `keepall-storybook` MCP server in `.mcp.json` reads it.
 
-- **Find the part** in `src/components/ui/INDEX.md`: every component, when its neighbour fits better, and its import path.
+- **Find the part** in `src/components/ui/INDEX.md`: every component, when its neighbour fits better, and its import path. Parts sit in `src/components/ui/primitives` (base parts) or `src/components/ui/composed` (finished pieces built from primitives); reach for a composed part first.
 - **Read the `keepall-design-system` skill** before you build or edit UI: structure, conventions, rules and full assemblies of Menu, Select, Dialog, Tabs and the rest.
 - **When a part is missing**, compose it from existing parts, list it as _invented_ in your report, and ask before adding a file to `src/components/ui`. New UI ships with a story beside it.
 - **Before writing UI**, call `docs-list` once, then `docs-show` only for the components you will use. Use only the props and values it documents.

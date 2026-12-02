@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DirectionProvider } from "@/components/ui/direction-provider";
-import { MotionProvider } from "@/components/ui/motion-provider";
+import { DirectionProvider } from "@/components/ui/primitives/direction-provider";
+import { MotionProvider } from "@/components/ui/primitives/motion-provider";
 import { LanguageOverrideContext } from "@/i18n/use-translations";
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollPanel } from "@/components/ui/scroll-panel";
+import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +12,7 @@ import {
 } from "@/domain/item";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
 import { TagValidationError, type Tag } from "@/domain/tag";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { createCollection, listCollections } from "@/persistence/collections";
 import {
   appendImageAssetsToItem,
@@ -49,7 +49,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   PlusIcon,
-} from "@/components/ui/icons";
+} from "@/components/ui/primitives/icons";
 
 type LoadState =
   | { status: "loading" }
@@ -63,8 +63,8 @@ type LoadState =
     };
 
 import type { ItemNavigationSnapshot } from "./item-navigation-snapshot";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Button, IconButton, buttonClassName } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
+import { Button, IconButton, buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useItemTitles } from "./use-item-titles";
