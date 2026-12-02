@@ -196,13 +196,15 @@ export function EasingExample({ points, demo, text, labels }: {
   const [progress, setProgress] = useState(0);
   const [played, setPlayed] = useState(false);
   const frame = useRef(0);
+  const plot = useRef<SVGSVGElement>(null);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   /** Runs the dot from where it stands to the end (forward) or the start (back) over the token's time. */
   function trace(durationProperty: string, forward: boolean) {
     cancelAnimationFrame(frame.current);
-    const duration = cssTimeMs(getComputedStyle(document.documentElement).getPropertyValue(durationProperty));
+    // Read where the example sits: the spring tiers' --motion-*-enter/exit are set on <body>, not on :root.
+    const duration = cssTimeMs(getComputedStyle(plot.current ?? document.documentElement).getPropertyValue(durationProperty));
     if (reduce || !duration) {
       setProgress(forward ? 1 : 0);
       return;
@@ -228,11 +230,17 @@ export function EasingExample({ points, demo, text, labels }: {
     if (after !== before) trace("--motion-flourish", after);
   }
 
+  /** Every open or close of the drawer demo goes through here, so the dot always runs with it. */
+  function setDrawer(next: boolean) {
+    if (next === drawerOpen) return;
+    trace(next ? "--motion-slow-enter" : "--motion-slow-exit", next);
+    setDrawerOpen(next);
+  }
+
   function play() {
     setPlayed(true);
     if (demo === "drawer") {
-      trace(drawerOpen ? "--motion-slow-exit" : "--motion-slow-enter", !drawerOpen);
-      setDrawerOpen(!drawerOpen);
+      setDrawer(!drawerOpen);
       return;
     }
     setLayout((value) => (value === "grid" ? "list" : "grid"));
@@ -247,7 +255,7 @@ export function EasingExample({ points, demo, text, labels }: {
     <div className="flex w-full flex-col items-center gap-5">
       <div aria-hidden="true" className="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] items-end gap-x-2 gap-y-1">
         <span className="row-span-1 self-start text-xs text-text-secondary [writing-mode:vertical-rl] rotate-180">{labels.progress}</span>
-        <svg viewBox="-6 -6 112 112" className="size-48 overflow-visible">
+        <svg ref={plot} viewBox="-6 -6 112 112" className="size-48 overflow-visible">
           <path d="M0 100 H100 M0 100 V0" className="fill-none stroke-border-edge" strokeWidth="1" />
           <path d={`M${at(0, 0)} L${at(x1, y1)} M${at(1, 1)} L${at(x2, y2)}`} className="fill-none stroke-border-edge" strokeWidth="1" strokeDasharray="3 3" />
           <path d={`M${at(0, 0)} C${at(x1, y1)} ${at(x2, y2)} ${at(1, 1)}`} className="fill-none stroke-text-secondary" strokeWidth="2" strokeLinecap="round" />
@@ -276,7 +284,10 @@ export function EasingExample({ points, demo, text, labels }: {
           {/* The real SideDrawer, laid into the card so it slides within it instead of over the page. */}
           <InlineLayer className="h-56 rounded-control-xl border border-border-control bg-bg-shell">
             {(container) => (
-              <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen} side="right" title={text.drawerTitle} description={text.drawerDescription} widthClassName="w-[min(18rem,85%)]" container={container}>
+              <SideDrawer open={drawerOpen} onOpenChange={(next, details) => {
+                // Not modal, so a press anywhere, Replay included, counts as outside: only Play and Replay drive it.
+                if (details.reason !== "outside-press") setDrawer(next);
+              }} side="right" title={text.drawerTitle} description={text.drawerDescription} widthClassName="w-[min(18rem,85%)]" container={container}>
                 <p className="p-6 text-sm leading-relaxed text-text-secondary">{text.drawerBody}</p>
               </SideDrawer>
             )}
