@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { OrganizerDrawer } from "./organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { ArrowRightIcon, ChevronDownIcon, DeleteIcon, DownloadIcon, LayersIcon, SelectionCheckedIcon } from "@/components/ui/icons";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { menuItemClassName } from "@/components/ui/menu-item";

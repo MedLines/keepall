@@ -8,7 +8,7 @@ import { type ReactNode, type KeyboardEvent, useEffect, useId, useLayoutEffect, 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CaptureOrgBrowser } from "./capture-org-browser";
 import { CheckIcon, CloseIcon, CollectionIcon, HashIcon, PlusIcon } from "@/components/ui/icons";
-import type { OrgNameSuggestion } from "./org-name-suggest";
+import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { Button } from "@/components/ui/button";
 
 type Props = {

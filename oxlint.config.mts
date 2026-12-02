@@ -130,7 +130,6 @@ const TRANSLATED_FILES = [
   "src/app/note-item-page.tsx",
   "src/app/offline-banner.tsx",
   "src/app/offline-fallback-content.tsx",
-  "src/app/org-name-suggest.tsx",
   "src/app/organizer-drawer.tsx",
   "src/app/pdf-card-thumbnail.tsx",
   "src/app/pdf-page.tsx",

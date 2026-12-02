@@ -168,7 +168,6 @@ export const en = {
     existingTags: "Existing tags",
     removeAllTags: "Remove all tags",
     done: "Done",
-    add: "Add",
     chooseCollection: "Choose a collection",
     chooseTag: "Choose a tag",
     searchCollections: "Search collections",

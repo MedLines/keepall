@@ -164,7 +164,6 @@ export const es: Messages = {
     existingTags: "Etiquetas existentes",
     removeAllTags: "Quitar todas las etiquetas",
     done: "Listo",
-    add: "Añadir",
     chooseCollection: "Elegir una colección",
     chooseTag: "Elegir una etiqueta",
     searchCollections: "Buscar colecciones",
