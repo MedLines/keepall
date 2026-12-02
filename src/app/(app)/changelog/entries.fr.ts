@@ -46,6 +46,20 @@ export const changelogEntries: ChangelogEntry[] = [
     guides: [{ label: "Utiliser Keepall avec des agents IA", href: "/help/ai-agents" }],
   },
   {
+    id: "2026-11-29-french-arabic-spanish",
+    date: "2026-11-29",
+    title: "Keepall en français, en arabe et en espagnol",
+    summary: "Utilisez Keepall, et lisez son site et l’aide, en français, en arabe ou en espagnol. En arabe, tout se lit de droite à gauche.",
+    sections: [
+      { label: "New", notes: [
+        "Choisissez votre langue dans Paramètres, Général, Apparence, Langue. Ce choix est enregistré sur cet appareil. Si votre navigateur préfère le français, Keepall s’ouvre en français.",
+        "L’arabe et l’espagnol sont encore en cours de relecture par des personnes qui les parlent couramment : Keepall ne les choisit donc pas d’après la langue de votre navigateur. Choisissez-les dans les Paramètres.",
+        "Le site et l’aide ont des pages en français, en arabe et en espagnol. Changez de langue avec les liens en bas de chaque page. Quand une langue est choisie dans l’application, l’aide s’ouvre dans cette langue.",
+        "En arabe, l’application et le site s’affichent de droite à gauche. Keepall Capture suit la langue de Chrome, sens de droite à gauche compris, à partir de la version 0.7.0, qui n’est pas encore sur le Chrome Web Store.",
+      ] },
+    ],
+  },
+  {
     id: "2026-11-27-jump-palette-and-checklists",
     date: "2026-11-27",
     title: "Accédez à n’importe quelle collection ou étiquette, et cochez vos listes de tâches",

@@ -49,6 +49,20 @@ export const changelogEntries: ChangelogEntry[] = [
     guides: [{ label: "Use Keepall with AI agents", href: "/help/ai-agents" }],
   },
   {
+    id: "2026-11-29-french-arabic-spanish",
+    date: "2026-11-29",
+    title: "Keepall in French, Arabic, and Spanish",
+    summary: "Use Keepall, and read its website and Help, in French, Arabic, or Spanish. In Arabic, everything reads right to left.",
+    sections: [
+      { label: "New", notes: [
+        "Choose your language in Settings, General, Appearance, Language. The choice is saved on this device. If your browser prefers French, Keepall starts in French.",
+        "Arabic and Spanish are still being checked by fluent speakers, so Keepall doesn't pick them from your browser's language. Choose them in Settings.",
+        "The website and Help have French, Arabic, and Spanish pages. Switch with the language links at the bottom of each page. With a language chosen in the app, Help opens in that language.",
+        "In Arabic, the app and website are laid out right to left. Keepall Capture follows Chrome's language, right to left included, from version 0.7.0, which isn't in the Chrome Web Store yet.",
+      ] },
+    ],
+  },
+  {
     id: "2026-11-27-jump-palette-and-checklists",
     date: "2026-11-27",
     title: "Jump to any collection or tag, and tick off checklists",
