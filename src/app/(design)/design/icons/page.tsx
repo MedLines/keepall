@@ -14,15 +14,14 @@ export function generateMetadata(): Metadata {
   return designMetadata("icons", getDesignTranslations()("icons.lede"));
 }
 
-// SidebarChevronIcon needs `expanded`; the others ignore it.
-const ICONS = shellIcons as unknown as Record<string, ComponentType<{ expanded?: boolean }>>;
+const ICONS = shellIcons as unknown as Record<string, ComponentType>;
 
 /** One icon with its component name, and a note when it mirrors. */
 function IconTile({ entry, mirrorsLabel, unusedLabel }: { entry: IconEntry; mirrorsLabel: string; unusedLabel?: string }) {
   const Icon = ICONS[entry.name];
   return (
     <li className="relative flex min-w-0 flex-col items-center gap-3 rounded-control-xl border border-border-control bg-bg-surface px-2 pt-6 pb-3">
-      <Icon expanded />
+      <Icon />
       <span className="max-w-full font-mono text-xs text-text-secondary text-center wrap-anywhere">{entry.name}</span>
       {entry.mirrors ? <span className="absolute end-3 top-2 text-xs text-text-secondary">{mirrorsLabel}</span> : null}
       {unusedLabel ? <span className="text-xs text-text-secondary text-center">{unusedLabel}</span> : null}
@@ -58,7 +57,7 @@ export default function IconsPage() {
               <div aria-hidden="true" inert dir={direction} className="flex min-h-28 flex-1 flex-wrap items-center justify-center gap-6 p-6">
                 {mirrored.map((entry) => {
                   const Icon = ICONS[entry.name];
-                  return <Icon key={entry.name} expanded />;
+                  return <Icon key={entry.name} />;
                 })}
               </div>
               <figcaption className="px-4 pb-3 text-center text-xs text-text-secondary">{t(direction === "ltr" ? "icons.leftToRight" : "icons.rightToLeft")}</figcaption>

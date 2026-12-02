@@ -207,12 +207,6 @@ export function LightThemeIcon(props: IconProps) { return <ShellIcon icon={Sun03
 /** @import import { DarkThemeIcon } from "@/components/ui/icons"; */
 export function DarkThemeIcon(props: IconProps) { return <ShellIcon icon={Moon02} {...props} />; }
 
-/** @import import { SidebarChevronIcon } from "@/components/ui/icons"; */
-export function SidebarChevronIcon({ expanded, className = "" }: IconProps & { expanded: boolean }) {
-  // Points toward where the sidebar goes: the inline start to collapse, the inline end to expand.
-  return <ShellIcon icon={ArrowDown01} className={`${className} ${expanded ? "rotate-90 rtl:-rotate-90" : "-rotate-90 rtl:rotate-90"}`} />;
-}
-
 /** @import import { PlainTextIcon } from "@/components/ui/icons"; */
 export function PlainTextIcon(props: IconProps) { return <ShellIcon icon={TextFont} {...props} />; }
 /** @import import { MarkdownIcon } from "@/components/ui/icons"; */

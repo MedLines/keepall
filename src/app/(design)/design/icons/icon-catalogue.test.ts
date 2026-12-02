@@ -13,7 +13,7 @@ test("the catalogue reads every exported icon but the brand mark", () => {
 
 test("marks the glyphs that mirror in right-to-left layouts", () => {
   const mirrored = readIconCatalogue(source).filter((entry) => entry.mirrors).map((entry) => entry.name);
-  expect(mirrored.sort()).toEqual(["ArrowLeftIcon", "ArrowRightIcon", "PanelIcon", "SidebarChevronIcon", "UndoIcon"]);
+  expect(mirrored.sort()).toEqual(["ArrowLeftIcon", "ArrowRightIcon", "PanelIcon", "UndoIcon"]);
 });
 
 test("reads the glyph size and stroke", () => {
