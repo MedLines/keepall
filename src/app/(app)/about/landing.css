@@ -154,10 +154,10 @@
 .ka-hero-flight-icon img { display: block; width: 100%; height: 100%; outline: none !important; }
 .ka-hero-flight-landing { width: 48px; height: 48px; border: 1px solid oklch(0.844740833 0.089258098 5.105945983); border-radius: 50%; background: radial-gradient(circle in srgb, oklch(0.695465853 0.198903916 13.098740726 / 0.141176471), transparent 70%); }
 @media (prefers-reduced-motion: no-preference) {
-  .ka-about .ka-header { animation: ka-header-arrive 340ms cubic-bezier(.2, 0, 0, 1) backwards; }
-  .ka-hero-copy > .ka-pill { animation: ka-hero-block-arrive 320ms cubic-bezier(.2, 0, 0, 1) 40ms backwards; }
+  .ka-about .ka-header { animation: ka-header-arrive 340ms var(--ease-standard) backwards; }
+  .ka-hero-copy > .ka-pill { animation: ka-hero-block-arrive 320ms var(--ease-standard) 40ms backwards; }
   .ka-hero-phrase {
-    animation: ka-hero-phrase-arrive 400ms cubic-bezier(.2, 0, 0, 1) backwards;
+    animation: ka-hero-phrase-arrive 400ms var(--ease-standard) backwards;
     animation-delay: var(--ka-hero-enter-delay);
   }
   .ka-hero-phrase:nth-of-type(1) { --ka-hero-enter-delay: 80ms; }
@@ -165,9 +165,9 @@
   .ka-hero-phrase:nth-of-type(3) { --ka-hero-enter-delay: 250ms; }
   .ka-hero-phrase:nth-of-type(4) { --ka-hero-enter-delay: 335ms; }
   .ka-hero-phrase:nth-of-type(5) { --ka-hero-enter-delay: 420ms; }
-  .ka-hero-description { animation: ka-hero-block-arrive 360ms cubic-bezier(.2, 0, 0, 1) 500ms backwards; }
-  .ka-hero-actions { animation: ka-hero-block-arrive 360ms cubic-bezier(.2, 0, 0, 1) 600ms backwards; }
-  .ka-hero-library { animation: ka-hero-preview-arrive 460ms cubic-bezier(.2, 0, 0, 1) 600ms backwards; }
+  .ka-hero-description { animation: ka-hero-block-arrive 360ms var(--ease-standard) 500ms backwards; }
+  .ka-hero-actions { animation: ka-hero-block-arrive 360ms var(--ease-standard) 600ms backwards; }
+  .ka-hero-library { animation: ka-hero-preview-arrive 460ms var(--ease-standard) 600ms backwards; }
 }
 @keyframes ka-header-arrive {
   from { opacity: 0; transform: translateY(-14px); }
@@ -262,11 +262,11 @@
 .ka-footer-elastic { position: relative; isolation: isolate; overflow: clip; }
 .ka-footer-wordmark-clip { position: absolute; inset: auto 0 0; height: 29vw; overflow: hidden; pointer-events: none; }
 .ka-footer-wordmark-cover { position: relative; z-index: 1; padding-bottom: 28px; background: var(--ka-bg); transform: translate3d(0, calc(-1 * var(--footer-pull, 0px)), 0); transition: transform 240ms cubic-bezier(.22, 1, .36, 1); }
-.ka-footer-elastic[data-footer-pulled] .ka-footer-wordmark-cover { transition: transform 80ms cubic-bezier(.2, 0, 0, 1); }
+.ka-footer-elastic[data-footer-pulled] .ka-footer-wordmark-cover { transition: transform 80ms var(--ease-standard); }
 .ka-footer-wordmark { position: absolute; bottom: 0; width: 100%; color: oklch(1 0 0); opacity: .3; font-size: 35.5vw; white-space: nowrap; font-weight: 580; letter-spacing: -.09em; line-height: .82; text-align: center; user-select: none; }
 .ka-footer-icon-layer { position: absolute; z-index: 2; inset: auto 0 0; height: 29vw; pointer-events: none; opacity: 0; transition: opacity 100ms ease; }
 .ka-footer-elastic[data-footer-revealed] .ka-footer-icon-layer { opacity: 1; }
-.ka-footer-icon { position: absolute; bottom: -4px; width: clamp(24px, 3vw, 42px); transform: translate3d(var(--footer-icon-origin-x, -50%), var(--footer-icon-origin-y, 0px), 0) rotate(var(--footer-icon-angle)); transition: transform 80ms cubic-bezier(.2, 0, 0, 1); }
+.ka-footer-icon { position: absolute; bottom: -4px; width: clamp(24px, 3vw, 42px); transform: translate3d(var(--footer-icon-origin-x, -50%), var(--footer-icon-origin-y, 0px), 0) rotate(var(--footer-icon-angle)); transition: transform 80ms var(--ease-standard); }
 .ka-footer-elastic[data-footer-pulled] .ka-footer-icon { transform: translate3d(-50%, calc(-1 * var(--footer-pull, 0px)), 0) rotate(0deg); }
 .ka-footer-elastic[data-footer-launched] .ka-footer-icon { transition: none; animation: ka-footer-icon-projectile var(--footer-flight-duration, 280ms) linear calc(var(--footer-icon-index) * 18ms) both; }
 .ka-footer-icon img { width: 100%; height: auto; outline: none; transform-origin: 50% 100%; transition: transform 120ms ease-out, opacity 120ms ease-out; }
