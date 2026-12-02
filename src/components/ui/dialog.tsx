@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { createContext, useContext, type ComponentProps, type KeyboardEvent } from "react";
+import { createContext, useContext, type ComponentProps, type KeyboardEvent, type KeyboardEventHandler, type ReactNode } from "react";
 
 export type { DialogRootChangeEventDetails } from "@base-ui/react/dialog";
 
@@ -46,16 +46,32 @@ function wrapTab(event: KeyboardEvent<HTMLElement>) {
   (event.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
 }
 
+/**
+ * Tells the popups below whether to keep Tab inside: true unless the root is `modal={false}`. Dialog and Drawer wrap
+ * their Root in it; used inside `src/components/ui` only.
+ */
+export function TabTrapScope({ modal, children }: { modal: boolean | "trap-focus" | undefined; children: ReactNode }) {
+  return <TrapsFocus.Provider value={modal !== false}>{children}</TrapsFocus.Provider>;
+}
+
+/**
+ * A popup's onKeyDown that runs the caller's handler, then, inside a trapping TabTrapScope, wraps Tab and Shift+Tab
+ * at the ends. Dialog.Popup and Drawer.Popup use it; used inside `src/components/ui` only.
+ */
+export function useTabTrap(onKeyDown: KeyboardEventHandler<HTMLElement> | undefined): KeyboardEventHandler<HTMLElement> {
+  const trapsFocus = useContext(TrapsFocus);
+  return (event) => {
+    onKeyDown?.(event);
+    if (trapsFocus && !event.defaultPrevented) wrapTab(event);
+  };
+}
+
 function Root(props: ComponentProps<typeof BaseDialog.Root>) {
-  return <TrapsFocus.Provider value={props.modal !== false}><BaseDialog.Root {...props} /></TrapsFocus.Provider>;
+  return <TabTrapScope modal={props.modal}><BaseDialog.Root {...props} /></TabTrapScope>;
 }
 
 function Popup({ onKeyDown, ...props }: ComponentProps<typeof BaseDialog.Popup>) {
-  const trapsFocus = useContext(TrapsFocus);
-  return <BaseDialog.Popup {...props} onKeyDown={(event) => {
-    onKeyDown?.(event);
-    if (trapsFocus && !event.defaultPrevented) wrapTab(event);
-  }} />;
+  return <BaseDialog.Popup {...props} onKeyDown={useTabTrap(onKeyDown)} />;
 }
 
 /**
