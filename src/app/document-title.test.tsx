@@ -61,6 +61,18 @@ describe("useDocumentTitle", () => {
     metadata.remove();
   });
 
+  it("keeps its title when React mounts the route's metadata title after it", async () => {
+    // React hoists a rendered <title> by adopting the first unowned <title> in the document and rewriting its text.
+    routeTitle.remove();
+    const view = render(<DocumentTitle parts={["Trash"]} />);
+    const metadata = render(<title>Keepall</title>);
+    await waitFor(() => expect(document.title).toBe("Trash · Keepall"));
+    metadata.unmount();
+    await waitFor(() => expect(document.title).toBe("Trash · Keepall"));
+    view.unmount();
+    document.head.append(routeTitle);
+  });
+
   it("keeps an older caller behind a newer one when its text changes", () => {
     const library = render(<DocumentTitle parts={["Moodboard"]} />);
     const item = render(<DocumentTitle parts={["Kyoto trip"]} />);

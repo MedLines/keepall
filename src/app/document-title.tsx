@@ -26,6 +26,18 @@ function promote() {
   if (first !== title) document.head.insertBefore(title, first);
 }
 
+/**
+ * When React mounts a <title> (Next renders the route's metadata title, and may do so after this hook ran), it adopts
+ * the document's first <title> unless that element carries `itemprop`, rewrites its text and later removes it. Ours
+ * is first, so without the attribute React would turn "Trash · Keepall" into "Keepall". `itemprop` outside an
+ * `itemscope` means nothing to microdata, and `document.title` still reads the first <title> whatever its attributes.
+ */
+function createTitle() {
+  const title = document.createElement("title");
+  title.setAttribute("itemprop", "name");
+  return title;
+}
+
 function register(entry: { title: HTMLTitleElement | null }) {
   mounted.push(entry);
   observer ??= new MutationObserver(promote);
@@ -57,7 +69,7 @@ export function useDocumentTitle(parts: DocumentTitleParts | null) {
       entry.title?.remove();
       entry.title = null;
     } else {
-      entry.title ??= document.createElement("title");
+      entry.title ??= createTitle();
       entry.title.textContent = text;
     }
     promote();

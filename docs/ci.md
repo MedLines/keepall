@@ -27,6 +27,7 @@ The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@sm
 | Item pages | `library-cards` (note page, link with a personal note), `pdf-documents` (PDF import, search, render, download) |
 | Trash and Undo | `trash` (card deletion with Undo and restore; detail deletion and a stale item URL) |
 | Settings | `settings` (tab content; recovery and bulk import links) |
+| Tab titles | `page-titles` (library views, item pages, Settings tabs, Review, a translated title) |
 | Website | `website-preparation` (titles and share images, content links, Contact validation, information links) |
 | Design site | `design-site` (`/design` and its pages) |
 
@@ -46,5 +47,3 @@ It serves the build with `next start` on port 3180; set `KEEPALL_E2E_PORT` to us
 ### Adding a test to the smoke set
 
 Tag a test only when it covers a critical path the set misses, passes repeatedly under `CI=1`, and takes a few seconds. Leave out tests that time animation or painting (for example "large grids stay painted when card menus open"). Those belong in the full suite.
-
-`page-titles` is left out for now. Under load, the library sometimes loses its own `<title>` just after a full page load ("Trash · Keepall" falls back to "Keepall"), so the test fails a few runs in thirty. Website titles are still covered by `website-preparation`. Tag it once that race is fixed.

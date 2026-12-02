@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SEEDED, seedLibrary } from "./seed-library";
 
-test("browser tabs name the page, with the product name last", async ({ page }) => {
+test("browser tabs name the page, with the product name last", { tag: "@smoke" }, async ({ page }) => {
   await seedLibrary(page);
   const seen: [string, string][] = [];
   const expectTitle = async (where: string, title: string) => {
