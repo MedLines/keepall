@@ -28,13 +28,7 @@
       }
     },
     {
-      "code": "TextField",
-      "implicitDefaults": {
-        "size": {
-          "value": "lg",
-          "gap": "defaults-outside-props"
-        }
-      }
+      "code": "TextField"
     },
     {
       "code": "RadioCard",

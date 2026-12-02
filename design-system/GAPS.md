@@ -63,7 +63,7 @@ The `uiMotion` tiers are springs (duration plus bounce). Figma keeps only their 
 
 ## Base UI parts
 
-`ContextMenu`, `Dialog`, `Drawer`, `Select` and `Tabs` in `src/components/ui/primitives` re-export Base UI's parts for composing. They have no look of their own until a composed part styles them, so Figma draws those parts instead: `Menu` and `RowActionMenu` for menus, `ConfirmDialog` and `ModalDialog` for dialogs, `SideDrawer` for drawers and `ShellTopMenu` for selects.
+`ContextMenu`, `Dialog`, `Drawer`, `Select` and `Tabs` in `src/components/ui/primitives` re-export Base UI's parts for composing. Their look comes from the parts that compose them, so Figma draws those instead: `Menu` and `RowActionMenu` for menus and context menus (they share the menu surface), `ConfirmDialog` and `ModalDialog` for dialogs, `SideDrawer` for drawers, `ShellTopMenu` for selects and `Button` for the settings tabs.
 
 ## App screens
 
@@ -72,10 +72,6 @@ The `uiMotion` tiers are springs (duration plus bounce). Figma keeps only their 
 ## Design site examples
 
 The design site's frame and specimens (`DesignChrome`, `DesignPager`, `DesignSearch`, `DesignSection`, `DesignUsage`, `TokenCard`, `ColorSwatch`, `InlineLayer`, `HeldTooltip`, `IntroScene`) and its live examples (the `…Demo` entries, `EditItemNotes`, `NotePreview`, `PreviewNote`, `PdfControls`, `SentToastButton`, `SettingsTabs`, `SortMenu` and `SortMenuOpenLook`) are Storybook entries under "Design site". Each shows an existing part at one of its call sites, so Figma shows that part once, on its own page.
-
-## Defaults outside props
-
-`TextField` passes `size` to `fieldClassName()`, whose own default is `lg`, so the components manifest sees no default on `TextField` itself. `parity.config.json` records the default under `implicitDefaults`, and the parity check compares Figma's default with it. Declaring `size = "lg"` on `TextField` in code would remove this gap.
 
 ## Caller-sized variants
 

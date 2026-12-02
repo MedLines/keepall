@@ -33,7 +33,7 @@ type Props = Omit<ComponentProps<"input">, "className" | "size"> & {
  *
  * @import import { TextField } from "@/components/ui/primitives/text-field";
  */
-export function TextField({ label, hint, size, className, inputClassName, ...input }: Props) {
+export function TextField({ label, hint, size = "lg", className, inputClassName, ...input }: Props) {
   const hintId = useId();
   return <label className={cn("grid gap-2 text-sm font-medium text-text-primary", className)}>
     {label}

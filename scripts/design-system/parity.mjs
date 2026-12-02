@@ -58,15 +58,10 @@ for (const pair of pairs) {
     if (!missing.length && !extra.length) add("green", "values", `${c.name}.${cp.name}`, compared.join(", "));
     else add("red", "values", `${c.name}.${cp.name}`, `code [${compared.join(", ")}] vs Figma [${fp.options.join(", ")}]`,
       [extra.length && `Rename or remove Figma values ${extra.map((v) => `"${v}"`).join(", ")}`, missing.length && `add ${missing.map((v) => `"${v}"`).join(", ")}`].filter(Boolean).join("; ") + ".");
-    // An implicit default is one the component applies below its props (in a helper it passes the prop to), so the
-    // components manifest can't see it; parity.config.json names it with a GAPS.md reason.
-    const implicit = pair.implicitDefaults?.[cp.name];
-    const codeDefault = cp.default ?? implicit?.value;
-    if (cp.default === undefined && implicit) add("gap", "default", `${c.name}.${cp.name}=${implicit.value}`, "Default applied below the props.", gap(implicit.gap));
-    if (codeDefault === undefined && cp.required) add("green", "default", `${c.name}.${cp.name}`, `Required in code; Figma shows "${fp.default}".`);
-    else if (codeDefault === undefined) add("red", "default", `${c.name}.${cp.name}`, `Code exposes no default; Figma defaults to "${fp.default}".`, `Declare the default in the component's props first (code), then set the Figma default to match.`);
-    else if (codeDefault === fp.default) add("green", "default", `${c.name}.${cp.name}`, codeDefault);
-    else add("red", "default", `${c.name}.${cp.name}`, `code "${codeDefault}" vs Figma "${fp.default}".`, `Set the Figma default of "${fp.name}" to "${codeDefault}".`);
+    if (cp.default === undefined && cp.required) add("green", "default", `${c.name}.${cp.name}`, `Required in code; Figma shows "${fp.default}".`);
+    else if (cp.default === undefined) add("red", "default", `${c.name}.${cp.name}`, `Code exposes no default; Figma defaults to "${fp.default}".`, `Declare the default in the component's props first (code), then set the Figma default to match.`);
+    else if (cp.default === fp.default) add("green", "default", `${c.name}.${cp.name}`, cp.default);
+    else add("red", "default", `${c.name}.${cp.name}`, `code "${cp.default}" vs Figma "${fp.default}".`, `Set the Figma default of "${fp.name}" to "${cp.default}".`);
   }
   for (const cp of enumProps) {
     if (f.properties.some((p) => p.type === "VARIANT" && p.name.toLowerCase() === cp.name.toLowerCase())) continue;
