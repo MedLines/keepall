@@ -29,9 +29,11 @@ function tabbables(container: HTMLElement): HTMLElement[] {
 /**
  * Wraps Tab from the last tabbable to the first, and Shift+Tab from the first to the last, before the browser
  * moves focus. Base UI's focus guards refocus the popup one frame late, and the page outside is not inert, so a
- * second Tab within that frame would otherwise leave the dialog.
+ * second Tab within that frame would otherwise leave the dialog. Popups get it through useTabTrap; the item route
+ * viewer, the one modal built without Dialog, calls it from its own onKeyDown. Used inside `src/components/ui` and
+ * by that viewer only.
  */
-function wrapTab(event: KeyboardEvent<HTMLElement>) {
+export function wrapTab(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
   // A nested dialog or menu portalled out of this popup still bubbles here; it keeps its own focus.
   if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
