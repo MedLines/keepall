@@ -1,4 +1,5 @@
-import { render, waitFor } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getTranslations } from "@/i18n/server";
 import { LanguageOverrideContext } from "@/i18n/use-translations";
@@ -61,16 +62,20 @@ describe("useDocumentTitle", () => {
     metadata.remove();
   });
 
-  it("keeps its title when React mounts the route's metadata title after it", async () => {
-    // React hoists a rendered <title> by adopting the first unowned <title> in the document and rewriting its text.
-    routeTitle.remove();
+  it("keeps its title when the route's metadata title hydrates after it", async () => {
+    // routeTitle stands in for the server-rendered metadata title. A <title> that hydrates has no DOM node of its
+    // own, so React adopts the document's first <title> and rewrites its text: that must not be the hook's.
     const view = render(<DocumentTitle parts={["Trash"]} />);
-    const metadata = render(<title>Keepall</title>);
+    expect(document.title).toBe("Trash · Keepall");
+    const container = document.createElement("div");
+    document.body.append(container);
+    let metadata: Root | undefined;
+    await act(async () => { metadata = hydrateRoot(container, <title>Keepall</title>); });
     await waitFor(() => expect(document.title).toBe("Trash · Keepall"));
-    metadata.unmount();
+    await act(async () => metadata?.unmount());
     await waitFor(() => expect(document.title).toBe("Trash · Keepall"));
     view.unmount();
-    document.head.append(routeTitle);
+    container.remove();
   });
 
   it("keeps an older caller behind a newer one when its text changes", () => {
