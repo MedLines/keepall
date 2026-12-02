@@ -8,12 +8,10 @@ import { DesignProviders } from "./design/design-providers";
 import "@fontsource-variable/inter";
 import "../globals.css";
 
-// Canonical URLs point at design.keepall.app, so www.keepall.app/design is never a duplicate. The site
-// stays out of search results for now; flip `index` when it is ready to be found.
+// Canonical URLs point at design.keepall.app, so www.keepall.app/design is never a duplicate in search results.
 export const metadata: Metadata = {
   metadataBase: new URL(DESIGN_ORIGIN),
   applicationName: "Keepall Design",
-  robots: { index: false, follow: true },
 };
 
 /**
