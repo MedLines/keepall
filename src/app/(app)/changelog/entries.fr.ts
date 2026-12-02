@@ -6,6 +6,62 @@ import type { ChangelogEntry } from "./entries";
  */
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: "2026-12-02-tab-stays-in-dialogs",
+    date: "2026-12-02",
+    title: "Le clavier reste là où vous travaillez",
+    summary: "Parcourir une boîte de dialogue ou un panneau avec Tab ne vous renvoie plus sur la page derrière, et les onglets du navigateur gardent le nom de leur page.",
+    sections: [
+      { label: "Fixed", notes: [
+        "Appuyer rapidement sur Tab ou Maj+Tab dans une boîte de dialogue ou un panneau, comme « Enregistrer un élément », « Vider la corbeille » ou l’organisation d’un élément, garde le focus clavier à l’intérieur au lieu de le déplacer sur la page derrière.",
+        "Les onglets du navigateur n’affichent plus, par moments, Keepall ou un titre en anglais à la place du nom de la page.",
+      ] },
+    ],
+  },
+  {
+    id: "2026-12-01-open-source-licenses",
+    date: "2026-12-01",
+    title: "Les logiciels open source qui composent Keepall",
+    summary: "Une page « Licences » liste les logiciels open source avec lesquels Keepall est conçu.",
+    sections: [
+      { label: "New", notes: [
+        "« Licences », accessible depuis le pied de page du site et depuis les Paramètres, liste chaque paquet et chaque police open source fournis avec Keepall, avec le texte complet de leur licence.",
+      ] },
+    ],
+    guides: [{ label: "Licences open source", href: "/licenses" }],
+  },
+  {
+    id: "2026-11-30-tab-names-and-note-compare",
+    date: "2026-11-30",
+    title: "Des onglets nommés, et les modifications de notes côte à côte",
+    summary: "Distinguez vos onglets Keepall d’un coup d’œil, et voyez exactement comment un agent veut modifier une note.",
+    sections: [
+      { label: "New", notes: [
+        "Les onglets du navigateur affichent la page ouverte, par exemple une collection, une étiquette, un élément, la corbeille ou une section des Paramètres, suivie de Keepall : plusieurs onglets ouverts se distinguent facilement.",
+        "Dans « Suggestions des agents », « Comparer » ouvre une modification de note proposée à côté de la note telle qu’elle est maintenant, ligne par ligne ou telle qu’elle s’affichera. Sur un téléphone, basculez entre « Maintenant » et « Après cette modification ».",
+      ] },
+      { label: "Improved", notes: [
+        "Après l’application de suggestions, le résultat liste chaque élément modifié ou enregistré, avec un lien vers chacun.",
+      ] },
+    ],
+    guides: [{ label: "Utiliser Keepall avec des agents IA", href: "/help/ai-agents" }],
+  },
+  {
+    id: "2026-11-27-jump-palette-and-checklists",
+    date: "2026-11-27",
+    title: "Accédez à n’importe quelle collection ou étiquette, et cochez vos listes de tâches",
+    summary: "Trouvez une collection ou une étiquette depuis un seul champ de recherche, et cochez les tâches d’une note Markdown là où vous la lisez.",
+    sections: [
+      { label: "New", notes: [
+        "Appuyez sur Ctrl+K (Cmd+K sur Mac) ou choisissez « Aller à… » dans la barre latérale pour rechercher vos collections et vos étiquettes. Utilisez les flèches et Entrée pour en ouvrir une. Un aperçu indique son nombre d’éléments et ses ajouts les plus récents, avec Ouvrir et Supprimer, ainsi qu’Épingler et Renommer pour les collections.",
+        "Cochez les cases d’une liste de tâches Markdown sur la page de la note. La note est enregistrée aussitôt.",
+      ] },
+      { label: "Improved", notes: [
+        "La barre latérale garde vos collections épinglées en vue. « Collections » et « Étiquettes » ouvrent la même recherche, limitée à ce type.",
+      ] },
+    ],
+    guides: [{ label: "Mettre en forme une note avec Markdown", href: "/help/notes#format" }],
+  },
+  {
     id: "2026-11-23-agents-save-files-and-markdown",
     date: "2026-11-23",
     title: "Les agents enregistrent des fichiers, et vous voyez tout avant",

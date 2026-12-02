@@ -9,6 +9,62 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: "2026-12-02-tab-stays-in-dialogs",
+    date: "2026-12-02",
+    title: "The keyboard stays where you're working",
+    summary: "Tabbing through a dialog or drawer no longer drops you onto the page behind it, and browser tabs keep their page names.",
+    sections: [
+      { label: "Fixed", notes: [
+        "Pressing Tab or Shift+Tab quickly in a dialog or drawer, such as Save item, Empty Trash, or an item's organizer, keeps keyboard focus inside it instead of moving to the page behind.",
+        "Browser tabs no longer occasionally show Keepall, or an English title, instead of the page's name.",
+      ] },
+    ],
+  },
+  {
+    id: "2026-12-01-open-source-licenses",
+    date: "2026-12-01",
+    title: "The open-source software inside Keepall",
+    summary: "A Licenses page lists the open-source software Keepall is built with.",
+    sections: [
+      { label: "New", notes: [
+        "Licenses, linked from the website footer and Settings, lists every open-source package and font Keepall ships, with its full license text.",
+      ] },
+    ],
+    guides: [{ label: "Open-source licenses", href: "/licenses" }],
+  },
+  {
+    id: "2026-11-30-tab-names-and-note-compare",
+    date: "2026-11-30",
+    title: "Named tabs, and note changes side by side",
+    summary: "Tell your Keepall tabs apart at a glance, and see exactly how an agent wants to change a note.",
+    sections: [
+      { label: "New", notes: [
+        "Browser tabs show the page they're on, such as a collection, a tag, an item, Trash, or a Settings section, followed by Keepall, so several open tabs are easy to tell apart.",
+        "In Agent review, Compare opens a suggested note change beside the note as it is now, line by line or as it will look. On a phone, switch between Now and After this change.",
+      ] },
+      { label: "Improved", notes: [
+        "After you apply suggestions, the result lists every item they changed or saved, with a link to each.",
+      ] },
+    ],
+    guides: [{ label: "Use Keepall with AI agents", href: "/help/ai-agents" }],
+  },
+  {
+    id: "2026-11-27-jump-palette-and-checklists",
+    date: "2026-11-27",
+    title: "Jump to any collection or tag, and tick off checklists",
+    summary: "Find a collection or tag from one search box, and check items off a Markdown checklist where you read it.",
+    sections: [
+      { label: "New", notes: [
+        "Press Ctrl+K (Cmd+K on a Mac), or choose Jump to… in the sidebar, to search your collections and tags. Use the arrow keys and Enter to open one. A preview shows how many items it holds and its newest saves, with Open and Delete, plus Pin and Rename for collections.",
+        "Tick the boxes of a Markdown checklist on the note's own page. The note saves right away.",
+      ] },
+      { label: "Improved", notes: [
+        "The sidebar keeps your pinned collections in view. Collections and Tags open the same search, showing only that kind.",
+      ] },
+    ],
+    guides: [{ label: "Format a note with Markdown", href: "/help/notes#format" }],
+  },
+  {
     id: "2026-11-23-agents-save-files-and-markdown",
     date: "2026-11-23",
     title: "Agents save files, and you see everything first",

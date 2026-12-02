@@ -249,7 +249,7 @@ export const focusedGuides: Guide[] = [
         title: "Dar formato a una nota con Markdown",
         paragraphs: [
           "Markdown admite títulos, listas, negrita, cursiva, resaltado, código en línea, bloques de código y tablas.",
-          "Las listas de tareas mostradas con formato son de solo lectura. Los cambios en el Markdown, en Editar, actualizan las casillas.",
+          "Marque una casilla de una lista de tareas en la página de la nota y la nota se guarda al instante. Los cambios en el Markdown, en Editar, también actualizan las casillas.",
         ],
         steps: [
           "Para un título, empiece la línea con # y un espacio.",

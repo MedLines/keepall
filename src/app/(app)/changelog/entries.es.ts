@@ -6,6 +6,62 @@ import type { ChangelogEntry } from "./entries";
  */
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: "2026-12-02-tab-stays-in-dialogs",
+    date: "2026-12-02",
+    title: "El teclado se queda donde usted trabaja",
+    summary: "Recorrer un cuadro de diálogo o un panel con Tab ya no lo lleva a la página de detrás, y las pestañas del navegador conservan el nombre de su página.",
+    sections: [
+      { label: "Fixed", notes: [
+        "Pulsar Tab o Mayús+Tab rápidamente en un cuadro de diálogo o un panel, como Guardar elemento, Vaciar la papelera o la organización de un elemento, mantiene el foco del teclado dentro en lugar de pasarlo a la página de detrás.",
+        "Las pestañas del navegador ya no muestran a veces Keepall, o un título en inglés, en lugar del nombre de la página.",
+      ] },
+    ],
+  },
+  {
+    id: "2026-12-01-open-source-licenses",
+    date: "2026-12-01",
+    title: "El software de código abierto que hay en Keepall",
+    summary: "Una página de Licencias muestra el software de código abierto con el que está hecho Keepall.",
+    sections: [
+      { label: "New", notes: [
+        "Licencias, enlazada desde el pie de página del sitio y desde Configuración, muestra cada paquete y cada fuente de código abierto que incluye Keepall, con el texto completo de su licencia.",
+      ] },
+    ],
+    guides: [{ label: "Licencias de código abierto", href: "/licenses" }],
+  },
+  {
+    id: "2026-11-30-tab-names-and-note-compare",
+    date: "2026-11-30",
+    title: "Pestañas con nombre y cambios de notas lado a lado",
+    summary: "Distinga sus pestañas de Keepall de un vistazo y vea exactamente cómo quiere cambiar un agente una nota.",
+    sections: [
+      { label: "New", notes: [
+        "Las pestañas del navegador muestran la página abierta, como una colección, una etiqueta, un elemento, la Papelera o una sección de Configuración, seguida de Keepall, para distinguir fácilmente varias pestañas abiertas.",
+        "En Revisión de agentes, Comparar abre un cambio de nota sugerido junto a la nota tal como está ahora, línea a línea o tal como se verá. En un teléfono, cambie entre Ahora y Tras este cambio.",
+      ] },
+      { label: "Improved", notes: [
+        "Después de aplicar sugerencias, el resultado muestra cada elemento que cambiaron o guardaron, con un enlace a cada uno.",
+      ] },
+    ],
+    guides: [{ label: "Usar Keepall con agentes de IA", href: "/help/ai-agents" }],
+  },
+  {
+    id: "2026-11-27-jump-palette-and-checklists",
+    date: "2026-11-27",
+    title: "Vaya a cualquier colección o etiqueta y marque sus listas de tareas",
+    summary: "Encuentre una colección o una etiqueta desde un solo cuadro de búsqueda y marque las tareas de una nota Markdown donde la lee.",
+    sections: [
+      { label: "New", notes: [
+        "Pulse Ctrl+K (Cmd+K en un Mac) o elija Ir a… en la barra lateral para buscar sus colecciones y etiquetas. Use las flechas e Intro para abrir una. Una vista previa muestra cuántos elementos tiene y los más recientes, con Abrir y Eliminar, además de Fijar y Cambiar nombre en las colecciones.",
+        "Marque las casillas de una lista de tareas Markdown en la propia página de la nota. La nota se guarda al instante.",
+      ] },
+      { label: "Improved", notes: [
+        "La barra lateral mantiene a la vista sus colecciones fijadas. Colecciones y Etiquetas abren la misma búsqueda, mostrando solo ese tipo.",
+      ] },
+    ],
+    guides: [{ label: "Dar formato a una nota con Markdown", href: "/help/notes#format" }],
+  },
+  {
     id: "2026-11-23-agents-save-files-and-markdown",
     date: "2026-11-23",
     title: "Los agentes guardan archivos, y usted lo ve todo antes",
