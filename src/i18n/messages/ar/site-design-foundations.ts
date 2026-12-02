@@ -105,7 +105,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     sections: {
       tiers: { title: "مستويات النابض", description: "نوابض uiMotion الثلاثة، كل منها على ما يحرّكه في التطبيق. يُغلق كل منها أسرع مما يُفتح." },
       timings: { title: "المدد", description: "مدد ثابتة لانتقالات CSS خارج مستويات النابض، كل منها على عنصر التحكم الذي يستخدمها." },
-      easing: { title: "التسارع", description: "المنحنى المشترك لانتقالات CSS. يبدّل التشغيل عنصر تحكم مقسّمًا حقيقيًا ينزلق مقبضه بهذا المنحنى، بينما ترسم نقطة المنحنى في الزمن نفسه." },
+      easing: { title: "التسارع", description: "منحنيات انتقالات CSS: المنحنى المشترك، ومنحنى للأدراج الجانبية وآخر للشعار. يشغّل التشغيل الجزء الحقيقي بمنحناه، أو مرّر المؤشر فوق الشعار أو ركّز عليه، بينما ترسم نقطة المنحنى في الزمن نفسه." },
     },
     tiers: {
       fast: { name: "سريع", use: "القوائم والنوافذ المنبثقة" },
@@ -129,10 +129,12 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     },
     play: {
       placeholder: "تشغيل مهلة العنصر النائب",
-      standard: "تشغيل",
+      easing: "تشغيل",
     },
     easings: {
       standard: "قياسي",
+      drawer: "الدرج: الأدراج الجانبية وخلفيتها",
+      logo: "الشعار: انفصال طبقات الرمز",
     },
     examples: {
       showNotice: "عرض الإشعار",

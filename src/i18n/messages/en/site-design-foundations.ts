@@ -106,7 +106,7 @@ export const siteDesignFoundationsMessages = {
     sections: {
       tiers: { title: "Spring tiers", description: "The three uiMotion springs, each on what it drives in the app. Each closes faster than it opens." },
       timings: { title: "Timings", description: "Fixed durations for CSS transitions outside the spring tiers, each on the control that uses it." },
-      easing: { title: "Easing", description: "The shared curve for CSS transitions. Play switches a real segmented control, whose thumb slides on this curve, while a dot traces the curve in the same time." },
+      easing: { title: "Easing", description: "The curves for CSS transitions: the shared standard curve, and one each for side drawers and the logo. Play runs the real part on its curve, or hover or focus the logo, while a dot traces the curve in the same time." },
     },
     tiers: {
       fast: { name: "Fast", use: "Menus and popovers" },
@@ -130,10 +130,12 @@ export const siteDesignFoundationsMessages = {
     },
     play: {
       placeholder: "Play placeholder delay",
-      standard: "Play",
+      easing: "Play",
     },
     easings: {
       standard: "Standard",
+      drawer: "Drawer: side drawers and their backdrop",
+      logo: "Logo: the mark’s layers parting",
     },
     examples: {
       showNotice: "Show notice",

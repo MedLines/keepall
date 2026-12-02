@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { TextField } from "@/components/ui/text-field";
 import { DesignLink } from "../design-link";
+import { InlineLayer } from "../inline-layer";
 import { ItemCardDemo } from "../menu/item-card-demo";
 
 /** The invented content the examples show, from the SiteDesign catalogue. */
@@ -170,44 +171,78 @@ function cssTimeMs(value: string): number {
   return /ms\s*$/.test(value) ? amount : amount * 1000;
 }
 
+/** Which real part an easing card plays on. */
+export type EasingDemo = "segmented" | "drawer" | "logo";
+
 /**
- * An easing token, live: Play replays the curve from its start each time. A dot runs along the plot (x is
- * time, y the transition's progress) while a real SegmentedControl switches and its thumb slides with this
- * easing over --motion-glide, the same time base. With reduced motion on, the dot and the thumb jump to the end.
+ * An easing token, live, on the real part that uses it, while a dot runs along the plot (x is time, y the
+ * transition's progress) in the same time:
+ * - segmented (`ease-standard`): Play switches a real SegmentedControl, whose thumb slides over --motion-glide.
+ * - drawer (`--ease-drawer`): Play opens or closes a real SideDrawer laid into the card, over --motion-slow-enter
+ *   or --motion-slow-exit; the dot runs back as it closes.
+ * - logo (`--ease-logo`): hovering or focusing the real logo link parts its layers over --motion-flourish, and
+ *   leaving runs the dot back.
+ * With reduced motion on, the dot and the part jump to the end.
  */
-export function EasingExample({ points, text, labels }: { points: [number, number, number, number]; text: MotionExampleText; labels: { play: string; replay: string; time: string; progress: string } }) {
+export function EasingExample({ points, demo, text, labels }: {
+  points: [number, number, number, number];
+  demo: EasingDemo;
+  text: MotionExampleText;
+  labels: { play: string; replay: string; time: string; progress: string; home: string };
+}) {
   const reduce = usePrefersReducedMotion();
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [played, setPlayed] = useState(false);
   const frame = useRef(0);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  function play() {
-    setPlayed(true);
-    setLayout((value) => (value === "grid" ? "list" : "grid"));
+  /** Runs the dot from where it stands to the end (forward) or the start (back) over the token's time. */
+  function trace(durationProperty: string, forward: boolean) {
     cancelAnimationFrame(frame.current);
-    const duration = cssTimeMs(getComputedStyle(document.documentElement).getPropertyValue("--motion-glide"));
+    const duration = cssTimeMs(getComputedStyle(document.documentElement).getPropertyValue(durationProperty));
     if (reduce || !duration) {
-      setProgress(1);
+      setProgress(forward ? 1 : 0);
       return;
     }
-    // Back to the start without animating, then the whole curve again.
-    setProgress(0);
+    // From the far end without animating, then the whole curve again.
+    setProgress(forward ? 0 : 1);
     let start = 0;
     const tick = (now: number) => {
       if (!start) start = now;
       const t = Math.min((now - start) / duration, 1);
-      setProgress(t);
+      setProgress(forward ? t : 1 - t);
       if (t < 1) frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
   }
 
+  // The logo parts while it is hovered or has visible focus, as its CSS does; the dot follows each change.
+  const logo = useRef({ hover: false, focus: false });
+  function setLogoState(key: "hover" | "focus", on: boolean) {
+    const before = logo.current.hover || logo.current.focus;
+    logo.current = { ...logo.current, [key]: on };
+    const after = logo.current.hover || logo.current.focus;
+    if (after !== before) trace("--motion-flourish", after);
+  }
+
+  function play() {
+    setPlayed(true);
+    if (demo === "drawer") {
+      trace(drawerOpen ? "--motion-slow-exit" : "--motion-slow-enter", !drawerOpen);
+      setDrawerOpen(!drawerOpen);
+      return;
+    }
+    setLayout((value) => (value === "grid" ? "list" : "grid"));
+    trace("--motion-glide", true);
+  }
+
   const [x1, y1, x2, y2] = points;
   const at = (x: number, y: number) => `${x * 100} ${100 - y * 100}`;
   const dotY = bezierProgress(points, progress);
+  const playButton = <Button size="sm" onClick={play}>{played ? labels.replay : labels.play}</Button>;
   return (
     <div className="flex w-full flex-col items-center gap-5">
       <div aria-hidden="true" className="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] items-end gap-x-2 gap-y-1">
@@ -221,17 +256,50 @@ export function EasingExample({ points, text, labels }: { points: [number, numbe
         <span />
         <span className="justify-self-end text-xs text-text-secondary">{labels.time}</span>
       </div>
-      <SegmentedControl
-        variant="icon"
-        label={text.layout}
-        value={layout}
-        onChange={setLayout}
-        choices={[
-          { value: "grid", ariaLabel: text.grid, icon: <GridIcon />, tooltip: text.grid },
-          { value: "list", ariaLabel: text.list, icon: <ListIcon />, tooltip: text.list },
-        ]}
-      />
-      <Button size="sm" onClick={play}>{played ? labels.replay : labels.play}</Button>
+      {demo === "segmented" ? (
+        <>
+          <SegmentedControl
+            variant="icon"
+            label={text.layout}
+            value={layout}
+            onChange={setLayout}
+            choices={[
+              { value: "grid", ariaLabel: text.grid, icon: <GridIcon />, tooltip: text.grid },
+              { value: "list", ariaLabel: text.list, icon: <ListIcon />, tooltip: text.list },
+            ]}
+          />
+          {playButton}
+        </>
+      ) : null}
+      {demo === "drawer" ? (
+        <>
+          {/* The real SideDrawer, laid into the card so it slides within it instead of over the page. */}
+          <InlineLayer className="h-56 rounded-control-xl border border-border-control bg-bg-shell">
+            {(container) => (
+              <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen} side="right" title={text.drawerTitle} description={text.drawerDescription} widthClassName="w-[min(18rem,85%)]" container={container}>
+                <p className="p-6 text-sm leading-relaxed text-text-secondary">{text.drawerBody}</p>
+              </SideDrawer>
+            )}
+          </InlineLayer>
+          {playButton}
+        </>
+      ) : null}
+      {demo === "logo" ? (
+        <div className="flex flex-col items-center gap-2">
+          <DesignLink
+            slug=""
+            aria-label={labels.home}
+            className="keepall-logo-link rounded-control-md p-2"
+            onPointerEnter={() => setLogoState("hover", true)}
+            onPointerLeave={() => setLogoState("hover", false)}
+            onFocus={(event) => setLogoState("focus", event.currentTarget.matches(":focus-visible"))}
+            onBlur={() => setLogoState("focus", false)}
+          >
+            <LogoIcon className="size-14" />
+          </DesignLink>
+          <p className="text-xs text-text-secondary">{text.logoHint}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

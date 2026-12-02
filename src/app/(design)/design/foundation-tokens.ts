@@ -31,7 +31,7 @@ export type ShadowToken = (typeof SHADOW_TOKENS)[number];
 
 export const MOTION_DURATIONS = ["quick", "glide", "flourish"] as const;
 export const MOTION_DELAYS = ["placeholder"] as const;
-export const MOTION_EASINGS = ["standard"] as const;
+export const MOTION_EASINGS = ["standard", "drawer", "logo"] as const;
 
 /** Every size the interface uses, smallest first; foundation-tokens.test.ts greps src for the size classes so a new one cannot go unlisted. */
 export const TYPE_SCALE = ["2xs", "meta", "xs", "compact", "sm", "md", "base", "lg", "xl", "heading", "2xl", "display", "3xl", "4xl", "5xl"] as const;
