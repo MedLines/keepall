@@ -1,9 +1,10 @@
-# Keepall Capture — Chrome Web Store 0.6.0 draft
+# Keepall Capture — Chrome Web Store
 
 - Item ID: `ehloefgfecmfjbncknaoleakbnjhkpea`
 - Published version: **0.6.1** (live and public on the dashboard on November 29, 2026)
 - Update: **0.6.1**, the packaged note preview renders ==highlights==. Same permissions, listing, and privacy answers as 0.6.0, so only the package changes.
 - Update: **0.7.0** translates the extension into French, Arabic and Spanish, following Chrome's language (`extension/_locales`), and mirrors its layout for right-to-left languages. It needs no new permissions and keeps the same privacy answers. The English listing is unchanged, and translated listings are added separately in the dashboard.
+- Update: **0.7.1** fixes and polish, prepared December 2, 2026 and not yet submitted. A connected AI agent stays reachable after the extension is updated, reloaded or re-enabled, and the bridge reloads itself within a minute if it failed to load or was closed (#69). The cleanup alarm keeps its one-minute schedule across worker restarts. The drawer's collection and tag chips, browse buttons and other controls match the app's current buttons (#65, #70, #79), and Add files wraps its label instead of overflowing. The package replaces `note-preview.LICENSE.txt` and `INTER-LICENSE.txt` with one `THIRD_PARTY_NOTICES.txt` listing every bundled package, Tailwind and Inter with their licence texts (#87). Same permissions, listing and privacy answers as 0.7.0, so only the package changes.
 - Dashboard: `https://chrome.google.com/u/2/webstore/devconsole/a26d9a34-d805-4344-ac85-6e738455529d` (publisher account `/u/2/`).
 
 Upload to the **existing item**. 0.6.0 adds agent access: once the user connects an AI agent in Keepall Settings, the
@@ -19,7 +20,7 @@ The web app's package version is independent of the extension version.
 
 1. Commit and push the reviewed release changes. Deploy the matching app bridge and updated privacy page before testing the production file workflow.
 2. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), then **Keepall Capture**.
-3. In **Package**, choose **Upload New Package** and upload `/tmp/keepall-capture-0.6.0.zip`. Confirm **0.6.0**.
+3. In **Package**, choose **Upload New Package** and upload `.qa/release/keepall-capture-0.7.1.zip` (gitignored). Confirm **0.7.1**. If 0.7.0 is still pending review, the dashboard does not take a new package until that review is cancelled or finished.
 4. In **Store listing**, use the description below. The short summary comes from the manifest.
 5. In **Privacy practices**, use the single purpose and permission explanations below. Review the existing data categories and certifications against the actual dashboard fields. Retain the isolated website iframe disclosure.
 6. Add the reviewer instructions below and save each edited tab. Verify the uploaded version, listing, privacy fields, and production workflow.
@@ -168,7 +169,7 @@ dashboard fields need separate verification before the publisher submits.
 ## Rebuild and identity
 
 ```bash
-python3 scripts/package-extension.py /tmp/keepall-capture-0.6.0.zip
+python3 scripts/package-extension.py .qa/release/keepall-capture-0.7.1.zip
 ```
 
 The ZIP has `manifest.json` at its root and excludes the public development key.
