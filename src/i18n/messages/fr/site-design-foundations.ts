@@ -82,7 +82,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       action: "Enregistrer",
     },
     uses: {
-      edge: "Pas encore utilisé dans l’app",
       "thumbnail-edge": "Vignettes des fichiers capturés",
       card: "Cartes de la bibliothèque",
       "action-primary": "Boutons principaux",
@@ -90,10 +89,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Le panneau de la bibliothèque",
       menu: "Menus, fenêtres contextuelles, tiroirs, barre latérale sur téléphone et notifications",
       inspect: "L’inspecteur",
-      image: "La classe media-elevated, qu’aucun écran n’utilise encore",
     },
     tokens: {
-      edge: "Bord",
       "thumbnail-edge": "Bord de vignette",
       card: "Carte",
       "action-primary": "Action principale",
@@ -101,7 +98,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Panneau",
       menu: "Menu",
       inspect: "Inspecteur",
-      image: "Image",
     },
   },
   motion: {

@@ -143,7 +143,6 @@
   --theme-bg-toast: oklch(0.262597222 0.005696969 301.143762134);
   --theme-border-toast: oklch(1 0 0 / 0.070588235);
   --theme-text-toast: oklch(0.938763728 0.007981954 73.741801476);
-  --theme-shadow-edge: light-dark(oklch(0 0 0 / 0.141176471), oklch(1 0 0 / 0.141176471));
   --theme-shadow-menu: light-dark(oklch(0 0 0 / 0.058823529), oklch(0 0 0 / 0.250980392));
   --theme-shadow-action-primary: light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.32));
   --theme-shadow-action-primary-hover: light-dark(oklch(0 0 0 / 0.16), oklch(0 0 0 / 0.5));
@@ -152,9 +151,6 @@
   --theme-shadow-thumbnail-edge: oklch(0 0 0 / 0.05);
   --theme-shadow-inspect-1: oklch(0 0 0 / 0.06);
   --theme-shadow-inspect-2: oklch(0 0 0 / 0.18);
-  --theme-shadow-image-1: light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.24));
-  --theme-shadow-image-2: light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.28));
-  --theme-shadow-image-3: light-dark(oklch(0 0 0 / 0.18), oklch(0 0 0 / 0.4));
 }
 
 @theme inline {
@@ -255,7 +251,6 @@
   --spacing-card-inset: 0.5rem;
   --corner-shape-panel: squircle;
   --corner-shape-control: superellipse(1.5);
-  --shadow-edge: 0 0 0 1px var(--theme-shadow-edge);
   --shadow-menu: 0 4px 16px var(--theme-shadow-menu);
   --shadow-action-primary: 0 1px 2px var(--theme-shadow-action-primary);
   --shadow-action-primary-hover: 0 2px 8px var(--theme-shadow-action-primary-hover);
@@ -263,10 +258,6 @@
   --shadow-card: 0 2px 4px var(--theme-shadow-card);
   --shadow-thumbnail-edge: 0 0 0 1px var(--theme-shadow-thumbnail-edge);
   --shadow-inspect: 0 0 0 1px var(--theme-shadow-inspect-1), 0 16px 40px var(--theme-shadow-inspect-2);
-  --shadow-image:
-    0 1px 2px var(--theme-shadow-image-1),
-    0 4px 12px var(--theme-shadow-image-2),
-    0 12px 24px -6px var(--theme-shadow-image-3);
 }
 
 /* Keep this token dynamic so rounded-card and inset media share the fallback. */

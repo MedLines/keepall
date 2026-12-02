@@ -26,7 +26,7 @@ export const RADIUS_CLASS: Record<RadiusToken, string> = {
 
 export const CORNER_SHAPE_TOKENS = ["control", "panel"] as const;
 
-export const SHADOW_TOKENS = ["edge", "thumbnail-edge", "card", "action-primary", "action-primary-hover", "panel", "menu", "inspect", "image"] as const;
+export const SHADOW_TOKENS = ["thumbnail-edge", "card", "action-primary", "action-primary-hover", "panel", "menu", "inspect"] as const;
 export type ShadowToken = (typeof SHADOW_TOKENS)[number];
 
 export const MOTION_DURATIONS = ["quick", "glide", "flourish"] as const;

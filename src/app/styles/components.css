@@ -287,9 +287,6 @@
     outline: 1px solid var(--color-border-media);
     outline-offset: -1px;
   }
-  .media-elevated {
-    box-shadow: var(--shadow-image);
-  }
   .media-squircle {
     border-radius: var(--radius-card);
   }

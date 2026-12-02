@@ -40,7 +40,7 @@ test("shadows resolve their colours per theme", () => {
   expect(shadows.menu.light).toBe("0 4px 16px oklch(0 0 0 / 0.058823529)");
   expect(shadows.menu.dark).toBe("0 4px 16px oklch(0 0 0 / 0.250980392)");
   expect(shadows.menu.darkLabel).toBe("0 4px 16px oklch(0 0 0 / 0.25)");
-  expect(shadows.image.light.split("oklch").length).toBe(4);
+  expect(shadows.inspect.light.split("oklch").length).toBe(3);
   expect(shadows.panel.light).toBe(shadows.panel.dark);
 });
 

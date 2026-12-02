@@ -82,7 +82,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       action: "Guardar",
     },
     uses: {
-      edge: "Aún no se usa en la app",
       "thumbnail-edge": "Miniaturas de archivos capturados",
       card: "Tarjetas de la biblioteca",
       "action-primary": "Botones principales",
@@ -90,10 +89,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "El panel de la biblioteca",
       menu: "Menús, ventanas emergentes, paneles laterales, la barra lateral del móvil y notificaciones",
       inspect: "El inspector",
-      image: "La clase media-elevated, que ninguna pantalla usa aún",
     },
     tokens: {
-      edge: "Borde",
       "thumbnail-edge": "Borde de miniatura",
       card: "Tarjeta",
       "action-primary": "Acción principal",
@@ -101,7 +98,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "Panel",
       menu: "Menú",
       inspect: "Inspector",
-      image: "Imagen",
     },
   },
   motion: {

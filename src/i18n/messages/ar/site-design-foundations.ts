@@ -82,7 +82,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       action: "حفظ",
     },
     uses: {
-      edge: "غير مستخدم في التطبيق بعد",
       "thumbnail-edge": "صور الملفات الملتقطة المصغّرة",
       card: "بطاقات المكتبة",
       "action-primary": "الأزرار الأساسية",
@@ -90,10 +89,8 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "لوحة المكتبة",
       menu: "القوائم والنوافذ المنبثقة والأدراج والشريط الجانبي على الهاتف والإشعارات",
       inspect: "المعاين",
-      image: "الصنف media-elevated، الذي لا تستخدمه أي شاشة بعد",
     },
     tokens: {
-      edge: "حافة",
       "thumbnail-edge": "حافة الصورة المصغرة",
       card: "بطاقة",
       "action-primary": "الإجراء الأساسي",
@@ -101,7 +98,6 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       panel: "لوحة",
       menu: "قائمة",
       inspect: "المعاين",
-      image: "صورة",
     },
   },
   motion: {

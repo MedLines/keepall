@@ -83,7 +83,6 @@ export const siteDesignFoundationsMessages = {
       action: "Save",
     },
     uses: {
-      edge: "Not used in the app yet",
       "thumbnail-edge": "Capture file thumbnails",
       card: "Library cards",
       "action-primary": "Primary buttons",
@@ -91,10 +90,8 @@ export const siteDesignFoundationsMessages = {
       panel: "The library panel",
       menu: "Menus, popovers, drawers, the phone sidebar and toasts",
       inspect: "The inspector",
-      image: "The media-elevated class, which no screen uses yet",
     },
     tokens: {
-      edge: "Edge",
       "thumbnail-edge": "Thumbnail edge",
       card: "Card",
       "action-primary": "Primary action",
@@ -102,7 +99,6 @@ export const siteDesignFoundationsMessages = {
       panel: "Panel",
       menu: "Menu",
       inspect: "Inspector",
-      image: "Image",
     },
   },
   motion: {
