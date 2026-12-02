@@ -313,7 +313,8 @@ export default defineConfig(withBaseline({
     // shadcn/no-arbitrary-values allows them; moving them to bare steps is a separate change.
     "design-system/prefer-shorthand": ["error", { zIndex: false }],
     "design-system/primitive-naming": "error",
-    "design-system/wrapped-libraries": "error",
+    // Base UI only inside primitives/: the composed parts get no pass.
+    "design-system/wrapped-libraries": ["error", { primitives: ["src/components/ui/primitives"] }],
   },
   overrides: [
     {
@@ -352,9 +353,9 @@ export default defineConfig(withBaseline({
     },
     {
       // Scrolling boxes: ScrollPanel, ScrollArea or ScrollTextarea, never a native overflow scroller (conventions:
-      // "Scrolling panels"). The scroll parts themselves live in src/components/ui.
+      // "Scrolling panels"). The scroll parts themselves live in src/components/ui/primitives.
       files: ["src/**/*.{ts,tsx}"],
-      excludeFiles: [...TESTS, "src/components/ui/**", "src/app/prototypes/**"],
+      excludeFiles: [...TESTS, "src/components/ui/primitives/**", "src/app/prototypes/**"],
       rules: { "keepall/scroll-container": "error" },
     },
     {

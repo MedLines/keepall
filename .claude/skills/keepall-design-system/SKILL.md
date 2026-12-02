@@ -17,7 +17,7 @@ Find the part in `src/components/ui/INDEX.md` first, then build with the convent
 - `src/components` has no other folders. Product composites that read library data or a route live flat in `src/app` (`library-card-details.tsx`, `item-type-icon.tsx`), and routes under `src/app/(app)`.
 - Imports run `primitives/` → `composed/` → `src/app`, never back, with no exceptions (`design-system/one-way-imports`). A primitive that needs a composed part's piece takes it through props. Styles the app's capture drawer shares with a part live beside the part (`composed/side-drawer-styles.ts`), and `src/app/capture-styles.ts` reads them from there.
 - Base UI enters the app only through the wrappers in `src/components/ui/primitives`; `@base-ui/react` is imported nowhere else (type-only imports pass).
-- A new file in `src/components/ui` needs the maintainer's go-ahead first. Until then, compose it in `src/app` from existing parts and call it _invented_ in your report. A part moves from `src/app` to `composed/` once a second screen needs it and it takes only plain props.
+- A new file in `src/components/ui` needs the maintainer's go-ahead first. Until then, compose it in `src/app` from existing parts and call it _invented_ in your report. A part moves from `src/app` to `composed/` once a second screen needs it, it takes only plain props, and the maintainer agrees.
 
 ## Conventions
 
