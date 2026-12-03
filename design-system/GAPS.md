@@ -69,6 +69,10 @@ The `uiMotion` tiers are springs (duration plus bounce). Figma keeps only their 
 
 `AgentReviewPanel`, `AgentsPanel`, `ConnectAgentPanel`, `JumpPalette`, `LanguageSetting`, `LibraryShell`, `NoteDiffView` and `SuggestionSummary` are whole screens and panels in the app, composed from parts the library already draws. Storybook lists them so agents can find them; the Figma library documents the parts, not every screen built from them.
 
+## Composed parts to draw
+
+`OrganizerDrawer` (a `SideDrawer` with a scrolling body and a Done footer) and `NoteFormatControl` (a `SegmentedControl` with the plain text and Markdown choices) moved from `src/app` into `composed/`. Figma already draws the parts they are built from. They are not drawn as their own components yet; this entry comes out once Figma gains an `OrganizerDrawer` with a `side` property and a `NoteFormatControl` with a `format` property.
+
 ## Design site examples
 
 The design site's frame, specimens and live examples (`DesignChrome`, `TokenCard`, the `…Demo` entries, `SortMenu` and the rest) are Storybook entries under "Design site". Each shows an existing part at one of its call sites, so Figma shows that part once, on its own page. `codeWithoutFigmaStoryIdPrefixes` marks every component whose Storybook id starts with `design-site-` as this gap, so a new design-site story needs no config entry.

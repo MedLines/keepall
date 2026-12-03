@@ -1745,6 +1745,40 @@
       ]
     },
     {
+      "name": "NoteFormatControl",
+      "storybookId": "ui-composed-noteformatcontrol",
+      "import": "import { NoteFormatControl } from \"@/components/ui/composed/note-format-control\";",
+      "purpose": "Plain text or Markdown switch for a note's format, as the note editor, document edit dialog and inspect panel show it.",
+      "description": "Plain text or Markdown switch for a note's format, as the note editor, document edit dialog and inspect panel show it.",
+      "props": [
+        {
+          "name": "format",
+          "type": "enum",
+          "values": [
+            "plain",
+            "markdown"
+          ],
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "onChange",
+          "type": "signature",
+          "required": true
+        }
+      ],
+      "stories": [
+        "Plain",
+        "Markdown",
+        "Disabled",
+        "Interactive"
+      ]
+    },
+    {
       "name": "NotePreview",
       "storybookId": "design-site-scrollareaexamples",
       "import": null,
@@ -1762,6 +1796,70 @@
         "Short Note",
         "Review",
         "Both"
+      ]
+    },
+    {
+      "name": "OrganizerDrawer",
+      "storybookId": "ui-composed-organizerdrawer",
+      "import": "import { OrganizerDrawer } from \"@/components/ui/composed/organizer-drawer\";",
+      "purpose": "SideDrawer for organizing items: a scrolling body, an optional error line and a full-width Done footer that stays put while busy.",
+      "description": "SideDrawer for organizing items: a scrolling body, an optional error line and a full-width Done footer that stays put while busy.",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onOpenChange",
+          "type": "signature",
+          "required": true
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "default": "right"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true
+        },
+        {
+          "name": "error",
+          "type": "union"
+        },
+        {
+          "name": "container",
+          "type": "ComponentProps[\"container\"]",
+          "description": "Draw the drawer inside this element, not modal (SideDrawer's container), as the design site does."
+        }
+      ],
+      "stories": [
+        "Default",
+        "Left",
+        "Busy",
+        "With Error",
+        "In Container"
       ]
     },
     {

@@ -11,7 +11,7 @@ Find the part in `src/components/ui/INDEX.md` first, then build with the convent
 
 - `src/components/ui` holds the design system on two levels, one flat folder each, with `INDEX.md` listing both:
   - `primitives/`: one Base UI part, library or element in Keepall's styling (`button.tsx`, `menu.tsx`, `dialog.tsx`, `tooltip.tsx`, `icons.tsx`), plus the class helpers, motion values and providers they share.
-  - `composed/`: finished pieces built from primitives with a fixed layout and Keepall's own wording or behaviour, reused by several screens (`confirm-dialog.tsx`, `modal-dialog.tsx`, `side-drawer.tsx`, `shell-top-menu.tsx`, `row-action-menu.tsx`). They take plain props and never read the library's data or a route.
+  - `composed/`: finished pieces built from primitives with a fixed layout and Keepall's own wording or behaviour, reused by several screens (`confirm-dialog.tsx`, `modal-dialog.tsx`, `side-drawer.tsx`, `organizer-drawer.tsx`, `note-format-control.tsx`, `shell-top-menu.tsx`, `row-action-menu.tsx`). They take plain props and never read the library's data or a route.
 - One kebab-case file per part (`side-drawer.tsx` exports `SideDrawer`), with its `*.stories.tsx` and `*.test.tsx` beside it in the same folder. Story titles follow the folder: `UI/Primitives/<Part>` or `UI/Composed/<Part>` (the icon catalogues stay under `Foundations/`).
 - Import each part from its own file, `@/components/ui/primitives/<part>` or `@/components/ui/composed/<part>`. There is no barrel file. Inside one folder, files import each other by `./<part>`.
 - `src/components` has no other folders. Product composites that read library data or a route live flat in `src/app` (`library-card-details.tsx`, `item-type-icon.tsx`), and routes under `src/app/(app)`.
@@ -127,6 +127,8 @@ SideDrawer, with its body in a ScrollArea and any action footer outside it:
   </ScrollArea>
 </SideDrawer>
 ```
+
+An organizing flow with a Done footer uses `OrganizerDrawer` from `@/components/ui/composed/organizer-drawer`, which wraps this assembly.
 
 `side` is physical: pass `"left"` when `document.documentElement.dir` is `"rtl"`. The raw `Drawer` parts follow the Dialog tree with `Drawer.Content` inside `Drawer.Popup`, at `z-[70]`; `drawer.stories.tsx` has the full tree.
 

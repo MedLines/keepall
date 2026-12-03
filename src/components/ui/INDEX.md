@@ -16,12 +16,17 @@ Reach for a composed part first, and for its primitives only when it does not fi
 - ModalDialog: modal with a fixed header and footer and a scrolling body, for forms and editors (`compact` or `editor` size). Use ConfirmDialog for a destructive yes or no question. `@/components/ui/composed/modal-dialog`
 - ConfirmDialog: modal that confirms a destructive action, with the danger button and no dismissal while busy. Use ModalDialog for anything that is not destructive. `@/components/ui/composed/confirm-dialog`
 - SideDrawer: panel that slides in from an edge with a title header and close button, for capture and organizing flows. Use ModalDialog for a centred task. `@/components/ui/composed/side-drawer`
+- OrganizerDrawer: SideDrawer with a scrolling body, an error line and a full-width Done footer, which cannot be dismissed while `disabled`; for organizing one item or a selection. Use SideDrawer for a drawer with no Done footer or its own actions. `@/components/ui/composed/organizer-drawer`
 - sideDrawerHeaderStyles: the class strings of SideDrawer's header, heading, title, description and close button, shared with the extension's capture drawer so both look the same. Use SideDrawer itself in the app. `@/components/ui/composed/side-drawer-styles`
 
 ### Menus
 
 - ShellTopMenu: single-choice dropdown built on Select, for the top bar (`toolbar`) and forms (`field`); use it instead of a native select or a hand-built Select. `@/components/ui/composed/shell-top-menu`
 - RowActionMenu: action menu for one card or row, opened from its More button or by right-click, with the same actions both ways. Use Menu or ContextMenu alone when only one way opens it. `@/components/ui/composed/row-action-menu`
+
+### Forms and choices
+
+- NoteFormatControl: plain text or Markdown switch for a note's format, with its icons and labels. Use SegmentedControl for any other two-way choice. `@/components/ui/composed/note-format-control`
 
 ## Primitives
 
@@ -35,7 +40,7 @@ Reach for a composed part first, and for its primitives only when it does not fi
 - TextField: labelled single-line input for dialogs and forms. Use fieldClassName for a bare input whose label sits elsewhere, and ScrollTextarea for several lines. `@/components/ui/primitives/text-field`
 - ScrollTextarea: multi-line text input inside the shared scrollbar track. Use TextField for one line. `@/components/ui/primitives/scroll-textarea`
 - RadioCard: full-width radio option for picking one of a few choices in a dialog or settings panel; the whole card is the click target. Use SegmentedControl for a two-way view mode and Select for a longer list. `@/components/ui/primitives/radio-card`
-- SegmentedControl: two-choice switch with one side always on, for view modes (grid or list, edit or preview). Use Button for an action and Select for three or more choices. `@/components/ui/primitives/segmented-control`
+- SegmentedControl: two-choice switch with one side always on, for view modes (grid or list, edit or preview). Use NoteFormatControl for a note's plain or Markdown format, Button for an action and Select for three or more choices. `@/components/ui/primitives/segmented-control`
 - Select: Base UI parts for picking a value from a list, on the shared menu surface. For a top-bar or settings dropdown use ShellTopMenu, which is built on it; use Menu when the entries run actions rather than set a value. `@/components/ui/primitives/select`
 
 ### Menus

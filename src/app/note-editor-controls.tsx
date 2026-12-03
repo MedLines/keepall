@@ -1,5 +1,5 @@
 import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
-import { NoteFormatControl } from "./note-format-control";
+import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
 import { EditIcon, EyeIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 

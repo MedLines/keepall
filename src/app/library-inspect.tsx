@@ -24,7 +24,7 @@ import { DeleteIcon, LayersIcon } from "@/components/ui/primitives/icons";
 import { requestManualPreviewEnrich } from "./preview-enrich-coordinator";
 import { NoteContent } from "./note-content";
 import { NoteEditor } from "./note-editor";
-import { NoteFormatControl } from "./note-format-control";
+import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
 import {
   type KeyboardEvent,
   useState,
