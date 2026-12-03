@@ -1,5 +1,5 @@
 {
-  "$comment": "Lists differences between code and the Figma library that are known gaps, not drift. Components with the same name pair on their own; entries here add exceptions, and \"figma\" names a Figma component whose name differs. Every gap names a GAPS.md section. Code wins every disagreement.",
+  "$comment": "Lists differences between code and the Figma library that are known gaps, not drift. Components with the same name pair on their own; entries here add exceptions, and \"figma\" names a Figma component whose name differs. codeWithoutFigmaStoryIdPrefixes marks every unpaired code component whose Storybook id starts with the prefix. Every gap names a GAPS.md section. A component, prefix or variable entry that no longer matches anything is reported as drift; property and value ignores are not checked. Code wins every disagreement.",
   "components": [
     {
       "code": "Button",
@@ -94,34 +94,10 @@
     "LanguageSetting": "app-screens",
     "LibraryShell": "app-screens",
     "NoteDiffView": "app-screens",
-    "SuggestionSummary": "app-screens",
-    "CollectionDeleteOptionsDemo": "design-site-examples",
-    "ColorSwatch": "design-site-examples",
-    "ConfirmDialogDemo": "design-site-examples",
-    "DesignChrome": "design-site-examples",
-    "DesignPager": "design-site-examples",
-    "DesignSearch": "design-site-examples",
-    "DesignSection": "design-site-examples",
-    "DesignUsage": "design-site-examples",
-    "DocumentCardDemo": "design-site-examples",
-    "DrawerDemo": "design-site-examples",
-    "EditItemNotes": "design-site-examples",
-    "HeldTooltip": "design-site-examples",
-    "InlineLayer": "design-site-examples",
-    "IntroScene": "design-site-examples",
-    "ItemCardDemo": "design-site-examples",
-    "LogoMenuDemo": "design-site-examples",
-    "ModalDialogDemo": "design-site-examples",
-    "NoteCompareDemo": "design-site-examples",
-    "NotePreview": "design-site-examples",
-    "OrganizerDrawerDemo": "design-site-examples",
-    "PdfControls": "design-site-examples",
-    "PreviewNote": "design-site-examples",
-    "SentToastButton": "design-site-examples",
-    "SettingsTabs": "design-site-examples",
-    "SortMenu": "design-site-examples",
-    "SortMenuOpenLook": "design-site-examples",
-    "TokenCard": "design-site-examples"
+    "SuggestionSummary": "app-screens"
+  },
+  "codeWithoutFigmaStoryIdPrefixes": {
+    "design-site-": "design-site-examples"
   },
   "variables": {
     "gapNamePrefixes": {
