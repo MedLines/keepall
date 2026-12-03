@@ -8,7 +8,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { captureStyles } from "@/app/capture-styles";
 import { NoteContent } from "@/app/note-content";
 import { NoteEditorControls } from "@/app/note-editor-controls";
-import { NoteFormatControl } from "@/app/note-format-control";
+import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
 import { useDesignTranslations } from "@/i18n/design";
 
 /** The notes column of the Edit item dialog (item-edit-dialog.tsx): label, the real editor controls, then the field or its preview. */

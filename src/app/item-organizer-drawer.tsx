@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { OrganizerDrawer } from "./organizer-drawer";
+import { OrganizerDrawer } from "@/components/ui/composed/organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { useTranslations } from "@/i18n/use-translations";
 import type { OrgNameSuggestion } from "@/domain/capture-org";

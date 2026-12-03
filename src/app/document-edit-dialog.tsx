@@ -9,7 +9,7 @@ import { ModalDialog } from "@/components/ui/composed/modal-dialog";
 import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import type { DocumentDetailsDraft } from "./item-edit-dialog";
 import { DocumentText } from "./document-content";
-import { NoteFormatControl } from "./note-format-control";
+import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
 import { useDocumentText } from "./use-document-text";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
 import { Button } from "@/components/ui/primitives/button";

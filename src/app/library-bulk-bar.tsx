@@ -4,7 +4,7 @@
 import { focusIsUnclaimed } from "./focus-handoff";
 import { Menu } from "@/components/ui/primitives/menu";
 import { useLayoutEffect, useRef, useState } from "react";
-import { OrganizerDrawer } from "./organizer-drawer";
+import { OrganizerDrawer } from "@/components/ui/composed/organizer-drawer";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import type { OrgNameSuggestion } from "@/domain/capture-org";

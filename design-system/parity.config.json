@@ -95,6 +95,8 @@
     "LibraryShell": "app-screens",
     "NoteDiffView": "app-screens",
     "SuggestionSummary": "app-screens",
+    "NoteFormatControl": "composed-parts-to-draw",
+    "OrganizerDrawer": "composed-parts-to-draw",
     "CollectionDeleteOptionsDemo": "design-site-examples",
     "ColorSwatch": "design-site-examples",
     "ConfirmDialogDemo": "design-site-examples",

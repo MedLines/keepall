@@ -10,7 +10,7 @@ import { PaletteSwatch } from "../../image-tool-results";
 import { VideoPlayer } from "../../video-player";
 import { DemoNoteEditor } from "./demo-note-editor";
 import { NoteContent } from "../../note-content";
-import { NoteFormatControl } from "../../note-format-control";
+import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
 import { PdfIcon, CopyIcon, CheckIcon, LogoIcon } from "@/components/ui/primitives/icons";
 import { SamplePdf } from "./bento-pdf-demo";
 import { useTranslations } from "@/i18n/use-translations";
