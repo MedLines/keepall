@@ -1,8 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+// Each test imports a fresh provider, because it reads NODE_ENV when the module loads. This import loads the
+// module graph once while the file loads, outside every test's timeout; the fresh copies reuse its transforms.
+import "./pwa-provider";
 
-const getClientOriginDeploymentPolicy = vi.fn();
-const requestPersistentStorage = vi.fn().mockResolvedValue("granted");
+const { getClientOriginDeploymentPolicy, requestPersistentStorage } = vi.hoisted(() => ({
+  getClientOriginDeploymentPolicy: vi.fn(),
+  requestPersistentStorage: vi.fn().mockResolvedValue("granted"),
+}));
 
 vi.mock("@/pwa/origin-policy-client", () => ({
   getClientOriginDeploymentPolicy,

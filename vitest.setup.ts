@@ -1,12 +1,26 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, configure } from "@testing-library/react";
+import { cleanup, configure, getConfig } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { deleteKeepallDatabase } from "@/persistence/db";
 
-// findBy* and waitFor hit the 1s default when the suite runs in parallel.
-configure({ asyncUtilTimeout: 3000 });
+configure(({ getElementError }) => ({
+  // findBy* and waitFor hit the 1s default when the suite runs in parallel. Off CI the machine is shared: the
+  // longest wait measured at a load average of about 50 was 2.4 s, so local runs allow 6 s (see vitest.config.mts).
+  asyncUtilTimeout: process.env.CI ? 3000 : 6000,
+  // A failed query prints the whole document. findBy* and waitFor retry on every DOM change and throw that
+  // error away each time; skipping the print in retries cut the library test files' CPU time by 26-36%. The
+  // error a timeout reports still prints the document, because waitFor rebuilds it outside the retries.
+  getElementError(message, container) {
+    if ((getConfig() as { _disableExpensiveErrorDiagnostics?: boolean })._disableExpensiveErrorDiagnostics) {
+      const error = new Error(message ?? "");
+      error.name = "TestingLibraryElementError";
+      return error;
+    }
+    return getElementError(message, container);
+  },
+}));
 
 type NavStore = {
   pathname: string;
