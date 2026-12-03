@@ -4,7 +4,8 @@ import { jumpPalette, jumpTo, openJumpPalette, seedPinnedCollections } from "./j
 
 async function expectCardsNotToOverlap(page: Page) {
   await expect(async () => {
-    const boxes = await page.locator(".library-card").evaluateAll(nodes => nodes.map(node => {
+    // The masonry measures unmeasured cards in a hidden list (`visibility: hidden`); only laid-out cards count.
+    const boxes = await page.locator(".library-card").evaluateAll(nodes => nodes.filter(node => node.checkVisibility({ visibilityProperty: true })).map(node => {
       const { x, y, width, height } = node.getBoundingClientRect();
       return { x, y, width, height };
     }));
@@ -1954,7 +1955,8 @@ test("sidebar right click shares collection actions with their button; tags offe
 });
 
 for (const layout of ["Grid", "List"]) {
-  test(`${layout}: search highlights hidden notes and preview fields`, async ({ page }, testInfo) => {
+  // Grid is the default layout, so it stands for library search in the smoke set.
+  test(`${layout}: search highlights hidden notes and preview fields`, { tag: layout === "Grid" ? "@smoke" : [] }, async ({ page }, testInfo) => {
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>(resolve => {
         const request = indexedDB.open("keepall");
@@ -2001,7 +2003,11 @@ for (const layout of ["Grid", "List"]) {
     await item.getByRole("link", { name: /Open notes for/ }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/items\/link/);
+    const viewer = page.getByRole("dialog", { name: "Full item view" });
+    await expect(viewer).toBeVisible();
+    // The item opens over the library, which keeps its search; Back closes the viewer a moment after the URL changes.
     await page.goBack();
+    await expect(viewer).toHaveCount(0);
     await expect(search).toHaveValue("quartz");
     await search.fill("no-such-saved-phrase");
     await expect(page.locator("[data-item-id]")).toHaveCount(0);
