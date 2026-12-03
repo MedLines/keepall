@@ -15,6 +15,10 @@ Branch protection also requires the Vercel deployment. It names the jobs "CI che
 - **Extension build.** The extension ships files generated from `src/`: `extension/drawer-styles.js`, `extension/note-preview.js` and `extension/THIRD_PARTY_NOTICES.txt`. `pnpm check:extension` rebuilds them in memory and fails when the committed copies differ. To fix it, run `pnpm build:extension` and commit the result.
 - The rest is lint, types and unit tests, the same commands you run locally.
 
+### Unit tests locally
+
+`pnpm test` reads `CI`. On CI it keeps Vitest's defaults (3 workers on the 4-CPU runner, a 5 s test limit and a 10 s hook limit) and the project's 3 s `findBy`/`waitFor` limit, so a test that turns slow fails there. Locally it runs on half the CPUs and allows 15 s per test and hook and 6 s per wait, because the machine is shared: with 31 workers on 32 CPUs, 24 busy processes alongside made about 100 tests time out. The local limits come from the slowest test (7.4 s) and wait (2.4 s) measured at a load average of about 50. Add `CI=1` to run with CI's settings.
+
 ## E2E smoke
 
 The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@smoke" }, …)`), run by `playwright.smoke.config.ts` in Chromium against a production build. It covers each critical path once:
