@@ -129,10 +129,13 @@ test("the story id prefix rule marks every unpaired component under it as a gap"
       codeComponent("TokenCard", [], "design-site-tokens"),
       codeComponent("Tabs", [], "design-site-tabs"),
       codeComponent("Loose", [], "ui-composed-loose"),
+      codeComponent("Special", [], "design-site-special"),
     ],
     figma: [figmaComponent("Tabs")],
-    config: { codeWithoutFigmaStoryIdPrefixes: { "design-site-": "design-site-examples" } },
+    config: { codeWithoutFigmaComponent: { Special: "app-screens" }, codeWithoutFigmaStoryIdPrefixes: { "design-site-": "design-site-examples" } },
   });
+  expect(find(rows, "component", "Special")).toEqual([{ status: "gap", area: "component", subject: "Special", detail: "Not drawn in Figma.", fix: "GAPS.md#app-screens" }]);
+  expect(rows.filter((row) => row.area === "config")).toEqual([]);
   for (const name of ["SortMenu", "TokenCard"]) {
     expect(find(rows, "component", name)).toEqual([{ status: "gap", area: "component", subject: name, detail: "Not drawn in Figma.", fix: "GAPS.md#design-site-examples" }]);
   }

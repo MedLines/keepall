@@ -95,7 +95,8 @@ export function checkParity({ code, figma, config }) {
     const c = codeByName.get(name);
     if (!c) stale(`codeWithoutFigmaComponent.${name}`, "No code component has this name.");
     else if (paired.has(name)) stale(`codeWithoutFigmaComponent.${name}`, "It now pairs with a Figma component.");
-    else if (prefixOf(c)) stale(`codeWithoutFigmaComponent.${name}`, `Already covered by the "${prefixOf(c)}" story id prefix.`);
+    // An entry with its own reason overrides the prefix; one with the prefix's reason only repeats it.
+    else if (prefixOf(c) && config.codeWithoutFigmaComponent[name] === storyPrefixes[prefixOf(c)]) stale(`codeWithoutFigmaComponent.${name}`, `Already covered by the "${prefixOf(c)}" story id prefix.`);
   }
   for (const prefix of Object.keys(storyPrefixes)) {
     if (!code.components.some((c) => !paired.has(c.name) && c.storybookId?.startsWith(prefix))) stale(`codeWithoutFigmaStoryIdPrefixes.${prefix}`, "No unpaired code component has a Storybook id with this prefix.");

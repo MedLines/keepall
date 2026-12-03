@@ -1,5 +1,5 @@
 {
-  "$comment": "Lists differences between code and the Figma library that are known gaps, not drift. Components with the same name pair on their own; entries here add exceptions, and \"figma\" names a Figma component whose name differs. codeWithoutFigmaStoryIdPrefixes marks every unpaired code component whose Storybook id starts with the prefix. Every gap names a GAPS.md section. An entry that no longer matches anything is reported as drift. Code wins every disagreement.",
+  "$comment": "Lists differences between code and the Figma library that are known gaps, not drift. Components with the same name pair on their own; entries here add exceptions, and \"figma\" names a Figma component whose name differs. codeWithoutFigmaStoryIdPrefixes marks every unpaired code component whose Storybook id starts with the prefix. Every gap names a GAPS.md section. A component, prefix or variable entry that no longer matches anything is reported as drift; property and value ignores are not checked. Code wins every disagreement.",
   "components": [
     {
       "code": "Button",

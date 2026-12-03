@@ -1,6 +1,6 @@
 # Known gaps between code and Figma
 
-Code is the source of truth and the Figma library mirrors it. Some things the code does cannot be expressed in Figma. `pnpm ds:parity` reports these as **gaps**, not drift. `parity.config.json` points each gap at the section below that explains it. A config entry that no longer matches anything (a name in neither manifest, or a component that now pairs) is drift, so remove it.
+Code is the source of truth and the Figma library mirrors it. Some things the code does cannot be expressed in Figma. `pnpm ds:parity` reports these as **gaps**, not drift. `parity.config.json` points each gap at the section below that explains it. A component gap, known entry, story id prefix or variable entry that no longer matches anything (a name in neither manifest, or a component that now pairs) is drift, so remove it. Property and value ignores inside a pairing are not checked this way.
 
 ## Superellipse corners
 
