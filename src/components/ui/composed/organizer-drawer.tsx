@@ -2,7 +2,7 @@
 
 import { ScrollArea } from "@/components/ui/primitives/scroll-area";
 import type { ComponentProps, ReactNode } from "react";
-import { SideDrawer } from "@/components/ui/composed/side-drawer";
+import { SideDrawer } from "./side-drawer";
 import { useTranslations } from "@/i18n/use-translations";
 import { Button } from "@/components/ui/primitives/button";
 
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/primitives/button";
  * @import import { OrganizerDrawer } from "@/components/ui/composed/organizer-drawer";
  */
 export function OrganizerDrawer({
-  open, onOpenChange, side, title, description, disabled, error, container, children,
+  open, onOpenChange, side = "right", title, description, disabled, error, container, children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -1821,7 +1821,8 @@
           "values": [
             "left",
             "right"
-          ]
+          ],
+          "default": "right"
         },
         {
           "name": "title",

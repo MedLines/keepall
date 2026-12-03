@@ -1,3 +1,5 @@
+"use client";
+
 import { MarkdownIcon, PlainTextIcon } from "@/components/ui/primitives/icons";
 import { SegmentedControl } from "@/components/ui/primitives/segmented-control";
 import { useTranslations } from "@/i18n/use-translations";
