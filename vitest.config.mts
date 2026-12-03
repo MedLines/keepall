@@ -53,6 +53,6 @@ export default defineConfig({
     // worker per logical CPU but one) starts 31 jsdom workers on 32 CPUs, slowing every test by about 2x before
     // anything else runs. Locally: half the CPUs, and a limit sized from the slowest test measured with the
     // machine loaded (7.4 s at a load average of about 50, over 11 s at about 85). docs/ci.md has the numbers.
-    ...(process.env.CI ? {} : { maxWorkers: "50%", testTimeout: 15_000 }),
+    ...(process.env.CI ? {} : { maxWorkers: "50%", testTimeout: 15_000, hookTimeout: 15_000 }),
   },
 });

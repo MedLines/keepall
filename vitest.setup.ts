@@ -13,7 +13,9 @@ configure(({ getElementError }) => ({
   // error away each time; skipping the print in retries cut the library test files' CPU time by 26-36%. The
   // error a timeout reports still prints the document, because waitFor rebuilds it outside the retries.
   getElementError(message, container) {
-    if ((getConfig() as { _disableExpensiveErrorDiagnostics?: boolean })._disableExpensiveErrorDiagnostics) {
+    // Only a message-bearing call is skipped: "found multiple" errors list their matches through
+    // getElementError(null, element), which is cheap and must keep printing them.
+    if (message != null && (getConfig() as { _disableExpensiveErrorDiagnostics?: boolean })._disableExpensiveErrorDiagnostics) {
       const error = new Error(message ?? "");
       error.name = "TestingLibraryElementError";
       return error;
