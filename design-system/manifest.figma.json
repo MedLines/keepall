@@ -4,7 +4,7 @@
     "fileKey": "4EpNWgQsSifv6pmqROO03g",
     "fileName": "Keepall Design System",
     "url": "https://www.figma.com/design/4EpNWgQsSifv6pmqROO03g/Keepall-Design-System",
-    "exportedAt": "2026-11-14"
+    "exportedAt": "2026-12-02"
   },
   "components": [
     {
@@ -13,7 +13,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "5:170",
       "key": "8163fd9c1ef5a28e661df0ddd1b1dd06fd8e6a5b",
-      "description": "Text button for every action; pick the variant by role (one primary per surface, danger only to confirm a destructive dialog) and the size by placement.\n\nButton — src/components/ui/button.tsx: Button (variant, size), or buttonClassName() for Base UI triggers. Variant: secondary (default, .ui-control), primary (.ui-primary; white in dark mode, never mid-grey), danger (destructive confirm), danger-ghost (Empty Trash). Size: md = 40px dialogs and panels (px 16, text-sm medium); toolbar = 44px library top bar; lg = 44px page actions. Icon=Start: the icon side gets 12px, three quarters of the 16px side padding; Icon=None: 16px on both sides. Code applies this itself (.ui-button; set side padding with button-px-*). Base UI triggers use buttonClassName(). Pill shape via the components-layer control-shape rule (999px + superellipse(1.5)). Press: scale(0.96) over --motion-quick. Disabled: --opacity-disabled (0.6). Focus: 1px border-focus outline, 2px offset.",
+      "description": "Text button for every action; pick the variant by role (one primary per surface, danger only to confirm a destructive dialog) and the size by placement.\n\n\nButton — src/components/ui/primitives/button.tsx: Button (variant, size), or buttonClassName() for Base UI triggers. Callers only place a button; the size and variant set everything else.\n\n\nVariant: secondary (default; .ui-secondary: bg/button-secondary fill, border/button-secondary edge, text/button-secondary label, hover lays bg/active over the fill; xs picker chips keep bg/control), primary (.ui-primary; white in dark mode, never mid-grey), danger (destructive confirm), danger-ghost (Empty Trash), ghost (no border or fill at rest, text-secondary; hover and focus take bg/raised and text-primary; for controls flush in a surface that already frames them), overlay (a control over an image: bg/surface at 95% under an 8px backdrop blur, with the control hairline).\n\n\nSize: xs 28px (10px text side, 8px icon side, 4px gap, 12px text, 14px icon; picker chips and browse triggers). sm 32px and md 36px (12px text side, 10px icon side, 6px gap, 14px text, 16px icon; md for dialogs and panels, sm for compact inline actions). lg 44px (16px text side, 12px icon side, 6px gap, 16px text, 18px icon; page-level and top-bar actions). All medium weight. size=none (caller-sized) is not drawn.\n\n\nIcon=Start puts the icon-side padding on the icon's side; Icon=None has the text-side padding on both sides. Code applies this itself (.ui-button sets --button-px, --button-icon-px and --button-gap per size). Pill shape via the components-layer control-shape rule (999px + superellipse(1.5)). Press: scale(0.96) over --motion-quick. Disabled: --opacity-disabled (0.6). Focus: 1px border-focus outline, 2px offset.",
       "properties": [
         {
           "name": "Label",
@@ -35,7 +35,9 @@
             "primary",
             "secondary",
             "danger",
-            "danger-ghost"
+            "danger-ghost",
+            "ghost",
+            "overlay"
           ]
         },
         {
@@ -44,8 +46,9 @@
           "default": "md",
           "options": [
             "md",
-            "toolbar",
-            "lg"
+            "sm",
+            "lg",
+            "xs"
           ]
         },
         {
@@ -69,7 +72,7 @@
           ]
         }
       ],
-      "variantCount": 96
+      "variantCount": 192
     },
     {
       "name": "IconButton",
@@ -77,7 +80,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "5:239",
       "key": "00a309b9c1f97e38fbd727d0eb76a15510984e37",
-      "description": "Square icon-only button for actions an icon alone makes clear (close, more, toolbar toggles); always give it an aria-label.\n\nIconButton — src/components/ui/button.tsx: IconButton (size, aria-label), or iconButtonClassName() for Base UI triggers. Control sizes: sm 32px, md 40px (dialog close), lg 44px (top bar). Base UI triggers use iconButtonClassName(). Media chrome = .library-card-media-chrome: 32px translucent surface over card media with a 12px squircle radius; 44px hit target via 6px slop. Always pair with an aria-label and a 350ms tooltip. Disabled: --opacity-disabled. Wrap in Tooltip (src/components/ui/tooltip.tsx) with describe={false} when the tooltip repeats the aria-label; never add a native title.",
+      "description": "Square icon-only button for actions an icon alone makes clear (close, more, toolbar toggles); always give it an aria-label.\n\n\nIconButton — src/components/ui/primitives/button.tsx: IconButton (variant, size, aria-label), or iconButtonClassName() for Base UI triggers. Squares at the text button heights, all with an 18px glyph: sm 32px, md 36px (dialog close), lg 44px (top bar); there is no xs square. Variants as Button: secondary (default), primary, danger, danger-ghost, ghost, overlay.\n\n\nMedia chrome = .library-card-media-chrome: 32px translucent surface over card media with a 12px squircle radius; 44px hit target via 6px slop. Always pair with an aria-label and a 350ms tooltip. Disabled: --opacity-disabled. Wrap in Tooltip (src/components/ui/primitives/tooltip.tsx) with describe={false} when the tooltip repeats the aria-label; never add a native title.",
       "properties": [
         {
           "name": "Icon",
@@ -93,7 +96,9 @@
             "secondary",
             "primary",
             "danger",
-            "danger-ghost"
+            "danger-ghost",
+            "ghost",
+            "overlay"
           ]
         },
         {
@@ -127,7 +132,7 @@
           ]
         }
       ],
-      "variantCount": 17
+      "variantCount": 25
     },
     {
       "name": "SegmentedControl",
@@ -135,7 +140,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "5:266",
       "key": "036a8c422988121161f0f10c99ad1f8d81ca1e66",
-      "description": "Two-choice switch where exactly one option is always selected; use it for view modes, not for actions.\n\nSegmentedControl — src/components/ui/segmented-control.tsx. Two-choice switch (role=group with an accessible label; each choice aria-pressed). Variant=Icon: 44px raised track, 2px inset, two 42px icon buttons with Tooltips (library Grid/List, note Edit/Preview). Variant=Text: track height follows --viewer-control-size (44px default), options split the width with text-xs medium labels (viewer Fit/Scroll, PDF Pages/Scroll, note format, gallery Slides/Scroll). The .ui-selected thumb (bg-active + 1px inset highlight) slides over --motion-glide with --ease-standard; selected text-primary, idle text-secondary.",
+      "description": "Two-choice switch where exactly one option is always selected; use it for view modes, not for actions.\n\n\nSegmentedControl — src/components/ui/primitives/segmented-control.tsx. Two-choice switch (role=group with an accessible label; each choice aria-pressed). Variant=Icon: 44px raised track, 2px inset, two 42px icon buttons with Tooltips (library Grid/List, note Edit/Preview). Variant=Text: track height follows --viewer-control-size (44px default), options split the width with text-xs medium labels (viewer Fit/Scroll, PDF Pages/Scroll, note format, gallery Slides/Scroll). The .ui-selected thumb (bg-active + 1px inset highlight) slides over --motion-glide with --ease-standard; selected text-primary, idle text-secondary.",
       "properties": [
         {
           "name": "Start icon",
@@ -215,7 +220,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "7:41",
       "key": "1d656eb9d52f9b581acaf78406e0d1fd7bbcb95a",
-      "description": "Labelled single-line text input for dialogs and forms; the visible label is also its accessible name.\n\nTextField — src/components/ui/text-field.tsx (fieldClassName() for bare inputs). Label (text-sm medium, text-primary) above the input with an 8px gap; the label is the input’s accessible name, and an optional hint below is linked with aria-describedby. Input: .ui-field, min-h 44px, px 12px, text-sm, bg-control, 1px border-control, radius-control-md (13px). Placeholder text-secondary. Focus: 1px border-focus outline inset 2px. Touch devices render 16px text to avoid zoom.",
+      "description": "Labelled single-line text input for dialogs and forms; the visible label is also its accessible name.\n\n\nTextField — src/components/ui/primitives/text-field.tsx (fieldClassName({ size }) for bare inputs). size gives the text button heights, so a field lines up with the buttons in its row: sm 32px, md 36px, lg 44px (lg by default). Label (text-sm medium, text-primary) above the input with an 8px gap; the label is the input’s accessible name, and an optional hint below is linked with aria-describedby. Input: .ui-field, min-height from size, px 12px, text-sm, bg-control, 1px border-control, radius-control-md (13px). Placeholder text-secondary. Focus: 1px border-focus outline inset 2px. Touch devices render 16px text to avoid zoom.",
       "properties": [
         {
           "name": "Label",
@@ -236,6 +241,16 @@
           "id": "7:14"
         },
         {
+          "name": "size",
+          "type": "VARIANT",
+          "default": "lg",
+          "options": [
+            "lg",
+            "md",
+            "sm"
+          ]
+        },
+        {
           "name": "State",
           "type": "VARIANT",
           "default": "Default",
@@ -247,7 +262,7 @@
           ]
         }
       ],
-      "variantCount": 4
+      "variantCount": 6
     },
     {
       "name": "ScrollTextarea",
@@ -277,7 +292,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "33:227",
       "key": "7bc1e1e6f1283df9935220262783fa1e1563abac",
-      "description": "Full-width option for picking one of a few choices in a dialog; the whole card is the click target.\n\nRadioCard — src/components/ui/radio-card.tsx. A full-width radio option: the whole card is the label, so its text is the radio’s accessible name. .ui-control surface (bg-control, 1px border-control) with 12px × 16px padding and a 12px gap; the checked option takes bg-active. Pill shape from the shared control-shape rule (999px with superellipse(1.5)) in every dialog — link conflict, bookmark import and delete collection; don’t override the radius per dialog. Label text-sm medium; optional description text-xs secondary. The radio is the native input (16px, nudged 4px to the first text line).",
+      "description": "Full-width option for picking one of a few choices in a dialog; the whole card is the click target.\n\n\nRadioCard — src/components/ui/primitives/radio-card.tsx. A full-width radio option: the whole card is the label, so its text is the radio’s accessible name. .ui-control surface (bg-control, 1px border-control) with 12px × 16px padding and a 12px gap; the checked option takes bg-active. Pill shape from the shared control-shape rule (999px with superellipse(1.5)) in every dialog — link conflict, bookmark import and delete collection; don’t override the radius per dialog. Label text-sm medium; optional description text-xs secondary. The radio is the native input (16px, nudged 4px to the first text line).",
       "properties": [
         {
           "name": "Label",
@@ -315,7 +330,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "9:26",
       "key": "451ce1ee163cfd3c96feef013a61f4b7a8ccdfc4",
-      "description": "menuItemClassName() — src/components/ui/menu-item.ts, on Base UI Menu.Item / Select.Item / ContextMenu.Item. Shared surface: .ui-menu-item flex w-full text-sm; tone default (text-primary, bg-active highlight) or danger (text-danger, bg-danger highlight); layout row (icon + label, items-center gap-2). In select popups (.shell-select-option) rows are min 28px (40px on touch), padding 4px 8px, 13px; radius = popup radius − 6px inset − 1px with squircle corners; one gliding highlight (MenuHoverList) follows pointer and keyboard. Optional 18px leading icon, tabular count (text-xs, text-secondary) and a 16px checkmark slot.",
+      "description": "menuItemClassName() — src/components/ui/primitives/menu-item.ts, on Base UI Menu.Item / Select.Item / ContextMenu.Item. Shared surface: .ui-menu-item flex w-full text-sm; tone default (text-primary, bg-active highlight) or danger (text-danger, bg-danger highlight); layout row (icon + label, items-center gap-2). In select popups (.shell-select-option) rows are min 28px (40px on touch), padding 4px 8px, 13px; radius = popup radius − 6px inset − 1px with squircle corners; one gliding highlight (MenuHoverList) follows pointer and keyboard. Optional 18px leading icon, tabular count (text-xs, text-secondary) and a 16px checkmark slot.",
       "properties": [
         {
           "name": "Label",
@@ -371,7 +386,7 @@
       "type": "COMPONENT",
       "nodeId": "9:27",
       "key": "990690e55b31000eeddd21233b8edfcec8302891",
-      "description": ".ui-popover + .ui-menu-popup: bg-control, 1px border-control, radius-panel (20px) with squircle corners, 6px inset, shadow-menu. Width ≥ max(9rem, trigger width); height capped at the available height. Select popups (role=listbox) scroll in the registry ScrollArea because the listbox sits inside its viewport. Action menus (role=menu: card, row and bulk actions) scroll in a native ui-scrollbar container so the menu owns its menuitems directly. Opens on the fast motion tier: fade + 4px slide toward the trigger + scale(0.96 → 1); exits on fast-exit. Reduced motion keeps only the fade.",
+      "description": "Clears the enclosing Menu.Root's trigger for a context menu inside it, whose Positioner anchors to the pointer.\n\n\nThe Menu story documents MenuTriggerScope (src/components/ui/primitives/menu.tsx); this component draws the menu popup surface itself:\n\n\n.ui-popover + .ui-menu-popup: bg-control, 1px border-control, radius-panel (20px) with squircle corners, 6px inset, shadow-menu. Width ≥ max(9rem, trigger width); height capped at the available height. Select popups (role=listbox) scroll in the registry ScrollArea because the listbox sits inside its viewport. Action menus (role=menu: card, row and bulk actions) scroll in a native ui-scrollbar container so the menu owns its menuitems directly. Opens on the fast motion tier: fade + 4px slide toward the trigger + scale(0.96 → 1); exits on fast-exit. Reduced motion keeps only the fade.",
       "properties": []
     },
     {
@@ -380,7 +395,7 @@
       "type": "COMPONENT",
       "nodeId": "9:79",
       "key": "3275554e80aa4175df61f8b1d2276d35b1e3cbfd",
-      "description": "Hover and focus hint for a control, usually an icon button; never use a native title attribute instead.\n\nTooltip — src/components/ui/tooltip.tsx (TOOLTIP_CLASS; TooltipContent when a Select trigger composes its own Root). radius-control-sm, 1px border-control, bg-surface, padding 6px 10px, text-xs medium, shadow-menu, 8px from the trigger. Delay 350ms for toolbar controls, 100ms for folder and tag previews. Set describe=false when the text repeats the trigger’s accessible name so it isn’t announced twice. Never use a native title attribute on a control. Panel-style previews (note excerpt, long title) pass unstyled with their own .ui-popover surface.",
+      "description": "Hover and focus hint for a control, usually an icon button; never use a native title attribute instead.\n\n\nTooltip — src/components/ui/primitives/tooltip.tsx (TOOLTIP_CLASS; TooltipContent when a Select trigger composes its own Root). radius-control-sm, 1px border-control, bg-surface, padding 6px 10px, text-xs medium, shadow-menu, 8px from the trigger. Delay 350ms for toolbar controls, 100ms for folder and tag previews. Set describe=false when the text repeats the trigger’s accessible name so it isn’t announced twice. Never use a native title attribute on a control. Panel-style previews (note excerpt, long title) pass unstyled with their own .ui-popover surface.",
       "properties": [
         {
           "name": "Text",
@@ -428,7 +443,7 @@
       "type": "COMPONENT",
       "nodeId": "9:92",
       "key": "6df7db0bccc250f6898556c0471077f34e7f41d3",
-      "description": "Modal confirmation for destructive actions only; the confirm button is always the danger variant and the dialog can't be dismissed while busy.\n\n\nConfirmDialog — src/components/ui/confirm-dialog.tsx. .ui-popover with no padding, max-width 28rem, radius-panel. Header (a div, not a header element, so the library top bar stays the only banner landmark): title (text-xl semibold) + description (text-sm relaxed, text-secondary), 40px close IconButton; 1px border-control divider. Body: optional content, error (text-sm text-danger, role=alert), then right-aligned Cancel (Button secondary) and confirm (Button danger). Initial focus on Cancel. While busy the confirm label becomes the pending label, both actions are disabled at --opacity-disabled, and pointer dismissal is off. Opens on the slow tier: fade + scale(0.97 → 1) over a blurred .ui-backdrop.",
+      "description": "Modal confirmation for destructive actions only; the confirm button is always the danger variant and the dialog can't be dismissed while busy.\n\n\nConfirmDialog — src/components/ui/composed/confirm-dialog.tsx. .ui-popover with no padding, max-width 28rem, radius-panel. Header (a div, not a header element, so the library top bar stays the only banner landmark): title (text-xl semibold) + description (text-sm relaxed, text-secondary), 40px close IconButton; 1px border-control divider. Body: optional content, error (text-sm text-danger, role=alert), then right-aligned Cancel (Button secondary) and confirm (Button danger). Initial focus on Cancel. While busy the confirm label becomes the pending label, both actions are disabled at --opacity-disabled, and pointer dismissal is off. Opens on the slow tier: fade + scale(0.97 → 1) over a blurred .ui-backdrop.",
       "properties": [
         {
           "name": "Title",
@@ -450,7 +465,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "56:217",
       "key": "0daa9421d6f257a3a3eb29868d4435e7062fb7c0",
-      "description": "Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.\n\n\nimport { ModalDialog } from \"@/components/ui/modal-dialog\";",
+      "description": "Modal for forms and editors with a fixed header and footer and scrolling content; use ConfirmDialog for destructive yes/no questions.\n\n\nimport { ModalDialog } from \"@/components/ui/composed/modal-dialog\";",
       "properties": [
         {
           "name": "size",
@@ -470,7 +485,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "56:266",
       "key": "5bb4c127575627e7cc653e1f2618f293925167b0",
-      "description": "Panel that slides in from the left or right edge, with a title header and close button, for capture and organizing flows.\n\n\nimport { SideDrawer } from \"@/components/ui/side-drawer\";",
+      "description": "Panel that slides in from the left or right edge, with a title header and close button, for capture and organizing flows.\n\n\nimport { SideDrawer } from \"@/components/ui/composed/side-drawer\";",
       "properties": [
         {
           "name": "side",
@@ -490,7 +505,7 @@
       "type": "COMPONENT",
       "nodeId": "56:267",
       "key": "ce66a6466f8cacbfe81af502fbbdcb8bfe2bd59c",
-      "description": "Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.\n\n\nimport { RowActionMenu } from \"@/app/row-action-menu\";",
+      "description": "Action menu for one row or card, opened from its More button or by right-click, with the same actions both ways.\n\n\nimport { RowActionMenu } from \"@/components/ui/composed/row-action-menu\";",
       "properties": []
     },
     {
@@ -499,7 +514,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "56:315",
       "key": "dce6e9712f41e9d79b0fdba3d6bbf888aa8c5a68",
-      "description": "Single-choice dropdown (Select) for the top bar and forms; use it instead of a native select.\n\n\nimport { ShellTopMenu } from \"@/app/shell-top-menu\";",
+      "description": "Single-choice dropdown (Select) for the top bar and forms; use it instead of a native select.\n\n\nimport { ShellTopMenu } from \"@/components/ui/composed/shell-top-menu\";\n\n\nvariant=toolbar: a secondary Button trigger at size md (36px, the default) or lg (44px, in a row of 44px controls such as a settings row); with iconOnly it is an lg IconButton. variant=field: a full-width form control beside a visible label; size does not apply to it, so the field is drawn once, at size=md.",
       "properties": [
         {
           "name": "variant",
@@ -509,9 +524,18 @@
             "toolbar",
             "field"
           ]
+        },
+        {
+          "name": "size",
+          "type": "VARIANT",
+          "default": "md",
+          "options": [
+            "md",
+            "lg"
+          ]
         }
       ],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "name": "Sidebar nav item",
@@ -606,7 +630,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "56:383",
       "key": "bf086755dfaeb6fa252b3e4ecb46b9318f732c40",
-      "description": "Full-width link row with a trailing arrow that leads to another settings section or page.\n\n\nimport { SettingsLink } from \"@/app/settings/settings-link\";",
+      "description": "Full-width link row with a trailing arrow that leads to another settings section or page. A website\npage (\"/help/…\") opens in the interface language: /fr/help/… when French is chosen.\n\n\nimport { SettingsLink } from \"@/app/(app)/settings/settings-link\";",
       "properties": [
         {
           "name": "primary",
@@ -879,7 +903,7 @@
       "type": "COMPONENT_SET",
       "nodeId": "56:371",
       "key": "b6860ebfd2db14ba734fab77c5d3a8b78e940277",
-      "description": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.\n\n\nimport { DocumentIcon } from \"@/app/document-icon\";",
+      "description": "File glyph for PDF, TXT and MD documents, with the extension drawn into it.\n\n\nimport { DocumentIcon } from \"@/components/ui/primitives/document-icon\";",
       "properties": [
         {
           "name": "format",
@@ -1211,7 +1235,7 @@
       "key": "9bf8e4d8c20db6a7dcb11dc4c3fd401909c7c860"
     },
     {
-      "name": "Icon/Sidebar chevron",
+      "name": "Icon/Agent",
       "nodeId": "49:320",
       "key": "cf1138fdacd5f062ce08859cb6e0a5a10fd5b42d"
     },
@@ -2639,72 +2663,6 @@
           }
         },
         {
-          "name": "shadow/image-1",
-          "codeSyntax": "var(--shadow-image)",
-          "type": "COLOR",
-          "scopes": [
-            "EFFECT_COLOR"
-          ],
-          "values": {
-            "light": [
-              0,
-              0,
-              0,
-              0.12
-            ],
-            "dark": [
-              0,
-              0,
-              0,
-              0.24
-            ]
-          }
-        },
-        {
-          "name": "shadow/image-2",
-          "codeSyntax": "var(--shadow-image)",
-          "type": "COLOR",
-          "scopes": [
-            "EFFECT_COLOR"
-          ],
-          "values": {
-            "light": [
-              0,
-              0,
-              0,
-              0.12
-            ],
-            "dark": [
-              0,
-              0,
-              0,
-              0.28
-            ]
-          }
-        },
-        {
-          "name": "shadow/image-3",
-          "codeSyntax": "var(--shadow-image)",
-          "type": "COLOR",
-          "scopes": [
-            "EFFECT_COLOR"
-          ],
-          "values": {
-            "light": [
-              0,
-              0,
-              0,
-              0.18
-            ],
-            "dark": [
-              0,
-              0,
-              0,
-              0.4
-            ]
-          }
-        },
-        {
           "name": "bg/media-chrome",
           "codeSyntax": "var(--color-bg-media-chrome)",
           "type": "COLOR",
@@ -3082,29 +3040,6 @@
           "description": "Toast text."
         },
         {
-          "name": "shadow/edge",
-          "codeSyntax": "var(--shadow-edge)",
-          "type": "COLOR",
-          "scopes": [
-            "EFFECT_COLOR"
-          ],
-          "values": {
-            "light": [
-              0,
-              0,
-              0,
-              0.1412
-            ],
-            "dark": [
-              1,
-              1,
-              1,
-              0.1412
-            ]
-          },
-          "description": "1px ring colour of --shadow-edge."
-        },
-        {
           "name": "shadow/thumbnail-edge",
           "codeSyntax": "var(--shadow-thumbnail-edge)",
           "type": "COLOR",
@@ -3172,6 +3107,220 @@
             ]
           },
           "description": "Layer 2 (0 16px 40px) of --shadow-inspect."
+        },
+        {
+          "name": "bg/button-secondary",
+          "codeSyntax": "var(--color-bg-button-secondary)",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "values": {
+            "light": [
+              0.8769,
+              0.8782,
+              0.8754,
+              1
+            ],
+            "dark": [
+              0.1898,
+              0.1936,
+              0.1966,
+              1
+            ]
+          },
+          "description": "Secondary button fill (.ui-secondary): 12% of the way from bg/control to text/primary, mixed in oklab, so a secondary reads as the same size as a primary beside it. Picker chips (xs) keep bg/control."
+        },
+        {
+          "name": "border/button-secondary",
+          "codeSyntax": "var(--color-border-button-secondary)",
+          "type": "COLOR",
+          "scopes": [
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "values": {
+            "light": [
+              0.1373,
+              0.1451,
+              0.149,
+              0.09
+            ],
+            "dark": [
+              0.949,
+              0.949,
+              0.9412,
+              0.09
+            ]
+          },
+          "description": "Secondary button edge: text/primary at 9%."
+        },
+        {
+          "name": "text/button-secondary",
+          "codeSyntax": "var(--color-text-button-secondary)",
+          "type": "COLOR",
+          "scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "values": {
+            "light": {
+              "alias": "neutral/800"
+            },
+            "dark": {
+              "alias": "neutral/400"
+            }
+          },
+          "description": "Secondary button label: text/primary in light (text/secondary on the lifted fill is under AA), text/secondary in dark."
+        },
+        {
+          "name": "bg/note-highlight",
+          "codeSyntax": "var(--color-bg-note-highlight)",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "values": {
+            "light": [
+              1,
+              0.8532,
+              0.8707,
+              1
+            ],
+            "dark": [
+              0.4666,
+              0.1589,
+              0.2181,
+              1
+            ]
+          },
+          "description": "==Highlighted== Markdown text: Keepall’s rose, as a soft mark that reads in both themes."
+        },
+        {
+          "name": "text/note-highlight",
+          "codeSyntax": "var(--color-text-note-highlight)",
+          "type": "COLOR",
+          "scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "values": {
+            "light": [
+              0.4689,
+              0.0916,
+              0.1861,
+              1
+            ],
+            "dark": [
+              1,
+              0.8999,
+              0.9104,
+              1
+            ]
+          },
+          "description": "Text on bg/note-highlight."
+        },
+        {
+          "name": "bg/diff-added",
+          "codeSyntax": "var(--color-bg-diff-added)",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "values": {
+            "light": [
+              0.8619,
+              0.9776,
+              0.8806,
+              1
+            ],
+            "dark": [
+              0.0895,
+              0.2222,
+              0.1235,
+              1
+            ]
+          },
+          "description": "Note compare: a line a change adds."
+        },
+        {
+          "name": "bg/diff-removed",
+          "codeSyntax": "var(--color-bg-diff-removed)",
+          "type": "COLOR",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "values": {
+            "light": [
+              1,
+              0.9129,
+              0.9062,
+              1
+            ],
+            "dark": [
+              0.2798,
+              0.1259,
+              0.1342,
+              1
+            ]
+          },
+          "description": "Note compare: a line a change removes."
+        },
+        {
+          "name": "text/diff-added",
+          "codeSyntax": "var(--color-text-diff-added)",
+          "type": "COLOR",
+          "scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "values": {
+            "light": [
+              0.0351,
+              0.4032,
+              0.1812,
+              1
+            ],
+            "dark": [
+              0.5494,
+              0.8685,
+              0.6181,
+              1
+            ]
+          },
+          "description": "Note compare: added-line marks and counts."
+        },
+        {
+          "name": "text/diff-removed",
+          "codeSyntax": "var(--color-text-diff-removed)",
+          "type": "COLOR",
+          "scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "values": {
+            "light": [
+              0.7025,
+              0.1434,
+              0.0999,
+              1
+            ],
+            "dark": [
+              0.9843,
+              0.6541,
+              0.6534,
+              1
+            ]
+          },
+          "description": "Note compare: removed-line marks and counts."
         }
       ]
     },
@@ -3820,6 +3969,28 @@
           "values": {
             "Value": 8
           }
+        },
+        {
+          "name": "size/control-xs",
+          "codeSyntax": "calc(var(--spacing) * 7)",
+          "type": "FLOAT",
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "values": {
+            "Value": 28
+          }
+        },
+        {
+          "name": "size/control-md",
+          "codeSyntax": "calc(var(--spacing) * 9)",
+          "type": "FLOAT",
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "values": {
+            "Value": 36
+          }
         }
       ]
     },
@@ -3937,6 +4108,26 @@
           "values": {
             "Value": "cubic-bezier(0.2, 0, 0, 1)"
           }
+        },
+        {
+          "name": "ease/drawer",
+          "codeSyntax": "var(--ease-drawer)",
+          "type": "STRING",
+          "scopes": [],
+          "values": {
+            "Value": "cubic-bezier(0.32, 0.72, 0, 1)"
+          },
+          "description": "A side drawer and its backdrop sliding in and out: quick to move, long to settle."
+        },
+        {
+          "name": "ease/logo",
+          "codeSyntax": "var(--ease-logo)",
+          "type": "STRING",
+          "scopes": [],
+          "values": {
+            "Value": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+          },
+          "description": "The logo’s layers parting on hover or focus."
         }
       ]
     },

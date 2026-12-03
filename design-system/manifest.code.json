@@ -2465,6 +2465,7 @@
             "md",
             "lg"
           ],
+          "default": "lg",
           "description": "Field height, matching the buttons beside it. Defaults to lg (44px)."
         },
         {
