@@ -24,6 +24,7 @@ The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@sm
 | Library loads, card menus | `home`, `library-cards` (card actions, one open menu at a time, list menus) |
 | Capture and save | `capture` (note and link with Alt+K survive a reload) |
 | Extension bridge | `extension-capture` (save and edit through the hidden bridge; save notification and Undo) |
+| Library search | `library-cards` (grid search highlights matches in notes and preview fields; Back from the item keeps the search) |
 | Item pages | `library-cards` (note page, link with a personal note), `pdf-documents` (PDF import, search, render, download) |
 | Trash and Undo | `trash` (card deletion with Undo and restore; detail deletion and a stale item URL) |
 | Settings | `settings` (tab content; recovery and bulk import links) |
