@@ -378,14 +378,16 @@ test("browser Back shares the image back into its library card", async ({ page }
 });
 
 test("pointer intent prepares the viewer route before clicking", async ({ page }, testInfo) => {
-  const requests: string[] = [];
-  page.on("requestfinished", request => {
-    if (request.url().includes("/items/handoff-image") && request.headers()["rsc"]) requests.push(request.url());
+  // Pointer intent prefetches the viewer's route trees and then its full data; a click alone fetches the full data.
+  // Count only full-data requests: the tree prefetches arrive in an order and number the router decides.
+  const viewerDataRequests: string[] = [];
+  page.on("request", request => {
+    const headers = request.headers();
+    if (request.url().includes("/items/handoff-image") && headers["rsc"] && !headers["next-router-prefetch"]) viewerDataRequests.push(request.url());
   });
   const link = page.getByRole("link", { name: "Open Handoff image", exact: true }).first();
   await link.hover();
-  await expect.poll(() => requests.length).toBeGreaterThan(0);
-  const preparedRequests = requests.length;
+  await expect.poll(() => viewerDataRequests.length).toBe(1);
   await page.evaluate(() => {
     const state = window as typeof window & { openingDelay: number | null };
     state.openingDelay = null;
@@ -400,7 +402,7 @@ test("pointer intent prepares the viewer route before clicking", async ({ page }
   });
   await link.click();
   await expect(page.getByRole("dialog", { name: "Full item view" })).toBeVisible();
-  expect(requests.length).toBe(preparedRequests);
+  expect(viewerDataRequests).toHaveLength(1);
   await expect.poll(() => page.evaluate(() => (window as typeof window & { openingDelay: number | null }).openingDelay)).not.toBeNull();
   const openingDelay = await page.evaluate(() => (window as typeof window & { openingDelay: number }).openingDelay);
   await testInfo.attach("click-to-animation", { body: `${openingDelay.toFixed(1)}ms`, contentType: "text/plain" });

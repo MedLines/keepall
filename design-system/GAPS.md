@@ -1,6 +1,6 @@
 # Known gaps between code and Figma
 
-Code is the source of truth and the Figma library mirrors it. Some things the code does cannot be expressed in Figma. `pnpm ds:parity` reports these as **gaps**, not drift. `parity.config.json` points each gap at the section below that explains it.
+Code is the source of truth and the Figma library mirrors it. Some things the code does cannot be expressed in Figma. `pnpm ds:parity` reports these as **gaps**, not drift. `parity.config.json` points each gap at the section below that explains it. A component gap, known entry, story id prefix or variable entry that no longer matches anything (a name in neither manifest, or a component that now pairs) is drift, so remove it. Property and value ignores inside a pairing are not checked this way.
 
 ## Superellipse corners
 
@@ -75,7 +75,7 @@ The `uiMotion` tiers are springs (duration plus bounce). Figma keeps only their 
 
 ## Design site examples
 
-The design site's frame and specimens (`DesignChrome`, `DesignPager`, `DesignSearch`, `DesignSection`, `DesignUsage`, `TokenCard`, `ColorSwatch`, `InlineLayer`, `HeldTooltip`, `IntroScene`) and its live examples (the `…Demo` entries, `EditItemNotes`, `NotePreview`, `PreviewNote`, `PdfControls`, `SentToastButton`, `SettingsTabs`, `SortMenu` and `SortMenuOpenLook`) are Storybook entries under "Design site". Each shows an existing part at one of its call sites, so Figma shows that part once, on its own page.
+The design site's frame, specimens and live examples (`DesignChrome`, `TokenCard`, the `…Demo` entries, `SortMenu` and the rest) are Storybook entries under "Design site". Each shows an existing part at one of its call sites, so Figma shows that part once, on its own page. `codeWithoutFigmaStoryIdPrefixes` marks every component whose Storybook id starts with `design-site-` as this gap, so a new design-site story needs no config entry.
 
 ## Caller-sized variants
 
