@@ -159,22 +159,22 @@ test("the focus command does nothing without a notice", async ({ page }) => {
   await expect(page.locator("#page-action")).toBeFocused();
 });
 
-// Chrome can keep the frame's :hover after the pointer leaves straight out of the viewport (the notice
-// touches its top edge). Headless Chromium never sets :hover in the frame, so these tests pin it on.
-async function hoverWithStaleHover(page: Page, toast: ReturnType<Page["locator"]>) {
-  const card = (await toast.locator(".toast-card").boundingBox())!;
-  await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2, { steps: 4 });
+// Chrome can miss the pointer leaving the notice's frame when it leaves straight out of the viewport
+// (the notice touches its top edge). These tests hover the notice, then swallow the frame's leave events.
+async function hoverWithMissedLeave(page: Page, toast: ReturnType<Page["locator"]>) {
+  // hover() waits for the entrance to finish, so the pointer lands on the card, not the frame's padding.
+  await toast.locator(".toast-card").hover();
   await page.locator("iframe[data-keepall-toast-frame]").evaluate((frame: HTMLIFrameElement) => {
-    const proto = (frame.contentWindow as unknown as typeof globalThis).Element.prototype;
-    const matches = proto.matches;
-    proto.matches = function (selector: string) { return selector === ":hover" || matches.call(this, selector); };
+    for (const type of ["pointerleave", "pointerout", "mouseleave", "mouseout"]) {
+      frame.contentWindow!.addEventListener(type, (event) => event.stopImmediatePropagation(), true);
+    }
   });
 }
 
-test("a hover that the frame never clears does not hold the notice once the pointer is on the page", async ({ page }) => {
+test("a leave the frame never hears does not hold the notice once the pointer is on the page", async ({ page }) => {
   const { bridge, toast } = await openToastPage(page);
   await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions: { id: "a", ...actions } }), savedWithActions);
-  await hoverWithStaleHover(page, toast);
+  await hoverWithMissedLeave(page, toast);
   await page.clock.runFor(30_000);
   await expect(toast).toBeVisible();
   await page.mouse.move(200, 600, { steps: 4 });
@@ -185,7 +185,7 @@ test("a hover that the frame never clears does not hold the notice once the poin
 test("coming back to the tab ends a hover the notice missed", async ({ page }) => {
   const { bridge, toast } = await openToastPage(page);
   await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions: { id: "a", ...actions } }), savedWithActions);
-  await hoverWithStaleHover(page, toast);
+  await hoverWithMissedLeave(page, toast);
   const setHidden = (hidden: boolean) => page.evaluate((value) => {
     Object.defineProperty(document, "hidden", { value, configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
