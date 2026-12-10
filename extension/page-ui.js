@@ -272,15 +272,18 @@ if (!globalThis.__keepallPageUi) {
     const leavePadding = (event) => { if (!event.target.closest?.(".toast")) frame.style.pointerEvents = "none"; };
     frameDocument.addEventListener("pointermove", leavePadding, { passive: true });
     frameDocument.addEventListener("pointerdown", leavePadding, { capture: true, passive: true });
-    const enterNotice = (event) => {
-      if (frame.style.pointerEvents !== "none") return;
+    // Whether a page pointer event falls on the notice itself, not the frame's transparent padding.
+    const isOverNotice = (event) => {
       const node = frameDocument.querySelector(".toast");
-      if (!node) return;
+      if (!node) return false;
       const origin = frame.getBoundingClientRect();
       const box = node.getBoundingClientRect();
       const x = event.clientX - origin.left;
       const y = event.clientY - origin.top;
-      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) frame.style.pointerEvents = "auto";
+      return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    };
+    const enterNotice = (event) => {
+      if (frame.style.pointerEvents === "none" && isOverNotice(event)) frame.style.pointerEvents = "auto";
     };
     document.addEventListener("pointermove", enterNotice, { capture: true, passive: true });
     const observer = new ResizeObserver(fit);
@@ -288,6 +291,7 @@ if (!globalThis.__keepallPageUi) {
       document: frameDocument,
       container,
       fit,
+      isOverNotice,
       observe: (node) => observer.observe(node),
       setTheme(theme) {
         root.dataset.theme = theme;
@@ -435,13 +439,30 @@ if (!globalThis.__keepallPageUi) {
       }
       if (hiddenAt) undoDeadline += Date.now() - hiddenAt;
       hiddenAt = 0;
+      // The pointer may have left through the browser's toolbar or tab strip, which the notice never hears about.
+      pointerInside = false;
       resumeUndo();
       scheduleDismiss();
     };
     document.addEventListener("visibilitychange", onVisibility);
+    // Hover is tracked from pointer events, not read from :hover. Chrome can keep a frame's :hover after the
+    // pointer leaves it straight out of the viewport, and the notice sits against the viewport's top edge.
+    let pointerInside = false;
+    // The page only sees the pointer when it is off the notice, so any page move away from the notice ends a hover.
+    const onPagePointer = (event) => {
+      if (!pointerInside || surface?.isOverNotice(event)) return;
+      pointerInside = false;
+      scheduleDismiss();
+    };
+    if (surface) document.addEventListener("pointermove", onPagePointer, { capture: true, passive: true });
+    // The frame's activeElement outlives its focus, so a click back on the page must restart the timer.
+    const onFrameBlur = () => queueMicrotask(scheduleDismiss);
+    surface?.document.defaultView?.addEventListener("blur", onFrameBlur);
     cleanupToast = () => {
       clearTimeout(undoTimer);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("pointermove", onPagePointer, { capture: true });
+      surface?.document.defaultView?.removeEventListener("blur", onFrameBlur);
       document.removeEventListener("focusin", rememberPageFocus, true);
       collectionPicker?.destroy();
     };
@@ -450,7 +471,8 @@ if (!globalThis.__keepallPageUi) {
       if (!node.isConnected) return;
       clearTimeout(toastTimer);
       if (failed || document.hidden) return;
-      if (!busy && !collectionPicker && !node.matches(":hover") && !node.contains(node.getRootNode().activeElement)) {
+      const focused = doc.hasFocus() && node.contains(node.getRootNode().activeElement);
+      if (!busy && !collectionPicker && !pointerInside && !focused) {
         toastTimer = setTimeout(() => dismissToast(), duration);
       }
     };
@@ -689,8 +711,18 @@ if (!globalThis.__keepallPageUi) {
     close.setAttribute("aria-label", msg("pageUiDismiss"));
     close.textContent = "×";
     close.addEventListener("click", () => { dismissToast(); showPendingToast(); });
-    node.addEventListener("mouseenter", () => clearTimeout(toastTimer));
-    node.addEventListener("mouseleave", scheduleDismiss);
+    // pointermove as well as pointerenter: a notice that opens under a resting pointer gets no enter.
+    const holdForPointer = () => {
+      if (pointerInside) return;
+      pointerInside = true;
+      clearTimeout(toastTimer);
+    };
+    node.addEventListener("pointerenter", holdForPointer);
+    node.addEventListener("pointermove", holdForPointer, { passive: true });
+    node.addEventListener("pointerleave", () => {
+      pointerInside = false;
+      scheduleDismiss();
+    });
     node.addEventListener("focusin", (event) => {
       clearTimeout(toastTimer);
       const from = event.relatedTarget;

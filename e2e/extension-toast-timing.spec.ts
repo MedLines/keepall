@@ -158,3 +158,53 @@ test("the focus command does nothing without a notice", async ({ page }) => {
   await bridge.evaluate((value) => value.send({ type: "focus-toast" }));
   await expect(page.locator("#page-action")).toBeFocused();
 });
+
+// Chrome can miss the pointer leaving the notice's frame when it leaves straight out of the viewport
+// (the notice touches its top edge). These tests hover the notice, then swallow the frame's leave events.
+async function hoverWithMissedLeave(page: Page, toast: ReturnType<Page["locator"]>) {
+  // hover() waits for the entrance to finish, so the pointer lands on the card, not the frame's padding.
+  await toast.locator(".toast-card").hover();
+  await page.locator("iframe[data-keepall-toast-frame]").evaluate((frame: HTMLIFrameElement) => {
+    for (const type of ["pointerleave", "pointerout", "mouseleave", "mouseout"]) {
+      frame.contentWindow!.addEventListener(type, (event) => event.stopImmediatePropagation(), true);
+    }
+  });
+}
+
+test("a leave the frame never hears does not hold the notice once the pointer is on the page", async ({ page }) => {
+  const { bridge, toast } = await openToastPage(page);
+  await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions: { id: "a", ...actions } }), savedWithActions);
+  await hoverWithMissedLeave(page, toast);
+  await page.clock.runFor(30_000);
+  await expect(toast).toBeVisible();
+  await page.mouse.move(200, 600, { steps: 4 });
+  await page.clock.runFor(9000);
+  await expect(toast).toHaveCount(0);
+});
+
+test("coming back to the tab ends a hover the notice missed", async ({ page }) => {
+  const { bridge, toast } = await openToastPage(page);
+  await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions: { id: "a", ...actions } }), savedWithActions);
+  await hoverWithMissedLeave(page, toast);
+  const setHidden = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, "hidden", { value, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await setHidden(true);
+  await setHidden(false);
+  await page.clock.runFor(9000);
+  await expect(toast).toHaveCount(0);
+});
+
+test("clicking back on the page after focusing the notice lets it go", async ({ page }) => {
+  const { bridge, toast } = await openToastPage(page);
+  await bridge.evaluate((value, actions) => value.send({ type: "toast-feedback", message: "Link saved to Keepall", success: true, actions: { id: "a", ...actions } }), savedWithActions);
+  await bridge.evaluate((value) => value.send({ type: "focus-toast" }));
+  await expect(toast.getByRole("button", { name: "Open in Keepall" })).toBeFocused();
+  await page.clock.runFor(30_000);
+  await expect(toast).toBeVisible();
+  await page.locator("#page-action").click();
+  await page.mouse.move(5, 700);
+  await page.clock.runFor(9000);
+  await expect(toast).toHaveCount(0);
+});
