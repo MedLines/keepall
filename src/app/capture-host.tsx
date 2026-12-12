@@ -59,6 +59,7 @@ import {
 } from "./capture-link-conflict-dialog";
 import { enrichLinkPreview } from "./enrich-link-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
+import { trackEvent } from "./product-analytics";
 import { consumeBulkImportIntent, getCaptureCollectionName, OPEN_CAPTURE_EVENT } from "./capture-events";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { readClipboardImageAndText } from "./read-clipboard-capture";
@@ -251,8 +252,10 @@ export function CaptureHost() {
     setBaseline({ input, images, collection: defaultCollectionNameRef.current });
   }
 
-  function openCapture() {
+  /** `trigger` says how the dialog was opened, for the capture_opened analytics event. */
+  function openCapture(trigger: "shortcut" | "button" | "bulk_import" | "extension_bulk_import") {
       if (state.status === "reading" || state.status === "open" || state.status === "saving") return;
+      trackEvent("capture_opened", { trigger });
       defaultCollectionNameRef.current = getCaptureCollectionName();
       savedItemIdRef.current = null;
       setSavedItemId(null);
@@ -267,7 +270,7 @@ export function CaptureHost() {
       dispatch({ type: "open" });
   }
 
-  useAppShortcuts({ capture: openCapture });
+  useAppShortcuts({ capture: () => openCapture("shortcut") });
 
   function openBulkImport() {
     if (bulkImportLocked) return;
@@ -278,12 +281,13 @@ export function CaptureHost() {
   }
 
   const onOpenCapture = useEffectEvent((event: Event) => {
-    openCapture();
-    if ((event as CustomEvent<{ bulkImport?: boolean }>).detail?.bulkImport) openBulkImport();
+    const bulkImport = (event as CustomEvent<{ bulkImport?: boolean }>).detail?.bulkImport === true;
+    openCapture(bulkImport ? "bulk_import" : "button");
+    if (bulkImport) openBulkImport();
   });
   const onBulkImportIntent = useEffectEvent(() => {
     if (bulkImportLocked || !consumeBulkImportIntent()) return;
-    openCapture();
+    openCapture("extension_bulk_import");
     openBulkImport();
   });
   useEffect(() => {

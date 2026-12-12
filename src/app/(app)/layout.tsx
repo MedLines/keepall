@@ -5,6 +5,7 @@ import { AutomaticBackupRunner } from "../automatic-backup-runner";
 import { AgentHostRunner } from "../agent-host-runner";
 import { CaptureHost } from "../capture-host";
 import { DevToolsEntry } from "../dev-tools-entry";
+import { ProductAnalyticsRunner } from "../product-analytics-runner";
 import { PwaProvider } from "../pwa-provider";
 import { ItemNavigationHistory } from "../item-route-viewer";
 import { THEME_INIT_SCRIPT } from "../theme-preference";
@@ -75,6 +76,7 @@ export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
             {process.env.NODE_ENV === "development" ? <DevToolsEntry /> : null}
             <Toaster />
             <Analytics />
+            <ProductAnalyticsRunner />
           </LanguageDirectionProvider>
         </MotionProvider>
       </body>

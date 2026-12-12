@@ -5,7 +5,7 @@ import type { SitePath } from "../../website-routes";
 export function PrivacyPolicyEs({ path }: { path: SitePath }) {
   return (
     <>
-      <time className="kw-date" dateTime="2026-11-21">Última actualización: 21 de noviembre de 2026</time>
+      <time className="kw-date" dateTime="2026-12-12">Última actualización: 12 de diciembre de 2026</time>
 
       <section id="local-library" aria-labelledby="local-library-title">
         <h2 id="local-library-title">Dónde vive su biblioteca</h2>
@@ -38,6 +38,7 @@ export function PrivacyPolicyEs({ path }: { path: SitePath }) {
       <section id="hosting" aria-labelledby="hosting-title">
         <h2 id="hosting-title">Alojamiento y analítica</h2>
         <p>Keepall está alojado en Vercel. Cargar el sitio web y usar sus servicios de vistas previas o de artículos genera solicitudes de red que pueden producir registros de alojamiento. La app incluye Vercel Web Analytics para obtener información agregada de visitas y páginas vistas.</p>
+        <p>También usa PostHog para contar algunos eventos del producto: abrir la ventana de guardado, ver la invitación a guardar el primer elemento, y guardar o importar elementos, con el tipo de elemento y cuántos elementos tiene la biblioteca. Estos eventos nunca incluyen títulos, enlaces, notas, archivos ni términos de búsqueda. Las direcciones de las páginas se envían sin sus términos de búsqueda y sin los identificadores de los elementos. PostHog guarda un identificador anónimo en este navegador en lugar de una cookie, y respeta Do Not Track.</p>
         <p>Keepall no envía sus notas, sus archivos guardados ni la base de datos de su biblioteca a la analítica, y no usa el contenido guardado en la biblioteca para publicidad. Los servicios de red siguen recibiendo las solicitudes descritas arriba.</p>
       </section>
 
