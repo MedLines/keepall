@@ -18,6 +18,8 @@ import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-
 import { BackupIcon, ChevronDownIcon, CloseIcon, CollectionIcon, DownloadIcon, HashIcon, ImageIcon, ImagesIcon, LinkIcon, NoteIcon, UploadIcon, VideoIcon } from "@/components/ui/primitives/icons";
 import { Button, IconButton } from "@/components/ui/primitives/button";
 import { useBackupValidationReason } from "./backup-validation-reason";
+import { trackEvent } from "./product-analytics";
+import { openSaveSourceWindow } from "./save-source-hints";
 
 type ImportMode = "merge" | "replace";
 type Operation = "export" | "read-backup" | "restore";
@@ -134,8 +136,10 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
       anchor.download = `keepall-backup-${Date.now()}.keepall.zip`;
       anchor.click();
       URL.revokeObjectURL(url);
+      trackEvent("backup_exported");
       setStatus(t("downloaded"));
     } catch {
+      trackEvent("backup_failed", { kind: "export" });
       setError(t("exportError"));
     } finally {
       finish();
@@ -208,15 +212,20 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     setImportProgress(null);
     setError(null);
     setStatus(null);
+    const closeSourceWindow = openSaveSourceWindow("import");
     try {
       if (mode === "merge") {
         const summary = await selected.merge(reportImportProgress, controller.signal);
+        closeSourceWindow();
+        trackEvent("import_completed", { kind: "backup_merge", added: summary.added, updated: summary.updated });
         if (!mounted.current) return;
         window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
         dispatchPreviewWelcome(summary.addedLinkIds);
         setStatus(t("merged", { added: summary.added, updated: summary.updated, unchanged: summary.unchanged }));
       } else {
         const linkIds = await selected.replace(reportImportProgress, controller.signal);
+        closeSourceWindow();
+        trackEvent("import_completed", { kind: "backup_replace" });
         if (!mounted.current) return;
         window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
         dispatchPreviewWelcome(linkIds);
@@ -229,6 +238,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
           mode === "merge" ? t("mergeError") : t("replaceError"));
       }
     } finally {
+      closeSourceWindow();
       if (mounted.current) { setPrepared(null); setConfirmReplace(false); setImportProgress(null); }
       finish();
     }

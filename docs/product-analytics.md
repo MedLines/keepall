@@ -1,12 +1,12 @@
 # Product analytics
 
-Keepall sends a few named events to PostHog so the first-save funnel can be measured. Vercel Web Analytics still counts visits; PostHog answers "do new people save something, and do they keep saving?".
+Keepall sends named events to PostHog to measure the first-save funnel and which features people use. Vercel Web Analytics still counts visits; PostHog answers "do new people save something, and do they keep saving?".
 
 PostHog is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time (see `.env.example`). It loads after mount in the app's root layout and never in `/extension-bridge`.
 
 ## Privacy rules
 
-- Events carry an item's type and counts, never a title, link, note, file name or search term.
+- Events carry types, counts and outcomes, never a title, link, note, file name, collection or tag name, or search term. `search_used` sends the result count and word count, not the words.
 - Page URLs lose their query string and hash, except `utm_source`, `utm_medium`, `utm_campaign` and `ref`, and item IDs in paths become `:id` (`src/domain/product-analytics.ts`).
 - No autocapture, session replay, heatmaps, surveys, feature flags or external scripts. No person profiles: events stay anonymous.
 - PostHog keeps its anonymous ID in localStorage, not a cookie, and respects Do Not Track.
@@ -19,14 +19,37 @@ PostHog is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time (see `.env.
 | `$pageview` | Page load and each pathname change (PostHog's own) | Cleaned URL and path |
 | `first_save_prompt_viewed` | The empty library's first-save prompt renders | none |
 | `capture_opened` | The save dialog opens, tracked in `CaptureHost.openCapture` so every route counts | `trigger`: `button`, `shortcut`, `bulk_import` or `extension_bulk_import` |
-| `item_saved` | A new item appears in the library, from the app, the extension or another tab | `item_type`, `is_first`, `library_size` |
-| `items_imported` | More than 10 new items appear at once | `count`, `library_size`, `is_first` |
+| `item_saved` | A new item appears in the library, from any tab or the extension | `item_type`, `source`, `is_first`, `library_size` |
+| `items_imported` | New items from an import, or more than 10 from one source at once | `source`, `count`, `library_size`, `is_first` |
+| `save_failed` | The save dialog shows an error | `reason`: `organise_failed`, `<kind>_<code>` from a validation error such as `image_too_large`, `storage_full` or `unknown` |
+| `import_completed` | A bookmarks, files, image-folder or backup import finishes | `kind`: `bookmarks`, `files`, `image_folder`, `backup_merge` or `backup_replace`; counts such as `added`, `merged`, `skipped`, `failed` |
+| `extension_store_clicked` | Any link to the Chrome Web Store is clicked | `page`, `placement`: `footer`, `navigation` or `page` |
+| `search_used` | A library search settles for 1.2 s; the same words are counted once | `result_count`, `has_results`, `scope`, `word_count` |
+| `item_opened` | An item page loads | `item_type`, `from`: `search`, `library` or `direct` |
+| `jump_palette_used` | A result is chosen in the jump palette | `result_kind` |
+| `backup_folder_connected` | A backup folder is chosen or reconnected | `action`: `choose` or `reconnect` |
+| `backup_folder_turned_off` | Folder backups are turned off | none |
+| `backup_exported` | A backup file is downloaded | none |
+| `backup_failed` | A backup fails | `kind`: `export`, `automatic`, `choose`, `reconnect` or `save`; `reason` for folder backups |
+| `agent_connected` | An AI agent is allowed on /connect | `access`: `read`, `suggest` or `change` |
+| `agent_review_decided` | Suggested changes are applied or declined | `decision`: `apply_all`, `decline_all`, `item_applied`, `item_declined`, `apply_rest` or `decline_rest` |
+| `app_installed` | The browser reports the app was installed | none |
+| `library_summary` | Once a day per browser, on the first app load | `library_size`, `organised_items`, `organised_share` (percent with a collection or tag), `collections`, `tags`, `backup_folder_on`, `agents_connected` |
 
-Every event also carries `keepall_env`: `development` or `production`.
+Every event also carries `keepall_env` (`development` or `production`), `ui_language`, `theme` (`light` or `dark`), `theme_choice` (`system` or `chosen`) and `display_mode` (`browser` or `installed_app`).
 
 ### How saves are found
 
 Keepall has many save paths (dialog, paste, drop, extension, agents, imports), so saves are not reported from each one. `ProductAnalyticsRunner` looks for items created after a stored cursor whenever the library changes or the tab becomes visible, the same moments the library reloads. Each `item_saved` is timestamped with the item's `createdAt`, so an extension save the app notices later still lands at the right time. A Web Lock keeps two open tabs from reporting the same save.
+
+Each new item gets a `source`, worked out in `resolveSaveSource`:
+
+1. `agent` when the agent change log (`agentChanges`) records creating it.
+2. An id mark from `src/app/save-source-hints.ts`: the save dialog marks `app`, the extension bridge marks `extension`.
+3. A time window: imports open an `import` window while they run, for items whose ids the import code does not return. A window a closed tab left open ends after an hour.
+4. Otherwise `unknown`.
+
+Marks and windows live in localStorage for a week and hold only ids, a source and times. The bridge imports that module, which loads no analytics code.
 
 The first check on a browser only sets the cursor, so a library that existed before analytics is not reported as new saves.
 
@@ -44,3 +67,12 @@ Insights, New insight, Funnel, by unique users, conversion window 1 day:
 The headline number is step 1 to step 3: the share of new people who save their first item on the day they first see the empty library. Filter `keepall_env` = `production` for real numbers.
 
 Retention, by week: start event `item_saved` where `is_first` = true, return event `item_saved`.
+
+## Other questions these events answer
+
+- Where saves come from: Trends, `item_saved`, breakdown by `source`. Add `items_imported` summed by `count` for imports.
+- Does the extension pay off: `extension_store_clicked` by `placement`, then how many people later have `item_saved` with `source` = `extension`.
+- Can people find things again: share of `search_used` with `has_results` = false; `item_opened` broken down by `from`.
+- Are backups set up and working: `library_summary` where `backup_folder_on` = true over all summaries; `backup_failed` by `kind` and `reason`.
+- Do people organise: average `organised_share` in `library_summary`.
+- Agents: `agent_connected` by `access`; `agent_review_decided` by `decision`.

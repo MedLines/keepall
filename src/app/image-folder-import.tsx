@@ -14,6 +14,8 @@ import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { CollectionIcon, RefreshIcon, SelectionCheckedIcon } from "@/components/ui/primitives/icons";
 import { storageQuotaWarningForImport, storageQuotaWarningText, sumImportableFolderBytes } from "./storage-quota-warning";
 import { readImageDirectory, type ImageDirectoryPicker } from "./read-image-directory";
+import { trackEvent } from "./product-analytics";
+import { openSaveSourceWindow } from "./save-source-hints";
 import { Button, type ButtonSize } from "@/components/ui/primitives/button";
 
 type Operation = "read-images" | "import-images" | "open-folder";
@@ -139,6 +141,7 @@ export function ImageFolderImport({ buttonSize, buttonClassName, label, disabled
     setImageImportProgress({ done: 0, total: files.length, currentName: "", added: 0, reused: 0 });
     setError(null);
     setStatus(null);
+    const closeSourceWindow = openSaveSourceWindow("import");
 
     try {
       const summary = await importImageFolder(files, {
@@ -147,6 +150,8 @@ export function ImageFolderImport({ buttonSize, buttonClassName, label, disabled
         onBatch: () => window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)),
         onProgress: setImageImportProgress,
       });
+      closeSourceWindow();
+      trackEvent("import_completed", { kind: "image_folder", added: summary.added, reused: summary.reused });
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       const message = imageFolderImportStatus(tSummary, summary);
       const skippedDetail = imageFolderImportSkippedDetail(tSummary, summary);
@@ -156,6 +161,7 @@ export function ImageFolderImport({ buttonSize, buttonClassName, label, disabled
     } catch {
       setError(t("importStopped"));
     } finally {
+      closeSourceWindow();
       setImageImportProgress(null);
       finish();
     }

@@ -1,15 +1,19 @@
 import type { PostHog } from "posthog-js";
 import {
   cleanAnalyticsProperties,
+  resolveSaveSource,
   saveEventsFor,
   type AnalyticsEventName,
   type AnalyticsProperties,
 } from "@/domain/product-analytics";
-import { countActiveItems, listItemsCreatedAfter } from "@/persistence/analytics-items";
+import { countActiveItems, listAgentCreatedItemIds, listItemsCreatedAfter, readLibrarySummary } from "@/persistence/analytics-items";
+import { getThemeSnapshot, THEME_STORAGE_KEY } from "./theme-preference";
+import { readSaveSourceHints } from "./save-source-hints";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
 const SAVE_CURSOR_KEY = "keepall:analytics-save-cursor";
+const SUMMARY_DAY_KEY = "keepall:analytics-summary-day";
 
 /** PostHog runs only when a project key is set at build time; without one every call here does nothing. */
 export function productAnalyticsEnabled(): boolean {
@@ -56,11 +60,34 @@ export function startProductAnalytics(): Promise<void> {
         $set_once: cleanAnalyticsProperties(event.$set_once),
       },
     });
-    posthog.register({ keepall_env: process.env.NODE_ENV });
+    posthog.register({ keepall_env: process.env.NODE_ENV, ...contextProperties() });
     client = posthog;
     for (const event of queue.splice(0)) send(event);
   });
   return starting;
+}
+
+function savedThemeChoice(): string {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) ? "chosen" : "system";
+  } catch {
+    return "system";
+  }
+}
+
+/** Sent with every event: interface language, theme, and whether Keepall runs as an installed app. */
+function contextProperties(): AnalyticsProperties {
+  return {
+    ui_language: document.documentElement.lang || "en",
+    theme: getThemeSnapshot(),
+    theme_choice: savedThemeChoice(),
+    display_mode: window.matchMedia?.("(display-mode: standalone)").matches ? "installed_app" : "browser",
+  };
+}
+
+/** Refreshes the context properties after the language or theme changes. */
+export function refreshContextProperties(): void {
+  client?.register(contextProperties());
 }
 
 function send({ name, properties, timestamp }: QueuedEvent) {
@@ -98,12 +125,40 @@ export function recordNewSaves(now = Date.now()): Promise<void> {
     }
     const fresh = await listItemsCreatedAfter(cursor);
     if (fresh.length === 0) return;
-    const libraryCount = await countActiveItems();
-    for (const event of saveEventsFor(fresh, libraryCount)) trackEvent(event.name, event.properties, event.timestamp);
+    const [libraryCount, agentItemIds] = await Promise.all([countActiveItems(), listAgentCreatedItemIds(cursor - 60_000)]);
+    const hints = { agentItemIds, ...readSaveSourceHints(now) };
+    const sourced = fresh.map((item) => ({ ...item, source: resolveSaveSource(item, hints, now) }));
+    for (const event of saveEventsFor(sourced, libraryCount)) trackEvent(event.name, event.properties, event.timestamp);
     try {
       window.localStorage.setItem(SAVE_CURSOR_KEY, String(fresh[fresh.length - 1].createdAt));
     } catch {
       // Storage became unavailable; the next check reports these saves again, which is better than losing them.
     }
   }).catch(() => undefined);
+}
+
+/** Sends library_summary at most once a day per browser: counts that show whether people organise and back up. */
+export async function sendDailyLibrarySummary(now = new Date()): Promise<void> {
+  if (!POSTHOG_KEY) return;
+  const day = now.toISOString().slice(0, 10);
+  try {
+    if (window.localStorage.getItem(SUMMARY_DAY_KEY) === day) return;
+    window.localStorage.setItem(SUMMARY_DAY_KEY, day);
+  } catch {
+    return;
+  }
+  try {
+    const summary = await readLibrarySummary();
+    trackEvent("library_summary", {
+      library_size: summary.items,
+      organised_items: summary.organisedItems,
+      organised_share: summary.items ? Math.round((summary.organisedItems / summary.items) * 100) : 0,
+      collections: summary.collections,
+      tags: summary.tags,
+      backup_folder_on: summary.backupFolderOn,
+      agents_connected: summary.agentsConnected,
+    });
+  } catch {
+    // A database that can't be read today is tried again tomorrow.
+  }
 }

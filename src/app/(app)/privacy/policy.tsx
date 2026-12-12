@@ -38,7 +38,7 @@ export function PrivacyPolicy({ path }: { path: SitePath }) {
       <section id="hosting" aria-labelledby="hosting-title">
         <h2 id="hosting-title">Hosting and analytics</h2>
         <p>Keepall is hosted on Vercel. Loading the website and using its preview or article services makes network requests that may produce hosting logs. The app includes Vercel Web Analytics for aggregate visit and page-view information.</p>
-        <p>It also uses PostHog to count a few product events: opening the save dialog, seeing the first-save prompt, and saving or importing items, with the item type and how many items the library holds. These events never include titles, links, notes, files or search terms. Page addresses are sent without their search terms, and item IDs are removed. PostHog stores an anonymous ID in this browser instead of a cookie, and respects Do Not Track.</p>
+        <p>It also uses PostHog to count how Keepall is used: opening the save dialog, saving or importing items and where they came from, searches and opened items, backups, agent reviews, installing the app, and clicks on the Chrome Web Store link, plus a daily count of items, collections, tags and connected agents. These events carry types, counts and outcomes only. They never include titles, links, notes, files, collection or tag names, or search terms. Page addresses are sent without their search terms, and item IDs are removed. PostHog stores an anonymous ID in this browser instead of a cookie, and respects Do Not Track.</p>
         <p>Keepall does not send your notes, saved files, or library database to analytics, and does not use saved library content for advertising. Network services still receive the requests described above.</p>
       </section>
 

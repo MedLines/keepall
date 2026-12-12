@@ -60,6 +60,8 @@ import {
 import { enrichLinkPreview } from "./enrich-link-preview";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { trackEvent } from "./product-analytics";
+import { markSavedItems, openSaveSourceWindow } from "./save-source-hints";
+import { saveFailureReason } from "@/domain/product-analytics";
 import { consumeBulkImportIntent, getCaptureCollectionName, OPEN_CAPTURE_EVENT } from "./capture-events";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import { readClipboardImageAndText } from "./read-clipboard-capture";
@@ -427,6 +429,7 @@ export function CaptureHost() {
   }, [isActive]);
 
   function rememberSavedItem(itemId: string) {
+    markSavedItems([itemId], "app");
     savedItemIdRef.current = itemId;
     setSavedItemId(itemId);
   }
@@ -705,6 +708,7 @@ export function CaptureHost() {
     let savedCount = 0;
     let failedCount = 0;
     setFileProgress({ stage: "reading", done: 0, total: pending.length, fileName: pending[0]?.name, saved: 0, failed: 0 });
+    const closeSourceWindow = openSaveSourceWindow("import");
     try {
       const summary = await importFiles(pending, {
         prepareVideo: prepareLocalVideo, collectionName: org.collectionName ?? undefined, tagNames: org.tagNames,
@@ -723,6 +727,7 @@ export function CaptureHost() {
       setFileResults(results);
       const saved = results.filter((result) => result.status === "saved").length;
       const failed = results.filter((result) => result.status === "failed").length;
+      trackEvent("import_completed", { kind: "files", added: saved, failed, cancelled: Boolean(summary.cancelled) });
       if (saved) window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       if (summary.cancelled) {
         setImportNotice(t("importCancelledSummary", { saved, failed, remaining: results.filter(result => result.status === "cancelled").length }));
@@ -738,10 +743,11 @@ export function CaptureHost() {
         else dispatch({ type: "saved" });
       }
     } catch {
+      trackEvent("import_completed", { kind: "files", added: savedCount, failed: failedCount, stopped: true });
       if (completed.some((result) => result?.status === "saved")) window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       setFileResults(files.map((file, index) => completed[index] ?? { fileName: file.name, status: "failed", error: t("importStoppedFile") }));
       dispatch({ type: "failed", message: t("importStopped") });
-    } finally { saveInFlightRef.current = false; importAbortRef.current = null; setImportCancelling(false); setFileProgress(null); }
+    } finally { closeSourceWindow(); saveInFlightRef.current = false; importAbortRef.current = null; setImportCancelling(false); setFileProgress(null); }
   }
 
   function cancelCaptureImport() {
@@ -968,6 +974,7 @@ export function CaptureHost() {
         dispatch({ type: "batchSaved" });
         return;
       }
+      trackEvent("save_failed", { reason: saveFailureReason(caught, savedItemIdRef.current !== null) });
       if (savedItemIdRef.current) {
         dispatch({
           type: "failed",

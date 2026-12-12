@@ -7,6 +7,8 @@ import type { BookmarksHtmlCollectionPolicy } from "@/domain/bookmarks-html";
 import { BookmarksHtmlParseError, formatSkippedBookmarksLog, importBookmarksHtmlMerge, type BookmarksHtmlImportSummary } from "@/persistence/bookmarks-html-import";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
+import { trackEvent } from "./product-analytics";
+import { openSaveSourceWindow } from "./save-source-hints";
 import { Button, type ButtonSize } from "@/components/ui/primitives/button";
 import { RadioCard } from "@/components/ui/primitives/radio-card";
 
@@ -116,9 +118,12 @@ export function BookmarksImport({ buttonSize, buttonClassName, label, descriptio
     const signal = abortRef.current!.signal;
     setError(null);
     setStatus(null);
+    const closeSourceWindow = openSaveSourceWindow("import");
 
     try {
       const summary = await importBookmarksHtmlMerge(html, { collectionPolicy, signal, onProgress: (done, total) => setProgress({ done, total }) });
+      closeSourceWindow();
+      trackEvent("import_completed", { kind: "bookmarks", added: summary.added, merged: summary.merged, skipped: summary.skipped, cancelled: Boolean(summary.cancelled) });
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       dispatchPreviewWelcome(summary.addedLinkIds);
       setLastBookmarksSummary(summary);
@@ -132,6 +137,7 @@ export function BookmarksImport({ buttonSize, buttonClassName, label, descriptio
       }
       setPendingBookmarksHtml(null);
     } finally {
+      closeSourceWindow();
       finish();
     }
   }

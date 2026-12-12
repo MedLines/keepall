@@ -3,6 +3,7 @@
 import { Dialog } from "@/components/ui/primitives/dialog";
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, IconButton } from "@/components/ui/primitives/button";
+import { trackEvent } from "./product-analytics";
 import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import type { Collection } from "@/domain/collection";
 import type { Item } from "@/domain/item";
@@ -122,6 +123,7 @@ function JumpPaletteBody({
   const optionId = (id: string) => `${listId}-${id}`;
 
   function openResult(result: JumpResult) {
+    trackEvent("jump_palette_used", { result_kind: result.kind });
     onClose();
     if (result.kind === "collection") onGoCollection(result.id); else onGoTag(result.id);
   }
