@@ -9,6 +9,7 @@ import {
   type BackupFolderHandle, type BackupFolderSettings,
 } from "@/persistence/backup-settings";
 import { Button } from "@/components/ui/primitives/button";
+import { trackEvent } from "../../product-analytics";
 
 type View = { supported: boolean; settings?: BackupFolderSettings; permission: PermissionState; hasPendingChanges?: boolean };
 type Action = "choose" | "save" | "reconnect";
@@ -72,7 +73,11 @@ function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, 
     onBusyChange?.(true);
     try { await job(controller.signal); }
     catch (caught) {
-      if (!controller.signal.aborted) setError(failureText(backupFailureReason(caught)));
+      if (!controller.signal.aborted) {
+        const reason = backupFailureReason(caught);
+        trackEvent("backup_failed", { kind: next, reason });
+        setError(failureText(reason));
+      }
     } finally {
       if (active.current === controller) {
         active.current = null;
@@ -89,6 +94,7 @@ function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, 
         signal.throwIfAborted();
         setAction("save");
         await connectBackupFolder(directory, signal);
+        trackEvent("backup_folder_connected", { action: "choose" });
       }
     });
   }
@@ -103,6 +109,7 @@ function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, 
       signal.throwIfAborted();
       setAction("save");
       await connectBackupFolder(directory, signal);
+      trackEvent("backup_folder_connected", { action: "reconnect" });
     });
   }
 
@@ -111,7 +118,7 @@ function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, 
     active.current?.abort();
     setTurningOff(true);
     setError(null);
-    try { await disableBackupFolder(); }
+    try { await disableBackupFolder(); trackEvent("backup_folder_turned_off"); }
     catch { setError(t("turnOffError")); }
     finally { setTurningOff(false); }
   }

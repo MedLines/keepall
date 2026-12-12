@@ -22,6 +22,7 @@ import type { Tag } from "@/domain/tag";
 import { AgentChangesReview } from "../../agent-changes-review";
 import { useAgentText } from "../../agent-text";
 import { itemPageHref } from "../../item-page-navigation";
+import { trackEvent } from "../../product-analytics";
 import { AgentReviewPanel, AgentReviewResult, ReviewHeader, type ChangedList, type ReviewOutcome } from "./agent-review-panel";
 
 type Loaded =
@@ -223,6 +224,7 @@ export function AgentReview() {
       })}
       onApply={() => void decide(async () => {
         const result = await applyAgentProposal(ready.proposalId, [...excluded]);
+        trackEvent("agent_review_decided", { decision: "apply_all", applied: result.effects ?? result.applied.length, excluded: excluded.size });
         return {
           proposalId: ready.proposalId,
           outcome: { agentName: ready.agentName, applied: result.effects ?? result.applied.length, skipped: result.skipped, backup: result.backup, undone: null, declined: false, changed: await readChanged(ready.proposalId) },
@@ -230,6 +232,7 @@ export function AgentReview() {
       })}
       onDecline={() => void decide(async () => {
         await rejectAgentProposal(ready.proposalId);
+        trackEvent("agent_review_decided", { decision: "decline_all" });
         return { proposalId: ready.proposalId, outcome: { agentName: ready.agentName, applied: 0, skipped: [], backup: { status: "off" }, undone: null, declined: true } };
       })}
       />

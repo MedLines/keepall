@@ -11,6 +11,7 @@ import { DocumentItemPage } from "./document-item-page";
 
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
+import { trackEvent } from "./product-analytics";
 import { ItemPageLoading } from "./library-loading-content";
 import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
@@ -18,6 +19,8 @@ import { useTranslations } from "@/i18n/use-translations";
 export function ItemPageContent({ itemId, returnHref }: { itemId: string; returnHref: string }) {
   const t = useTranslations("ItemPageContent");
   const [initialSnapshot] = useState(() => readItemNavigation(itemId));
+  // For item_opened: from search when the way back keeps a query; from the library when it left a navigation snapshot.
+  const [openedFrom] = useState(() => new URLSearchParams(returnHref.split("?")[1] ?? "").has("q") ? "search" : initialSnapshot ? "library" : "direct");
   const [loadedType, setType] = useState<"loading" | "image" | "link" | "note" | "video" | "document" | "missing" | "error">(initialSnapshot?.item.type ?? "loading");
 
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -29,6 +32,7 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
     void getItem(itemId)
       .then((item) => {
         if (active) {
+          if (item) trackEvent("item_opened", { item_type: item.type, from: openedFrom });
           setLoadedItemId(itemId);
           setType(
             item?.type === "image" || item?.type === "link" || item?.type === "note" || item?.type === "video" || item?.type === "document"
@@ -51,7 +55,7 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
       active = false;
       window.removeEventListener(ITEMS_CHANGED_EVENT, followType);
     };
-  }, [itemId, loadAttempt]);
+  }, [itemId, loadAttempt, openedFrom]);
 
   if (type === "image") return <ImageItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
   if (type === "link") return <LinkItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;

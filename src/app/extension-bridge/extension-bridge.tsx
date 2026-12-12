@@ -7,6 +7,8 @@ import { prepareLocalVideo } from "../prepare-local-video";
 import { isUuid } from "@/domain/extension-file-capture";
 import { CaptureLinkChangedError, getExtensionOrganizationOptions, saveExtensionImage, saveExtensionLink, saveExtensionScreenshot, type ExtensionImageCapture, type ExtensionLinkCapture, type ExtensionScreenshotCapture } from "@/persistence/extension-capture";
 import { ITEMS_CHANGED_EVENT } from "../items-events";
+// Records which items came from the extension, for the app's analytics. Loads no analytics code.
+import { markSavedItems } from "../save-source-hints";
 import { getCaptureCollections, moveCaptureToCollection, updateCaptureTag } from "@/persistence/extension-collections";
 import { saveExtensionSelection } from "@/persistence/extension-selection";
 import { undoExtensionCapture } from "@/persistence/extension-capture-undo";
@@ -151,6 +153,7 @@ async function selectionReply(t: T, value: unknown) {
   const capture = { captureId: input.captureId, url: input.url, title: input.title, text: input.text };
   try {
     const result = await saveExtensionSelection(capture);
+    if (result.created) markSavedItems([result.itemId], "extension");
     if (result.outcome !== "unchanged") window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     return { type: "result", captureId: capture.captureId, ...result };
   } catch (error) {
@@ -172,7 +175,10 @@ export function ExtensionBridge() {
       ...options, prepareVideo: prepareLocalVideo,
       onResult(result) {
         options.onResult?.(result);
-        if (result.status === "saved") window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+        if (result.status === "saved") {
+          markSavedItems([result.itemId], "extension");
+          window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+        }
       },
     }));
 
@@ -238,7 +244,10 @@ export function ExtensionBridge() {
         const capture = event.data.payload;
         try {
           const result = await saveExtensionImage(capture);
-          if (result.created) window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+          if (result.created) {
+            markSavedItems([result.itemId], "extension");
+            window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+          }
           reply({ type: "result", captureId: capture.captureId, ...result }, event.origin);
         } catch (error) {
           const message = error instanceof Error && (
@@ -256,6 +265,7 @@ export function ExtensionBridge() {
       const capture = event.data.payload;
       try {
         const result = await saveExtensionLink(capture);
+        if (result.created) markSavedItems([result.itemId], "extension");
         window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
         reply({ type: "result", captureId: capture.captureId, ...result }, event.origin);
       } catch (error) {

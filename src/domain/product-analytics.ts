@@ -4,7 +4,12 @@ import type { Item } from "./item";
  * Product analytics rules. Events carry an item's type and counts, never its title, link, notes, files or
  * search terms. The event list and funnel live in docs/product-analytics.md.
  */
-export type AnalyticsEventName = "first_save_prompt_viewed" | "capture_opened" | "item_saved" | "items_imported";
+export type AnalyticsEventName =
+  | "first_save_prompt_viewed" | "capture_opened" | "item_saved" | "items_imported" | "save_failed"
+  | "import_completed" | "extension_store_clicked"
+  | "search_used" | "item_opened" | "jump_palette_used"
+  | "backup_folder_connected" | "backup_folder_turned_off" | "backup_exported" | "backup_failed"
+  | "agent_connected" | "agent_review_decided" | "app_installed" | "library_summary";
 
 export type AnalyticsProperties = Record<string, string | number | boolean>;
 
@@ -15,30 +20,90 @@ export type AnalyticsEvent = {
   timestamp: number;
 };
 
-export type NewItemSummary = { type: Item["type"]; createdAt: number };
+/**
+ * Where a new item came from. `app` is the save dialog (typing, pasting, dropping), `extension` is Keepall
+ * Capture, `import` is bookmarks, file, image-folder and backup imports, `agent` is an AI agent's change.
+ */
+export type SaveSource = "app" | "extension" | "import" | "agent" | "unknown";
 
-/** More new items than this at once is a bulk import, sent as one items_imported event. */
+export type NewItemSummary = { id: string; type: Item["type"]; createdAt: number };
+export type SourcedItem = NewItemSummary & { source: SaveSource };
+
+/** A stretch of time when saves came from one source, such as an import. `end` is null while it runs. */
+export type SaveSourceWindow = { source: SaveSource; start: number; end: number | null };
+
+export type SaveSourceHints = {
+  /** Items an agent created, read from the agent change log. */
+  agentItemIds: ReadonlySet<string>;
+  /** Items whose source the saving code recorded by id. */
+  marks: ReadonlyMap<string, SaveSource>;
+  windows: readonly SaveSourceWindow[];
+};
+
+/** Clock slack around a window, for items stamped just before the window opened its record. */
+const WINDOW_SLACK_MS = 1000;
+
+/** Agent log first, then an id mark, then the newest window that covers the item's time. */
+export function resolveSaveSource(item: { id: string; createdAt: number }, hints: SaveSourceHints, now: number): SaveSource {
+  if (hints.agentItemIds.has(item.id)) return "agent";
+  const marked = hints.marks.get(item.id);
+  if (marked) return marked;
+  let best: SaveSourceWindow | null = null;
+  for (const window of hints.windows) {
+    const covers = item.createdAt >= window.start - WINDOW_SLACK_MS && item.createdAt <= (window.end ?? now) + WINDOW_SLACK_MS;
+    if (covers && (!best || window.start > best.start)) best = window;
+  }
+  return best?.source ?? "unknown";
+}
+
+/** More new items than this from one source at once is a bulk save, sent as one items_imported event. */
 export const IMPORT_BATCH_SIZE = 10;
 
 /**
  * Turns items created since the last check into events. `libraryCount` is the number of items outside Trash
- * after those saves; `newItems` is sorted oldest first.
+ * after those saves; `newItems` is sorted oldest first. Imports, and any source with more than
+ * IMPORT_BATCH_SIZE new items, become one items_imported event; other saves are one item_saved each.
  */
-export function saveEventsFor(newItems: readonly NewItemSummary[], libraryCount: number): AnalyticsEvent[] {
+export function saveEventsFor(newItems: readonly SourcedItem[], libraryCount: number): AnalyticsEvent[] {
   if (newItems.length === 0) return [];
   const before = Math.max(0, libraryCount - newItems.length);
-  if (newItems.length > IMPORT_BATCH_SIZE) {
-    return [{
-      name: "items_imported",
-      properties: { count: newItems.length, library_size: libraryCount, is_first: before === 0 },
-      timestamp: newItems[newItems.length - 1].createdAt,
-    }];
+  const bySource = new Map<SaveSource, { item: SourcedItem; position: number }[]>();
+  newItems.forEach((item, position) => {
+    const group = bySource.get(item.source) ?? [];
+    group.push({ item, position });
+    bySource.set(item.source, group);
+  });
+  const events: AnalyticsEvent[] = [];
+  for (const [source, group] of bySource) {
+    if (source === "import" || group.length > IMPORT_BATCH_SIZE) {
+      const last = group[group.length - 1];
+      events.push({
+        name: "items_imported",
+        properties: { source, count: group.length, library_size: before + last.position + 1, is_first: before === 0 && group[0].position === 0 },
+        timestamp: last.item.createdAt,
+      });
+      continue;
+    }
+    for (const { item, position } of group) {
+      events.push({
+        name: "item_saved",
+        properties: { item_type: item.type, source, is_first: before + position === 0, library_size: before + position + 1 },
+        timestamp: item.createdAt,
+      });
+    }
   }
-  return newItems.map((item, index) => ({
-    name: "item_saved",
-    properties: { item_type: item.type, is_first: before + index === 0, library_size: before + index + 1 },
-    timestamp: item.createdAt,
-  }));
+  return events.sort((a, b) => a.timestamp - b.timestamp);
+}
+
+/** Save-dialog failure kinds, by error class name and validation code. Messages are never sent. */
+export function saveFailureReason(error: unknown, savedButOrganiseFailed: boolean): string {
+  if (savedButOrganiseFailed) return "organise_failed";
+  if (!(error instanceof Error)) return "unknown";
+  const code = (error as Error & { code?: unknown }).code;
+  const kind = error.name.replace(/ValidationError$/, "").toLowerCase();
+  if (error.name.endsWith("ValidationError")) return typeof code === "string" ? `${kind}_${code.replace(/-/g, "_")}` : `${kind}_invalid`;
+  if (error.name === "QuotaExceededError") return "storage_full";
+  return "unknown";
 }
 
 const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

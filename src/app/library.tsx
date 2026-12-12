@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchAnalytics } from "./use-search-analytics";
 import { prepareItemNavigation } from "./item-navigation-snapshot";
 import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { backfillPreviewLayouts, loadPreviewLayouts } from "@/persistence/preview-layouts";
@@ -696,6 +697,13 @@ export function Library() {
     ? visibleOverviewEntries.map(entry => entry.organization)
     : visibleItems;
   const hasActiveSearch = normalizeSearchQuery(searchQuery).length > 0;
+  useSearchAnalytics(
+    resultQuery,
+    view.collections || view.tags ? overviewCount : headerItemCount,
+    documentSearch.pending,
+    view.trash ? "trash" : view.collections ? "collections" : view.tags ? "tags" : browseCollectionId ? "collection"
+      : browseTagId ? "tag" : browseUnsorted ? "unsorted" : browseType ? "type" : "library",
+  );
   const emptyStateKind = getEmptyStateKind(view, hasActiveSearch, items.length);
   const entireSearch = entireLibrarySearch(view);
   const scopeTypes = typeAlternatives(browseType);

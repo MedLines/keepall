@@ -15,6 +15,7 @@ import { wakeExtensionBridge } from "../../extension-wake";
 import { useAccessChoices } from "../settings/agents-panel";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useDocumentTitle } from "../../document-title";
+import { trackEvent } from "../../product-analytics";
 
 const CONFIRM_TIMEOUT_MS = 20_000;
 
@@ -89,6 +90,7 @@ export function ConnectAgent() {
       const channel = new BroadcastChannel(AGENT_PAIRINGS_CHANNEL);
       channel.postMessage("changed");
       channel.close();
+      trackEvent("agent_connected", { access });
       setState({ step: "done", link, extension: await wakeExtensionBridge() });
     } catch (error) {
       started.current = false;

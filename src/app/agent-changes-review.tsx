@@ -26,6 +26,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, UndoIcon } from "@/components
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { srOnly } from "@/i18n/rich-tags";
 import { useAgentText } from "./agent-text";
+import { trackEvent } from "./product-analytics";
 
 
 // Videos saved from a review get a poster frame, as Add files gives them.
@@ -291,6 +292,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const applyItem = () => void run(async () => {
     if (!loaded || !item || !decision) return;
     const result = await applyAgentItemDecision(loaded.proposalId, item.id, decision);
+    trackEvent("agent_review_decided", { decision: decision.trash ? "item_declined" : "item_applied", suggested_save: isNew });
     setHistory((entries) => [...entries, { index, itemId: item.id, changeId: result.changeId }]);
     setDecided((current) => new Set([...current, item.id]));
     setNotice(isNew ? (decision.trash ? t("notSaved") : t("savedToLibrary")) : decision.trash ? t("movedToTrash") : t("changesApplied"));
@@ -308,6 +310,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const applyRest = () => void run(async () => {
     if (!loaded) return;
     await applyAgentProposal(loaded.proposalId);
+    trackEvent("agent_review_decided", { decision: "apply_rest" });
     setDecided(new Set(queue));
     setLoaded({ ...loaded, other: [] });
     setNotice(t("appliedRest"));
@@ -315,6 +318,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const declineRest = () => void run(async () => {
     if (!loaded) return;
     await rejectAgentProposal(loaded.proposalId);
+    trackEvent("agent_review_decided", { decision: "decline_rest" });
     setDecided(new Set(queue));
     setLoaded({ ...loaded, other: [] });
     setNotice(t("declinedRest"));

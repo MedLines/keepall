@@ -1,7 +1,12 @@
 import { observeBackupFolderSettings, runScheduledFolderBackup } from "./backup-settings";
 
-/** Timers may be throttled; startup and visibility checks catch up when the app returns. */
-export function startBackupScheduler(): () => void {
+type ScheduledBackupResult = Awaited<ReturnType<typeof runScheduledFolderBackup>>;
+
+/**
+ * Timers may be throttled; startup and visibility checks catch up when the app returns. `onResult` receives each
+ * run's result, for analytics.
+ */
+export function startBackupScheduler(onResult?: (result: ScheduledBackupResult) => void): () => void {
   let stopped = false;
   let controller: AbortController | null = null;
   let connectionId: string | undefined;
@@ -10,7 +15,11 @@ export function startBackupScheduler(): () => void {
     if (stopped || controller || document.visibilityState !== "visible") return;
     const job = new AbortController();
     controller = job;
-    try { await runScheduledFolderBackup(Date.now(), job.signal); }
+    try {
+      // Run first: `onResult?.(await …)` would skip the backup itself when there is no callback.
+      const result = await runScheduledFolderBackup(Date.now(), job.signal);
+      onResult?.(result);
+    }
     catch { /* A transient database failure is retried at the next check. */ }
     finally { if (controller === job) controller = null; }
   }

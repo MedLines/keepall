@@ -46,3 +46,14 @@ test("hidden tabs wait for visibility and repeated events cannot overlap jobs", 
   expect(signal.aborted).toBe(true);
   finish();
 });
+
+test("reports each run's result to the callback", async () => {
+  vi.useFakeTimers();
+  mocks.run.mockResolvedValue("failed");
+  mocks.observe.mockReturnValue(() => {});
+  const onResult = vi.fn();
+  const stop = startBackupScheduler(onResult);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(onResult).toHaveBeenCalledWith("failed");
+  stop();
+});
