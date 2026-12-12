@@ -1,0 +1,109 @@
+import type { PostHog } from "posthog-js";
+import {
+  cleanAnalyticsProperties,
+  saveEventsFor,
+  type AnalyticsEventName,
+  type AnalyticsProperties,
+} from "@/domain/product-analytics";
+import { countActiveItems, listItemsCreatedAfter } from "@/persistence/analytics-items";
+
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
+const SAVE_CURSOR_KEY = "keepall:analytics-save-cursor";
+
+/** PostHog runs only when a project key is set at build time; without one every call here does nothing. */
+export function productAnalyticsEnabled(): boolean {
+  return Boolean(POSTHOG_KEY);
+}
+
+type QueuedEvent = { name: AnalyticsEventName; properties: AnalyticsProperties; timestamp?: number };
+
+let client: PostHog | null = null;
+let starting: Promise<void> | null = null;
+const queue: QueuedEvent[] = [];
+
+/** Loads PostHog after mount, once. Events tracked before it loads wait in a queue. */
+export function startProductAnalytics(): Promise<void> {
+  if (!POSTHOG_KEY) return Promise.resolve();
+  starting ??= import("posthog-js").then(({ default: posthog }) => {
+    posthog.init(POSTHOG_KEY, {
+      api_host: POSTHOG_HOST,
+      defaults: "2026-08-30",
+      // No person profiles: events stay anonymous, which is all funnels and retention need.
+      person_profiles: "identified_only",
+      persistence: "localStorage",
+      respect_dnt: true,
+      // Only the named events below and page views. Nothing that reads the page or records the screen.
+      autocapture: false,
+      capture_pageview: "history_change",
+      rageclick: false,
+      capture_dead_clicks: false,
+      capture_heatmaps: false,
+      capture_exceptions: false,
+      capture_performance: false,
+      disable_session_recording: true,
+      disable_surveys: true,
+      disable_product_tours: true,
+      disable_conversations: true,
+      disable_web_experiments: true,
+      disable_external_dependency_loading: true,
+      advanced_disable_feature_flags: true,
+      mask_personal_data_properties: true,
+      before_send: (event) => event && {
+        ...event,
+        properties: cleanAnalyticsProperties(event.properties),
+        $set: cleanAnalyticsProperties(event.$set),
+        $set_once: cleanAnalyticsProperties(event.$set_once),
+      },
+    });
+    posthog.register({ keepall_env: process.env.NODE_ENV });
+    client = posthog;
+    for (const event of queue.splice(0)) send(event);
+  });
+  return starting;
+}
+
+function send({ name, properties, timestamp }: QueuedEvent) {
+  client?.capture(name, properties, timestamp === undefined ? undefined : { timestamp: new Date(timestamp) });
+}
+
+export function trackEvent(name: AnalyticsEventName, properties: AnalyticsProperties = {}, timestamp?: number): void {
+  if (!POSTHOG_KEY) return;
+  if (client) send({ name, properties, timestamp });
+  else queue.push({ name, properties, timestamp });
+}
+
+function withSaveLock(task: () => Promise<void>): Promise<void> {
+  // Two open Keepall tabs both notice a save; the lock lets only one of them report it.
+  if (typeof navigator !== "undefined" && navigator.locks) return navigator.locks.request("keepall-analytics-saves", task).then(() => undefined);
+  return task();
+}
+
+/**
+ * Reports items saved since the last check, from this tab, the extension or another tab. The first check
+ * only sets the starting point, so a library that existed before analytics is not reported as new saves.
+ */
+export function recordNewSaves(now = Date.now()): Promise<void> {
+  if (!POSTHOG_KEY) return Promise.resolve();
+  return withSaveLock(async () => {
+    let cursor: number;
+    try {
+      cursor = Number(window.localStorage.getItem(SAVE_CURSOR_KEY));
+      if (!cursor) {
+        window.localStorage.setItem(SAVE_CURSOR_KEY, String(now));
+        return;
+      }
+    } catch {
+      return;
+    }
+    const fresh = await listItemsCreatedAfter(cursor);
+    if (fresh.length === 0) return;
+    const libraryCount = await countActiveItems();
+    for (const event of saveEventsFor(fresh, libraryCount)) trackEvent(event.name, event.properties, event.timestamp);
+    try {
+      window.localStorage.setItem(SAVE_CURSOR_KEY, String(fresh[fresh.length - 1].createdAt));
+    } catch {
+      // Storage became unavailable; the next check reports these saves again, which is better than losing them.
+    }
+  }).catch(() => undefined);
+}

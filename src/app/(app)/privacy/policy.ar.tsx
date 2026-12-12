@@ -7,7 +7,7 @@ import type { SitePath } from "../../website-routes";
 export function PrivacyPolicyAr({ path }: { path: SitePath }) {
   return (
     <>
-      <time className="kw-date" dateTime="2026-11-21">آخر تحديث: 21 نوفمبر 2026</time>
+      <time className="kw-date" dateTime="2026-12-12">آخر تحديث: 12 ديسمبر 2026</time>
 
       <section id="local-library" aria-labelledby="local-library-title">
         <h2 id="local-library-title">أين توجد مكتبتك</h2>
@@ -40,6 +40,7 @@ export function PrivacyPolicyAr({ path }: { path: SitePath }) {
       <section id="hosting" aria-labelledby="hosting-title">
         <h2 id="hosting-title">الاستضافة والتحليلات</h2>
         <p>يُستضاف Keepall على Vercel. ويؤدي تحميل الموقع واستخدام خدمات المعاينة أو المقالات التابعة له إلى إرسال طلبات عبر الشبكة قد تنتج عنها سجلات استضافة. ويتضمن التطبيق Vercel Web Analytics للحصول على معلومات مجمّعة عن الزيارات ومشاهدات الصفحات.</p>
+        <p>ويستخدم التطبيق أيضًا PostHog لعدّ بعض أحداث الاستخدام: فتح نافذة الحفظ، وظهور دعوة حفظ العنصر الأول، وحفظ العناصر أو استيرادها، مع نوع العنصر وعدد العناصر في المكتبة. لا تتضمن هذه الأحداث أبدًا عناوين أو روابط أو ملاحظات أو ملفات أو عبارات بحث. وتُرسل عناوين الصفحات بدون عبارات البحث، وتُحذف منها معرّفات العناصر. ويحفظ PostHog معرّفًا مجهول الهوية في هذا المتصفح بدلًا من ملف تعريف الارتباط، ويحترم إعداد Do Not Track.</p>
         <p>لا يرسل Keepall ملاحظاتك أو ملفاتك المحفوظة أو قاعدة بيانات مكتبتك إلى خدمة التحليلات، ولا يستخدم محتوى المكتبة المحفوظ لأغراض الإعلان. ومع ذلك، تظل خدمات الشبكة تتلقى الطلبات الموضحة أعلاه.</p>
       </section>
 

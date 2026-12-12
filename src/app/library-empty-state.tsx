@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import type { LibraryViewState } from "@/domain/library-view";
 import { openBulkImportDialog, openCaptureDialog } from "./capture-events";
@@ -11,6 +12,7 @@ import { Tooltip } from "@/components/ui/primitives/tooltip";
 import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "./use-site-path";
 import { isolate } from "@/i18n/bidi";
+import { trackEvent } from "./product-analytics";
 
 export type LibraryEmptyStateKind = "library" | "collection" | "unsorted" | "trash" | "filtered" | "first-save";
 
@@ -40,6 +42,9 @@ export function LibraryEmptyState({ kind, message, query, scope, onClearFilters,
   const t = useTranslations("LibraryEmptyState");
   const sitePath = useSitePath();
   const firstSave = kind === "first-save";
+  useEffect(() => {
+    if (firstSave) trackEvent("first_save_prompt_viewed");
+  }, [firstSave]);
   const canSave = firstSave || kind === "library" || kind === "collection" || kind === "unsorted";
   const description = t(firstSave ? "firstSave" : kind);
   const title = firstSave ? t("firstSaveTitle") : query?.trim() ? t("noResults", { query: isolate(query.trim()) }) : message;
