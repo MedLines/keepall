@@ -4,6 +4,12 @@ Keepall sends named events to PostHog to measure the first-save funnel and which
 
 PostHog is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time (see `.env.example`). It loads after mount in the app's root layout and never in `/extension-bridge`.
 
+## Leaving your own browsers out
+
+Visit any Keepall page with `?analytics=off`, such as `https://www.keepall.app/?analytics=off`, and that browser stops sending analytics: PostHog is not loaded and no events are sent, from that page load on. `?analytics=on` turns it back on. Keepall removes the parameter from the address once it has read it.
+
+The switch is stored in localStorage (`keepall:analytics-off`), so it is per browser and per profile. Do it on each browser and profile you use, and again in each incognito session you test in, since those start with empty storage. It does not touch events already sent.
+
 ## Privacy rules
 
 - Events carry types, counts and outcomes, never a title, link, note, file name, collection or tag name, or search term. `search_used` sends the result count and word count, not the words.
