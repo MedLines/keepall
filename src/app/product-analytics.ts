@@ -38,7 +38,11 @@ function applyAnalyticsSwitch(): void {
   if (!choice) return;
   try {
     if (choice === "off") window.localStorage.setItem(ANALYTICS_OFF_KEY, "1");
-    else window.localStorage.removeItem(ANALYTICS_OFF_KEY);
+    else if (window.localStorage.getItem(ANALYTICS_OFF_KEY)) {
+      window.localStorage.removeItem(ANALYTICS_OFF_KEY);
+      // Saves made while off stay unreported: count only from now on.
+      window.localStorage.setItem(SAVE_CURSOR_KEY, String(Date.now()));
+    }
   } catch {
     // Storage is unavailable; the switch can't be remembered.
   }
@@ -60,6 +64,8 @@ function analyticsAllowed(): boolean {
   applyAnalyticsSwitch();
   if (typeof window !== "undefined" && analyticsOffHere()) {
     queue.length = 0;
+    // A tab that loaded PostHog before the switch would otherwise keep sending its own page views.
+    if (client && !client.has_opted_out_capturing()) client.opt_out_capturing();
     return false;
   }
   return true;
