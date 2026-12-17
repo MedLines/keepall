@@ -149,3 +149,28 @@ export function cleanAnalyticsProperties<T extends Record<string, unknown> | und
   }
   return cleaned as T;
 }
+
+/** The owner-only `?analytics=off` / `?analytics=on` switch that leaves a browser out of analytics. */
+export type AnalyticsSwitch = "off" | "on";
+
+const SWITCH_PARAM = "analytics";
+
+/** Reads `analytics=off` or `analytics=on` from a query string; any other value, or none, is null. */
+export function analyticsSwitchFromSearch(search: string): AnalyticsSwitch | null {
+  const value = new URLSearchParams(search).get(SWITCH_PARAM)?.toLowerCase();
+  return value === "off" || value === "on" ? value : null;
+}
+
+/** The query string without the `analytics` parameter, other parameters left exactly as written. */
+export function searchWithoutAnalyticsSwitch(search: string): string {
+  const kept = search.replace(/^\?/, "").split("&").filter((part) => {
+    if (!part) return false;
+    const name = part.split("=")[0].replace(/\+/g, " ");
+    try {
+      return decodeURIComponent(name) !== SWITCH_PARAM;
+    } catch {
+      return name !== SWITCH_PARAM;
+    }
+  });
+  return kept.length ? `?${kept.join("&")}` : "";
+}

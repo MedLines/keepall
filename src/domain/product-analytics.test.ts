@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  analyticsPath, analyticsUrl, cleanAnalyticsProperties, IMPORT_BATCH_SIZE, resolveSaveSource, saveEventsFor, saveFailureReason,
+  analyticsPath, analyticsSwitchFromSearch, analyticsUrl, searchWithoutAnalyticsSwitch, cleanAnalyticsProperties, IMPORT_BATCH_SIZE, resolveSaveSource, saveEventsFor, saveFailureReason,
   type SaveSource, type SaveSourceHints,
 } from "./product-analytics";
 
@@ -117,5 +117,35 @@ describe("analytics URLs", () => {
       library_size: 3,
     });
     expect(cleanAnalyticsProperties(undefined)).toBeUndefined();
+  });
+});
+
+describe("analyticsSwitchFromSearch", () => {
+  it("reads off and on, in any case", () => {
+    expect(analyticsSwitchFromSearch("?analytics=off")).toBe("off");
+    expect(analyticsSwitchFromSearch("?q=cats&analytics=ON")).toBe("on");
+    expect(analyticsSwitchFromSearch("analytics=Off")).toBe("off");
+  });
+
+  it("ignores other values and a missing parameter", () => {
+    expect(analyticsSwitchFromSearch("")).toBeNull();
+    expect(analyticsSwitchFromSearch("?analytics=")).toBeNull();
+    expect(analyticsSwitchFromSearch("?analytics=false")).toBeNull();
+    expect(analyticsSwitchFromSearch("?analytics=offf")).toBeNull();
+    expect(analyticsSwitchFromSearch("?other=off")).toBeNull();
+  });
+});
+
+describe("searchWithoutAnalyticsSwitch", () => {
+  it("removes only the analytics parameter and keeps the rest as written", () => {
+    expect(searchWithoutAnalyticsSwitch("?analytics=off")).toBe("");
+    expect(searchWithoutAnalyticsSwitch("?q=a%20b+c&analytics=off&utm_source=x")).toBe("?q=a%20b+c&utm_source=x");
+    expect(searchWithoutAnalyticsSwitch("?analytics=on&analytics=off&ref=y")).toBe("?ref=y");
+    expect(searchWithoutAnalyticsSwitch("?%61nalytics=off&ref=y")).toBe("?ref=y");
+  });
+
+  it("leaves a query without the parameter unchanged", () => {
+    expect(searchWithoutAnalyticsSwitch("")).toBe("");
+    expect(searchWithoutAnalyticsSwitch("?q=cats&analyticsx=1")).toBe("?q=cats&analyticsx=1");
   });
 });

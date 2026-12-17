@@ -1,6 +1,8 @@
 import type { PostHog } from "posthog-js";
 import {
+  analyticsSwitchFromSearch,
   cleanAnalyticsProperties,
+  searchWithoutAnalyticsSwitch,
   resolveSaveSource,
   saveEventsFor,
   type AnalyticsEventName,
@@ -14,21 +16,72 @@ const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
 const SAVE_CURSOR_KEY = "keepall:analytics-save-cursor";
 const SUMMARY_DAY_KEY = "keepall:analytics-summary-day";
-
-/** PostHog runs only when a project key is set at build time; without one every call here does nothing. */
-export function productAnalyticsEnabled(): boolean {
-  return Boolean(POSTHOG_KEY);
-}
+/** Set by visiting any page with `?analytics=off`, cleared with `?analytics=on`: leaves this browser out. */
+const ANALYTICS_OFF_KEY = "keepall:analytics-off";
 
 type QueuedEvent = { name: AnalyticsEventName; properties: AnalyticsProperties; timestamp?: number };
 
 let client: PostHog | null = null;
 let starting: Promise<void> | null = null;
 const queue: QueuedEvent[] = [];
+let switchApplied = false;
+
+/**
+ * Stores or clears the off switch from the page's `analytics` parameter, then removes that parameter from the
+ * address. Runs once, on the first check in the browser, so it lands before any event or page view whichever
+ * component tracks first.
+ */
+function applyAnalyticsSwitch(): void {
+  if (switchApplied || typeof window === "undefined") return;
+  switchApplied = true;
+  const choice = analyticsSwitchFromSearch(window.location.search);
+  if (!choice) return;
+  try {
+    if (choice === "off") window.localStorage.setItem(ANALYTICS_OFF_KEY, "1");
+    else if (window.localStorage.getItem(ANALYTICS_OFF_KEY)) {
+      window.localStorage.removeItem(ANALYTICS_OFF_KEY);
+      // Saves made while off stay unreported: count only from now on.
+      window.localStorage.setItem(SAVE_CURSOR_KEY, String(Date.now()));
+    }
+  } catch {
+    // Storage is unavailable; the switch can't be remembered.
+  }
+  const { pathname, search, hash } = window.location;
+  window.history.replaceState(window.history.state, "", `${pathname}${searchWithoutAnalyticsSwitch(search)}${hash}`);
+}
+
+function analyticsOffHere(): boolean {
+  try {
+    return window.localStorage.getItem(ANALYTICS_OFF_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** True when a project key is set at build time and this browser has not been switched off. */
+function analyticsAllowed(): boolean {
+  if (!POSTHOG_KEY) return false;
+  applyAnalyticsSwitch();
+  if (typeof window !== "undefined" && analyticsOffHere()) {
+    queue.length = 0;
+    // A tab that loaded PostHog before the switch would otherwise keep sending its own page views.
+    if (client && !client.has_opted_out_capturing()) client.opt_out_capturing();
+    return false;
+  }
+  return true;
+}
+
+/**
+ * PostHog runs only when a project key is set at build time and this browser has not been switched off with
+ * `?analytics=off`; otherwise every call here does nothing.
+ */
+export function productAnalyticsEnabled(): boolean {
+  return analyticsAllowed();
+}
 
 /** Loads PostHog after mount, once. Events tracked before it loads wait in a queue. */
 export function startProductAnalytics(): Promise<void> {
-  if (!POSTHOG_KEY) return Promise.resolve();
+  if (!POSTHOG_KEY || !analyticsAllowed()) return Promise.resolve();
   starting ??= import("posthog-js").then(({ default: posthog }) => {
     posthog.init(POSTHOG_KEY, {
       api_host: POSTHOG_HOST,
@@ -95,7 +148,7 @@ function send({ name, properties, timestamp }: QueuedEvent) {
 }
 
 export function trackEvent(name: AnalyticsEventName, properties: AnalyticsProperties = {}, timestamp?: number): void {
-  if (!POSTHOG_KEY) return;
+  if (!analyticsAllowed()) return;
   if (client) send({ name, properties, timestamp });
   else queue.push({ name, properties, timestamp });
 }
@@ -111,7 +164,7 @@ function withSaveLock(task: () => Promise<void>): Promise<void> {
  * only sets the starting point, so a library that existed before analytics is not reported as new saves.
  */
 export function recordNewSaves(now = Date.now()): Promise<void> {
-  if (!POSTHOG_KEY) return Promise.resolve();
+  if (!analyticsAllowed()) return Promise.resolve();
   return withSaveLock(async () => {
     let cursor: number;
     try {
@@ -139,7 +192,7 @@ export function recordNewSaves(now = Date.now()): Promise<void> {
 
 /** Sends library_summary at most once a day per browser: counts that show whether people organise and back up. */
 export async function sendDailyLibrarySummary(now = new Date()): Promise<void> {
-  if (!POSTHOG_KEY) return;
+  if (!analyticsAllowed()) return;
   const day = now.toISOString().slice(0, 10);
   try {
     if (window.localStorage.getItem(SUMMARY_DAY_KEY) === day) return;
