@@ -20,6 +20,8 @@ export const On: Story = {};
 export const Off: Story = { args: { on: false } };
 /** The browser's Do Not Track setting is on: the switch shows Off and cannot be changed. */
 export const DoNotTrack: Story = { args: { doNotTrack: true } };
+
+export const NotCollected: Story = { args: { collected: false } };
 export const PseudoLocale: Story = { globals: { language: "en-XA" } };
 /** The right-to-left pseudo-locale: the row mirrors. */
 export const RightToLeftPseudoLocale: Story = { globals: { language: "ar-XB" } };

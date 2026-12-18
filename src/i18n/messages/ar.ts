@@ -878,6 +878,7 @@ export const ar: Messages = {
   UsageStatsSetting: {
     label: "مشاركة إحصاءات استخدام مجهولة الهوية",
     description: "تُحصي الميزات المستخدمة، ولا تشمل أبدًا ما تحفظه. يسري هذا على هذا المتصفح.",
+    notCollected: "لا يجمع هذا الإصدار من Keepall إحصاءات الاستخدام.",
     doNotTrack: "يُبقي إعداد Do Not Track أو Global Privacy Control في متصفحك هذا الخيار متوقفًا.",
     on: "تشغيل",
     off: "إيقاف",

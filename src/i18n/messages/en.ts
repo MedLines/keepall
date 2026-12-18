@@ -878,6 +878,7 @@ export const en = {
   UsageStatsSetting: {
     label: "Share anonymous usage stats",
     description: "Counts which features are used, never what you save. Applies to this browser.",
+    notCollected: "This build of Keepall doesn't collect usage stats.",
     doNotTrack: "Your browser's Do Not Track or Global Privacy Control setting keeps this off.",
     on: "On",
     off: "Off",

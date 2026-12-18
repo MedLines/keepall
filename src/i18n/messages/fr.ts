@@ -875,6 +875,7 @@ export const fr: Messages = {
   UsageStatsSetting: {
     label: "Partager des statistiques d’usage anonymes",
     description: "Compte les fonctions utilisées, jamais ce que vous enregistrez. S’applique à ce navigateur.",
+    notCollected: "Cette version de Keepall ne collecte pas de statistiques d’usage.",
     doNotTrack: "Le réglage Do Not Track ou Global Privacy Control de votre navigateur maintient cette option désactivée.",
     on: "Activé",
     off: "Désactivé",

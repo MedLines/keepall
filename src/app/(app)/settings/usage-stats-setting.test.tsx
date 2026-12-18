@@ -50,7 +50,10 @@ test("shows the switch off and locked while Do Not Track is on", () => {
   expect(screen.getByText("Your browser's Do Not Track or Global Privacy Control setting keeps this off.")).toBeInTheDocument();
 });
 
-test("is hidden in a build without a PostHog key", () => {
+test("shows the switch off and locked in a build without a PostHog key, so links to it still land", () => {
   renderSetting(false);
-  expect(screen.queryByRole("region", { name: "Share anonymous usage stats" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Share anonymous usage stats" })).toHaveAttribute("id", "usage-stats-heading");
+  expect(screen.getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "On" })).toBeDisabled();
+  expect(screen.getByText("This build of Keepall doesn't collect usage stats.")).toBeInTheDocument();
 });
