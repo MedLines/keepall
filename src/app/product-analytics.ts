@@ -95,15 +95,16 @@ export function productAnalyticsConfigured(): boolean {
   return Boolean(POSTHOG_KEY);
 }
 
-/** The browser's Do Not Track setting, read the way PostHog's `respect_dnt` reads it. */
+/** Do Not Track or Global Privacy Control, the two signals PostHog's `respect_dnt` honours. */
 export function doNotTrackOn(): boolean {
   if (typeof window === "undefined") return false;
   const values = [
     navigator.doNotTrack,
     (navigator as Navigator & { msDoNotTrack?: string }).msDoNotTrack,
     (window as Window & { doNotTrack?: string }).doNotTrack,
+    (navigator as Navigator & { globalPrivacyControl?: boolean | string }).globalPrivacyControl,
   ];
-  return values.some((value) => value === "1" || value === "yes");
+  return values.some((value) => value === true || value === "true" || value === "1" || value === "yes");
 }
 
 /** Whether this browser shares anonymous usage stats: false once switched off in Settings or with `?analytics=off`. */

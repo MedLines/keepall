@@ -38,6 +38,7 @@ describe("usage stats switch", () => {
   });
   afterEach(() => {
     Reflect.deleteProperty(navigator, "doNotTrack");
+    Reflect.deleteProperty(navigator, "globalPrivacyControl");
     vi.unstubAllEnvs();
     vi.useRealTimers();
   });
@@ -93,6 +94,15 @@ describe("usage stats switch", () => {
 
   it("never opts in while Do Not Track is on", async () => {
     Object.defineProperty(navigator, "doNotTrack", { value: "1", configurable: true });
+    posthog.setOptedOut(true);
+    const analytics = await loadAnalytics();
+    expect(analytics.doNotTrackOn()).toBe(true);
+    await analytics.startProductAnalytics();
+    expect(posthog.opt_in_capturing).not.toHaveBeenCalled();
+  });
+
+  it("treats Global Privacy Control like Do Not Track", async () => {
+    Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true });
     posthog.setOptedOut(true);
     const analytics = await loadAnalytics();
     expect(analytics.doNotTrackOn()).toBe(true);

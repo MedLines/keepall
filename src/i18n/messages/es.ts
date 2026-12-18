@@ -874,7 +874,7 @@ export const es: Messages = {
   UsageStatsSetting: {
     label: "Compartir estadísticas de uso anónimas",
     description: "Cuenta qué funciones se usan, nunca lo que guarda. Se aplica a este navegador.",
-    doNotTrack: "La opción Do Not Track de su navegador mantiene esto desactivado.",
+    doNotTrack: "La opción Do Not Track o Global Privacy Control de su navegador mantiene esto desactivado.",
     on: "Activado",
     off: "Desactivado",
     privacyLink: "Qué se comparte",

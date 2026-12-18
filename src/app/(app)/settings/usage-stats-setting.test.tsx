@@ -47,7 +47,7 @@ test("shows the switch off and locked while Do Not Track is on", () => {
   renderSetting();
   expect(screen.getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("button", { name: "On" })).toBeDisabled();
-  expect(screen.getByText("Your browser's Do Not Track setting keeps this off.")).toBeInTheDocument();
+  expect(screen.getByText("Your browser's Do Not Track or Global Privacy Control setting keeps this off.")).toBeInTheDocument();
 });
 
 test("is hidden in a build without a PostHog key", () => {

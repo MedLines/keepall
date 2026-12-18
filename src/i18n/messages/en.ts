@@ -878,7 +878,7 @@ export const en = {
   UsageStatsSetting: {
     label: "Share anonymous usage stats",
     description: "Counts which features are used, never what you save. Applies to this browser.",
-    doNotTrack: "Your browser's Do Not Track setting keeps this off.",
+    doNotTrack: "Your browser's Do Not Track or Global Privacy Control setting keeps this off.",
     on: "On",
     off: "Off",
     privacyLink: "What is shared",
