@@ -150,6 +150,12 @@ export function cleanAnalyticsProperties<T extends Record<string, unknown> | und
   return cleaned as T;
 }
 
+/**
+ * The same-origin path PostHog's requests go through (rewritten to PostHog's EU hosts in next.config.ts), so
+ * blockers that block PostHog's own domains don't drop them. The service worker leaves it to the network.
+ */
+export const ANALYTICS_PROXY_PATH = "/klp";
+
 /** The owner-only `?analytics=off` / `?analytics=on` switch that leaves a browser out of analytics. */
 export type AnalyticsSwitch = "off" | "on";
 

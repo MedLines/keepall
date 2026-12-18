@@ -2,13 +2,35 @@
 
 Keepall sends named events to PostHog to measure the first-save funnel and which features people use. Vercel Web Analytics still counts visits; PostHog answers "do new people save something, and do they keep saving?".
 
-PostHog is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time (see `.env.example`). It loads after mount in the app's root layout and never in `/extension-bridge`.
+PostHog is off unless `NEXT_PUBLIC_POSTHOG_KEY` is set at build time (see `.env.example`). It loads after mount in the app's root layout and never in `/extension-bridge` or the design site.
 
-## Leaving your own browsers out
+## Sent through keepall.app
+
+posthog-js sends to `/klp` on Keepall's own origin (`api_host`, from `ANALYTICS_PROXY_PATH` in `src/domain/product-analytics.ts`), so blockers that block PostHog's domains don't drop events. `ui_host` stays `https://eu.posthog.com`. The rewrites in `next.config.ts` (`afterFiles`; no page lives at `/klp`), following [PostHog's Next.js proxy guide](https://posthog.com/docs/advanced/proxy/nextjs) for the EU region:
+
+| Path | Goes to |
+| :--- | :--- |
+| `/klp/static/:path*` | `https://eu-assets.i.posthog.com/static/:path*` |
+| `/klp/array/:path*` | `https://eu-assets.i.posthog.com/array/:path*` |
+| `/klp/:path*` | `https://eu.i.posthog.com/:path*` |
+
+The project must be in PostHog's EU region; a US project needs the `us.` hosts instead. Keepall sets no cookies, so nothing of the visitor's is forwarded beyond what PostHog's own requests carry.
+
+PostHog's API paths end in a slash (`/klp/e/`), and Next's built-in redirect would strip it before the rewrite. So `skipTrailingSlashRedirect` is on, and the first entry in `redirects()` puts Next's redirect back (`/about/` → `/about`, 308) for every path outside `/klp/`, so pages keep a single URL.
+
+The service worker (`src/app/sw.ts`) sends `/klp/*` straight to the network, never to Cache Storage; POSTs never pass through its routes. There is no `proxy.ts` and no `connect-src` policy on app pages, so neither needs an exception.
+
+## Turning it off in a browser
+
+Settings, General, "Share anonymous usage stats" switches analytics off and on for this browser. Off takes effect at once: queued events are dropped and a loaded PostHog opts out. On starts PostHog again, or opts it back in, without a reload. Saves made while it was off are never reported: turning it on moves the save cursor to now. The row is hidden in a build without a key; with Do Not Track on it shows Off and can't be changed, since PostHog respects Do Not Track anyway.
+
+The switch is stored in localStorage (`keepall:analytics-off`), so it is per browser and per profile, and it is the same switch as the address parameter below. `analyticsSharingOn()` and `setAnalyticsSharing(on)` in `src/app/product-analytics.ts` read and write it; `ProductAnalyticsRunner` follows it, in other open tabs too.
+
+### Leaving your own browsers out
 
 Visit any Keepall page with `?analytics=off`, such as `https://www.keepall.app/?analytics=off`, and that browser stops sending analytics: PostHog is not loaded and no events are sent, from that page load on. `?analytics=on` turns it back on. Keepall removes the parameter from the address once it has read it.
 
-The switch is stored in localStorage (`keepall:analytics-off`), so it is per browser and per profile. Do it on each browser and profile you use, and again in each incognito session you test in, since those start with empty storage. It does not touch events already sent.
+Do it on each browser and profile you use, and again in each incognito session you test in, since those start with empty storage. It does not touch events already sent.
 
 ## Privacy rules
 
@@ -59,7 +81,7 @@ Marks and windows live in localStorage for a week and hold only ids, a source an
 
 The first check on a browser only sets the cursor, so a library that existed before analytics is not reported as new saves.
 
-Known limits: a save made and trashed before the app looks is not counted; items restored from a backup keep their old `createdAt` and are not counted; ad blockers drop some events.
+Known limits: a save made and trashed before the app looks is not counted; items restored from a backup keep their old `createdAt` and are not counted; blockers that block by path or by script still drop some events.
 
 ## Funnel: first save
 

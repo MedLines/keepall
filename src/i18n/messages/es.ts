@@ -871,6 +871,15 @@ export const es: Messages = {
     previewsGuide: "Cómo funcionan las vistas previas de enlaces",
     privacyGuide: "Privacidad y solicitudes de red",
   },
+  UsageStatsSetting: {
+    label: "Compartir estadísticas de uso anónimas",
+    description: "Cuenta qué funciones se usan, nunca lo que guarda. Se aplica a este navegador.",
+    notCollected: "Esta versión de Keepall no recopila estadísticas de uso.",
+    doNotTrack: "La opción Do Not Track o Global Privacy Control de su navegador mantiene esto desactivado.",
+    on: "Activado",
+    off: "Desactivado",
+    privacyLink: "Qué se comparte",
+  },
   StorageSettings: {
     storage: "Almacenamiento",
     intro: "Guardado localmente en este perfil del navegador, en este dispositivo.",

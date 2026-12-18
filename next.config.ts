@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { version as pdfVersion } from "pdfjs-dist/package.json";
 import { DESIGN_HOST, DESIGN_PAGES } from "./src/app/design-site";
+import { ANALYTICS_PROXY_PATH } from "./src/domain/product-analytics";
 import { WEBSITE_ORIGIN } from "./src/app/website-routes";
 
 const pdfAssetPath = join(process.cwd(), "public", "pdfjs", pdfVersion);
@@ -76,8 +77,14 @@ function keepDesignChunksApart(splitChunks: unknown) {
   };
 }
 
+/** The proxy path without its leading slash, for path patterns. */
+const ANALYTICS_PROXY_SEGMENT = ANALYTICS_PROXY_PATH.slice(1);
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["jsdom-reader"],
+  // PostHog's API paths end in a slash (/e/, /flags/); Next's own redirect would strip it before the analytics
+  // rewrite. Off here, and redirects() strips it again for every other path, so pages keep one URL.
+  skipTrailingSlashRedirect: true,
   // Serwist adds webpack config; Next 16 Turbopack needs an explicit turbopack key
   // (even empty) so `next dev` does not abort.
   turbopack: {
@@ -109,6 +116,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // French, Arabic and Spanish website pages live under /fr/<page>, /ar/<page> and /es/<page>; /fr, /ar and /es themselves have no page.
     return [
+      // Next's built-in trailing-slash redirect (/about/ → /about, 308), minus the analytics proxy path.
+      { source: `/:path((?!${ANALYTICS_PROXY_SEGMENT}/).+)/`, destination: "/:path", permanent: true },
       { source: "/fr", destination: "/fr/about", permanent: false },
       { source: "/ar", destination: "/ar/about", permanent: false },
       { source: "/es", destination: "/es/about", permanent: false },
@@ -145,7 +154,13 @@ const nextConfig: NextConfig = {
         // beforeFiles rewrites chain, so the page pattern skips "design" itself: / → /design must stay there.
         { source: "/:page((?!design$)(?-i:[a-z][a-z0-9-]*))", has: [ON_DESIGN_HOST], destination: "/design/:page" },
       ],
-      afterFiles: [],
+      // Product analytics go through this site to PostHog EU (src/app/product-analytics.ts), so blockers that
+      // block PostHog's domains don't drop them. Static assets come from PostHog's assets host.
+      afterFiles: [
+        { source: `${ANALYTICS_PROXY_PATH}/static/:path*`, destination: "https://eu-assets.i.posthog.com/static/:path*" },
+        { source: `${ANALYTICS_PROXY_PATH}/array/:path*`, destination: "https://eu-assets.i.posthog.com/array/:path*" },
+        { source: `${ANALYTICS_PROXY_PATH}/:path*`, destination: "https://eu.i.posthog.com/:path*" },
+      ],
       fallback: [],
     };
   },

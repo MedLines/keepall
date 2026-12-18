@@ -5,7 +5,7 @@ import type { SitePath } from "../../website-routes";
 export function PrivacyPolicyFr({ path }: { path: SitePath }) {
   return (
     <>
-      <time className="kw-date" dateTime="2026-12-12">Dernière mise à jour : 12 décembre 2026</time>
+      <time className="kw-date" dateTime="2026-12-18">Dernière mise à jour : 18 décembre 2026</time>
 
       <section id="local-library" aria-labelledby="local-library-title">
         <h2 id="local-library-title">Où se trouve votre bibliothèque</h2>
@@ -38,7 +38,7 @@ export function PrivacyPolicyFr({ path }: { path: SitePath }) {
       <section id="hosting" aria-labelledby="hosting-title">
         <h2 id="hosting-title">Hébergement et mesure d’audience</h2>
         <p>Keepall est hébergé sur Vercel. Le chargement du site et l’utilisation de ses services d’aperçu ou d’articles génèrent des requêtes réseau qui peuvent produire des journaux d’hébergement. L’app intègre Vercel Web Analytics pour obtenir des informations agrégées sur les visites et les pages vues.</p>
-        <p>L’app utilise aussi PostHog pour mesurer l’usage de Keepall : l’ouverture de la fenêtre d’enregistrement, l’enregistrement ou l’import d’éléments et leur provenance, les recherches et les éléments ouverts, les sauvegardes, les vérifications des modifications d’agents, l’installation de l’app et les clics vers le Chrome Web Store, ainsi qu’un décompte quotidien des éléments, collections, tags et agents connectés. Ces événements ne contiennent que des types, des nombres et des résultats. Ils ne contiennent jamais de titres, de liens, de notes, de fichiers, de noms de collections ou de tags, ni de termes de recherche. Les adresses des pages sont envoyées sans leurs termes de recherche, et les identifiants des éléments sont retirés. PostHog conserve un identifiant anonyme dans ce navigateur au lieu d’un cookie, et respecte le signal Do Not Track.</p>
+        <p>L’app utilise aussi PostHog pour mesurer l’usage de Keepall : l’ouverture de la fenêtre d’enregistrement, l’enregistrement ou l’import d’éléments et leur provenance, les recherches et les éléments ouverts, les sauvegardes, les vérifications des modifications d’agents, l’installation de l’app et les clics vers le Chrome Web Store, ainsi qu’un décompte quotidien des éléments, collections, tags et agents connectés. Ces événements ne contiennent que des types, des nombres et des résultats. Ils ne contiennent jamais de titres, de liens, de notes, de fichiers, de noms de collections ou de tags, ni de termes de recherche. Les adresses des pages sont envoyées sans leurs termes de recherche, et les identifiants des éléments sont retirés. Ces événements passent par keepall.app avant d’arriver chez PostHog, dans l’UE. PostHog conserve un identifiant anonyme dans ce navigateur au lieu d’un cookie, et respecte le signal Do Not Track. Vous pouvez désactiver ces événements pour ce navigateur dans <Link href="/settings#usage-stats-heading">Paramètres</Link>.</p>
         <p>Keepall n’envoie ni vos notes, ni vos fichiers enregistrés, ni la base de données de votre bibliothèque aux outils de mesure d’audience, et n’utilise pas le contenu enregistré de votre bibliothèque à des fins publicitaires. Les services réseau reçoivent néanmoins les requêtes décrites ci-dessus.</p>
       </section>
 

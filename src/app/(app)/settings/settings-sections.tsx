@@ -8,10 +8,9 @@ import { LanguageSetting } from "../../language-setting";
 import { SettingsLink } from "./settings-link";
 import { StorageHealth } from "./storage-health";
 import { useTranslations } from "@/i18n/use-translations";
+import { headingClass, paragraphClass, sectionClass } from "./settings-styles";
+import { UsageStatsSetting } from "./usage-stats-setting";
 
-export const sectionClass = "library-panel border border-border-control bg-bg-surface p-5 sm:p-6";
-export const headingClass = "text-lg font-semibold text-text-primary";
-export const paragraphClass = "mt-1 text-sm leading-6 text-text-secondary";
 const iconClass = "mt-0.5 size-5 text-text-secondary";
 
 export function GeneralSettings() {
@@ -42,6 +41,7 @@ export function GeneralSettings() {
         <SettingsLink href="/privacy">{t("privacyGuide")}</SettingsLink>
       </div>
     </section>
+    <UsageStatsSetting />
   </>;
 }
 

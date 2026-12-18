@@ -11,7 +11,7 @@ import { itemListTitle, type Item } from "@/domain/item";
 import { cn } from "@/lib/utils";
 import { itemPageHref } from "../../item-page-navigation";
 import { ItemThumbnail } from "../../agent-item-thumbnail";
-import { headingClass, paragraphClass, sectionClass } from "./settings-sections";
+import { headingClass, paragraphClass, sectionClass } from "./settings-styles";
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useAgo } from "../../use-ago";
 import { useAgentText } from "../../agent-text";

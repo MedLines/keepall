@@ -3,6 +3,7 @@
 import { defaultCache, PAGES_CACHE_NAME } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist } from "serwist";
+import { ANALYTICS_PROXY_PATH } from "../domain/product-analytics";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -39,6 +40,11 @@ const serwist = new Serwist({
       handler: new NetworkOnly({
         networkTimeoutSeconds: NAVIGATION_NETWORK_TIMEOUT_SECONDS,
       }),
+    },
+    // Analytics requests go to PostHog through this site; never cache them or answer them from Cache Storage.
+    {
+      matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith(`${ANALYTICS_PROXY_PATH}/`),
+      handler: new NetworkOnly(),
     },
     // Prefer a short network attempt, then Cache Storage. Avoids ~10s tab spinners
     // when airplane mode leaves the browser thinking it is still online.
