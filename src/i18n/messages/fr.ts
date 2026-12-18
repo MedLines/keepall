@@ -872,6 +872,14 @@ export const fr: Messages = {
     previewsGuide: "Fonctionnement des aperçus de liens",
     privacyGuide: "Confidentialité et requêtes réseau",
   },
+  UsageStatsSetting: {
+    label: "Partager des statistiques d’usage anonymes",
+    description: "Compte les fonctions utilisées, jamais ce que vous enregistrez. S’applique à ce navigateur.",
+    doNotTrack: "Le réglage Do Not Track de votre navigateur maintient cette option désactivée.",
+    on: "Activé",
+    off: "Désactivé",
+    privacyLink: "Ce qui est partagé",
+  },
   StorageSettings: {
     storage: "Stockage",
     intro: "Enregistré localement dans ce profil de navigateur, sur cet appareil.",

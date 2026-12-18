@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { subscribeToLanguage } from "@/i18n/locale-preference";
 import { analyticsPath } from "@/domain/product-analytics";
 import { ITEMS_CHANGED_EVENT, isEnrichItemsChanged } from "./items-events";
 import { subscribeToTheme } from "./theme-preference";
 import {
+  analyticsSharingOn,
   productAnalyticsEnabled,
   recordNewSaves,
   refreshContextProperties,
   sendDailyLibrarySummary,
   startProductAnalytics,
+  subscribeToAnalyticsSharing,
   trackEvent,
 } from "./product-analytics";
 
@@ -20,12 +22,15 @@ const STORE_HOST = "chromewebstore.google.com";
  * Starts PostHog and reports app-wide events: saves, Chrome Web Store clicks, app installs and the daily
  * library summary. capture_opened and the other feature events are tracked where they happen.
  * Saves are found by looking for new items when the library changes or the tab comes back into view, the same
- * moments the library reloads, so saves from the extension and from other tabs count too. Mounted in the app's
- * root layout only, never in /extension-bridge.
+ * moments the library reloads, so saves from the extension and from other tabs count too. Starts and stops with
+ * the Settings switch, without a reload. Mounted in the app's root layout only, never in /extension-bridge.
  */
 export function ProductAnalyticsRunner() {
+  const sharing = useSyncExternalStore(subscribeToAnalyticsSharing, analyticsSharingOn, () => false);
   useEffect(() => {
-    if (!productAnalyticsEnabled()) return;
+    // Checked first: it reads a `?analytics=` switch in the address, which can change `sharing`.
+    const enabled = productAnalyticsEnabled();
+    if (!sharing || !enabled) return;
     void startProductAnalytics();
     void recordNewSaves();
     void sendDailyLibrarySummary();
@@ -63,6 +68,6 @@ export function ProductAnalyticsRunner() {
       stopLanguage();
       stopTheme();
     };
-  }, []);
+  }, [sharing]);
   return null;
 }

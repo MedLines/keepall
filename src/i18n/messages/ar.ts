@@ -875,6 +875,14 @@ export const ar: Messages = {
     previewsGuide: "كيف تعمل معاينات الروابط",
     privacyGuide: "الخصوصية وطلبات الشبكة",
   },
+  UsageStatsSetting: {
+    label: "مشاركة إحصاءات استخدام مجهولة الهوية",
+    description: "تُحصي الميزات المستخدمة، ولا تشمل أبدًا ما تحفظه. يسري هذا على هذا المتصفح.",
+    doNotTrack: "يُبقي إعداد Do Not Track في متصفحك هذا الخيار متوقفًا.",
+    on: "تشغيل",
+    off: "إيقاف",
+    privacyLink: "ما الذي تتم مشاركته",
+  },
   StorageSettings: {
     storage: "التخزين",
     intro: "يُحفظ كل شيء محليًا في ملف تعريف المتصفح هذا على هذا الجهاز.",

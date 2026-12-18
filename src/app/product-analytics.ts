@@ -1,5 +1,6 @@
 import type { PostHog } from "posthog-js";
 import {
+  ANALYTICS_PROXY_PATH,
   analyticsSwitchFromSearch,
   cleanAnalyticsProperties,
   searchWithoutAnalyticsSwitch,
@@ -13,10 +14,9 @@ import { getThemeSnapshot, THEME_STORAGE_KEY } from "./theme-preference";
 import { readSaveSourceHints } from "./save-source-hints";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
 const SAVE_CURSOR_KEY = "keepall:analytics-save-cursor";
 const SUMMARY_DAY_KEY = "keepall:analytics-summary-day";
-/** Set by visiting any page with `?analytics=off`, cleared with `?analytics=on`: leaves this browser out. */
+/** Set by `?analytics=off` or the Settings switch, cleared by `?analytics=on` or the switch: leaves this browser out. */
 const ANALYTICS_OFF_KEY = "keepall:analytics-off";
 
 type QueuedEvent = { name: AnalyticsEventName; properties: AnalyticsProperties; timestamp?: number };
@@ -25,6 +25,25 @@ let client: PostHog | null = null;
 let starting: Promise<void> | null = null;
 const queue: QueuedEvent[] = [];
 let switchApplied = false;
+const sharingListeners = new Set<() => void>();
+
+function notifySharingListeners(): void {
+  for (const listener of sharingListeners) listener();
+}
+
+/** Stores the off switch, or clears it so that saves made while it was off stay unreported. */
+function storeAnalyticsOff(off: boolean): void {
+  try {
+    if (off) window.localStorage.setItem(ANALYTICS_OFF_KEY, "1");
+    else if (window.localStorage.getItem(ANALYTICS_OFF_KEY)) {
+      window.localStorage.removeItem(ANALYTICS_OFF_KEY);
+      // Count saves only from now on.
+      window.localStorage.setItem(SAVE_CURSOR_KEY, String(Date.now()));
+    }
+  } catch {
+    // Storage is unavailable; the switch can't be remembered.
+  }
+}
 
 /**
  * Stores or clears the off switch from the page's `analytics` parameter, then removes that parameter from the
@@ -36,16 +55,8 @@ function applyAnalyticsSwitch(): void {
   switchApplied = true;
   const choice = analyticsSwitchFromSearch(window.location.search);
   if (!choice) return;
-  try {
-    if (choice === "off") window.localStorage.setItem(ANALYTICS_OFF_KEY, "1");
-    else if (window.localStorage.getItem(ANALYTICS_OFF_KEY)) {
-      window.localStorage.removeItem(ANALYTICS_OFF_KEY);
-      // Saves made while off stay unreported: count only from now on.
-      window.localStorage.setItem(SAVE_CURSOR_KEY, String(Date.now()));
-    }
-  } catch {
-    // Storage is unavailable; the switch can't be remembered.
-  }
+  storeAnalyticsOff(choice === "off");
+  notifySharingListeners();
   const { pathname, search, hash } = window.location;
   window.history.replaceState(window.history.state, "", `${pathname}${searchWithoutAnalyticsSwitch(search)}${hash}`);
 }
@@ -73,18 +84,80 @@ function analyticsAllowed(): boolean {
 
 /**
  * PostHog runs only when a project key is set at build time and this browser has not been switched off with
- * `?analytics=off`; otherwise every call here does nothing.
+ * `?analytics=off` or in Settings; otherwise every call here does nothing.
  */
 export function productAnalyticsEnabled(): boolean {
   return analyticsAllowed();
 }
 
-/** Loads PostHog after mount, once. Events tracked before it loads wait in a queue. */
+/** Whether this build has a PostHog project key; without one there is nothing to switch on or off. */
+export function productAnalyticsConfigured(): boolean {
+  return Boolean(POSTHOG_KEY);
+}
+
+/** The browser's Do Not Track setting, read the way PostHog's `respect_dnt` reads it. */
+export function doNotTrackOn(): boolean {
+  if (typeof window === "undefined") return false;
+  const values = [
+    navigator.doNotTrack,
+    (navigator as Navigator & { msDoNotTrack?: string }).msDoNotTrack,
+    (window as Window & { doNotTrack?: string }).doNotTrack,
+  ];
+  return values.some((value) => value === "1" || value === "yes");
+}
+
+/** Whether this browser shares anonymous usage stats: false once switched off in Settings or with `?analytics=off`. */
+export function analyticsSharingOn(): boolean {
+  if (typeof window === "undefined") return true;
+  return !analyticsOffHere();
+}
+
+/**
+ * Turns usage stats on or off for this browser, the same switch as `?analytics=off|on`, taking effect in this
+ * tab at once: off drops queued events and opts a loaded PostHog out; on lets ProductAnalyticsRunner start
+ * PostHog again or opt it back in. Saves made while off are never reported.
+ */
+export function setAnalyticsSharing(on: boolean): void {
+  storeAnalyticsOff(!on);
+  if (!on) analyticsAllowed();
+  notifySharingListeners();
+}
+
+/** Calls `listener` when sharing is switched on or off, in this tab or another. */
+export function subscribeToAnalyticsSharing(listener: () => void): () => void {
+  function onStorage(event: StorageEvent) {
+    if (event.key === ANALYTICS_OFF_KEY || event.key === null) listener();
+  }
+  sharingListeners.add(listener);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    sharingListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** A PostHog that opted out while switched off captures again, unless the browser asks not to be tracked. */
+function optBackIn(posthog: PostHog): void {
+  if (posthog.has_opted_out_capturing() && !doNotTrackOn()) posthog.opt_in_capturing({ captureEventName: false });
+}
+
+/**
+ * Loads PostHog after mount, once, and opts it back in after the switch was turned on again. Events tracked
+ * before it loads wait in a queue.
+ */
 export function startProductAnalytics(): Promise<void> {
   if (!POSTHOG_KEY || !analyticsAllowed()) return Promise.resolve();
+  if (client) optBackIn(client);
   starting ??= import("posthog-js").then(({ default: posthog }) => {
+    // Switched off while PostHog was downloading: don't start it; switching on again starts over.
+    if (!analyticsAllowed()) {
+      starting = null;
+      return;
+    }
     posthog.init(POSTHOG_KEY, {
-      api_host: POSTHOG_HOST,
+      // Same-origin path rewritten to PostHog EU (next.config.ts), so domain blockers don't drop events.
+      api_host: ANALYTICS_PROXY_PATH,
+      ui_host: "https://eu.posthog.com",
       defaults: "2026-08-30",
       // No person profiles: events stay anonymous, which is all funnels and retention need.
       person_profiles: "identified_only",
@@ -113,6 +186,8 @@ export function startProductAnalytics(): Promise<void> {
         $set_once: cleanAnalyticsProperties(event.$set_once),
       },
     });
+    // PostHog remembers an opt-out from an earlier switch-off; the switch is on now.
+    optBackIn(posthog);
     posthog.register({ keepall_env: process.env.NODE_ENV, ...contextProperties() });
     client = posthog;
     for (const event of queue.splice(0)) send(event);

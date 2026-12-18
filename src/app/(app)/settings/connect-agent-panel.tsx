@@ -6,7 +6,7 @@ import { RadioCard } from "@/components/ui/primitives/radio-card";
 import type { AgentAccess } from "@/domain/agent-changes";
 import { SETUP_AGENT_NAMES, SETUP_AGENTS, type SetupAgent, type SetupInstructions } from "@/domain/agent-setup";
 import { useAccessChoices } from "./agents-panel";
-import { headingClass, paragraphClass, sectionClass } from "./settings-sections";
+import { headingClass, paragraphClass, sectionClass } from "./settings-styles";
 import { useTranslations } from "@/i18n/use-translations";
 import { useAgentText } from "../../agent-text";
 

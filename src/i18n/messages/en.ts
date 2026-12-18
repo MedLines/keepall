@@ -875,6 +875,14 @@ export const en = {
     previewsGuide: "How link previews work",
     privacyGuide: "Privacy and network requests",
   },
+  UsageStatsSetting: {
+    label: "Share anonymous usage stats",
+    description: "Counts which features are used, never what you save. Applies to this browser.",
+    doNotTrack: "Your browser's Do Not Track setting keeps this off.",
+    on: "On",
+    off: "Off",
+    privacyLink: "What is shared",
+  },
   StorageSettings: {
     storage: "Storage",
     intro: "Saved locally in this browser profile on this device.",
