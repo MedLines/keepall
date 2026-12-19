@@ -1,11 +1,12 @@
 # Keepall Capture — Chrome Web Store
 
 - Item ID: `ehloefgfecmfjbncknaoleakbnjhkpea`
-- Published version: **0.7.0** (live in the Store on December 10, 2026)
+- Published version: **0.7.1** (passed review; live by December 19, 2026)
 - Update: **0.6.1**, the packaged note preview renders ==highlights==. Same permissions, listing, and privacy answers as 0.6.0, so only the package changes.
 - Update: **0.7.0** translates the extension into French, Arabic and Spanish, following Chrome's language (`extension/_locales`), and mirrors its layout for right-to-left languages. It needs no new permissions and keeps the same privacy answers. The English listing is unchanged, and translated listings are added separately in the dashboard.
-- Update: **0.7.1** fixes and polish, prepared December 2, 2026 and not yet submitted. A connected AI agent stays reachable after the extension is updated, reloaded or re-enabled, and the bridge reloads itself within a minute if it failed to load or was closed (#69). The cleanup alarm keeps its one-minute schedule across worker restarts. The drawer's collection and tag chips, browse buttons and other controls match the app's current buttons (#65, #70, #79), menus and selects in the drawer open in place without shifting when pressed (#95), and Add files wraps its label instead of overflowing. The save notice closes on its own again after the pointer leaves it through the toolbar or tab strip (#111). The package replaces `note-preview.LICENSE.txt` and `INTER-LICENSE.txt` with one `THIRD_PARTY_NOTICES.txt` listing every bundled package, Tailwind and Inter with their licence texts (#87). Same permissions as 0.7.0. The `storage` and `alarms` justifications below now describe the agent bridge reloading, and the description says documents instead of listing file formats; paste both into the dashboard with the package.
-- Dashboard: `https://chrome.google.com/u/2/webstore/devconsole/a26d9a34-d805-4344-ac85-6e738455529d` (publisher account `/u/2/`).
+- Update: **0.7.1** fixes and polish, prepared December 2, 2026, submitted December 10 and published. A connected AI agent stays reachable after the extension is updated, reloaded or re-enabled, and the bridge reloads itself within a minute if it failed to load or was closed (#69). The cleanup alarm keeps its one-minute schedule across worker restarts. The drawer's collection and tag chips, browse buttons and other controls match the app's current buttons (#65, #70, #79), menus and selects in the drawer open in place without shifting when pressed (#95), and Add files wraps its label instead of overflowing. The save notice closes on its own again after the pointer leaves it through the toolbar or tab strip (#111). The package replaces `note-preview.LICENSE.txt` and `INTER-LICENSE.txt` with one `THIRD_PARTY_NOTICES.txt` listing every bundled package, Tailwind and Inter with their licence texts (#87). Same permissions as 0.7.0. The `storage` and `alarms` justifications below now describe the agent bridge reloading, and the description says documents instead of listing file formats; paste both into the dashboard with the package.
+- Dashboard: `https://chrome.google.com/u/0/webstore/devconsole/a26d9a34-d805-4344-ac85-6e738455529d`. The publisher account's `/u/N/` number follows Chrome's account order (it was `/u/2/` until December 2026), so check the Publisher line on the page.
+- Listing update: a shorter description that leads with what Keepall is for was submitted for review on December 19, 2026 (no package change). It is the text below.
 
 Upload to the **existing item**. 0.6.0 adds agent access: once the user connects an AI agent in Keepall Settings, the
 hidden bridge stays loaded while Chrome runs so the agent can reach the library, and the
@@ -32,40 +33,34 @@ are separate from submitting it for review.
 
 ## Store listing
 
-The 0.5.0 submission was rejected on November 14, 2026 for keyword spam ("Yellow Argon"): the description listed file formats ("PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, TXT, Markdown, or PDF"). Never list formats, brands, or other keywords in the description; describe each feature in plain words. The text below is what the dashboard holds.
+The 0.5.0 submission was rejected on November 14, 2026 for keyword spam ("Yellow Argon"): the description listed file formats ("PNG, JPEG, GIF, WebP, AVIF, MP4, WebM, TXT, Markdown, or PDF"). Never list formats, brands, or other keywords in the description; describe each feature in plain words. The text below is what the dashboard holds. Keep it short and lead with what Keepall does; small behaviour details belong in the help pages, not the listing.
 
 **Description** — paste as plain text:
 
 ```text
-Save pages, links, images, useful passages, and local files to your personal Keepall library. Keepall Capture works with the Keepall web app in this Chrome profile; you do not need to keep a library tab open to save.
+Keepall Capture saves what you find on the web into a personal library that stays on your device. No account and no sign-up: install it and start saving.
 
-SAVE FROM THE WEB
-Click the toolbar icon to save the current page. Right-click a link to save its destination without opening it. Right-click an image to save the image itself. Right-click a video and choose Save video to Keepall (up to 100 MB; if a streamed video can't be handed over by the page, Keepall explains why). Highlight text and choose Save to Keepall to add the passage to the source link's note. Repeated selections do not add duplicate passages.
+Click the toolbar icon to save the page you're on. Right-click to save a link without opening it, an image, a video, or a passage of text you highlighted. Everything lands in your Keepall library at keepall.app, where you can browse it, search it and organize it into collections and tags. Search looks through titles, tags, notes, and English text Keepall reads from your screenshots on your device.
 
-ADD CONTEXT AND FILES
-Press Alt+K (Option+K on Mac) to open the capture drawer, using the same controls and appearance as the Keepall app. After a save, press Alt+Shift+K to move keyboard focus to the save notice. Edit the page title, write a plain-text or Markdown note, preview it, and choose collections and tags. Close keeps unfinished edits in that tab until you reload or close the tab; Discard draft removes them.
+WHY KEEPALL
+• Your saves are stored in this Chrome profile, not on Keepall's servers.
+• No account to create, no subscription.
+• Back up your whole library to a file whenever you like, and restore it later.
 
-Use Add files to save images, videos and documents from your computer. You can also paste an image into the drawer. Save multiple images as one gallery or separate items, add an image caption or video note, and inspect or edit text-file contents. These become independent library items rather than attachments to the current page. Mixed files save separately. Progress and results show which files saved, with retry and cancellation controls. Bulk import opens the app's import dialog while preserving the extension draft.
+ADD CONTEXT AS YOU SAVE
+Press Alt+K (Option+K on Mac) to open the capture drawer. Rename the page, write a note in plain text or Markdown, and pick collections and tags before you save. Add files from your computer, or paste an image straight in. Several images can be saved as one gallery or as separate items.
 
 SCREENSHOTS OF THE PAGE
-After saving a page, the camera button in the confirmation adds a screenshot of what's on screen to the saved link. Scroll and add more, up to eight. You can also right-click an empty part of a page and choose Save page with screenshot. Screenshots are taken only when you click, and they stay in your local library.
+After saving a page, use the camera button to add a screenshot of what's on screen. Scroll and add more, up to eight. Screenshots are taken only when you click.
 
-KEEP ORGANIZING
-After a quick save, open the item, organize it, or undo a new save. The organizer stays open after choosing a collection so you can add tags immediately. Search collection and tag lists, create a name when there are no matches, and clear the search with an easy-to-hit button. Already-saved links keep their organization unless you change it.
+UNDO AND ORGANIZE LATER
+After a save you can open the item, file it, or undo it. Links you saved before keep their tags and collections unless you change them.
 
 CONNECT AN AI AGENT (OPTIONAL)
-In Keepall Settings, you can connect an AI agent so it can search your library, look at saved images, and suggest how to organize them. While Chrome runs, Keepall Capture keeps your library reachable for the agents you connected, without an open library tab. Messages between your browser and the agent are end-to-end encrypted. When an agent suggests changes, the toolbar icon shows how many items wait for your review; right-click the icon and choose Review agent changes. Nothing changes until you approve, unless you let an agent make small changes directly, and every agent change can be undone.
+In Keepall Settings you can let an AI agent search your library and suggest how to organize it. Messages between your browser and the agent are end-to-end encrypted. Nothing changes until you approve it, and every change can be undone.
 
-OPEN YOUR LIBRARY
-Right-click the extension icon and choose Open Keepall library. It focuses an existing library tab without losing its current search or draft, or opens a new one. Visit https://www.keepall.app to browse, search, edit, and back up your library.
-
-YOUR LIBRARY, ON YOUR DEVICE
-No Keepall account is needed. Saved items and local file contents live in the Keepall website's IndexedDB in this Chrome profile. Each profile has its own library. The extension passes selected files locally to the app in your browser; it does not upload those files to cloud storage. Markdown preview runs locally and does not load remote images. Back up your library in Keepall Settings before clearing browser data.
-
-IMAGE AND VIDEO PERMISSIONS, YOUR CHOICE
-A right-clicked image or video hosted on another website may need permission for that host. Allow sites as needed, or optionally allow all websites from Options. Explicit local file selection and image paste do not need host permission. Options also includes a library connection check, shortcut help, and System, Light, or Dark appearance.
-
-Page capture works on ordinary HTTP and HTTPS pages, not Chrome's internal pages. Right-click downloads of PDF files and standalone empty-note capture are not supported; use Add files for local documents. The default library is https://www.keepall.app; Options also supports a locally running Keepall instance. Link previews in the app may send saved URLs to Keepall's preview service. See the privacy policy for network-request details.
+PRIVACY AND PERMISSIONS
+Saving an image or video hosted on another site may ask for permission for that site. You can allow sites one at a time, or all sites from Options. Saving works on ordinary web pages, not Chrome's own pages. Link previews in the app may send saved addresses to Keepall's preview service; the privacy policy lists every network request.
 ```
 
 - **Category:** Tools
