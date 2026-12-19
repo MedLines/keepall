@@ -76,3 +76,9 @@ test("states the move and disables Undo while a write is pending", () => {
   expect(screen.getByRole("status")).toHaveTextContent("Moved “A persisted note” to Trash.");
   expect(screen.getByRole("button", { name: "Undo moving A persisted note to Trash" })).toBeDisabled();
 });
+
+test("with an announcement, the live region holds it and the shown message stays out of it", () => {
+  renderNotice({ message: "Importing bookmarks… 5 of 9", announcement: "Reading your bookmarks…", progress: 5 / 9 });
+  expect(screen.getByRole("status")).toHaveTextContent(/^Reading your bookmarks…$/);
+  expect(screen.getByText("Importing bookmarks… 5 of 9")).not.toHaveAttribute("role");
+});

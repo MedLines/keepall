@@ -126,7 +126,7 @@ import { LibraryTopBar } from "./library-top-bar";
 import { useDocumentTitle } from "./document-title";
 import { UndoNotice } from "./undo-notice";
 import { useLibrarySampleItems } from "./library-sample-items";
-import { useLibraryBookmarksImport } from "./library-bookmarks-import";
+import { startNotice, useLibraryBookmarksImport } from "./library-bookmarks-import";
 import { isSampleItemId } from "@/domain/sample-items";
 import { ContextPackDialog, type ContextPackRequest } from "./context-pack-dialog";
 import { contextPackSourceForSelection, contextPackSourceForView } from "@/domain/context-pack-view";
@@ -1906,7 +1906,7 @@ export function Library() {
         libraryLoading={loadState === "loading"}
         onRemoveSamples={hasSampleItems && !view.trash && !view.collections && !view.tags ? sampleItems.remove : undefined}
         removeSamplesBusy={sampleItems.busy || mutationBusy}
-        notice={sampleItems.notice ?? bookmarksImport.notice ?? (trashUndoLatest ? <UndoNotice
+        notice={startNotice(sampleItems.notice, bookmarksImport) ?? (trashUndoLatest ? <UndoNotice
           key={`${trashUndoLatest.id}:${trashUndoCount}`}
           message={t("movedToTrash", { count: trashUndoCount, label: isolate(trashUndoLabel) })}
           undoLabel={t("undoMoveToTrash", { count: trashUndoCount, label: trashUndoLabel })}
