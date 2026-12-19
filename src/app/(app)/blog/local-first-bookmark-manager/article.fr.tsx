@@ -58,6 +58,7 @@ export const article: BlogArticleContent = {
       <section id="internet">
         <h2>Ce qui utilise encore Internet</h2>
         <p>Un stockage local ne veut pas dire que Keepall ne se connecte jamais. Ouvrir un site d’origine demande une connexion. Les aperçus de liens et Enregistrer pour lire hors ligne envoient l’adresse du lien au serveur de Keepall, qui demande la page publique. Ces requêtes n’incluent ni vos notes, ni vos étiquettes, ni vos collections.</p>
+        <p>Sans image d’aperçu enregistrée, l’icône d’un lien peut être chargée depuis le service de favicons de Google, qui reçoit le nom d’hôte du lien. Keepall compte aussi l’usage de l’app avec des événements anonymes qui n’incluent jamais vos titres, liens, notes ou recherches. Vous pouvez les désactiver dans les <Link href="/settings#usage-stats-heading">Paramètres</Link>, sous « Partager des statistiques d’usage anonymes ».</p>
         <p>Le <Link href={path("/help/storage-and-backups#previews")}>guide du stockage</Link> détaille chaque requête, et la <Link href={path("/privacy")}>page de confidentialité</Link> couvre le reste.</p>
       </section>
       <section id="backup">

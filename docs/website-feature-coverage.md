@@ -85,7 +85,7 @@ The user's dev server runs at `http://localhost:3116` from `/home/med/projects/p
 - `/about#reading`: asymmetric live demos. Try Article/PDF, edit a note, copy a palette color, reveal recognized text, play the video, browse Preview, and remove/reset sample files.
 - `/about#image-tools`: palette, color search, and English screenshot recognition.
 - `/about#collection`: four-tab gallery. The three stacked cards cover Capture, organization/search, and local storage/backups; the offline FAQ is near the bottom.
-- All four `/blog/*` articles: sticky left navigation on desktop and collapsible navigation above the article on phones. Article styling differs from Help.
+- Every `/blog/*` article (seven since the 2026-12-19 comparison articles): sticky left navigation on desktop and collapsible navigation above the article on phones. Article styling differs from Help.
 - `/help`: grouped guide index, feature-specific thumbnails, and direct Palette, Read text, and Videos links.
 - `/help/search`, `/help/documents`, `/help/preview`, `/help/notes`: new focused guides.
 - `/help/images-and-videos#palette` and `#image-text`: expanded image analysis instructions and limits.
@@ -122,7 +122,7 @@ The writing follows the sentence-length and procedure rules in [ASD-STE100 Issue
 
 Independent review checked the copy against app source and corrected three existing documentation errors: Clear filters also removes the tag filter; Search entire library removes type limits; a previously selected collection takes priority over a folder's name during import. The folder-backup procedure now names Choose backup folder.
 
-Review the revised feature cards at `/about#reading`, `/about#image-tools`, `/about#extension`, and `/about#your-library`. Review the complete Help index at `/help` and all four article links at `/blog`.
+Review the revised feature cards at `/about#reading`, `/about#image-tools`, `/about#extension`, and `/about#your-library`. Review the complete Help index at `/help` and every article link at `/blog`.
 
 ### Writing and typography review
 

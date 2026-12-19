@@ -42,7 +42,7 @@ export const article: BlogArticleContent = {
         <p>Si necesita los mismos marcadores en el teléfono y en la computadora, Raindrop.io lo hace por usted. Keepall no.</p>
         <ul>
           <li><strong>Sincronización y aplicaciones.</strong> Raindrop.io ofrece aplicaciones para Windows, Mac, iPhone, iPad y Android, y extensiones para Chrome, Firefox, Safari y Edge. Keepall Capture es una extensión de Chrome para computadoras. En un teléfono, usted abre Keepall en el navegador o lo añade a la pantalla de inicio.</li>
-          <li><strong>Compartir y colaborar.</strong> Raindrop.io permite decidir quién accede a una colección y publicar una colección como página pública. Keepall no permite compartir: es una biblioteca personal.</li>
+          <li><strong>Compartir y colaborar.</strong> Raindrop.io permite invitar a miembros a una colección, gratis en los planes Free y Pro. También puede decidir quién accede a una colección y publicarla como página pública. Keepall no permite compartir: es una biblioteca personal.</li>
           <li><strong>Resaltados y recordatorios.</strong> Raindrop.io incluye resaltados en su plan gratuito, y recordatorios y anotaciones en Pro. Keepall tiene una nota personal en cada elemento, pero no resaltados ni recordatorios.</li>
           <li><strong>Integraciones.</strong> Raindrop.io ofrece una API y muchas integraciones con otros servicios. Keepall no tiene ninguna. Puede conectarse a un agente de IA en su computadora.</li>
         </ul>
@@ -66,18 +66,18 @@ export const article: BlogArticleContent = {
       </section>
       <section id="move">
         <h2>Traer marcadores de Raindrop.io a Keepall</h2>
-        <p>Raindrop.io exporta los marcadores en un archivo HTML con el mismo formato que usan los navegadores. Keepall importa ese formato con Importar marcadores del navegador. Las carpetas del archivo se convierten en colecciones y se añaden sus etiquetas.</p>
+        <p>Raindrop.io exporta los marcadores en un archivo HTML con el mismo formato que usan los navegadores. Keepall importa ese formato con Importar marcadores del navegador. Las carpetas del archivo se convierten en colecciones.</p>
         <ol>
-          <li>En Raindrop.io, exporte una colección o toda su cuenta como HTML. Su <a href="https://help.raindrop.io/export">guía de exportación</a> muestra los pasos.</li>
+          <li>En la app web o de escritorio de Raindrop.io, exporte una colección o toda su cuenta como HTML. Su <a href="https://help.raindrop.io/export">guía de exportación</a> muestra los pasos e indica que la app de Android aún no puede exportar.</li>
           <li>En Keepall, elija Guardar elemento, luego Importación en lote e Importar marcadores del navegador.</li>
-          <li>Seleccione el archivo HTML e inicie la importación.</li>
+          <li>Seleccione el archivo HTML y elija Importar marcadores.</li>
           <li>Lea los totales de añadidos, combinados y omitidos, y abra una colección conocida para revisarla.</li>
         </ol>
         <figure className="kb-figure kb-figure-compact">
           <Image src={bookmarkImportImage} width={960} height={1116} sizes="(max-width: 580px) calc(100vw - 64px), 480px" alt="Cuadro de importación de marcadores del navegador con las opciones que deciden cómo las carpetas actualizan las colecciones de Keepall" />
           <figcaption>La misma importación lee exportaciones de navegadores y otros archivos HTML de marcadores.</figcaption>
         </figure>
-        <p>La importación trae direcciones, títulos, carpetas y etiquetas. Conserve su exportación de Raindrop.io hasta revisar el resultado. La <Link href={path("/help/import#bookmarks")}>guía de importación</Link> explica cada opción de carpetas.</p>
+        <p>La importación trae direcciones, títulos y carpetas. Conserve su exportación de Raindrop.io hasta revisar el resultado. La <Link href={path("/help/import#bookmarks")}>guía de importación</Link> explica cada opción de carpetas.</p>
       </section>
       <section id="choose">
         <h2>Cuál elegir</h2>

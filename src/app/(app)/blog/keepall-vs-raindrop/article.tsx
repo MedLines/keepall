@@ -45,7 +45,7 @@ export const article: BlogArticleContent = {
         <p>If you need the same bookmarks on your phone and your computer, Raindrop.io does that for you. Keepall does not.</p>
         <ul>
           <li><strong>Sync and apps.</strong> Raindrop.io lists apps for Windows, Mac, iPhone, iPad, and Android, and extensions for Chrome, Firefox, Safari, and Edge. Keepall Capture is a Chrome extension for computers. On a phone, you open Keepall in the browser or add it to your Home Screen.</li>
-          <li><strong>Sharing and collaboration.</strong> Raindrop.io lets you set who can access a collection and publish a collection as a public page. Keepall has no sharing. It is a personal library.</li>
+          <li><strong>Sharing and collaboration.</strong> Raindrop.io lets you invite members to a collection, free on both its Free and Pro plans. You can set who can access a collection and publish it as a public page. Keepall has no sharing. It is a personal library.</li>
           <li><strong>Highlights and reminders.</strong> Raindrop.io has highlights on its free plan, and reminders and annotations on Pro. Keepall has personal notes on each item, but no highlights or reminders.</li>
           <li><strong>Integrations.</strong> Raindrop.io lists an API and many integrations with other services. Keepall has none of these. It can connect to an AI agent on your computer.</li>
         </ul>
@@ -69,9 +69,9 @@ export const article: BlogArticleContent = {
       </section>
       <section id="move">
         <h2>Bring Raindrop.io bookmarks into Keepall</h2>
-        <p>Raindrop.io exports bookmarks as an HTML file in the same format browsers use. Keepall imports that format with Import browser bookmarks. Folders in the file become collections, and tags in the file are added.</p>
+        <p>Raindrop.io exports bookmarks as an HTML file in the same format browsers use. Keepall imports that format with Import browser bookmarks. Folders in the file become collections.</p>
         <ol>
-          <li>In Raindrop.io, export a collection or your whole account as HTML. Their <a href="https://help.raindrop.io/export">export guide</a> shows the steps.</li>
+          <li>In the Raindrop.io web or desktop app, export a collection or your whole account as HTML. Their <a href="https://help.raindrop.io/export">export guide</a> shows the steps and notes that the Android app can&apos;t export yet.</li>
           <li>In Keepall, choose Save item, then Bulk import and Import browser bookmarks.</li>
           <li>Select the HTML file and choose Import bookmarks.</li>
           <li>Read the added, merged, and skipped totals, then open a familiar collection to check it.</li>
@@ -80,7 +80,7 @@ export const article: BlogArticleContent = {
           <Image src={bookmarkImportImage} width={960} height={1116} sizes="(max-width: 580px) calc(100vw - 64px), 480px" alt="Import browser bookmarks dialog with choices for how browser folders update Keepall collections" />
           <figcaption>The same import reads browser exports and other bookmark HTML files.</figcaption>
         </figure>
-        <p>The import brings in addresses, titles, folders, and tags. Keep your Raindrop.io export until you have checked the result. The <Link href={path("/help/import#bookmarks")}>import guide</Link> explains each folder option.</p>
+        <p>The import brings in addresses, titles, and folders. Keep your Raindrop.io export until you have checked the result. The <Link href={path("/help/import#bookmarks")}>import guide</Link> explains each folder option.</p>
       </section>
       <section id="choose">
         <h2>Which one to choose</h2>

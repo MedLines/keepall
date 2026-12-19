@@ -58,6 +58,7 @@ export const article: BlogArticleContent = {
       <section id="internet">
         <h2>Qué sigue usando internet</h2>
         <p>Guardar en local no significa que Keepall nunca se conecte. Abrir un sitio web original requiere conexión. Las vistas previas de enlaces y Guardar para leer sin conexión envían la dirección del enlace al servidor de Keepall, que solicita la página pública. Esas solicitudes no incluyen sus notas, etiquetas ni colecciones.</p>
+        <p>Si no hay una imagen de vista previa guardada, el icono de un enlace puede cargarse desde el servicio de favicons de Google, que recibe el nombre de host del enlace. Keepall también cuenta el uso de la app con eventos anónimos que nunca incluyen sus títulos, enlaces, notas ni búsquedas. Puede desactivarlos en <Link href="/settings#usage-stats-heading">Configuración</Link>, en Compartir estadísticas de uso anónimas.</p>
         <p>La <Link href={path("/help/storage-and-backups#previews")}>guía de almacenamiento</Link> detalla cada solicitud, y la <Link href={path("/privacy")}>página de privacidad</Link> cubre el resto.</p>
       </section>
       <section id="backup">

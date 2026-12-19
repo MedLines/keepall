@@ -58,6 +58,7 @@ export const article: BlogArticleContent = {
       <section id="internet">
         <h2>What still uses the internet</h2>
         <p>Local storage does not mean Keepall never goes online. Opening an original website needs a connection. Link previews and Save for offline send the link address to Keepall&apos;s server, which requests the public page. Those requests do not include your notes, tags, or collections.</p>
+        <p>Without a saved preview image, a link&apos;s icon can load from Google&apos;s favicon service, which receives the link&apos;s hostname. Keepall also counts how the app is used with anonymous events that never include your titles, links, notes, or search terms. You can turn them off in <Link href="/settings#usage-stats-heading">Settings</Link>, under Share anonymous usage stats.</p>
         <p>The <Link href={path("/help/storage-and-backups#previews")}>storage guide</Link> lists each request, and the <Link href={path("/privacy")}>privacy page</Link> covers the rest.</p>
       </section>
       <section id="backup">

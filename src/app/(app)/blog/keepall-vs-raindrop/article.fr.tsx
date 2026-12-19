@@ -42,7 +42,7 @@ export const article: BlogArticleContent = {
         <p>Si vous avez besoin des mêmes favoris sur votre téléphone et votre ordinateur, Raindrop.io s’en charge. Keepall, non.</p>
         <ul>
           <li><strong>Synchronisation et applications.</strong> Raindrop.io propose des applications pour Windows, Mac, iPhone, iPad et Android, et des extensions pour Chrome, Firefox, Safari et Edge. Keepall Capture est une extension Chrome pour ordinateur. Sur un téléphone, vous ouvrez Keepall dans le navigateur ou l’ajoutez à l’écran d’accueil.</li>
-          <li><strong>Partage et collaboration.</strong> Raindrop.io permet de choisir qui accède à une collection et de publier une collection sous forme de page publique. Keepall n’a pas de partage : c’est une bibliothèque personnelle.</li>
+          <li><strong>Partage et collaboration.</strong> Raindrop.io permet d’inviter des membres dans une collection, gratuitement avec les offres Free et Pro. Vous pouvez choisir qui accède à une collection et la publier sous forme de page publique. Keepall n’a pas de partage : c’est une bibliothèque personnelle.</li>
           <li><strong>Surlignages et rappels.</strong> Raindrop.io offre les surlignages dans son offre gratuite, et les rappels et annotations dans Pro. Keepall a une note personnelle par élément, mais ni surlignage ni rappel.</li>
           <li><strong>Intégrations.</strong> Raindrop.io propose une API et de nombreuses intégrations avec d’autres services. Keepall n’en a pas. Il peut se connecter à un agent IA sur votre ordinateur.</li>
         </ul>
@@ -66,18 +66,18 @@ export const article: BlogArticleContent = {
       </section>
       <section id="move">
         <h2>Importer vos favoris Raindrop.io dans Keepall</h2>
-        <p>Raindrop.io exporte les favoris dans un fichier HTML au même format que les navigateurs. Keepall importe ce format avec Importer les favoris du navigateur. Les dossiers du fichier deviennent des collections, et ses étiquettes sont ajoutées.</p>
+        <p>Raindrop.io exporte les favoris dans un fichier HTML au même format que les navigateurs. Keepall importe ce format avec Importer les favoris du navigateur. Les dossiers du fichier deviennent des collections.</p>
         <ol>
-          <li>Dans Raindrop.io, exportez une collection ou tout votre compte en HTML. Leur <a href="https://help.raindrop.io/export">guide d’export</a> montre les étapes.</li>
+          <li>Dans l’app web ou de bureau de Raindrop.io, exportez une collection ou tout votre compte en HTML. Leur <a href="https://help.raindrop.io/export">guide d’export</a> montre les étapes et précise que l’app Android ne peut pas encore exporter.</li>
           <li>Dans Keepall, choisissez « Enregistrer un élément », puis « Importation groupée » et « Importer les favoris du navigateur ».</li>
-          <li>Choisissez le fichier HTML et lancez l’importation.</li>
+          <li>Choisissez le fichier HTML, puis « Importer des favoris ».</li>
           <li>Lisez les totaux ajoutés, fusionnés et ignorés, puis ouvrez une collection familière pour la vérifier.</li>
         </ol>
         <figure className="kb-figure kb-figure-compact">
           <Image src={bookmarkImportImage} width={960} height={1116} sizes="(max-width: 580px) calc(100vw - 64px), 480px" alt="Boîte de dialogue d’import des favoris du navigateur avec les choix qui règlent comment les dossiers mettent à jour les collections Keepall" />
           <figcaption>Le même import lit les exports des navigateurs et d’autres fichiers de favoris HTML.</figcaption>
         </figure>
-        <p>L’import reprend les adresses, les titres, les dossiers et les étiquettes. Gardez votre export Raindrop.io jusqu’à ce que vous ayez vérifié le résultat. Le <Link href={path("/help/import#bookmarks")}>guide d’import</Link> explique chaque option de dossier.</p>
+        <p>L’import reprend les adresses, les titres et les dossiers. Gardez votre export Raindrop.io jusqu’à ce que vous ayez vérifié le résultat. Le <Link href={path("/help/import#bookmarks")}>guide d’import</Link> explique chaque option de dossier.</p>
       </section>
       <section id="choose">
         <h2>Lequel choisir</h2>
