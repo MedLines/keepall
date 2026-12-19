@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { RETIRED_SAMPLE_ITEM_IDS, SAMPLE_ITEM_IDS, SAMPLE_TAG_NAME, type SampleItemText } from "@/domain/sample-items";
+import { RETIRED_SAMPLE_ITEM_IDS, SAMPLE_COLLECTION_ID, SAMPLE_ITEM_IDS, SAMPLE_TAG_ID, SAMPLE_TAG_NAME, type SampleItemText } from "@/domain/sample-items";
 import { deleteKeepallDatabase } from "./db";
 import { assignCollectionToItem, assignTagToItem, createLink, createNote, deleteItem, listItems, listTrashedItems } from "./items";
 import { createCollection, listCollections } from "./collections";
@@ -53,7 +53,7 @@ describe("addSampleItems", () => {
     const [first, second] = await Promise.all([addSampleItems(text, loadFile), addSampleItems(text, loadFile)]);
     expect(first).toBe(second);
     const again = await addSampleItems(text, loadFile);
-    expect(again.created).toBe(0);
+    expect(again).toMatchObject({ created: 0, restored: 0 });
     expect(await listItems()).toHaveLength(10);
     expect(await listTags()).toHaveLength(1);
     expect(await listCollections()).toHaveLength(1);
@@ -67,7 +67,7 @@ describe("addSampleItems", () => {
 
   test("brings samples back from Trash with their tag and collection", async () => {
     await addSampleItems(text, loadFile);
-    await removeSampleItems(text.collectionName);
+    await removeSampleItems();
     loadFile.mockClear();
     const result = await addSampleItems(text, loadFile);
     expect(result.created).toBe(0);
@@ -85,7 +85,7 @@ describe("addSampleItems", () => {
 describe("removeSampleItems", () => {
   test("moves every sample to Trash and drops the sample tag and collection", async () => {
     await addSampleItems(text, loadFile);
-    const ids = await removeSampleItems(text.collectionName);
+    const ids = await removeSampleItems();
     expect(ids).toHaveLength(10);
     expect(await listItems()).toEqual([]);
     expect(await listTrashedItems()).toHaveLength(10);
@@ -98,7 +98,7 @@ describe("removeSampleItems", () => {
     const own = await createNote({ content: "Mine" });
     await assignTagToItem(own.id, (await createTag({ name: SAMPLE_TAG_NAME })).id);
     await assignCollectionToItem(own.id, (await createCollection({ name: "Sample items" })).id);
-    await removeSampleItems(text.collectionName);
+    await removeSampleItems();
     expect((await listItems()).map((item) => item.id)).toEqual([own.id]);
     expect(await listTags()).toHaveLength(1);
     expect(await listCollections()).toHaveLength(1);
@@ -133,10 +133,11 @@ describe("samples from an earlier version", () => {
   test("Remove sample items takes them away too", async () => {
     await seedRetiredSamples();
     expect(await listSampleItems()).toHaveLength(RETIRED_SAMPLE_ITEM_IDS.length);
-    await removeSampleItems("Sample items");
+    await removeSampleItems();
     expect(await listItems()).toEqual([]);
-    expect(await listTags()).toEqual([]);
-    expect(await listCollections()).toEqual([]);
+    // Nothing records who made that tag and collection, so they stay rather than risk deleting the visitor's own.
+    expect(await listTags()).toHaveLength(1);
+    expect(await listCollections()).toHaveLength(1);
   });
 
   test("adding the samples replaces them with the current set", async () => {
@@ -145,6 +146,7 @@ describe("samples from an earlier version", () => {
     expect(result.created).toBe(10);
     expect((await listItems()).map((item) => item.id).sort()).toEqual(Object.values(SAMPLE_ITEM_IDS).sort());
     expect((await listTrashedItems()).map((item) => item.id).sort()).toEqual([...RETIRED_SAMPLE_ITEM_IDS].sort());
+    // The old "sample" tag and "Sample items" collection are reused by name, not duplicated.
     expect(await listTags()).toHaveLength(1);
     expect(await listCollections()).toHaveLength(1);
   });
@@ -159,5 +161,35 @@ describe("samples from an earlier version", () => {
   test("they stay out of analytics", async () => {
     await seedRetiredSamples();
     expect(await countActiveItems()).toBe(0);
+  });
+});
+
+describe("the sample tag and collection", () => {
+  test("a tag and collection the visitor made with the same names are used, then left in place", async () => {
+    const tag = await createTag({ name: SAMPLE_TAG_NAME });
+    const collection = await createCollection({ name: "Sample items" });
+    await addSampleItems(text, loadFile);
+    expect((await listItems()).every((item) => item.tagIds.includes(tag.id))).toBe(true);
+    await removeSampleItems();
+    expect((await listTags()).map((entry) => entry.id)).toEqual([tag.id]);
+    expect((await listCollections()).map((entry) => entry.id)).toEqual([collection.id]);
+  });
+
+  test("removal finds them by id, after a rename or a change of language", async () => {
+    await addSampleItems({ ...text, collectionName: "Exemples" }, loadFile);
+    expect((await listCollections()).map((entry) => entry.id)).toEqual([SAMPLE_COLLECTION_ID]);
+    expect((await listTags()).map((entry) => entry.id)).toEqual([SAMPLE_TAG_ID]);
+    await removeSampleItems();
+    expect(await listTags()).toEqual([]);
+    expect(await listCollections()).toEqual([]);
+  });
+
+  test("a second add, as from another tab, reuses them", async () => {
+    await addSampleItems(text, loadFile);
+    await removeSampleItems();
+    await addSampleItems({ ...text, collectionName: "Ejemplos" }, loadFile);
+    await addSampleItems(text, loadFile);
+    expect(await listTags()).toHaveLength(1);
+    expect(await listCollections()).toHaveLength(1);
   });
 });

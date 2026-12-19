@@ -2097,7 +2097,6 @@ export function Library() {
                   {deleteError}
                 </p>
               ) : null}
-              {sampleItems.error && emptyStateKind !== "first-save" ? <p className="mb-3 text-sm text-text-danger" role="alert">{sampleItems.error}</p> : null}
               {previewEnrichProgress?.kind === "welcome" &&
               previewEnrichProgress.done < previewEnrichProgress.total ? (
                 <p
@@ -2130,8 +2129,8 @@ export function Library() {
                   scope={emptySearchScope}
                   onSearchEntireLibrary={searchEntireLibrary}
                   onClearFilters={clearFilters}
-                  samples={{ onTry: sampleItems.add, busy: sampleItems.busy, error: sampleItems.error }}
-                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy, error: bookmarksImport.error }}
+                  samples={{ onTry: sampleItems.add, busy: sampleItems.busy }}
+                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy }}
                 />
               ) : (
                 <LibraryMainGrid
@@ -2158,8 +2157,8 @@ export function Library() {
                       scope={emptySearchScope}
                       onSearchEntireLibrary={searchEntireLibrary}
                       onClearFilters={clearFilters}
-                      samples={{ onTry: sampleItems.add, busy: sampleItems.busy, error: sampleItems.error }}
-                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy, error: bookmarksImport.error }}
+                      samples={{ onTry: sampleItems.add, busy: sampleItems.busy }}
+                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy }}
                     />
                   }
                 />

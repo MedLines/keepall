@@ -219,12 +219,6 @@
   background: color-mix(in oklch, currentColor 14%, transparent);
   color: inherit;
 }
-.library-empty-error {
-  max-width: 38rem;
-  margin-block-start: 0.75rem;
-  font-size: var(--text-compact);
-  line-height: 1.5;
-}
 /* A busy card's spinner takes the icon's place at the icon's size, so nothing around it moves. */
 .library-start-spinner {
   width: 1.125rem;

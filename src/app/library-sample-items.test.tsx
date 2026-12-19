@@ -5,7 +5,7 @@ import { useLibrarySampleItems } from "./library-sample-items";
 import { Button } from "@/components/ui/primitives/button";
 
 const persistence = vi.hoisted(() => ({
-  addSampleItems: vi.fn(async () => ({ ids: ["a", "b", "c"], created: 3 })),
+  addSampleItems: vi.fn(async () => ({ ids: ["a", "b", "c"], created: 3, restored: 0 })),
   removeSampleItems: vi.fn(async () => ["a", "b", "c"]),
 }));
 vi.mock("@/persistence/sample-items", () => persistence);
@@ -18,7 +18,6 @@ function Harness({ onNotice = vi.fn() }: { onNotice?: () => void }) {
     <Button onClick={samples.add}>add</Button>
     <Button onClick={samples.remove}>remove</Button>
     {samples.notice}
-    {samples.error ? <p role="alert">{samples.error}</p> : null}
   </div>;
 }
 
@@ -44,7 +43,7 @@ describe("useLibrarySampleItems", () => {
     expect(onNotice).toHaveBeenCalledOnce();
     expect(screen.getByRole("status")).toHaveTextContent("Added 3 sample items.");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove the sample items" })));
-    expect(persistence.removeSampleItems).toHaveBeenCalledWith("Sample items");
+    expect(persistence.removeSampleItems).toHaveBeenCalledOnce();
     expect(screen.getByRole("status")).toHaveTextContent("Moved 3 sample items to Trash.");
     window.removeEventListener(ITEMS_CHANGED_EVENT, changed);
   });
@@ -57,10 +56,22 @@ describe("useLibrarySampleItems", () => {
     expect(analytics.trackEvent).not.toHaveBeenCalled();
   });
 
-  test("shows a failure", async () => {
+  test("shows a failure in the notice, held until dismissed", async () => {
     persistence.addSampleItems.mockRejectedValueOnce(new Error("offline"));
     render(<Harness />);
     await act(async () => fireEvent.click(screen.getByText("add")));
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t add the sample items. Try again.");
+    expect(screen.getByRole("status")).toHaveTextContent("Couldn’t add the sample items. Try again.");
+    expect(screen.queryByRole("button", { name: /Remove the sample items/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss sample items notice" }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  test("a run that changes nothing leaves the notice slot, and a pending Trash undo, alone", async () => {
+    persistence.addSampleItems.mockResolvedValueOnce({ ids: ["a", "b", "c"], created: 0, restored: 0 });
+    const onNotice = vi.fn();
+    render(<Harness onNotice={onNotice} />);
+    await act(async () => fireEvent.click(screen.getByText("add")));
+    expect(onNotice).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

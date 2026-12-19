@@ -16,7 +16,7 @@ describe("LibraryEmptyState", () => {
 
   test("offers four start cards: save, samples, import and the Chrome extension in a new tab", () => {
     const onTry = vi.fn();
-    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry, busy: false, error: null }} />);
+    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry, busy: false }} />);
     fireEvent.click(screen.getByRole("button", { name: "Try with sample items" }));
     expect(onTry).toHaveBeenCalledOnce();
     const extension = screen.getByRole("link", { name: /^Get the Chrome extension\s*\(opens in a new tab\)$/ });
@@ -33,16 +33,15 @@ describe("LibraryEmptyState", () => {
     vi.unstubAllGlobals();
   });
 
-  test("marks the sample card busy while samples are added and shows a failure", () => {
-    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: true, error: "Couldn’t add the sample items. Try again." }} />);
+  test("marks the sample card busy while samples are added", () => {
+    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: true }} />);
     const card = screen.getByRole("button", { name: "Try with sample items" });
     expect(card).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Adding sample items…");
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t add the sample items");
   });
 
   test("offers samples only in a new library", () => {
-    render(<LibraryEmptyState kind="collection" message="No items in this collection." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: false, error: null }} />);
+    render(<LibraryEmptyState kind="collection" message="No items in this collection." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: false }} />);
     expect(screen.queryByRole("button", { name: "Try with sample items" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Import your bookmarks" })).not.toBeInTheDocument();
   });
@@ -114,17 +113,16 @@ describe("empty state scope", () => {
 
   test("the bookmarks card runs the library's bookmarks import, and keeps its box while busy", () => {
     const onImport = vi.fn();
-    const { rerender } = render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: false, error: null }} />);
+    const { rerender } = render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: false }} />);
     fireEvent.click(screen.getByRole("button", { name: "Import your bookmarks" }));
     expect(onImport).toHaveBeenCalledOnce();
-    rerender(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: true, error: "That file has no bookmarks to import." }} />);
+    rerender(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: true }} />);
     const card = screen.getByRole("button", { name: "Import your bookmarks" });
     expect(card).toHaveAttribute("aria-busy", "true");
     expect(card).toBeEnabled();
     fireEvent.click(card);
     expect(onImport).toHaveBeenCalledOnce();
     expect(screen.getByRole("status")).toHaveTextContent("Importing your bookmarks…");
-    expect(screen.getByRole("alert")).toHaveTextContent("no bookmarks");
   });
 
   test("without a bookmarks import, the card falls back to the bulk-import path", () => {

@@ -37,9 +37,9 @@ type Props = {
   onClearFilters: () => void;
   onSearchEntireLibrary?: () => void;
   /** The first-save state's sample items, added by the library. */
-  samples?: { onTry: () => void; busy: boolean; error: string | null };
+  samples?: { onTry: () => void; busy: boolean };
   /** The first-save state's bookmarks import, run by the library so its result outlives the empty state. */
-  bookmarks?: { onImport: () => void; busy: boolean; error: string | null };
+  bookmarks?: { onImport: () => void; busy: boolean };
 };
 
 /** A new library's start: the start cards, a sample failure, and links to a backup import and the guide. */
@@ -48,8 +48,6 @@ function FirstSaveStart({ samples, bookmarks }: Pick<Props, "samples" | "bookmar
   const sitePath = useSitePath();
   return <>
     <LibraryStartCards onTrySamples={samples?.onTry} samplesBusy={samples?.busy} onImportBookmarks={bookmarks?.onImport} bookmarksBusy={bookmarks?.busy} />
-    {samples?.error ? <p className="library-empty-error text-text-danger" role="alert">{samples.error}</p> : null}
-    {bookmarks?.error ? <p className="library-empty-error text-text-danger" role="alert">{bookmarks.error}</p> : null}
     <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-text-secondary">
       <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href="/settings#backup-heading">{t("importBackup")}</Link>
       <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href={sitePath("/help/getting-started")}>{t("gettingStarted")}</Link>
@@ -57,11 +55,16 @@ function FirstSaveStart({ samples, bookmarks }: Pick<Props, "samples" | "bookmar
   </>;
 }
 
+let firstSavePromptTracked = false;
+
 export function LibraryEmptyState({ kind, message, query, scope, onClearFilters, onSearchEntireLibrary, samples, bookmarks }: Props) {
   const t = useTranslations("LibraryEmptyState");
   const firstSave = kind === "first-save";
   useEffect(() => {
-    if (firstSave) trackEvent("first_save_prompt_viewed");
+    if (!firstSave || firstSavePromptTracked) return;
+    // Once per page session: the library turning empty again (samples removed, an import undone) is not a new view.
+    firstSavePromptTracked = true;
+    trackEvent("first_save_prompt_viewed");
   }, [firstSave]);
   const canSave = firstSave || kind === "library" || kind === "collection" || kind === "unsorted";
   const description = t(firstSave ? "firstSave" : kind);

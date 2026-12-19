@@ -243,8 +243,11 @@ export function LibraryTopBar({
             {libraryLoading ? "…" : itemCount}
           </span>
           </div>
-          {onRemoveSamples ? <Button size="sm" variant="ghost" className="shrink-0" disabled={removeSamplesBusy} onClick={onRemoveSamples}>
-            {removeSamplesBusy ? tSamples("removing") : tSamples("removeButton")}
+          {/* While busy the button keeps its label and width; aria-busy says it is working and clicks wait. The
+              result, or a failure, appears in the notice slot. */}
+          {onRemoveSamples ? <Button size="sm" variant="ghost" className="shrink-0" aria-busy={removeSamplesBusy || undefined}
+            onClick={removeSamplesBusy ? undefined : onRemoveSamples}>
+            {tSamples("removeButton")}
           </Button> : null}
 
           {hasFilters ? (

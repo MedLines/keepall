@@ -1,17 +1,27 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BookmarksHtmlParseError, importBookmarksHtmlMerge } from "@/persistence/bookmarks-html-import";
-import { deleteItem } from "@/persistence/items";
+import {
+  BookmarksHtmlImportInterruptedError,
+  BookmarksHtmlParseError,
+  importBookmarksHtmlMerge,
+  undoBookmarksHtmlImport,
+  type BookmarksHtmlImportWrites,
+} from "@/persistence/bookmarks-html-import";
 import { useTranslations } from "@/i18n/use-translations";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { trackEvent } from "./product-analytics";
 import { openSaveSourceWindow } from "./save-source-hints";
 import { UndoNotice } from "./undo-notice";
 
-type ImportNotice = { added: number; skipped: number; ids: string[]; at: number };
+type ImportNotice =
+  | { kind: "progress"; done: number; total: number; at: number }
+  | { kind: "done"; message: string; writes: BookmarksHtmlImportWrites | null; failed: boolean; at: number };
 
-/** Opens the browser's file picker for one bookmarks HTML file; resolves with null when it closes without one. */
+/**
+ * Opens the browser's file picker for one bookmarks HTML file. Resolves with the file, or null when the picker
+ * reports a cancel; some browsers never report one, so callers must not wait on it before showing anything.
+ */
 function pickBookmarksFile(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
@@ -23,83 +33,116 @@ function pickBookmarksFile(): Promise<File | null> {
   });
 }
 
+const hasWrites = (writes: BookmarksHtmlImportWrites) =>
+  writes.addedLinkIds.length + writes.createdCollectionIds.length + writes.createdTagIds.length > 0;
+
 /**
  * The empty library's bookmarks import: pick the browser's bookmarks HTML file and import it straight away.
  * An empty library has no link a browser folder could fight over, so the import skips the collection choice the
- * full import dialog asks for; browser folders become collections. The result is an undo offer for the top bar's
- * notice slot, and undo moves the imported links to Trash. `onNotice` runs when a new offer appears.
+ * full import dialog asks for; browser folders become collections. Progress, with Cancel, and then the result
+ * with Undo use the top bar's notice slot; undo moves the imported links to Trash and deletes the collections and
+ * tags the import created. A failure partway stays in the slot until dismissed, with undo for what was written.
+ * `onNotice` runs when the import starts to use the slot. Nothing is busy while the file picker is open.
  */
 export function useLibraryBookmarksImport(onNotice: () => void) {
   const t = useTranslations("StartBookmarksImport");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<ImportNotice | null>(null);
   const pending = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  async function run(action: () => Promise<void>) {
-    if (pending.current) return;
+  function finished(message: string, writes: BookmarksHtmlImportWrites | null, failed: boolean) {
+    setNotice({ kind: "done", message, writes: writes && hasWrites(writes) ? writes : null, failed, at: Date.now() });
+  }
+
+  async function importFile(file: File) {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const closeSourceWindow = openSaveSourceWindow("import");
+    onNotice();
+    setNotice({ kind: "progress", done: 0, total: 0, at: Date.now() });
+    try {
+      const summary = await importBookmarksHtmlMerge(await file.text(), {
+        collectionPolicy: "keep",
+        signal: controller.signal,
+        onProgress: (done, total) => setNotice((current) => current?.kind === "progress" ? { ...current, done, total } : current),
+      });
+      trackEvent("import_completed", { kind: "bookmarks", added: summary.added, merged: summary.merged, skipped: summary.skipped, cancelled: Boolean(summary.cancelled) });
+      dispatchPreviewWelcome(summary.addedLinkIds);
+      if (summary.cancelled) finished(t("cancelled", { added: summary.added }), summary, false);
+      else if (summary.added === 0) finished(t("noneFound"), summary, true);
+      else finished(summary.skipped > 0 ? t("importedSkipped", { added: summary.added, skipped: summary.skipped }) : t("imported", { added: summary.added }), summary, false);
+    } catch (caught) {
+      if (caught instanceof BookmarksHtmlImportInterruptedError) finished(t("stopped", { added: caught.summary.added }), caught.summary, true);
+      else finished(caught instanceof BookmarksHtmlParseError ? t("notBookmarks") : t("failed"), null, true);
+    } finally {
+      closeSourceWindow();
+      abortRef.current = null;
+      window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+    }
+  }
+
+  async function start() {
+    const file = await pickBookmarksFile();
+    // Busy starts only once there is a file: an open or abandoned picker leaves the card as it was.
+    if (!file || pending.current) return;
     pending.current = true;
     setBusy(true);
-    setError(null);
     try {
-      await action();
+      await importFile(file);
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
 
-  function start() {
-    return run(async () => {
-      const file = await pickBookmarksFile();
-      if (!file) return;
-      const closeSourceWindow = openSaveSourceWindow("import");
-      try {
-        const summary = await importBookmarksHtmlMerge(await file.text(), { collectionPolicy: "keep" });
-        trackEvent("import_completed", { kind: "bookmarks", added: summary.added, merged: summary.merged, skipped: summary.skipped, cancelled: false });
-        window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-        dispatchPreviewWelcome(summary.addedLinkIds);
-        if (summary.added === 0) {
-          setError(t("noneFound"));
-          return;
-        }
-        onNotice();
-        setNotice({ added: summary.added, skipped: summary.skipped, ids: summary.addedLinkIds, at: Date.now() });
-      } catch (caught) {
-        setError(caught instanceof BookmarksHtmlParseError ? t("notBookmarks") : t("failed"));
-      } finally {
-        closeSourceWindow();
-      }
-    });
+  async function undo(writes: BookmarksHtmlImportWrites) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      await undoBookmarksHtmlImport(writes);
+      setNotice(null);
+    } catch {
+      finished(t("undoFailed"), writes, true);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+      window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
+    }
   }
 
-  function undo(ids: string[]) {
-    return run(async () => {
-      try {
-        for (const id of ids) await deleteItem(id);
-        setNotice(null);
-      } catch {
-        setError(t("undoFailed"));
-      } finally {
-        window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-      }
-    });
+  function noticeElement(current: ImportNotice) {
+    if (current.kind === "progress") {
+      return <UndoNotice
+        key={`bookmarks:${current.at}`}
+        message={current.total ? t("progress", { done: current.done, total: current.total }) : t("reading")}
+        actionText={t("cancel")}
+        undoLabel={t("cancelLabel")}
+        dismissLabel={t("dismiss")}
+        busy={false}
+        progress={current.total ? current.done / current.total : 0}
+        onUndo={() => abortRef.current?.abort()}
+        onDismiss={() => setNotice(null)}
+      />;
+    }
+    const { writes } = current;
+    return <UndoNotice
+      key={`bookmarks:${current.at}`}
+      message={current.message}
+      undoLabel={t("undo")}
+      dismissLabel={t("dismiss")}
+      busy={busy}
+      paused={current.failed}
+      onUndo={writes ? () => void undo(writes) : undefined}
+      onDismiss={() => setNotice(null)}
+    />;
   }
 
   return {
     busy,
-    error,
     start: () => void start(),
-    clearNotice: () => setNotice(null),
-    notice: notice ? <UndoNotice
-      key={`bookmarks:${notice.at}`}
-      message={notice.skipped > 0 ? t("importedSkipped", { added: notice.added, skipped: notice.skipped }) : t("imported", { added: notice.added })}
-      undoLabel={t("undo")}
-      dismissLabel={t("dismiss")}
-      busy={busy}
-      paused={error !== null}
-      onUndo={() => void undo(notice.ids)}
-      onDismiss={() => setNotice(null)}
-    /> : null,
+    clearNotice: () => { if (notice?.kind !== "progress") setNotice(null); },
+    notice: notice ? noticeElement(notice) : null,
   };
 }

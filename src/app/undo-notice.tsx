@@ -15,13 +15,18 @@ type Props = {
   /** Sentence the notice states, for example `Moved “Fix this” to Trash.` */
   message: string;
   /** Accessible name of the undo button, naming what is restored. */
-  undoLabel: string;
+  undoLabel?: string;
+  /** Visible text of the action button; "Undo" by default. A running job's notice uses "Cancel". */
+  actionText?: string;
   /** A write is in flight; both actions wait. */
   busy: boolean;
   /** Hold the notice open, for example after a failed undo that needs a retry. */
   paused?: boolean;
-  onUndo: () => void;
+  /** Without it the notice has no action button, only dismiss: a failure with nothing to undo. */
+  onUndo?: () => void;
   onDismiss: () => void;
+  /** Share of a running job that is done, 0 to 1. The bar shows it and the notice holds until the job ends. */
+  progress?: number;
   /** Accessible name of the dismiss button; names the Trash notice by default. */
   dismissLabel?: string;
 };
@@ -36,7 +41,7 @@ type Props = {
  *
  * @import import { UndoNotice } from "@/app/undo-notice";
  */
-export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, onDismiss, dismissLabel }: Props) {
+export function UndoNotice({ message, undoLabel, actionText, busy, paused = false, onUndo, onDismiss, dismissLabel, progress }: Props) {
   const t = useTranslations("ShellBanners");
   const [remaining, setRemaining] = useState(UNDO_NOTICE_TIMEOUT_MS);
   const [held, setHeld] = useState(false);
@@ -55,7 +60,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
 
-  const waiting = busy || paused || held || pageHidden;
+  const waiting = busy || paused || held || pageHidden || progress !== undefined;
 
   useEffect(() => {
     if (waiting) return;
@@ -78,7 +83,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       }}
     >
       <p className="min-w-0 truncate text-text-secondary" role="status">{message}</p>
-      <Button
+      {onUndo ? <Button
         size="sm"
         variant="ghost"
         className="shrink-0"
@@ -86,8 +91,8 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
         disabled={busy}
         onClick={onUndo}
       >
-        {t("undo")}
-      </Button>
+        {actionText ?? t("undo")}
+      </Button> : null}
       <Tooltip content={t("dismiss")}>
         <IconButton
           size="sm"
@@ -101,7 +106,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-bg-raised motion-reduce:hidden">
         <span
           className="undo-notice-timer block h-full bg-text-secondary"
-          style={{ transform: `scaleX(${remaining / UNDO_NOTICE_TIMEOUT_MS})` }}
+          style={{ transform: `scaleX(${progress ?? remaining / UNDO_NOTICE_TIMEOUT_MS})` }}
         />
       </span>
     </div>

@@ -45,7 +45,7 @@ Do it on each browser and profile you use, and again in each incognito session y
 | Event | When | Properties |
 | :--- | :--- | :--- |
 | `$pageview` | Page load and each pathname change (PostHog's own) | Cleaned URL and path |
-| `first_save_prompt_viewed` | The empty library's first-save prompt renders | none |
+| `first_save_prompt_viewed` | The empty library's first-save prompt renders, once per page session | none |
 | `sample_items_added` | "Try with sample items" in the empty library finishes (not when an undo brings removed samples back) | `count`: samples created by this click; 0 when they were already there or came back from Trash |
 | `capture_opened` | The save dialog opens, tracked in `CaptureHost.openCapture` so every route counts | `trigger`: `button`, `shortcut`, `bulk_import` or `extension_bulk_import` |
 | `item_saved` | A new item appears in the library, from any tab or the extension | `item_type`, `source`, `is_first`, `library_size` |

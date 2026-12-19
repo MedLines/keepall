@@ -1,16 +1,17 @@
-import { normalizeCollectionName } from "@/domain/collection";
 import type { Item } from "@/domain/item";
 import {
   buildSampleItemSpecs,
   isRetiredSampleItemId,
   isSampleItemId,
+  SAMPLE_COLLECTION_ID,
+  SAMPLE_TAG_ID,
   SAMPLE_TAG_NAME,
   isSampleFileSpec,
   type SampleFileSpec,
   type SampleItemSpec,
   type SampleItemText,
 } from "@/domain/sample-items";
-import { createCollection, deleteCollections, listCollections } from "./collections";
+import { deleteCollections, ensureCollection, listCollections } from "./collections";
 import {
   assignCollectionToItem,
   assignTagToItem,
@@ -22,7 +23,8 @@ import {
   listTrashedItems,
   restoreItems,
 } from "./items";
-import { createTag, deleteTags, listTags } from "./tags";
+import { deleteTags, ensureTag, listTags } from "./tags";
+import { ignoreAlreadyDeleted } from "./organization-cleanup";
 import { createVideo } from "./videos";
 import { createDocument } from "./documents";
 
@@ -37,6 +39,8 @@ export type AddSampleItemsResult = {
   ids: string[];
   /** Samples created by this call; samples already there or brought back from Trash are not counted. */
   created: number;
+  /** Samples this call brought back from Trash. */
+  restored: number;
 };
 
 let adding: Promise<AddSampleItemsResult> | null = null;
@@ -90,8 +94,11 @@ async function addSamples(text: SampleItemText, loadFile: SampleFileLoader): Pro
 
   // Samples from an earlier version give way to the current set.
   for (const id of retired) await deleteItem(id);
-  const tag = await createTag({ name: SAMPLE_TAG_NAME });
-  const collection = await createCollection({ name: text.collectionName });
+  // The sample tag and collection keep their own ids, even after a rename or a change of language.
+  const tag = (await listTags()).find((entry) => entry.id === SAMPLE_TAG_ID)
+    ?? (await ensureTag({ name: SAMPLE_TAG_NAME }, { id: SAMPLE_TAG_ID })).tag;
+  const collection = (await listCollections()).find((entry) => entry.id === SAMPLE_COLLECTION_ID)
+    ?? (await ensureCollection({ name: text.collectionName }, { id: SAMPLE_COLLECTION_ID })).collection;
   const restoring = specs.filter((spec) => trashed.has(spec.id)).map((spec) => spec.id);
   if (restoring.length) await restoreItems(restoring);
 
@@ -110,7 +117,7 @@ async function addSamples(text: SampleItemText, loadFile: SampleFileLoader): Pro
     await assignTagToItem(spec.id, tag.id);
     if (spec.inCollection) await assignCollectionToItem(spec.id, collection.id);
   }
-  return { ids: specs.map((spec) => spec.id), created };
+  return { ids: specs.map((spec) => spec.id), created, restored: restoring.length };
 }
 
 /**
@@ -123,32 +130,28 @@ export function addSampleItems(text: SampleItemText, loadFile: SampleFileLoader)
   return adding;
 }
 
-async function removeSamples(collectionName: string): Promise<string[]> {
+async function removeSamples(): Promise<string[]> {
   const samples = await listSampleItems();
   for (const item of samples) await deleteItem(item.id);
 
-  // Drop the sample tag and collection once only samples used them, so an untouched demo leaves nothing behind.
-  const sampleTagIds = new Set(samples.flatMap((item) => item.tagIds));
-  const sampleCollectionIds = new Set(samples.flatMap((item) => item.collectionIds));
+  // Drop the sample tag and collection once only samples use them, so an untouched demo leaves nothing behind.
+  // Only the ones adding the samples created go; a tag or collection the visitor made keeps its place.
   const others = [...await listItems(), ...await listTrashedItems()].filter((item) => !isSampleItemId(item.id));
-  const usedByOthers = (id: string) => others.some((item) => item.tagIds.includes(id) || item.collectionIds.includes(id));
-  const tagIds = (await listTags())
-    .filter((tag) => tag.name === SAMPLE_TAG_NAME && sampleTagIds.has(tag.id) && !usedByOthers(tag.id))
-    .map((tag) => tag.id);
-  const name = normalizeCollectionName(collectionName);
+  const unused = (id: string) => !others.some((item) => item.tagIds.includes(id) || item.collectionIds.includes(id));
+  const tagIds = (await listTags()).filter((tag) => tag.id === SAMPLE_TAG_ID && unused(tag.id)).map((tag) => tag.id);
   const collectionIds = (await listCollections())
-    .filter((collection) => collection.name === name && sampleCollectionIds.has(collection.id) && !usedByOthers(collection.id))
+    .filter((collection) => collection.id === SAMPLE_COLLECTION_ID && unused(collection.id))
     .map((collection) => collection.id);
-  await deleteTags(tagIds);
-  await deleteCollections(collectionIds, "unsorted");
+  await ignoreAlreadyDeleted(deleteTags(tagIds));
+  await ignoreAlreadyDeleted(deleteCollections(collectionIds, "unsorted"));
   return samples.map((item) => item.id);
 }
 
 /**
- * Moves every sample item to Trash and returns their ids. The sample tag and the collection named
- * `collectionName` go too when no other item uses them. A call while one runs gets the same result.
+ * Moves every sample item, current or retired, to Trash and returns their ids. The sample tag and collection go
+ * too when adding the samples created them and no other item uses them. A call while one runs gets the same result.
  */
-export function removeSampleItems(collectionName: string): Promise<string[]> {
-  removing ??= removeSamples(collectionName).finally(() => { removing = null; });
+export function removeSampleItems(): Promise<string[]> {
+  removing ??= removeSamples().finally(() => { removing = null; });
   return removing;
 }

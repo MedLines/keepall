@@ -7,6 +7,14 @@
 /** The tag every sample carries, so the samples are easy to find and remove. */
 export const SAMPLE_TAG_NAME = "sample";
 
+/**
+ * Ids for the sample tag and collection when adding the samples creates them. Remove sample items deletes a tag
+ * or collection only when it has one of these ids, so a "sample" tag or a collection the visitor made with the
+ * same name is never taken away, whatever the interface language.
+ */
+export const SAMPLE_TAG_ID = "5a3b1e00-6b0c-4c7a-9d10-0000000000a1";
+export const SAMPLE_COLLECTION_ID = "5a3b1e00-6b0c-4c7a-9d10-0000000000c1";
+
 export type SampleKey =
   | "welcome" | "checklist" | "greatWave" | "bauhaus" | "fallingwater" | "coast" | "landscape" | "abstract" | "video" | "pdf";
 
