@@ -16,6 +16,18 @@ import { article as searchableScreenshots } from "./searchable-screenshots/artic
 import { article as searchableScreenshotsFr } from "./searchable-screenshots/article.fr";
 import { article as searchableScreenshotsAr } from "./searchable-screenshots/article.ar";
 import { article as searchableScreenshotsEs } from "./searchable-screenshots/article.es";
+import { article as keepallVsRaindrop } from "./keepall-vs-raindrop/article";
+import { article as keepallVsRaindropFr } from "./keepall-vs-raindrop/article.fr";
+import { article as keepallVsRaindropAr } from "./keepall-vs-raindrop/article.ar";
+import { article as keepallVsRaindropEs } from "./keepall-vs-raindrop/article.es";
+import { article as keepallVsMymind } from "./keepall-vs-mymind/article";
+import { article as keepallVsMymindFr } from "./keepall-vs-mymind/article.fr";
+import { article as keepallVsMymindAr } from "./keepall-vs-mymind/article.ar";
+import { article as keepallVsMymindEs } from "./keepall-vs-mymind/article.es";
+import { article as localFirstBookmarkManager } from "./local-first-bookmark-manager/article";
+import { article as localFirstBookmarkManagerFr } from "./local-first-bookmark-manager/article.fr";
+import { article as localFirstBookmarkManagerAr } from "./local-first-bookmark-manager/article.ar";
+import { article as localFirstBookmarkManagerEs } from "./local-first-bookmark-manager/article.es";
 
 /** Every blog article in every language: <slug>/article.tsx in English, <slug>/article.fr.tsx in French, <slug>/article.ar.tsx in Arabic, <slug>/article.es.tsx in Spanish. */
 export const blogArticles = {
@@ -23,6 +35,9 @@ export const blogArticles = {
   "design-reference-library": { en: designReferenceLibrary, fr: designReferenceLibraryFr, ar: designReferenceLibraryAr, es: designReferenceLibraryEs },
   "project-research": { en: projectResearch, fr: projectResearchFr, ar: projectResearchAr, es: projectResearchEs },
   "searchable-screenshots": { en: searchableScreenshots, fr: searchableScreenshotsFr, ar: searchableScreenshotsAr, es: searchableScreenshotsEs },
+  "keepall-vs-raindrop": { en: keepallVsRaindrop, fr: keepallVsRaindropFr, ar: keepallVsRaindropAr, es: keepallVsRaindropEs },
+  "keepall-vs-mymind": { en: keepallVsMymind, fr: keepallVsMymindFr, ar: keepallVsMymindAr, es: keepallVsMymindEs },
+  "local-first-bookmark-manager": { en: localFirstBookmarkManager, fr: localFirstBookmarkManagerFr, ar: localFirstBookmarkManagerAr, es: localFirstBookmarkManagerEs },
 } satisfies Record<string, Record<SiteLanguage, BlogArticleContent>>;
 
 export type BlogSlug = keyof typeof blogArticles;

@@ -31,10 +31,24 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "Reconozca texto en inglés, extraiga una paleta y busque detalles que recuerde de una imagen.",
         read: "Leer el flujo de capturas de pantalla",
       },
+      "keepall-vs-raindrop": {
+        summary: "En qué es mejor Raindrop.io, en qué se diferencia Keepall, cuánto cuesta cada uno y cómo traer sus marcadores de Raindrop.io.",
+        read: "Leer la comparación con Raindrop.io",
+      },
+      "keepall-vs-mymind": {
+        summary: "Orden automático con IA o colecciones propias, una cuenta sincronizada o una biblioteca en su dispositivo, y cómo trasladar lo guardado.",
+        read: "Leer la comparación con mymind",
+      },
+      "local-first-bookmark-manager": {
+        summary: "Qué gana y qué pierde cuando su biblioteca se queda en el navegador, y cómo protegerla con copias de seguridad.",
+        read: "Leer sobre las bibliotecas locales",
+      },
     },
-    /** Labels drawn over two article thumbnails. */
+    /** Labels drawn over article thumbnails. */
     researchThumbnail: "Lectura e investigación",
     toolsThumbnail: "Texto y color",
+    comparisonThumbnail: "Comparación",
+    localThumbnail: "En su dispositivo",
     helpTitle: "¿Busca un paso concreto?",
     helpBody: "Las <help>guías de ayuda</help> tratan sobre cómo guardar, importar, usar colecciones, buscar y hacer copias de seguridad. Empiece por ahí cuando necesite encontrar un control o comprobar cómo funciona algo.",
   },
