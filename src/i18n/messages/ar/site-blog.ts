@@ -43,6 +43,18 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "ما تكسبه وما تتخلى عنه عندما تبقى مكتبتك في متصفحك، وكيف تحميها بالنسخ الاحتياطية.",
         read: "قراءة المقال عن المكتبات المحلية",
       },
+      "keepall-vs-are-na": {
+        summary: "قنوات عامة وروابط أم مكتبة خاصة: أين يتفوق Are.na، وكم يكلف كل منهما، وكيف تنقل كتلك.",
+        read: "قراءة المقارنة مع Are.na",
+      },
+      "keepall-vs-eagle": {
+        summary: "مدير ملفات على الحاسوب أم مكتبة في متصفحك: الصيغ والإضافات وأدوات الصور والسعر، وكيف تنقل ملفاتك.",
+        read: "قراءة المقارنة مع Eagle",
+      },
+      "keepall-vs-milanote": {
+        summary: "لوحات ترتبها وتشاركها أم مكتبة تبحث فيها: أين يتفوق Milanote، وكم يكلف كل منهما، وكيف تنقل عملك.",
+        read: "قراءة المقارنة مع Milanote",
+      },
     },
     /** Labels drawn over article thumbnails. */
     researchThumbnail: "القراءة والبحث",

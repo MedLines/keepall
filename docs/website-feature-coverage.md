@@ -85,7 +85,7 @@ The user's dev server runs at `http://localhost:3116` from `/home/med/projects/p
 - `/about#reading`: asymmetric live demos. Try Article/PDF, edit a note, copy a palette color, reveal recognized text, play the video, browse Preview, and remove/reset sample files.
 - `/about#image-tools`: palette, color search, and English screenshot recognition.
 - `/about#collection`: four-tab gallery. The three stacked cards cover Capture, organization/search, and local storage/backups; the offline FAQ is near the bottom.
-- Every `/blog/*` article (seven since the 2026-12-19 comparison articles): sticky left navigation on desktop and collapsible navigation above the article on phones. Article styling differs from Help.
+- Every `/blog/*` article (ten since the 2026-12-19 designer comparisons: Are.na, Eagle, Milanote): sticky left navigation on desktop and collapsible navigation above the article on phones. Article styling differs from Help.
 - `/help`: grouped guide index, feature-specific thumbnails, and direct Palette, Read text, and Videos links.
 - `/help/search`, `/help/documents`, `/help/preview`, `/help/notes`: new focused guides.
 - `/help/images-and-videos#palette` and `#image-text`: expanded image analysis instructions and limits.

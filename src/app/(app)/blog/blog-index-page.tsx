@@ -8,6 +8,9 @@ import screenshotThumbnail from "../../../../public/marketing/app-image-tools-de
 import libraryThumbnail from "../../../../public/marketing/app-library.webp";
 import searchThumbnail from "../../../../public/marketing/app-search-files.webp";
 import backupThumbnail from "../../../../public/marketing/app-backup.webp";
+import collectionThumbnail from "../../../../public/marketing/app-collection.webp";
+import imageToolsThumbnail from "../../../../public/marketing/app-image-tools.webp";
+import collectionsOverviewThumbnail from "../../../../public/marketing/app-collections-overview.webp";
 import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon } from "@/components/ui/primitives/icons";
 import { WebsitePage } from "../../website-page";
@@ -131,6 +134,48 @@ export function BlogIndexPage({ lang }: { lang: SiteLanguage }) {
               <h2 id="keepall-vs-mymind-title">{title("keepall-vs-mymind")}</h2>
               <p>{t("posts.keepall-vs-mymind.summary")}</p>
               <span className="kb-read">{t("posts.keepall-vs-mymind.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/keepall-vs-are-na")} className="kb-post-link" aria-labelledby="keepall-vs-are-na-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("comparisonThumbnail")}</span>
+              <div><Image src={collectionThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("keepall-vs-are-na")}</span>
+              <h2 id="keepall-vs-are-na-title">{title("keepall-vs-are-na")}</h2>
+              <p>{t("posts.keepall-vs-are-na.summary")}</p>
+              <span className="kb-read">{t("posts.keepall-vs-are-na.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/keepall-vs-eagle")} className="kb-post-link" aria-labelledby="keepall-vs-eagle-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("comparisonThumbnail")}</span>
+              <div><Image src={imageToolsThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("keepall-vs-eagle")}</span>
+              <h2 id="keepall-vs-eagle-title">{title("keepall-vs-eagle")}</h2>
+              <p>{t("posts.keepall-vs-eagle.summary")}</p>
+              <span className="kb-read">{t("posts.keepall-vs-eagle.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/keepall-vs-milanote")} className="kb-post-link" aria-labelledby="keepall-vs-milanote-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("comparisonThumbnail")}</span>
+              <div><Image src={collectionsOverviewThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("keepall-vs-milanote")}</span>
+              <h2 id="keepall-vs-milanote-title">{title("keepall-vs-milanote")}</h2>
+              <p>{t("posts.keepall-vs-milanote.summary")}</p>
+              <span className="kb-read">{t("posts.keepall-vs-milanote.read")} <ArrowRightIcon /></span>
             </div>
           </Link>
         </li>

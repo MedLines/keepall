@@ -43,6 +43,18 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "Qué gana y qué pierde cuando su biblioteca se queda en el navegador, y cómo protegerla con copias de seguridad.",
         read: "Leer sobre las bibliotecas locales",
       },
+      "keepall-vs-are-na": {
+        summary: "Canales públicos y conexiones o una biblioteca privada: en qué destaca Are.na, cuánto cuesta cada uno y cómo trasladar sus bloques.",
+        read: "Leer la comparación con Are.na",
+      },
+      "keepall-vs-eagle": {
+        summary: "Un gestor de recursos de escritorio o una biblioteca en su navegador: formatos, complementos, herramientas de imagen, precio y cómo trasladar sus archivos.",
+        read: "Leer la comparación con Eagle",
+      },
+      "keepall-vs-milanote": {
+        summary: "Tableros que organiza y comparte, o una biblioteca en la que busca: en qué destaca Milanote, cuánto cuesta cada uno y cómo trasladar su trabajo.",
+        read: "Leer la comparación con Milanote",
+      },
     },
     /** Labels drawn over article thumbnails. */
     researchThumbnail: "Lectura e investigación",
