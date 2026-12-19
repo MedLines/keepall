@@ -5,6 +5,9 @@ import designReferenceThumbnail from "../../../../public/blog/design-reference-l
 import browserBookmarksThumbnail from "../../../../public/blog/browser-bookmarks.webp";
 import researchThumbnail from "../../../../public/marketing/app-pdf-reader-detail.webp";
 import screenshotThumbnail from "../../../../public/marketing/app-image-tools-detail.webp";
+import libraryThumbnail from "../../../../public/marketing/app-library.webp";
+import searchThumbnail from "../../../../public/marketing/app-search-files.webp";
+import backupThumbnail from "../../../../public/marketing/app-backup.webp";
 import { getTranslations } from "@/i18n/server";
 import { ArrowRightIcon } from "@/components/ui/primitives/icons";
 import { WebsitePage } from "../../website-page";
@@ -86,6 +89,48 @@ export function BlogIndexPage({ lang }: { lang: SiteLanguage }) {
               <h2 id="searchable-screenshots-title">{title("searchable-screenshots")}</h2>
               <p>{t("posts.searchable-screenshots.summary")}</p>
               <span className="kb-read">{t("posts.searchable-screenshots.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/local-first-bookmark-manager")} className="kb-post-link" aria-labelledby="local-first-bookmark-manager-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("localThumbnail")}</span>
+              <div><Image src={backupThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("local-first-bookmark-manager")}</span>
+              <h2 id="local-first-bookmark-manager-title">{title("local-first-bookmark-manager")}</h2>
+              <p>{t("posts.local-first-bookmark-manager.summary")}</p>
+              <span className="kb-read">{t("posts.local-first-bookmark-manager.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/keepall-vs-raindrop")} className="kb-post-link" aria-labelledby="keepall-vs-raindrop-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("comparisonThumbnail")}</span>
+              <div><Image src={libraryThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("keepall-vs-raindrop")}</span>
+              <h2 id="keepall-vs-raindrop-title">{title("keepall-vs-raindrop")}</h2>
+              <p>{t("posts.keepall-vs-raindrop.summary")}</p>
+              <span className="kb-read">{t("posts.keepall-vs-raindrop.read")} <ArrowRightIcon /></span>
+            </div>
+          </Link>
+        </li>
+        <li>
+          <Link href={path("/blog/keepall-vs-mymind")} className="kb-post-link" aria-labelledby="keepall-vs-mymind-title">
+            <div className="kb-post-thumbnail kb-post-thumbnail-detail" aria-hidden="true">
+              <span>{t("comparisonThumbnail")}</span>
+              <div><Image src={searchThumbnail} alt="" sizes="(max-width: 680px) calc(100vw - 104px), 260px" /></div>
+            </div>
+            <div className="kb-post-copy">
+              <span className="kb-post-meta">{meta("keepall-vs-mymind")}</span>
+              <h2 id="keepall-vs-mymind-title">{title("keepall-vs-mymind")}</h2>
+              <p>{t("posts.keepall-vs-mymind.summary")}</p>
+              <span className="kb-read">{t("posts.keepall-vs-mymind.read")} <ArrowRightIcon /></span>
             </div>
           </Link>
         </li>

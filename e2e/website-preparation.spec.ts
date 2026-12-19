@@ -5,6 +5,7 @@ const publicRoutes = [
   "/about", "/help", "/contact", "/changelog", "/privacy", "/blog",
   "/blog/design-reference-library", "/blog/browser-bookmarks",
   "/blog/project-research", "/blog/searchable-screenshots",
+  "/blog/local-first-bookmark-manager", "/blog/keepall-vs-raindrop", "/blog/keepall-vs-mymind",
   "/help/search", "/help/documents", "/help/preview", "/help/notes",
 ];
 const informationLinks = [
@@ -251,13 +252,13 @@ test("Settings and the library expose the public information links", { tag: "@sm
 test("blog articles are linked, show actual screenshots, and link to valid Help anchors", async ({ page, request }, testInfo) => {
   await page.goto("/blog");
   const thumbnails = page.locator(".kb-post-thumbnail img");
-  await expect(thumbnails).toHaveCount(4);
+  await expect(thumbnails).toHaveCount(7);
   for (const thumbnail of await thumbnails.all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     await expect.poll(() => thumbnail.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
   const helpAnchors = new Set<string>();
-  for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots"]) {
+  for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind"]) {
     const link = page.locator(`.kb-post-list a[href="/blog/${slug}"]`);
     await expect(link).toHaveCount(1);
     await link.click();
@@ -568,7 +569,7 @@ for (const width of [390, 1707]) {
   test(`Blog articles keep their section navigation accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 825 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots"]) {
+    for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind"]) {
       await page.goto(`/blog/${slug}`);
       const sidebar = page.locator(".kb-sidebar");
       const article = page.locator(".kb-editorial-article");

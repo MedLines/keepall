@@ -29,9 +29,23 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "Reconnaissez le texte en anglais, extrayez une palette et recherchez les détails dont vous vous souvenez dans une image.",
         read: "Lire la méthode pour les captures d’écran",
       },
+      "keepall-vs-raindrop": {
+        summary: "Les points forts de Raindrop.io, ce que Keepall fait autrement, le prix de chacun et comment transférer vos favoris Raindrop.io.",
+        read: "Lire la comparaison avec Raindrop.io",
+      },
+      "keepall-vs-mymind": {
+        summary: "Tri par IA ou collections à vous, compte synchronisé ou bibliothèque sur votre appareil, et comment transférer vos enregistrements.",
+        read: "Lire la comparaison avec mymind",
+      },
+      "local-first-bookmark-manager": {
+        summary: "Ce que vous gagnez et ce que vous perdez quand votre bibliothèque reste dans votre navigateur, et comment la protéger avec des sauvegardes.",
+        read: "Lire l’article sur les bibliothèques locales",
+      },
     },
     researchThumbnail: "Lecture et recherche",
     toolsThumbnail: "Texte et couleur",
+    comparisonThumbnail: "Comparaison",
+    localThumbnail: "Sur votre appareil",
     helpTitle: "Vous cherchez une étape précise ?",
     helpBody: "Les <help>guides d’aide</help> expliquent comment enregistrer, importer, utiliser les collections, rechercher et sauvegarder. Commencez par là pour trouver une commande ou vérifier comment quelque chose fonctionne.",
   },
