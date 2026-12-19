@@ -14,6 +14,27 @@ describe("LibraryEmptyState", () => {
     expect(screen.getByRole("button", { name: "Save first item" })).toBeVisible();
   });
 
+  test("offers sample items and a bookmarks import with a hint on getting the file", () => {
+    const onTry = vi.fn();
+    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry, busy: false, error: null }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try with sample items" }));
+    expect(onTry).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Import your bookmarks" })).toBeEnabled();
+    expect(screen.getByText(/Bookmark manager, choose ⋮, then Export bookmarks/)).toBeVisible();
+  });
+
+  test("disables the sample button while samples are added and shows a failure", () => {
+    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: true, error: "Couldn’t add the sample items. Try again." }} />);
+    expect(screen.getByRole("button", { name: "Adding sample items…" })).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t add the sample items");
+  });
+
+  test("offers samples only in a new library", () => {
+    render(<LibraryEmptyState kind="collection" message="No items in this collection." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: false, error: null }} />);
+    expect(screen.queryByRole("button", { name: "Try with sample items" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Import your bookmarks" })).not.toBeInTheDocument();
+  });
+
   test.each([
     ["collection", "No items in this collection."],
     ["unsorted", "No unsorted items."],

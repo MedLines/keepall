@@ -9,7 +9,7 @@ export type AnalyticsEventName =
   | "import_completed" | "extension_store_clicked"
   | "search_used" | "item_opened" | "jump_palette_used"
   | "backup_folder_connected" | "backup_folder_turned_off" | "backup_exported" | "backup_failed"
-  | "agent_connected" | "agent_review_decided" | "app_installed" | "library_summary";
+  | "agent_connected" | "agent_review_decided" | "app_installed" | "library_summary" | "sample_items_added";
 
 export type AnalyticsProperties = Record<string, string | number | boolean>;
 

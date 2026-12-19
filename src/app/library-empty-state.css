@@ -154,3 +154,19 @@
   .library-empty-state .library-empty-action { transition: none; }
   .library-empty-state .library-empty-action:active { transform: none; }
 }
+
+.library-empty-tries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-block-start: 0.625rem;
+}
+.library-empty-hint {
+  max-width: 22rem;
+  margin-block-start: 0.5rem;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

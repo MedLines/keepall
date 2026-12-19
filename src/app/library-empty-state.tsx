@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { LibraryViewState } from "@/domain/library-view";
 import { openBulkImportDialog, openCaptureDialog } from "./capture-events";
@@ -13,6 +13,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import { useSitePath } from "./use-site-path";
 import { isolate } from "@/i18n/bidi";
 import { trackEvent } from "./product-analytics";
+import { BookmarksImport } from "./bookmarks-import";
 
 export type LibraryEmptyStateKind = "library" | "collection" | "unsorted" | "trash" | "filtered" | "first-save";
 
@@ -36,10 +37,29 @@ type Props = {
   scope?: string;
   onClearFilters: () => void;
   onSearchEntireLibrary?: () => void;
+  /** The first-save state's quick tries: sample items, added by the library. */
+  samples?: { onTry: () => void; busy: boolean; error: string | null };
 };
 
-export function LibraryEmptyState({ kind, message, query, scope, onClearFilters, onSearchEntireLibrary }: Props) {
+type Samples = NonNullable<Props["samples"]>;
+
+/** Quick ways for a new visitor to see Keepall with something in it: sample items or their own bookmarks. */
+function FirstSaveTries({ samples }: { samples: Samples | undefined }) {
+  const t = useTranslations("SampleItems");
+  const [bookmarksBusy, setBookmarksBusy] = useState(false);
+  return <>
+    <div className="library-empty-tries">
+      {samples ? <Button disabled={samples.busy || bookmarksBusy} onClick={samples.onTry}>{samples.busy ? t("adding") : t("tryButton")}</Button> : null}
+      <BookmarksImport label={t("importBookmarks")} disabled={samples?.busy} onBusyChange={setBookmarksBusy} />
+    </div>
+    <p className="library-empty-hint text-text-secondary">{t("bookmarksHint")}</p>
+    {samples?.error ? <p className="library-empty-hint text-text-danger" role="alert">{samples.error}</p> : null}
+  </>;
+}
+
+export function LibraryEmptyState({ kind, message, query, scope, onClearFilters, onSearchEntireLibrary, samples }: Props) {
   const t = useTranslations("LibraryEmptyState");
+
   const sitePath = useSitePath();
   const firstSave = kind === "first-save";
   useEffect(() => {
@@ -70,10 +90,10 @@ export function LibraryEmptyState({ kind, message, query, scope, onClearFilters,
           <Button className="library-empty-action" onClick={onClearFilters}>{t("clearFilters")}</Button>
         </> : null}
       </div>
-      {firstSave ? <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-text-secondary">
+      {firstSave ? <><FirstSaveTries samples={samples} /><div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-text-secondary">
         <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href="/settings#backup-heading">{t("importBackup")}</Link>
         <Link className="inline-flex min-h-10 items-center underline underline-offset-4" href={sitePath("/help/getting-started")}>{t("gettingStarted")}</Link>
-      </div> : null}
+      </div></> : null}
     </section>
   );
 }

@@ -79,6 +79,9 @@ type Props = {
   collectionsView?: boolean;
   tagsView?: boolean;
   libraryLoading?: boolean;
+  /** Shown while sample items are in the library: moves them all to Trash. */
+  onRemoveSamples?: () => void;
+  removeSamplesBusy?: boolean;
 };
 
 function LibraryBulkActions({ bulk, selection, notice }: { bulk: LibraryBulkBarProps | undefined; selection?: LibraryBulkToolbarProps; notice?: ReactNode }) {
@@ -95,8 +98,10 @@ export function LibraryTopBar({
   typeFilter, typeCounts, onTypeFilterChange, tagFilterName,
   searchPlaceholder, typeFilterName, onClearSearchFilter, onClearTypeFilter,
   onClearTagFilter, onClearFilters, bulk, selection, notice, collectionsView = false, tagsView = false, libraryLoading = false, trash = false, trashEmptyDisabled, onEmptyTrash,
+  onRemoveSamples, removeSamplesBusy = false,
 }: Props) {
   const t = useTranslations("LibraryTopBar");
+  const tSamples = useTranslations("SampleItems");
   const common = useTranslations("Common");
   const withShortcut = (label: string, shortcut: string) => common("withShortcut", { label, shortcut: shortcutLabel(shortcut) });
   const shortcuts = useAppShortcuts({
@@ -238,6 +243,9 @@ export function LibraryTopBar({
             {libraryLoading ? "…" : itemCount}
           </span>
           </div>
+          {onRemoveSamples ? <Button size="sm" variant="ghost" className="shrink-0" disabled={removeSamplesBusy} onClick={onRemoveSamples}>
+            {removeSamplesBusy ? tSamples("removing") : tSamples("removeButton")}
+          </Button> : null}
 
           {hasFilters ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>

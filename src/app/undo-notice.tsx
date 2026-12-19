@@ -22,6 +22,8 @@ type Props = {
   paused?: boolean;
   onUndo: () => void;
   onDismiss: () => void;
+  /** Accessible name of the dismiss button; names the Trash notice by default. */
+  dismissLabel?: string;
 };
 
 /**
@@ -34,7 +36,7 @@ type Props = {
  *
  * @import import { UndoNotice } from "@/app/undo-notice";
  */
-export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, onDismiss }: Props) {
+export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, onDismiss, dismissLabel }: Props) {
   const t = useTranslations("ShellBanners");
   const [remaining, setRemaining] = useState(UNDO_NOTICE_TIMEOUT_MS);
   const [held, setHeld] = useState(false);
@@ -90,7 +92,7 @@ export function UndoNotice({ message, undoLabel, busy, paused = false, onUndo, o
         <IconButton
           size="sm"
           variant="ghost"
-          aria-label={t("dismissTrashNotice")}
+          aria-label={dismissLabel ?? t("dismissTrashNotice")}
           onClick={onDismiss}
         >
           <CloseIcon />
