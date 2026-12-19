@@ -7,7 +7,7 @@ import { CHROME_EXTENSION_URL } from "../../help/guides";
 /**
  * English. A translation copies this file to article.fr.tsx and is mapped in ../articles.ts.
  * Eagle facts come from en.eagle.cool, en.eagle.cool/store, en.eagle.cool/download, en.eagle.cool/extensions
- * and en.eagle.cool/article/557-export-folder-from-eagle-libraries-to-your-computer, checked 2026-12-19.
+ * and en.eagle.cool/support/article/export-folder-from-eagle-libraries-to-your-computer, checked 2026-12-19.
  */
 export const article: BlogArticleContent = {
   title: "Keepall vs Eagle: a desktop asset manager or a library in your browser",

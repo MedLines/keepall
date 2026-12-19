@@ -72,7 +72,7 @@ export const article: BlogArticleContent = {
           <li>في Keepall، اختر «حفظ عنصر»، ثم «استيراد جماعي»، ثم «استيراد مجلد».</li>
           <li>اختر المجلد، ثم «حفظ». يصبح اسمه اسم المجموعة.</li>
         </ol>
-        <p>لنص اللوحة، صدّره بصيغة Markdown. يستورد Keepall ملف .md كملاحظة يمكنك قراءتها والبحث فيها. ولا تصبح الروابط داخله عناصر روابط منفصلة، لذا احفظ ما تحتاجه منها من جديد، مثلًا عبر <a href={CHROME_EXTENSION_URL}>إضافة Chrome</a>. ويشرح <Link href={path("/help/import#images")}>دليل الاستيراد</Link> استيراد المجلدات.</p>
+        <p>لنص اللوحة، صدّره بصيغة Markdown. يستورد Keepall ملف .md كمستند Markdown يمكنك قراءته والبحث فيه. ولا تصبح الروابط داخله عناصر روابط منفصلة، لذا احفظ ما تحتاجه منها من جديد، مثلًا عبر <a href={CHROME_EXTENSION_URL}>إضافة Chrome</a>. ويشرح <Link href={path("/help/import#images")}>دليل الاستيراد</Link> استيراد المجلدات.</p>
       </section>
       <section id="choose">
         <h2>أيهما تختار</h2>

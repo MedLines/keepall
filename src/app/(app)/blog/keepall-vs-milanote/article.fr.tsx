@@ -69,7 +69,7 @@ export const article: BlogArticleContent = {
           <li>Dans Keepall, choisissez « Enregistrer un élément », puis « Importation groupée » et « Importer un dossier ».</li>
           <li>Choisissez le dossier, puis « Enregistrer ». Son nom devient celui de la collection.</li>
         </ol>
-        <p>Pour le texte d’un tableau, exportez-le en Markdown. Keepall importe le fichier .md comme une note que vous pouvez lire et rechercher. Les liens qu’il contient ne deviennent pas des éléments de lien séparés : enregistrez de nouveau ceux dont vous avez besoin, par exemple avec l’<a href={CHROME_EXTENSION_URL}>extension Chrome</a>. Le <Link href={path("/help/import#images")}>guide d’import</Link> couvre l’import de dossiers.</p>
+        <p>Pour le texte d’un tableau, exportez-le en Markdown. Keepall importe le fichier .md comme un document Markdown que vous pouvez lire et rechercher. Les liens qu’il contient ne deviennent pas des éléments de lien séparés : enregistrez de nouveau ceux dont vous avez besoin, par exemple avec l’<a href={CHROME_EXTENSION_URL}>extension Chrome</a>. Le <Link href={path("/help/import#images")}>guide d’import</Link> couvre l’import de dossiers.</p>
       </section>
       <section id="choose">
         <h2>Lequel choisir</h2>

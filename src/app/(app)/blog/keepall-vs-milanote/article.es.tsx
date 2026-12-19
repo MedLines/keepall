@@ -69,7 +69,7 @@ export const article: BlogArticleContent = {
           <li>En Keepall, elija Guardar elemento, luego Importación en lote e Importar carpeta.</li>
           <li>Seleccione la carpeta y elija Guardar. Su nombre pasa a ser el de la colección.</li>
         </ol>
-        <p>Para el texto de un tablero, expórtelo como Markdown. Keepall importa el archivo .md como una nota que puede leer y buscar. Los enlaces que contiene no se convierten en elementos de enlace separados, así que guarde de nuevo los que necesite, por ejemplo con la <a href={CHROME_EXTENSION_URL}>extensión de Chrome</a>. La <Link href={path("/help/import#images")}>guía de importación</Link> explica cómo importar carpetas.</p>
+        <p>Para el texto de un tablero, expórtelo como Markdown. Keepall importa el archivo .md como un documento Markdown que puede leer y buscar. Los enlaces que contiene no se convierten en elementos de enlace separados, así que guarde de nuevo los que necesite, por ejemplo con la <a href={CHROME_EXTENSION_URL}>extensión de Chrome</a>. La <Link href={path("/help/import#images")}>guía de importación</Link> explica cómo importar carpetas.</p>
       </section>
       <section id="choose">
         <h2>Cuál elegir</h2>

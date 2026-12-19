@@ -74,7 +74,7 @@ export const article: BlogArticleContent = {
           <li>In Keepall, choose Save item, then Bulk import and Import folder.</li>
           <li>Select the folder and choose Save. Its name becomes the collection.</li>
         </ol>
-        <p>For the text on a board, export it as Markdown. Keepall imports the .md file as a note that you can read and search. Links inside it do not become separate link items, so save the ones you need again, for example with the <a href={CHROME_EXTENSION_URL}>Chrome extension</a>. The <Link href={path("/help/import#images")}>import guide</Link> covers folder imports.</p>
+        <p>For the text on a board, export it as Markdown. Keepall imports the .md file as a Markdown document that you can read and search. Links inside it do not become separate link items, so save the ones you need again, for example with the <a href={CHROME_EXTENSION_URL}>Chrome extension</a>. The <Link href={path("/help/import#images")}>import guide</Link> covers folder imports.</p>
       </section>
       <section id="choose">
         <h2>Which one to choose</h2>
