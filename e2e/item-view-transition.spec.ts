@@ -6,7 +6,7 @@ test.use({ serviceWorkers: "block" });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("keepall-shell-panel-open", "closed"));
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item", exact: true })).toBeVisible();
   // Fixtures only enter this test's disposable browser database.
   await page.evaluate(async pdfBytes => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

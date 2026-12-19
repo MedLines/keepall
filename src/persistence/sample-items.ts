@@ -4,7 +4,8 @@ import {
   buildSampleItemSpecs,
   isSampleItemId,
   SAMPLE_TAG_NAME,
-  type SampleImageSpec,
+  isSampleFileSpec,
+  type SampleFileSpec,
   type SampleItemSpec,
   type SampleItemText,
 } from "@/domain/sample-items";
@@ -21,8 +22,14 @@ import {
   restoreItems,
 } from "./items";
 import { createTag, deleteTags, listTags } from "./tags";
+import { createVideo } from "./videos";
+import { createDocument } from "./documents";
 
-export type SampleImageBytes = { bytes: Uint8Array; mimeType: string };
+/** A file Keepall serves, read for a sample. */
+export type SampleFile = { bytes: Uint8Array; mimeType: string };
+/** Reads the file at a path in Keepall's public folder. */
+export type SampleFileLoader = (path: string) => Promise<SampleFile>;
+type LoadedFile = { file: SampleFile; poster?: SampleFile };
 
 export type AddSampleItemsResult = {
   /** Every sample now in the library. */
@@ -44,26 +51,39 @@ export async function listSampleItems(): Promise<Item[]> {
   return (await listItems()).filter((item) => isSampleItemId(item.id));
 }
 
+async function createFileSample(spec: SampleFileSpec, loaded: LoadedFile): Promise<number> {
+  const { file, poster } = loaded;
+  if (spec.type === "image") return (await createImage({ id: spec.id, assets: [file], title: spec.title, caption: spec.caption, sourceFileName: spec.fileName })).createdAt;
+  if (spec.type === "video") {
+    const video = new File([file.bytes as Uint8Array<ArrayBuffer>], spec.fileName, { type: file.mimeType });
+    const posterBlob = poster ? new Blob([poster.bytes as Uint8Array<ArrayBuffer>], { type: poster.mimeType }) : null;
+    return (await createVideo(video, posterBlob, spec.title, { content: spec.note, format: "plain" }, [], { id: spec.id })).createdAt;
+  }
+  return (await createDocument({ id: spec.id, fileName: spec.fileName, bytes: file.bytes, title: spec.title, noteContent: spec.note })).createdAt;
+}
+
 /** Creates one sample with its fixed id and returns its createdAt, or null when another tab created it first. */
-async function createSample(spec: SampleItemSpec, now: number, images: Map<string, SampleImageBytes>): Promise<number | null> {
+async function createSample(spec: SampleItemSpec, now: number, files: Map<string, LoadedFile>): Promise<number | null> {
   try {
     if (spec.type === "note") return (await createNote({ title: spec.title, content: spec.content, format: "markdown" }, { id: spec.id, now })).createdAt;
     if (spec.type === "link") return (await createLink({ title: spec.title, url: spec.url }, { id: spec.id, now })).createdAt;
-    return (await createImage({ id: spec.id, assets: [images.get(spec.id)!], title: spec.title, caption: spec.caption, sourceFileName: spec.fileName })).createdAt;
+    return await createFileSample(spec, files.get(spec.id)!);
   } catch (error) {
     if (isDuplicateKey(error)) return null;
     throw error;
   }
 }
 
-async function addSamples(text: SampleItemText, loadImage: (spec: SampleImageSpec) => Promise<SampleImageBytes>): Promise<AddSampleItemsResult> {
+async function addSamples(text: SampleItemText, loadFile: SampleFileLoader): Promise<AddSampleItemsResult> {
   const specs = buildSampleItemSpecs(text);
   const active = new Set((await listItems()).map((item) => item.id));
   const trashed = new Set((await listTrashedItems()).map((item) => item.id));
   const missing = specs.filter((spec) => !active.has(spec.id) && !trashed.has(spec.id));
-  // Read every picture before writing anything, so a failed download leaves no half set behind.
-  const images = new Map<string, SampleImageBytes>();
-  for (const spec of missing) if (spec.type === "image") images.set(spec.id, await loadImage(spec));
+  // Read every file before writing anything, so a failed download leaves no half set behind.
+  const files = new Map<string, LoadedFile>();
+  for (const spec of missing.filter(isSampleFileSpec)) {
+    files.set(spec.id, { file: await loadFile(spec.path), ...(spec.type === "video" ? { poster: await loadFile(spec.posterPath) } : {}) });
+  }
 
   const tag = await createTag({ name: SAMPLE_TAG_NAME });
   const collection = await createCollection({ name: text.collectionName });
@@ -74,7 +94,7 @@ async function addSamples(text: SampleItemText, loadImage: (spec: SampleImageSpe
   let last = 0;
   for (const spec of specs) {
     if (active.has(spec.id) || trashed.has(spec.id)) continue;
-    const createdAt = await createSample(spec, Math.max(Date.now(), last + 1), images);
+    const createdAt = await createSample(spec, Math.max(Date.now(), last + 1), files);
     if (createdAt === null) continue;
     last = createdAt;
     created += 1;
@@ -90,11 +110,11 @@ async function addSamples(text: SampleItemText, loadImage: (spec: SampleImageSpe
 
 /**
  * Adds the sample items, or brings back any that are in Trash. Safe to call twice: a call while one runs gets
- * the same result, and a sample already in the library is never added again. `loadImage` reads a sample
- * picture's bytes.
+ * the same result, and a sample already in the library is never added again. `loadFile` reads a sample
+ * file's bytes.
  */
-export function addSampleItems(text: SampleItemText, loadImage: (spec: SampleImageSpec) => Promise<SampleImageBytes>): Promise<AddSampleItemsResult> {
-  adding ??= addSamples(text, loadImage).finally(() => { adding = null; });
+export function addSampleItems(text: SampleItemText, loadFile: SampleFileLoader): Promise<AddSampleItemsResult> {
+  adding ??= addSamples(text, loadFile).finally(() => { adding = null; });
   return adding;
 }
 

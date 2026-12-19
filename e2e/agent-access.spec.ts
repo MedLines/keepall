@@ -101,7 +101,7 @@ async function seedReferences(page: Page) {
 
 async function seed(page: Page) {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item" })).toBeVisible();
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);

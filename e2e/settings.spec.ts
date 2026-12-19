@@ -217,7 +217,7 @@ test("recovery links open backup settings and bulk import opens from capture", {
   await page.goto("/settings#constructor");
   await expect(page.getByRole("tabpanel", { name: "General", exact: true })).toBeVisible();
   await page.goto("/");
-  await page.getByRole("button", { name: "Save first item", exact: true }).click();
+  await page.getByRole("button", { name: "Save your first item", exact: true }).click();
   await page.getByRole("button", { name: "Bulk import", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Bulk import", exact: true }).getByRole("button", { name: "Import browser bookmarks", exact: true })).toBeVisible();
 });

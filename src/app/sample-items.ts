@@ -2,36 +2,40 @@
 
 import { useMemo } from "react";
 import { DEFAULT_SHORTCUTS, shortcutLabel } from "@/domain/keyboard-shortcuts";
-import type { SampleImageSpec, SampleItemText } from "@/domain/sample-items";
-import type { SampleImageBytes } from "@/persistence/sample-items";
+import type { SampleItemText } from "@/domain/sample-items";
+import type { SampleFile } from "@/persistence/sample-items";
 import { useTranslations } from "@/i18n/use-translations";
 
 /** The samples' words in the interface language, ready for `addSampleItems`. */
 export function useSampleItemText(): SampleItemText {
   const t = useTranslations("SampleItems");
   return useMemo(() => {
-    const shortcuts = { captureShortcut: shortcutLabel(DEFAULT_SHORTCUTS.capture), searchShortcut: shortcutLabel(DEFAULT_SHORTCUTS.search) };
+    const captureShortcut = shortcutLabel(DEFAULT_SHORTCUTS.capture);
     return {
       collectionName: t("collectionName"),
       welcomeTitle: t("welcomeTitle"),
-      welcomeContent: t("welcomeContent", shortcuts),
+      welcomeContent: t("welcomeContent", { captureShortcut, searchShortcut: shortcutLabel(DEFAULT_SHORTCUTS.search) }),
       checklistTitle: t("checklistTitle"),
-      checklistContent: t("checklistContent", { captureShortcut: shortcuts.captureShortcut }),
-      localFirstTitle: t("localFirstTitle"),
-      indexedDbTitle: t("indexedDbTitle"),
-      pkmTitle: t("pkmTitle"),
-      libraryImageTitle: t("libraryImageTitle"),
-      libraryImageCaption: t("libraryImageCaption"),
-      collectionsImageTitle: t("collectionsImageTitle"),
-      collectionsImageCaption: t("collectionsImageCaption"),
+      checklistContent: t("checklistContent", { captureShortcut }),
+      greatWaveTitle: t("greatWaveTitle"),
+      bauhausTitle: t("bauhausTitle"),
+      fallingwaterTitle: t("fallingwaterTitle"),
+      coastTitle: t("coastTitle"),
+      landscapeTitle: t("landscapeTitle"),
+      abstractTitle: t("abstractTitle"),
+      imageCaption: t("imageCaption"),
+      videoTitle: t("videoTitle"),
+      videoNote: t("videoNote"),
+      pdfTitle: t("pdfTitle"),
+      pdfNote: t("pdfNote"),
     };
   }, [t]);
 }
 
-/** Reads a sample picture from Keepall's own public folder. */
-export async function loadSampleImage(spec: SampleImageSpec): Promise<SampleImageBytes> {
-  const response = await fetch(spec.path);
-  if (!response.ok) throw new Error(`Sample image ${spec.path} returned ${response.status}`);
+/** Reads a sample file from Keepall's own public folder. */
+export async function loadSampleFile(path: string): Promise<SampleFile> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Sample file ${path} returned ${response.status}`);
   const blob = await response.blob();
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), mimeType: blob.type || "image/webp" };
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), mimeType: blob.type };
 }

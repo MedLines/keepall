@@ -5,7 +5,7 @@ import { addSampleItems, removeSampleItems } from "@/persistence/sample-items";
 import { useTranslations } from "@/i18n/use-translations";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { trackEvent } from "./product-analytics";
-import { loadSampleImage, useSampleItemText } from "./sample-items";
+import { loadSampleFile, useSampleItemText } from "./sample-items";
 import { UndoNotice } from "./undo-notice";
 
 type SampleNotice = { kind: "added" | "removed"; count: number; at: number };
@@ -43,7 +43,7 @@ export function useLibrarySampleItems(onNotice: () => void) {
 
   function add(fromButton: boolean) {
     return run(async () => {
-      const result = await addSampleItems(text, loadSampleImage);
+      const result = await addSampleItems(text, loadSampleFile);
       // Samples are not saves: they get their own event, and the save count leaves them out.
       if (fromButton) trackEvent("sample_items_added", { count: result.created });
       return { kind: "added", count: result.ids.length };

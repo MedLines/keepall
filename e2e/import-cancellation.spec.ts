@@ -97,7 +97,7 @@ test("canceling a file write preserves completed files and Continue skips them",
   await holdWrites(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Collapse", exact: true }).click();
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Import bookmarks or files", exact: true }).click();
   await page.getByRole("dialog", { name: "Bulk import", exact: true }).locator('input[data-bulk-files]').setInputFiles(
     ["first", "second", "third"].map(name => ({ name: `${name}.txt`, mimeType: "text/plain", buffer: Buffer.from(name) })),
   );
@@ -130,7 +130,7 @@ test("canceling a file write preserves completed files and Continue skips them",
 test("canceling a gallery rolls back media and leaves its draft available", async ({ page }) => {
   await holdWrites(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Import bookmarks or files", exact: true }).click();
   await page.getByRole("dialog", { name: "Bulk import", exact: true }).locator('input[data-bulk-files]').setInputFiles(["public/icons/icon-192.png", "public/icons/icon-512.png"]);
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await drawer.getByRole("radio", { name: /One image item/ }).check();
@@ -182,7 +182,7 @@ test("canceling backup reading ignores the file when its read finishes later", a
 test("canceling browser bookmarks finishes the current bookmark and stops remaining rows", async ({ page }) => {
   await holdWrites(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Import bookmarks or files", exact: true }).click();
   const bulk = page.getByRole("dialog", { name: "Bulk import", exact: true });
   const html = `<DL>${[0, 1, 2].map(index => `<DT><A HREF="https://cancel-${index}.example/" TAGS="Cancellation">Bookmark ${index}</A>`).join("")}</DL>`;
   await bulk.locator('input[accept*="text/html"]').setInputFiles({ name: "bookmarks.html", mimeType: "text/html", buffer: Buffer.from(html) });

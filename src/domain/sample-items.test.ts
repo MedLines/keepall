@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { analyticsPath } from "./product-analytics";
-import { buildSampleItemSpecs, isSampleItemId, SAMPLE_ITEM_IDS, type SampleItemText } from "./sample-items";
+import { buildSampleItemSpecs, isSampleFileSpec, isSampleItemId, SAMPLE_ITEM_IDS, type SampleItemText } from "./sample-items";
 
 const text = new Proxy({}, { get: (_, key) => String(key) }) as SampleItemText;
 
@@ -16,13 +16,13 @@ describe("sample items", () => {
     expect(buildSampleItemSpecs(text).at(-1)).toMatchObject({ key: "welcome", type: "note" });
   });
 
-  test("mixes links, notes and pictures, in and out of the sample collection", () => {
+  test("shows every kind of item, in and out of the sample collection", () => {
     const specs = buildSampleItemSpecs(text);
-    expect(specs.map((spec) => spec.type).sort()).toEqual(["image", "image", "link", "link", "link", "note", "note"]);
+    expect(specs.map((spec) => spec.type).sort()).toEqual(["document", "image", "image", "image", "link", "link", "link", "note", "note", "video"]);
     expect(specs.some((spec) => spec.inCollection)).toBe(true);
     expect(specs.some((spec) => !spec.inCollection)).toBe(true);
     for (const spec of specs) if (spec.type === "link") expect(spec.url).toMatch(/^https:\/\//);
-    for (const spec of specs) if (spec.type === "image") expect(spec.path).toMatch(/^\/marketing\/app-.+\.webp$/);
+    for (const spec of specs) if (isSampleFileSpec(spec)) expect(spec.path).toMatch(/^\/marketing\//);
   });
 
   test("sample ids stay private in analytics paths", () => {

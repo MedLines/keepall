@@ -5,7 +5,7 @@ test.use({ serviceWorkers: "block" });
 test("both imports stay available when the active library is empty and Trash has items", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Import items", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Import bookmarks or files", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Import backup", exact: true })).toBeVisible();
   await page.evaluate(async () => {
     const request = indexedDB.open("keepall");
@@ -29,11 +29,11 @@ test("both imports stay available when the active library is empty and Trash has
   await page.setViewportSize({ width: 390, height: 844 });
   const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
   if (await closeNavigation.isVisible()) await closeNavigation.click();
-  await expect(page.getByRole("button", { name: "Import items", exact: true })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Import bookmarks or files", exact: true })).toBeInViewport();
   await expect(page.getByRole("link", { name: "Import backup", exact: true })).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("empty-with-trash-mobile.png") });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Import bookmarks or files", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Bulk import", exact: true })).toBeVisible();
   await page.getByRole("dialog", { name: "Bulk import", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Save to Keepall", exact: true })).toBeVisible();

@@ -8,19 +8,29 @@ describe("LibraryEmptyState", () => {
   test("offers a first save in a new library", () => {
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Start your library" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Import items" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Import bookmarks or files" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Import backup" })).toHaveAttribute("href", "/settings#backup-heading");
     expect(screen.getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/help/getting-started");
-    expect(screen.getByRole("button", { name: "Save first item" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save your first item" })).toHaveAccessibleDescription("Add a link, a note, or a file from your device.");
   });
 
-  test("offers sample items and a bookmarks import with a hint on getting the file", () => {
+  test("offers four start cards: save, samples, import and the Chrome extension in a new tab", () => {
     const onTry = vi.fn();
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry, busy: false, error: null }} />);
     fireEvent.click(screen.getByRole("button", { name: "Try with sample items" }));
     expect(onTry).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button", { name: "Import your bookmarks" })).toBeEnabled();
-    expect(screen.getByText(/Bookmark manager, choose ⋮, then Export bookmarks/)).toBeVisible();
+    const extension = screen.getByRole("link", { name: /^Get the Chrome extension\s*\(opens in a new tab\)$/ });
+    expect(extension).toHaveAttribute("href", expect.stringContaining("chromewebstore.google.com"));
+    expect(extension).toHaveAttribute("target", "_blank");
+    expect(extension).toHaveAccessibleDescription("Save any page, picture, or selection while you browse.");
+  });
+
+  test("points to the capture guide once Keepall Capture is installed", () => {
+    vi.stubGlobal("chrome", { runtime: { sendMessage: vi.fn() } });
+    render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Save while you browse" })).toHaveAttribute("href", "/help/chrome-capture");
+    expect(screen.queryByRole("link", { name: /Get the Chrome extension/ })).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   test("disables the sample button while samples are added and shows a failure", () => {
@@ -32,7 +42,7 @@ describe("LibraryEmptyState", () => {
   test("offers samples only in a new library", () => {
     render(<LibraryEmptyState kind="collection" message="No items in this collection." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: false, error: null }} />);
     expect(screen.queryByRole("button", { name: "Try with sample items" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Import your bookmarks" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Import bookmarks or files" })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -104,7 +114,7 @@ describe("empty state scope", () => {
     const onOpen = vi.fn();
     window.addEventListener(OPEN_CAPTURE_EVENT, onOpen);
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Import items" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import bookmarks or files" }));
     expect(onOpen.mock.calls[0][0].detail).toEqual({ bulkImport: true });
     window.removeEventListener(OPEN_CAPTURE_EVENT, onOpen);
   });
