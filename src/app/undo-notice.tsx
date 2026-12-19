@@ -29,6 +29,11 @@ type Props = {
   progress?: number;
   /** Accessible name of the dismiss button; names the Trash notice by default. */
   dismissLabel?: string;
+  /**
+   * What screen readers announce in place of `message`. A running job passes a fixed sentence, so its changing
+   * count stays on screen without queuing an announcement for every step.
+   */
+  announcement?: string;
 };
 
 /**
@@ -41,7 +46,7 @@ type Props = {
  *
  * @import import { UndoNotice } from "@/app/undo-notice";
  */
-export function UndoNotice({ message, undoLabel, actionText, busy, paused = false, onUndo, onDismiss, dismissLabel, progress }: Props) {
+export function UndoNotice({ message, undoLabel, actionText, busy, paused = false, onUndo, onDismiss, dismissLabel, progress, announcement }: Props) {
   const t = useTranslations("ShellBanners");
   const [remaining, setRemaining] = useState(UNDO_NOTICE_TIMEOUT_MS);
   const [held, setHeld] = useState(false);
@@ -82,7 +87,8 @@ export function UndoNotice({ message, undoLabel, actionText, busy, paused = fals
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false);
       }}
     >
-      <p className="min-w-0 truncate text-text-secondary" role="status">{message}</p>
+      <p className="min-w-0 truncate text-text-secondary" role={announcement === undefined ? "status" : undefined}>{message}</p>
+      {announcement === undefined ? null : <span className="sr-only" role="status">{announcement}</span>}
       {onUndo ? <Button
         size="sm"
         variant="ghost"

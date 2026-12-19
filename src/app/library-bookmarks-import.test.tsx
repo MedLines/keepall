@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { useLibraryBookmarksImport } from "./library-bookmarks-import";
+import { PROGRESS_INTERVAL_MS, startNotice, useLibraryBookmarksImport } from "./library-bookmarks-import";
 import { Button } from "@/components/ui/primitives/button";
 
 const importer = vi.hoisted(() => {
@@ -31,6 +31,7 @@ function Harness() {
   return <div>
     <Button onClick={bookmarks.start}>import</Button>
     <span data-testid="busy">{String(bookmarks.busy)}</span>
+    <span data-testid="running">{String(bookmarks.running)}</span>
     {bookmarks.notice}
   </div>;
 }
@@ -68,11 +69,36 @@ describe("useLibraryBookmarksImport", () => {
     }));
     render(<Harness />);
     await act(async () => fireEvent.click(screen.getByText("import")));
-    expect(screen.getByRole("status")).toHaveTextContent("Importing bookmarks… 1 of 4");
+    expect(screen.getByText("Importing bookmarks… 1 of 4")).toBeInTheDocument();
+    expect(screen.getByTestId("running")).toHaveTextContent("true");
     fireEvent.click(screen.getByRole("button", { name: "Cancel the bookmarks import" }));
     expect(signal.aborted).toBe(true);
     await act(async () => finish());
     expect(screen.getByRole("status")).toHaveTextContent("Import canceled. Kept 1 bookmark.");
+    expect(screen.getByTestId("running")).toHaveTextContent("false");
+  });
+
+  test("updates the count at most every interval, always shows the last one, and announces only start and finish", async () => {
+    let now = 1_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    let progress!: (done: number, total: number) => void;
+    let finish!: () => void;
+    importer.importBookmarksHtmlMerge.mockImplementationOnce((_html, options) => new Promise((resolve) => {
+      progress = options.onProgress!;
+      finish = () => resolve({ added: 3000, merged: 0, skipped: 0, skippedRows: [], ...importer.writes, cancelled: false });
+    }));
+    render(<Harness />);
+    await act(async () => fireEvent.click(screen.getByText("import")));
+    act(() => { for (let done = 0; done < 3000; done += 1) progress(done, 3000); });
+    expect(screen.getByText("Importing bookmarks… 0 of 3,000")).toBeInTheDocument();
+    now += PROGRESS_INTERVAL_MS;
+    act(() => { progress(1200, 3000); progress(1201, 3000); });
+    expect(screen.getByText("Importing bookmarks… 1,200 of 3,000")).toBeInTheDocument();
+    act(() => progress(3000, 3000));
+    expect(screen.getByText("Importing bookmarks… 3,000 of 3,000")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/^Reading your bookmarks…$/);
+    await act(async () => finish());
+    expect(screen.getByRole("status")).toHaveTextContent("Imported 3,000 bookmarks.");
   });
 
   test("a failure partway stays in the notice and offers undo of what was written", async () => {
@@ -91,5 +117,14 @@ describe("useLibraryBookmarksImport", () => {
     expect(screen.getByTestId("busy")).toHaveTextContent("false");
     expect(importer.importBookmarksHtmlMerge).not.toHaveBeenCalled();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});
+
+describe("startNotice", () => {
+  test("a running import wins over a sample notice; otherwise the sample notice comes first", () => {
+    expect(startNotice("sample", { running: true, notice: "progress" })).toBe("progress");
+    expect(startNotice("sample", { running: false, notice: "result" })).toBe("sample");
+    expect(startNotice(null, { running: false, notice: "result" })).toBe("result");
+    expect(startNotice(null, { running: false, notice: null })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   BookmarksHtmlImportInterruptedError,
   BookmarksHtmlParseError,
@@ -33,6 +33,17 @@ function pickBookmarksFile(): Promise<File | null> {
   });
 }
 
+/** The visible count updates at most this often, so a large file does not re-render the library once per bookmark. */
+export const PROGRESS_INTERVAL_MS = 250;
+
+/**
+ * Which of the sample items' and the bookmarks import's notices the top bar shows: a running import wins, so its
+ * progress and Cancel never hide behind a sample notice; otherwise the sample notice, then the import's result.
+ */
+export function startNotice(sampleNotice: ReactNode, bookmarks: { running: boolean; notice: ReactNode }): ReactNode {
+  return (bookmarks.running ? bookmarks.notice : sampleNotice) ?? bookmarks.notice;
+}
+
 const hasWrites = (writes: BookmarksHtmlImportWrites) =>
   writes.addedLinkIds.length + writes.createdCollectionIds.length + writes.createdTagIds.length > 0;
 
@@ -43,6 +54,7 @@ const hasWrites = (writes: BookmarksHtmlImportWrites) =>
  * with Undo use the top bar's notice slot; undo moves the imported links to Trash and deletes the collections and
  * tags the import created. A failure partway stays in the slot until dismissed, with undo for what was written.
  * `onNotice` runs when the import starts to use the slot. Nothing is busy while the file picker is open.
+ * While the import runs (`running`), `startNotice` puts its notice ahead of the sample items' one.
  */
 export function useLibraryBookmarksImport(onNotice: () => void) {
   const t = useTranslations("StartBookmarksImport");
@@ -61,11 +73,17 @@ export function useLibraryBookmarksImport(onNotice: () => void) {
     const closeSourceWindow = openSaveSourceWindow("import");
     onNotice();
     setNotice({ kind: "progress", done: 0, total: 0, at: Date.now() });
+    let shownAt = 0;
     try {
       const summary = await importBookmarksHtmlMerge(await file.text(), {
         collectionPolicy: "keep",
         signal: controller.signal,
-        onProgress: (done, total) => setNotice((current) => current?.kind === "progress" ? { ...current, done, total } : current),
+        onProgress: (done, total) => {
+          const now = Date.now();
+          if (done < total && now - shownAt < PROGRESS_INTERVAL_MS) return;
+          shownAt = now;
+          setNotice((current) => current?.kind === "progress" ? { ...current, done, total } : current);
+        },
       });
       trackEvent("import_completed", { kind: "bookmarks", added: summary.added, merged: summary.merged, skipped: summary.skipped, cancelled: Boolean(summary.cancelled) });
       dispatchPreviewWelcome(summary.addedLinkIds);
@@ -117,6 +135,7 @@ export function useLibraryBookmarksImport(onNotice: () => void) {
       return <UndoNotice
         key={`bookmarks:${current.at}`}
         message={current.total ? t("progress", { done: current.done, total: current.total }) : t("reading")}
+        announcement={t("reading")}
         actionText={t("cancel")}
         undoLabel={t("cancelLabel")}
         dismissLabel={t("dismiss")}
@@ -141,6 +160,7 @@ export function useLibraryBookmarksImport(onNotice: () => void) {
 
   return {
     busy,
+    running: notice?.kind === "progress",
     start: () => void start(),
     clearNotice: () => { if (notice?.kind !== "progress") setNotice(null); },
     notice: notice ? noticeElement(notice) : null,

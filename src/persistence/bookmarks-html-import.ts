@@ -8,7 +8,7 @@ import {
 } from "@/domain/bookmarks-html";
 import { itemIsUnsorted } from "@/domain/item";
 import { normalizeLinkUrl } from "@/domain/link";
-import { deleteCollections, ensureCollection, listCollections } from "./collections";
+import { deleteCollection, ensureCollection } from "./collections";
 import {
   assignCollectionToItem,
   assignTagToItem,
@@ -17,7 +17,7 @@ import {
   listItems,
   listTrashedItems,
 } from "./items";
-import { deleteTags, ensureTag, listTags } from "./tags";
+import { deleteTag, ensureTag } from "./tags";
 import { ignoreAlreadyDeleted } from "./organization-cleanup";
 
 export type BookmarksHtmlImportSummary = {
@@ -47,17 +47,16 @@ export type BookmarksHtmlImportWrites = Pick<BookmarksHtmlImportSummary, "addedL
 
 /**
  * Undoes an import: its new links go to Trash, and the collections and tags it created are deleted when no other
- * item uses them. A collection or tag already gone, for example removed in another tab, counts as removed.
+ * item uses them. Each is deleted on its own, so one already gone, for example removed in another tab, counts as
+ * removed and never keeps the rest.
  */
 export async function undoBookmarksHtmlImport(writes: BookmarksHtmlImportWrites): Promise<void> {
   const added = new Set(writes.addedLinkIds);
   for (const id of writes.addedLinkIds) await deleteItem(id);
   const others = [...await listItems(), ...await listTrashedItems()].filter((item) => !added.has(item.id));
   const unused = (id: string) => !others.some((item) => item.tagIds.includes(id) || item.collectionIds.includes(id));
-  const collectionIds = new Set((await listCollections()).map((collection) => collection.id));
-  const tagIds = new Set((await listTags()).map((tag) => tag.id));
-  await ignoreAlreadyDeleted(deleteCollections(writes.createdCollectionIds.filter((id) => collectionIds.has(id) && unused(id)), "unsorted"));
-  await ignoreAlreadyDeleted(deleteTags(writes.createdTagIds.filter((id) => tagIds.has(id) && unused(id))));
+  for (const id of new Set(writes.createdCollectionIds)) if (unused(id)) await ignoreAlreadyDeleted(deleteCollection(id, "unsorted"));
+  for (const id of new Set(writes.createdTagIds)) if (unused(id)) await ignoreAlreadyDeleted(deleteTag(id));
 }
 
 export async function importBookmarksHtmlMerge(

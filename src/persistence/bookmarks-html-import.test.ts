@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { assignCollectionToItem, createLink, createNote, listItems, listTrashedItems } from "./items";
 import * as items from "./items";
 import { createCollection, listCollections } from "./collections";
+import * as collections from "./collections";
 import { createTag, listTags } from "./tags";
+import * as tags from "./tags";
 import { deleteKeepallDatabase, getDb } from "./db";
 import { BookmarksHtmlImportInterruptedError, importBookmarksHtmlMerge, undoBookmarksHtmlImport } from "./bookmarks-html-import";
 
@@ -132,6 +134,31 @@ describe("undoBookmarksHtmlImport", () => {
     const summary = await importBookmarksHtmlMerge(SAMPLE, { collectionPolicy: "keep" });
     await undoBookmarksHtmlImport({ ...summary, createdCollectionIds: [...summary.createdCollectionIds, "gone"] });
     expect(await listCollections()).toEqual([]);
+  });
+
+  test("a collection and tag another tab deletes midway never keep the rest", async () => {
+    const summary = await importBookmarksHtmlMerge(`<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<DL><p>
+  <DT><H3>One</H3><DL><p><DT><A HREF="https://one.example/" TAGS="a">One</A></DL><p>
+  <DT><H3>Two</H3><DL><p><DT><A HREF="https://two.example/" TAGS="b">Two</A></DL><p>
+</DL><p>`, { collectionPolicy: "keep" });
+    expect(summary.createdCollectionIds).toHaveLength(2);
+    expect(summary.createdTagIds).toHaveLength(2);
+    // Lists read before the other tab's delete still name the rows it removes.
+    const staleCollections = await listCollections();
+    const staleTags = await listTags();
+    vi.spyOn(collections, "listCollections").mockResolvedValue(staleCollections);
+    vi.spyOn(tags, "listTags").mockResolvedValue(staleTags);
+    const trashed = items.listTrashedItems;
+    vi.spyOn(items, "listTrashedItems").mockImplementationOnce(async () => {
+      await getDb().collections.delete(summary.createdCollectionIds[0]);
+      await getDb().tags.delete(summary.createdTagIds[0]);
+      return trashed();
+    });
+    await undoBookmarksHtmlImport(summary);
+    vi.restoreAllMocks();
+    expect(await listCollections()).toEqual([]);
+    expect(await listTags()).toEqual([]);
   });
 
   test("an import that fails partway reports what it wrote, so it can be undone", async () => {
