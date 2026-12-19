@@ -8,7 +8,7 @@ describe("LibraryEmptyState", () => {
   test("offers a first save in a new library", () => {
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Start your library" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Import bookmarks or files" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Import your bookmarks" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Import backup" })).toHaveAttribute("href", "/settings#backup-heading");
     expect(screen.getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/help/getting-started");
     expect(screen.getByRole("button", { name: "Save your first item" })).toHaveAccessibleDescription("Add a link, a note, or a file from your device.");
@@ -33,16 +33,18 @@ describe("LibraryEmptyState", () => {
     vi.unstubAllGlobals();
   });
 
-  test("disables the sample button while samples are added and shows a failure", () => {
+  test("marks the sample card busy while samples are added and shows a failure", () => {
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: true, error: "Couldn’t add the sample items. Try again." }} />);
-    expect(screen.getByRole("button", { name: "Adding sample items…" })).toBeDisabled();
+    const card = screen.getByRole("button", { name: "Try with sample items" });
+    expect(card).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("Adding sample items…");
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t add the sample items");
   });
 
   test("offers samples only in a new library", () => {
     render(<LibraryEmptyState kind="collection" message="No items in this collection." onClearFilters={vi.fn()} samples={{ onTry: vi.fn(), busy: false, error: null }} />);
     expect(screen.queryByRole("button", { name: "Try with sample items" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Import bookmarks or files" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Import your bookmarks" })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -110,11 +112,26 @@ describe("empty state scope", () => {
     expect(clear).toHaveBeenCalledOnce();
   });
 
-  test("first-save import opens the existing bulk-import path", () => {
+  test("the bookmarks card runs the library's bookmarks import, and keeps its box while busy", () => {
+    const onImport = vi.fn();
+    const { rerender } = render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: false, error: null }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Import your bookmarks" }));
+    expect(onImport).toHaveBeenCalledOnce();
+    rerender(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} bookmarks={{ onImport, busy: true, error: "That file has no bookmarks to import." }} />);
+    const card = screen.getByRole("button", { name: "Import your bookmarks" });
+    expect(card).toHaveAttribute("aria-busy", "true");
+    expect(card).toBeEnabled();
+    fireEvent.click(card);
+    expect(onImport).toHaveBeenCalledOnce();
+    expect(screen.getByRole("status")).toHaveTextContent("Importing your bookmarks…");
+    expect(screen.getByRole("alert")).toHaveTextContent("no bookmarks");
+  });
+
+  test("without a bookmarks import, the card falls back to the bulk-import path", () => {
     const onOpen = vi.fn();
     window.addEventListener(OPEN_CAPTURE_EVENT, onOpen);
     render(<LibraryEmptyState kind="first-save" message="No items yet." onClearFilters={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Import bookmarks or files" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import your bookmarks" }));
     expect(onOpen.mock.calls[0][0].detail).toEqual({ bulkImport: true });
     window.removeEventListener(OPEN_CAPTURE_EVENT, onOpen);
   });

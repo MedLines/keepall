@@ -2,7 +2,7 @@
 
 import { useId, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { ExternalLinkIcon, InternetIcon, LayersIcon, PlusIcon, UploadIcon } from "@/components/ui/primitives/icons";
+import { ExternalLinkIcon, InternetIcon, LayersIcon, LibraryIcon, PlusIcon } from "@/components/ui/primitives/icons";
 import { useTranslations } from "@/i18n/use-translations";
 import { CHROME_EXTENSION_URL } from "./(app)/help/guides";
 import { openBulkImportDialog, openCaptureDialog } from "./capture-events";
@@ -27,14 +27,19 @@ function StartCardContent({ icon, title, description, titleId, descriptionId, af
   </>;
 }
 
-function StartActionCard({ onClick, busy = false, ...body }: ActionCard) {
+/**
+ * While `busy`, the card keeps its title, size and hover fill and only swaps its icon for a spinner: the box never
+ * moves under the pointer. It is not `disabled` (that drops the hover fill mid-press); clicks are ignored instead.
+ */
+function StartActionCard({ onClick, busy = false, icon, ...body }: ActionCard) {
   const titleId = useId();
   const descriptionId = useId();
+  const shownIcon = busy ? <span className="library-start-spinner motion-safe:animate-spin" /> : icon;
   return (
     // oxlint-disable-next-line design-system/no-rebuilt-primitives -- a start card is a large two-line target with an icon, a title and a description; Button's closed sizes are one-line pills
     <button type="button" className={cardClassName(body.primary)} aria-labelledby={titleId} aria-describedby={descriptionId}
-      aria-busy={busy || undefined} disabled={busy} onClick={onClick}>
-      <StartCardContent {...body} titleId={titleId} descriptionId={descriptionId} />
+      aria-busy={busy || undefined} onClick={busy ? undefined : onClick}>
+      <StartCardContent {...body} icon={shownIcon} titleId={titleId} descriptionId={descriptionId} />
     </button>
   );
 }
@@ -64,27 +69,33 @@ type Props = {
   /** Adds the sample items; the card waits while `samplesBusy`. */
   onTrySamples?: () => void;
   samplesBusy?: boolean;
+  /** Picks and imports a bookmarks file; without it the card opens the full import dialog. */
+  onImportBookmarks?: () => void;
+  bookmarksBusy?: boolean;
 };
 
 /**
  * Four equal ways to start an empty library: save an item (the one primary action), try sample items, import
- * bookmarks or files, and get the Chrome extension, or learn to use it once it is installed.
+ * browser bookmarks, and get the Chrome extension, or learn to use it once it is installed.
  *
  * @import import { LibraryStartCards } from "@/app/library-start-cards";
  */
-export function LibraryStartCards({ onTrySamples, samplesBusy = false }: Props) {
+export function LibraryStartCards({ onTrySamples, samplesBusy = false, onImportBookmarks, bookmarksBusy = false }: Props) {
   const t = useTranslations("LibraryEmptyState");
   const sitePath = useSitePath();
   const extensionInstalled = useSyncExternalStore(subscribeNever, readExtensionInstalled, serverExtensionInstalled);
-  return (
+  const busyLabel = samplesBusy ? t("startSamplesBusy") : bookmarksBusy ? t("startImportBusy") : "";
+  return <>
     <div className="library-start-grid">
       <StartActionCard primary icon={<PlusIcon />} title={t("startSaveTitle")} description={t("startSaveDescription")} onClick={openCaptureDialog} />
-      {onTrySamples ? <StartActionCard icon={<LayersIcon />} title={samplesBusy ? t("startSamplesBusy") : t("startSamplesTitle")}
+      {onTrySamples ? <StartActionCard icon={<LayersIcon />} title={t("startSamplesTitle")}
         description={t("startSamplesDescription")} busy={samplesBusy} onClick={onTrySamples} /> : null}
-      <StartActionCard icon={<UploadIcon />} title={t("startImportTitle")} description={t("startImportDescription")} onClick={openBulkImportDialog} />
+      <StartActionCard icon={<LibraryIcon />} title={t("startImportTitle")} description={t("startImportDescription")}
+        busy={bookmarksBusy} onClick={onImportBookmarks ?? openBulkImportDialog} />
       {extensionInstalled
         ? <StartLinkCard icon={<InternetIcon />} title={t("startExtensionInstalledTitle")} description={t("startExtensionInstalledDescription")} href={sitePath("/help/chrome-capture")} />
         : <StartLinkCard icon={<InternetIcon />} title={t("startExtensionTitle")} description={t("startExtensionDescription")} href={CHROME_EXTENSION_URL} external />}
     </div>
-  );
+    <span className="sr-only" role="status" aria-live="polite">{busyLabel}</span>
+  </>;
 }

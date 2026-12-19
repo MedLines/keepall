@@ -10,24 +10,49 @@ export const SAMPLE_TAG_NAME = "sample";
 export type SampleKey =
   | "welcome" | "checklist" | "greatWave" | "bauhaus" | "fallingwater" | "coast" | "landscape" | "abstract" | "video" | "pdf";
 
-/** Fixed item ids, valid UUIDs so analytics paths still replace them with `:id`. */
+/**
+ * Fixed item ids, valid UUIDs so analytics paths still replace them with `:id`. A sample whose content changes
+ * gets a new id, and its old id moves to `RETIRED_SAMPLE_ITEM_IDS`, so a library holding the old sample never
+ * mistakes it for the new one.
+ */
 export const SAMPLE_ITEM_IDS: Readonly<Record<SampleKey, string>> = {
-  welcome: "5a3b1e00-6b0c-4c7a-9d10-000000000001",
-  checklist: "5a3b1e00-6b0c-4c7a-9d10-000000000002",
-  greatWave: "5a3b1e00-6b0c-4c7a-9d10-000000000003",
-  bauhaus: "5a3b1e00-6b0c-4c7a-9d10-000000000004",
-  coast: "5a3b1e00-6b0c-4c7a-9d10-000000000005",
-  landscape: "5a3b1e00-6b0c-4c7a-9d10-000000000006",
-  abstract: "5a3b1e00-6b0c-4c7a-9d10-000000000007",
   video: "5a3b1e00-6b0c-4c7a-9d10-000000000008",
   pdf: "5a3b1e00-6b0c-4c7a-9d10-000000000009",
   fallingwater: "5a3b1e00-6b0c-4c7a-9d10-000000000010",
+  welcome: "5a3b1e00-6b0c-4c7a-9d10-000000000011",
+  checklist: "5a3b1e00-6b0c-4c7a-9d10-000000000012",
+  greatWave: "5a3b1e00-6b0c-4c7a-9d10-000000000013",
+  bauhaus: "5a3b1e00-6b0c-4c7a-9d10-000000000014",
+  coast: "5a3b1e00-6b0c-4c7a-9d10-000000000015",
+  landscape: "5a3b1e00-6b0c-4c7a-9d10-000000000016",
+  abstract: "5a3b1e00-6b0c-4c7a-9d10-000000000017",
 };
 
-const SAMPLE_ID_SET = new Set(Object.values(SAMPLE_ITEM_IDS));
+/**
+ * Ids of samples Keepall added in earlier versions. They still count as samples, so Remove sample items takes
+ * them away and analytics leaves them out, but adding the samples never brings them back.
+ */
+export const RETIRED_SAMPLE_ITEM_IDS: readonly string[] = [
+  "5a3b1e00-6b0c-4c7a-9d10-000000000001",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000002",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000003",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000004",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000005",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000006",
+  "5a3b1e00-6b0c-4c7a-9d10-000000000007",
+];
 
+const RETIRED_ID_SET = new Set(RETIRED_SAMPLE_ITEM_IDS);
+const SAMPLE_ID_SET = new Set([...Object.values(SAMPLE_ITEM_IDS), ...RETIRED_SAMPLE_ITEM_IDS]);
+
+/** True for any sample Keepall ever added, current or retired. */
 export function isSampleItemId(id: string): boolean {
   return SAMPLE_ID_SET.has(id);
+}
+
+/** True for a sample from an earlier version that adding the samples no longer creates. */
+export function isRetiredSampleItemId(id: string): boolean {
+  return RETIRED_ID_SET.has(id);
 }
 
 /** The words of the samples, in the interface language. */

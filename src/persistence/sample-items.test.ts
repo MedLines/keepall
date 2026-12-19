@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { SAMPLE_ITEM_IDS, SAMPLE_TAG_NAME, type SampleItemText } from "@/domain/sample-items";
+import { RETIRED_SAMPLE_ITEM_IDS, SAMPLE_ITEM_IDS, SAMPLE_TAG_NAME, type SampleItemText } from "@/domain/sample-items";
 import { deleteKeepallDatabase } from "./db";
-import { assignCollectionToItem, assignTagToItem, createNote, listItems, listTrashedItems } from "./items";
+import { assignCollectionToItem, assignTagToItem, createLink, createNote, deleteItem, listItems, listTrashedItems } from "./items";
 import { createCollection, listCollections } from "./collections";
 import { createTag, listTags } from "./tags";
 import { countActiveItems, listItemsCreatedAfter, readLibrarySummary } from "./analytics-items";
@@ -114,5 +114,50 @@ describe("analytics", () => {
     expect((await listItemsCreatedAfter(before)).map((item) => item.id)).toEqual([own.id]);
     expect(await countActiveItems()).toBe(1);
     expect(await readLibrarySummary()).toMatchObject({ items: 1, organisedItems: 0 });
+  });
+});
+
+describe("samples from an earlier version", () => {
+  /** A library holding the first release's samples: notes and links under the ids it used, tagged and filed. */
+  async function seedRetiredSamples() {
+    const tag = await createTag({ name: SAMPLE_TAG_NAME });
+    const collection = await createCollection({ name: "Sample items" });
+    for (const [index, id] of RETIRED_SAMPLE_ITEM_IDS.entries()) {
+      if (index % 2) await createLink({ title: `Old link ${index}`, url: `https://example.com/${index}` }, { id, now: index + 1 });
+      else await createNote({ title: `Old note ${index}`, content: "Old sample" }, { id, now: index + 1 });
+      await assignTagToItem(id, tag.id);
+      await assignCollectionToItem(id, collection.id);
+    }
+  }
+
+  test("Remove sample items takes them away too", async () => {
+    await seedRetiredSamples();
+    expect(await listSampleItems()).toHaveLength(RETIRED_SAMPLE_ITEM_IDS.length);
+    await removeSampleItems("Sample items");
+    expect(await listItems()).toEqual([]);
+    expect(await listTags()).toEqual([]);
+    expect(await listCollections()).toEqual([]);
+  });
+
+  test("adding the samples replaces them with the current set", async () => {
+    await seedRetiredSamples();
+    const result = await addSampleItems(text, loadFile);
+    expect(result.created).toBe(10);
+    expect((await listItems()).map((item) => item.id).sort()).toEqual(Object.values(SAMPLE_ITEM_IDS).sort());
+    expect((await listTrashedItems()).map((item) => item.id).sort()).toEqual([...RETIRED_SAMPLE_ITEM_IDS].sort());
+    expect(await listTags()).toHaveLength(1);
+    expect(await listCollections()).toHaveLength(1);
+  });
+
+  test("adding the samples never brings a retired one back from Trash", async () => {
+    await seedRetiredSamples();
+    for (const id of RETIRED_SAMPLE_ITEM_IDS) await deleteItem(id);
+    await addSampleItems(text, loadFile);
+    expect((await listItems()).some((item) => RETIRED_SAMPLE_ITEM_IDS.includes(item.id))).toBe(false);
+  });
+
+  test("they stay out of analytics", async () => {
+    await seedRetiredSamples();
+    expect(await countActiveItems()).toBe(0);
   });
 });

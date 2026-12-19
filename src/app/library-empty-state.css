@@ -1,4 +1,8 @@
+/* --library-empty-art is the folder artwork's scale from its 280px design. The light beam rises 156 design px
+   above the folder, so the illustration reserves that much room above itself: the library's scroll container
+   starts right under the top bar and would otherwise cut the beam off with a straight edge. */
 .library-empty-state {
+  --library-empty-art: calc(128 / 280);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6,15 +10,15 @@
   width: 100%;
   min-block-size: min(34rem, calc(100dvh - 18rem));
   margin-inline: auto;
-  padding: 2rem 1rem;
+  padding: 0.5rem 1rem 1rem;
   text-align: center;
 }
 
 .library-empty-illustration {
   position: relative;
   isolation: isolate;
-  width: 9.5rem;
-  margin-block-end: 1.5rem;
+  width: calc(280px * var(--library-empty-art));
+  margin-block: calc(156px * var(--library-empty-art)) 1.25rem;
 }
 
 .library-empty-illustration::after {
@@ -66,7 +70,7 @@
 
 .library-empty-folder {
   width: 280px;
-  zoom: calc(152 / 280);
+  zoom: var(--library-empty-art);
 }
 
 .library-empty-sheet {
@@ -107,7 +111,7 @@
 }
 .library-empty-description,
 .library-empty-scope {
-  max-width: 20rem;
+  max-width: 26rem;
   margin-block-start: 0.5rem;
   font-size: var(--text-compact);
   line-height: 1.65;
@@ -123,9 +127,8 @@
 }
 
 @media (max-width: 40rem) {
-  .library-empty-state { min-block-size: auto; padding: 1.25rem 0.25rem; }
-  .library-empty-illustration { width: 8.25rem; margin-block-end: 1rem; }
-  .library-empty-folder { zoom: calc(132 / 280); }
+  .library-empty-state { --library-empty-art: calc(120 / 280); min-block-size: auto; padding: 0.5rem 0.25rem 1.25rem; }
+  .library-empty-illustration { margin-block-end: 1rem; }
   .library-empty-light { inset-inline: -30%; }
   .library-empty-actions { gap: 0.5rem; margin-block-start: 1rem; }
 }
@@ -162,7 +165,7 @@
   grid-auto-rows: 1fr;
   gap: 0.75rem;
   width: 100%;
-  max-width: 34rem;
+  max-width: 38rem;
   margin-block-start: 1.5rem;
 }
 .library-start-card {
@@ -174,7 +177,6 @@
   text-align: start;
   text-decoration: none;
 }
-.library-start-card:disabled { cursor: progress; }
 .library-start-icon {
   display: grid;
   flex-shrink: 0;
@@ -218,8 +220,17 @@
   color: inherit;
 }
 .library-empty-error {
-  max-width: 34rem;
+  max-width: 38rem;
   margin-block-start: 0.75rem;
   font-size: var(--text-compact);
   line-height: 1.5;
 }
+/* A busy card's spinner takes the icon's place at the icon's size, so nothing around it moves. */
+.library-start-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 9999px;
+}
+.library-start-card[aria-busy="true"] { cursor: progress; }

@@ -2,6 +2,7 @@ import { normalizeCollectionName } from "@/domain/collection";
 import type { Item } from "@/domain/item";
 import {
   buildSampleItemSpecs,
+  isRetiredSampleItemId,
   isSampleItemId,
   SAMPLE_TAG_NAME,
   isSampleFileSpec,
@@ -76,7 +77,9 @@ async function createSample(spec: SampleItemSpec, now: number, files: Map<string
 
 async function addSamples(text: SampleItemText, loadFile: SampleFileLoader): Promise<AddSampleItemsResult> {
   const specs = buildSampleItemSpecs(text);
-  const active = new Set((await listItems()).map((item) => item.id));
+  const activeItems = await listItems();
+  const active = new Set(activeItems.map((item) => item.id));
+  const retired = activeItems.filter((item) => isRetiredSampleItemId(item.id)).map((item) => item.id);
   const trashed = new Set((await listTrashedItems()).map((item) => item.id));
   const missing = specs.filter((spec) => !active.has(spec.id) && !trashed.has(spec.id));
   // Read every file before writing anything, so a failed download leaves no half set behind.
@@ -85,6 +88,8 @@ async function addSamples(text: SampleItemText, loadFile: SampleFileLoader): Pro
     files.set(spec.id, { file: await loadFile(spec.path), ...(spec.type === "video" ? { poster: await loadFile(spec.posterPath) } : {}) });
   }
 
+  // Samples from an earlier version give way to the current set.
+  for (const id of retired) await deleteItem(id);
   const tag = await createTag({ name: SAMPLE_TAG_NAME });
   const collection = await createCollection({ name: text.collectionName });
   const restoring = specs.filter((spec) => trashed.has(spec.id)).map((spec) => spec.id);
