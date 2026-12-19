@@ -45,7 +45,8 @@ Do it on each browser and profile you use, and again in each incognito session y
 | Event | When | Properties |
 | :--- | :--- | :--- |
 | `$pageview` | Page load and each pathname change (PostHog's own) | Cleaned URL and path |
-| `first_save_prompt_viewed` | The empty library's first-save prompt renders | none |
+| `first_save_prompt_viewed` | The empty library's first-save prompt renders, once per page session | none |
+| `sample_items_added` | "Try with sample items" in the empty library finishes (not when an undo brings removed samples back) | `count`: samples created by this click; 0 when they were already there or came back from Trash |
 | `capture_opened` | The save dialog opens, tracked in `CaptureHost.openCapture` so every route counts | `trigger`: `button`, `shortcut`, `bulk_import` or `extension_bulk_import` |
 | `item_saved` | A new item appears in the library, from any tab or the extension | `item_type`, `source`, `is_first`, `library_size` |
 | `items_imported` | New items from an import, or more than 10 from one source at once | `source`, `count`, `library_size`, `is_first` |
@@ -79,6 +80,8 @@ Each new item gets a `source`, worked out in `resolveSaveSource`:
 
 Marks and windows live in localStorage for a week and hold only ids, a source and times. The bridge imports that module, which loads no analytics code.
 
+Sample items (the fixed ids in `src/domain/sample-items.ts`) are not saves: `listItemsCreatedAfter`, `countActiveItems` and `readLibrarySummary` leave them out, so they never send `item_saved` or `items_imported`, and a visitor's first own save still has `is_first` = true and a `library_size` without them. Adding them sends `sample_items_added` instead.
+
 The first check on a browser only sets the cursor, so a library that existed before analytics is not reported as new saves.
 
 Known limits: a save made and trashed before the app looks is not counted; items restored from a backup keep their old `createdAt` and are not counted; blockers that block by path or by script still drop some events.
@@ -98,6 +101,7 @@ Retention, by week: start event `item_saved` where `is_first` = true, return eve
 
 ## Other questions these events answer
 
+- Do samples help people start: `sample_items_added`, then how many of those people later have `item_saved` with `is_first` = true.
 - Where saves come from: Trends, `item_saved`, breakdown by `source`. Add `items_imported` summed by `count` for imports.
 - Does the extension pay off: `extension_store_clicked` by `placement`, then how many people later have `item_saved` with `source` = `extension`.
 - Can people find things again: share of `search_used` with `has_results` = false; `item_opened` broken down by `from`.

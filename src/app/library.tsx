@@ -125,6 +125,9 @@ import { type BulkPanel } from "./library-bulk-bar";
 import { LibraryTopBar } from "./library-top-bar";
 import { useDocumentTitle } from "./document-title";
 import { UndoNotice } from "./undo-notice";
+import { useLibrarySampleItems } from "./library-sample-items";
+import { useLibraryBookmarksImport } from "./library-bookmarks-import";
+import { isSampleItemId } from "@/domain/sample-items";
 import { ContextPackDialog, type ContextPackRequest } from "./context-pack-dialog";
 import { contextPackSourceForSelection, contextPackSourceForView } from "@/domain/context-pack-view";
 import Link from "next/link";
@@ -588,6 +591,17 @@ export function Library() {
     });
   }
 
+  const sampleItems = useLibrarySampleItems(() => {
+    setTrashUndoItems([]);
+    setTrashUndoPaused(false);
+    bookmarksImport.clearNotice();
+  });
+  const bookmarksImport = useLibraryBookmarksImport(() => {
+    setTrashUndoItems([]);
+    setTrashUndoPaused(false);
+    sampleItems.clearNotice();
+  });
+  const hasSampleItems = useMemo(() => items.some((item) => isSampleItemId(item.id)), [items]);
   const trashActions = useLibraryTrashActions(libraryHeadingRef, (ids) => {
     const removed = new Set(ids);
     setSelectedIds((previous) => new Set([...previous].filter((id) => !removed.has(id))));
@@ -1018,6 +1032,8 @@ export function Library() {
         updateView({ item: null, slide: 0 });
       }
       setTrashUndoItems(previous => [...previous.filter(entry => entry.id !== id), item].slice(-5));
+      sampleItems.clearNotice();
+      bookmarksImport.clearNotice();
       setTrashUndoPaused(false);
       setItems(previous => previous.filter(entry => entry.id !== id));
       if (startedNavigation === navigationGenerationRef.current && (document.activeElement === focusedBefore || document.activeElement === itemActions || actionMenu?.contains(document.activeElement) || document.activeElement === document.body)) libraryHeadingRef.current?.focus();
@@ -1888,7 +1904,9 @@ export function Library() {
         panelOpen={panelOpen}
         onPanelOpenChange={setPanelOpen}
         libraryLoading={loadState === "loading"}
-        notice={trashUndoLatest ? <UndoNotice
+        onRemoveSamples={hasSampleItems && !view.trash && !view.collections && !view.tags ? sampleItems.remove : undefined}
+        removeSamplesBusy={sampleItems.busy || mutationBusy}
+        notice={sampleItems.notice ?? bookmarksImport.notice ?? (trashUndoLatest ? <UndoNotice
           key={`${trashUndoLatest.id}:${trashUndoCount}`}
           message={t("movedToTrash", { count: trashUndoCount, label: isolate(trashUndoLabel) })}
           undoLabel={t("undoMoveToTrash", { count: trashUndoCount, label: trashUndoLabel })}
@@ -1899,7 +1917,7 @@ export function Library() {
             setTrashUndoItems([]);
             setTrashUndoPaused(false);
           }}
-        /> : undefined}
+        /> : undefined)}
         selection={view.collections || view.tags ? {
           count: selectedIds.size,
           hiddenCount: hiddenSelectedCount,
@@ -2111,6 +2129,8 @@ export function Library() {
                   scope={emptySearchScope}
                   onSearchEntireLibrary={searchEntireLibrary}
                   onClearFilters={clearFilters}
+                  samples={{ onTry: sampleItems.add, busy: sampleItems.busy }}
+                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy }}
                 />
               ) : (
                 <LibraryMainGrid
@@ -2137,6 +2157,8 @@ export function Library() {
                       scope={emptySearchScope}
                       onSearchEntireLibrary={searchEntireLibrary}
                       onClearFilters={clearFilters}
+                      samples={{ onTry: sampleItems.add, busy: sampleItems.busy }}
+                  bookmarks={{ onImport: bookmarksImport.start, busy: bookmarksImport.busy }}
                     />
                   }
                 />

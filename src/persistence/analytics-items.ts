@@ -1,17 +1,21 @@
 import type { NewItemSummary } from "@/domain/product-analytics";
+import { isSampleItemId } from "@/domain/sample-items";
 import { getDb } from "./db";
 
-/** Items created after `since` and not in Trash, oldest first: id, type and time only, for counting saves. */
+/**
+ * Items created after `since` and not in Trash, oldest first: id, type and time only, for counting saves.
+ * Sample items are not saves and are left out, here and in the counts below.
+ */
 export async function listItemsCreatedAfter(since: number): Promise<NewItemSummary[]> {
   const rows = await getDb().items.where("createdAt").above(since).toArray();
   return rows
-    .filter((row) => row.deletedAt === undefined)
+    .filter((row) => row.deletedAt === undefined && !isSampleItemId(row.id))
     .map((row) => ({ id: row.id, type: row.type, createdAt: row.createdAt }))
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function countActiveItems(): Promise<number> {
-  return getDb().items.filter((row) => row.deletedAt === undefined).count();
+  return getDb().items.filter((row) => row.deletedAt === undefined && !isSampleItemId(row.id)).count();
 }
 
 /** Ids of items an agent created after `since`, from the agent change log. */
@@ -42,7 +46,7 @@ export async function readLibrarySummary(): Promise<LibrarySummary> {
   let items = 0;
   let organisedItems = 0;
   await db.items.each((row) => {
-    if (row.deletedAt !== undefined) return;
+    if (row.deletedAt !== undefined || isSampleItemId(row.id)) return;
     items += 1;
     // Rows from older versions can lack these arrays until normalizeItem runs.
     if ((row.collectionIds ?? []).length > 0 || (row.tagIds ?? []).length > 0) organisedItems += 1;

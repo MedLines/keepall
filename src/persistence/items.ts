@@ -52,8 +52,8 @@ import { abortable } from "@/lib/abortable";
 import { cancellableWrite } from "./cancellable-write";
 import { findActiveLinkByUrlKey } from "./link-url-key";
 
-export async function createNote(input: CreateNoteInput): Promise<NoteItem> {
-  const note = buildNote(input);
+export async function createNote(input: CreateNoteInput, options?: { id?: string; now?: number }): Promise<NoteItem> {
+  const note = buildNote(input, options);
   const db = getDb();
   await db.transaction("rw", db.items, db.assets, async () => {
     for (const assetId of noteImageAssetIds(note.content)) {
@@ -64,8 +64,8 @@ export async function createNote(input: CreateNoteInput): Promise<NoteItem> {
   return note;
 }
 
-export async function createLink(input: CreateLinkInput): Promise<LinkItem> {
-  const link = buildLink(input);
+export async function createLink(input: CreateLinkInput, options?: { id?: string; now?: number }): Promise<LinkItem> {
+  const link = buildLink(input, options);
   await getDb().items.add(link);
   return link;
 }

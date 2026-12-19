@@ -7,18 +7,26 @@ import { normalizeItem, type Item } from "@/domain/item";
 import { getDb } from "./db";
 
 export async function createTag(input: CreateTagInput): Promise<Tag> {
-  const tag = buildTag(input);
-  const existing = await getDb()
-    .tags.where("name")
-    .equals(tag.name)
-    .first();
+  return (await ensureTag(input)).tag;
+}
 
-  if (existing) {
-    return existing;
+/**
+ * The tag with this name, created when there is none; `created` says which. `id` names a new tag. When another
+ * tab adds the same id first, its tag is returned rather than an error.
+ */
+export async function ensureTag(input: CreateTagInput, options?: { id?: string }): Promise<{ tag: Tag; created: boolean }> {
+  const tag = buildTag(input, options);
+  const db = getDb();
+  const existing = await db.tags.where("name").equals(tag.name).first();
+  if (existing) return { tag: existing, created: false };
+  try {
+    await db.tags.add(tag);
+  } catch (error) {
+    const raced = options?.id && error instanceof Error && error.name === "ConstraintError" ? await db.tags.get(options.id) : undefined;
+    if (raced) return { tag: raced, created: false };
+    throw error;
   }
-
-  await getDb().tags.add(tag);
-  return tag;
+  return { tag, created: true };
 }
 
 /** Resolve import tags inside the caller's item/asset transaction. */

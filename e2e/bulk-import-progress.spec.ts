@@ -64,7 +64,8 @@ test("large batches show committed counts and failures, stay open, and retry wit
   await holdWrites(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Collapse", exact: true }).click();
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Save your first item", exact: true }).click();
+  await page.getByRole("dialog", { name: "Save to Keepall", exact: true }).getByRole("button", { name: "Bulk import", exact: true }).click();
   const bulk = page.getByRole("dialog", { name: "Bulk import", exact: true });
   const files = Array.from({ length: 25 }, (_, index) => ({ name: `note-${index}.txt`, mimeType: "text/plain", buffer: Buffer.from(`Note ${index}`) }));
   files.splice(1, 0, { name: "unsupported.html", mimeType: "text/html", buffer: Buffer.from("Unsupported") });
@@ -113,7 +114,8 @@ test("large batches show committed counts and failures, stay open, and retry wit
 test("gallery saves show activity until the atomic write commits", async ({ page }, testInfo) => {
   await holdWrites(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Import items", exact: true }).click();
+  await page.getByRole("button", { name: "Save your first item", exact: true }).click();
+  await page.getByRole("dialog", { name: "Save to Keepall", exact: true }).getByRole("button", { name: "Bulk import", exact: true }).click();
   await page.getByRole("dialog", { name: "Bulk import", exact: true }).locator('input[data-bulk-files]')
     .setInputFiles(["public/icons/icon-192.png", "public/icons/icon-512.png"]);
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });

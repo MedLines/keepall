@@ -16,13 +16,13 @@ async function prepare(page: Page, delayedClipboard = false) {
     });
   }, delayedClipboard);
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item", exact: true })).toBeVisible();
 }
 
 for (const delayedClipboard of [false, true]) {
   test(`shortcut capture keeps input focus with ${delayedClipboard ? "delayed" : "immediate"} clipboard`, async ({ page }) => {
     await prepare(page, delayedClipboard);
-    const opener = page.getByRole("button", { name: "Save first item", exact: true });
+    const opener = page.getByRole("button", { name: "Save your first item", exact: true });
     await opener.focus();
     await page.keyboard.press("Alt+k");
     const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
@@ -58,7 +58,7 @@ for (const delayedClipboard of [false, true]) {
 test("Save item click and shortcut use identical drawer and backdrop motion", async ({ page }) => {
   await prepare(page);
   // Save one real note so this exercises the toolbar's Save item entry point.
-  await page.getByRole("button", { name: "Save first item", exact: true }).click();
+  await page.getByRole("button", { name: "Save your first item", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await drawer.getByRole("textbox", { name: "Link, note, or image", exact: true }).fill("Motion comparison note");
   await drawer.getByRole("button", { name: "Save", exact: true }).press("Enter");
@@ -92,7 +92,7 @@ test("Save item click and shortcut use identical drawer and backdrop motion", as
 test("reduced-motion capture opens without movement and retains input focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await prepare(page);
-  await page.getByRole("button", { name: "Save first item", exact: true }).click();
+  await page.getByRole("button", { name: "Save your first item", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await expect(drawer).toBeVisible();
   await expect(drawer).toHaveCSS("transition-property", "opacity");

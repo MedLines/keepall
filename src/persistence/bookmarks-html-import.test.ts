@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, test } from "vitest";
-import { createLink } from "./items";
-import { listCollections } from "./collections";
-import { listTags } from "./tags";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { assignCollectionToItem, createLink, createNote, listItems, listTrashedItems } from "./items";
+import * as items from "./items";
+import { createCollection, listCollections } from "./collections";
+import { createTag, listTags } from "./tags";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { importBookmarksHtmlMerge } from "./bookmarks-html-import";
+import { BookmarksHtmlImportInterruptedError, importBookmarksHtmlMerge, undoBookmarksHtmlImport } from "./bookmarks-html-import";
 
 const SAMPLE = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
 <DL><p>
@@ -95,5 +96,54 @@ describe("importBookmarksHtmlMerge", () => {
     const { listItems, findLinkByNormalizedUrl } = await import("./items");
     const link = await findLinkByNormalizedUrl("https://nested.example/");
     expect(link?.collectionIds).toEqual([reading!.id]);
+  });
+});
+
+describe("undoBookmarksHtmlImport", () => {
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+
+  test("reports what it created, and undo takes it all away", async () => {
+    const summary = await importBookmarksHtmlMerge(SAMPLE, { collectionPolicy: "keep" });
+    expect(summary.createdCollectionIds).toEqual([(await listCollections())[0].id]);
+    expect(summary.createdTagIds).toEqual([(await listTags())[0].id]);
+    await undoBookmarksHtmlImport(summary);
+    expect(await listItems()).toEqual([]);
+    expect(await listTrashedItems()).toHaveLength(2);
+    expect(await listCollections()).toEqual([]);
+    expect(await listTags()).toEqual([]);
+  });
+
+  test("keeps a collection or tag that existed before, or that another item now uses", async () => {
+    await createTag({ name: "read" });
+    const summary = await importBookmarksHtmlMerge(SAMPLE, { collectionPolicy: "keep" });
+    expect(summary.createdTagIds).toEqual([]);
+    const reading = (await listCollections())[0];
+    const own = await createNote({ content: "Mine" });
+    await assignCollectionToItem(own.id, reading.id);
+    await undoBookmarksHtmlImport(summary);
+    expect((await listCollections()).map((collection) => collection.id)).toEqual([reading.id]);
+    expect(await listTags()).toHaveLength(1);
+    expect((await listItems()).map((item) => item.id)).toEqual([own.id]);
+  });
+
+  test("a collection already deleted, as in another tab, counts as removed", async () => {
+    const summary = await importBookmarksHtmlMerge(SAMPLE, { collectionPolicy: "keep" });
+    await undoBookmarksHtmlImport({ ...summary, createdCollectionIds: [...summary.createdCollectionIds, "gone"] });
+    expect(await listCollections()).toEqual([]);
+  });
+
+  test("an import that fails partway reports what it wrote, so it can be undone", async () => {
+    await createCollection({ name: "Unrelated" });
+    const assign = vi.spyOn(items, "assignTagToItem").mockRejectedValueOnce(new Error("disk full"));
+    const caught = await importBookmarksHtmlMerge(SAMPLE, { collectionPolicy: "keep" }).catch((error: unknown) => error);
+    assign.mockRestore();
+    expect(caught).toBeInstanceOf(BookmarksHtmlImportInterruptedError);
+    const { summary } = caught as BookmarksHtmlImportInterruptedError;
+    expect(summary.added).toBe(2);
+    await undoBookmarksHtmlImport(summary);
+    expect(await listItems()).toEqual([]);
+    expect((await listCollections()).map((collection) => collection.name)).toEqual(["Unrelated"]);
   });
 });

@@ -15,18 +15,29 @@ import { getDb } from "./db";
 export async function createCollection(
   input: CreateCollectionInput,
 ): Promise<Collection> {
-  const collection = buildCollection(input);
-  const existing = await getDb()
-    .collections.where("name")
-    .equals(collection.name)
-    .first();
+  return (await ensureCollection(input)).collection;
+}
 
-  if (existing) {
-    return normalizeCollection(existing);
+/**
+ * The collection with this name, created when there is none; `created` says which. `id` names a new collection.
+ * When another tab adds the same id first, its collection is returned rather than an error.
+ */
+export async function ensureCollection(
+  input: CreateCollectionInput,
+  options?: { id?: string },
+): Promise<{ collection: Collection; created: boolean }> {
+  const collection = buildCollection(input, options);
+  const db = getDb();
+  const existing = await db.collections.where("name").equals(collection.name).first();
+  if (existing) return { collection: normalizeCollection(existing), created: false };
+  try {
+    await db.collections.add(collection);
+  } catch (error) {
+    const raced = options?.id && error instanceof Error && error.name === "ConstraintError" ? await db.collections.get(options.id) : undefined;
+    if (raced) return { collection: normalizeCollection(raced), created: false };
+    throw error;
   }
-
-  await getDb().collections.add(collection);
-  return collection;
+  return { collection, created: true };
 }
 
 /** Resolve a new import collection inside the caller's item/asset transaction. */

@@ -6,7 +6,7 @@ test.use({ serviceWorkers: "block" });
 async function seed(page: Page, count = 3) {
   await page.addInitScript(() => localStorage.setItem("keepall-shell-panel-open", "closed"));
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item" })).toBeVisible();
   await page.evaluate(async (count) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
@@ -682,7 +682,7 @@ test("shortcut editing records, cancels, validates and saves before the app uses
   await expect(capture.locator("kbd")).toHaveText("Alt/Option+J");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item" })).toBeVisible();
   await page.keyboard.press("Alt+k"); await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.keyboard.press("Alt+j"); await expect(page.getByRole("dialog", { name: "Save to Keepall" })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -747,7 +747,7 @@ test("number-pad / and Use default select the same search shortcut", async ({ pa
   await page.reload();
   await expect(page.getByRole("group", { name: "Shortcut for Focus search", exact: true }).locator("kbd")).toHaveText("/");
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save item", exact: true }).focus();
   await page.keyboard.press("NumpadDivide");
   await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toBeFocused();
@@ -789,7 +789,7 @@ test("active filters do not restrict the Unsorted review queue", async ({ page }
 
 test("a new library offers Save, Import, and the tutorial, with empty Unsorted review disabled", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save first item" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Import backup", exact: true })).toHaveAttribute("href", "/settings#backup-heading");
   await page.getByRole("link", { name: "Getting started", exact: true }).click();
   await expect(page).toHaveURL(/help\/getting-started/);
