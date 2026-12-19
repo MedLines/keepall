@@ -41,6 +41,18 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "Ce que vous gagnez et ce que vous perdez quand votre bibliothèque reste dans votre navigateur, et comment la protéger avec des sauvegardes.",
         read: "Lire l’article sur les bibliothèques locales",
       },
+      "keepall-vs-are-na": {
+        summary: "Canaux publics et connexions ou bibliothèque privée : les points forts d’Are.na, le prix de chacun et comment transférer vos blocs.",
+        read: "Lire la comparaison avec Are.na",
+      },
+      "keepall-vs-eagle": {
+        summary: "Un gestionnaire de ressources sur ordinateur ou une bibliothèque dans votre navigateur : formats, plug-ins, outils d’image, prix et comment transférer vos fichiers.",
+        read: "Lire la comparaison avec Eagle",
+      },
+      "keepall-vs-milanote": {
+        summary: "Des tableaux à composer et partager, ou une bibliothèque à fouiller : les points forts de Milanote, le prix de chacun et comment transférer votre travail.",
+        read: "Lire la comparaison avec Milanote",
+      },
     },
     researchThumbnail: "Lecture et recherche",
     toolsThumbnail: "Texte et couleur",

@@ -44,6 +44,18 @@ export const siteBlogMessages = {
         summary: "What you gain and give up when your library stays in your browser, and how to keep it safe with backups.",
         read: "Read about local-first libraries",
       },
+      "keepall-vs-are-na": {
+        summary: "Public channels and connections or a private library: where Are.na is stronger, what each costs, and how to move your blocks.",
+        read: "Read the Are.na comparison",
+      },
+      "keepall-vs-eagle": {
+        summary: "A desktop asset manager or a library in your browser: formats, plugins, image tools, price, and how to move your assets.",
+        read: "Read the Eagle comparison",
+      },
+      "keepall-vs-milanote": {
+        summary: "Boards you arrange and share, or a library you search: where Milanote is stronger, what each costs, and how to move your work.",
+        read: "Read the Milanote comparison",
+      },
     },
     /** Labels drawn over article thumbnails. */
     researchThumbnail: "Reading & research",

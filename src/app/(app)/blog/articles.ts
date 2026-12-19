@@ -28,6 +28,18 @@ import { article as localFirstBookmarkManager } from "./local-first-bookmark-man
 import { article as localFirstBookmarkManagerFr } from "./local-first-bookmark-manager/article.fr";
 import { article as localFirstBookmarkManagerAr } from "./local-first-bookmark-manager/article.ar";
 import { article as localFirstBookmarkManagerEs } from "./local-first-bookmark-manager/article.es";
+import { article as keepallVsAreNa } from "./keepall-vs-are-na/article";
+import { article as keepallVsAreNaFr } from "./keepall-vs-are-na/article.fr";
+import { article as keepallVsAreNaAr } from "./keepall-vs-are-na/article.ar";
+import { article as keepallVsAreNaEs } from "./keepall-vs-are-na/article.es";
+import { article as keepallVsEagle } from "./keepall-vs-eagle/article";
+import { article as keepallVsEagleFr } from "./keepall-vs-eagle/article.fr";
+import { article as keepallVsEagleAr } from "./keepall-vs-eagle/article.ar";
+import { article as keepallVsEagleEs } from "./keepall-vs-eagle/article.es";
+import { article as keepallVsMilanote } from "./keepall-vs-milanote/article";
+import { article as keepallVsMilanoteFr } from "./keepall-vs-milanote/article.fr";
+import { article as keepallVsMilanoteAr } from "./keepall-vs-milanote/article.ar";
+import { article as keepallVsMilanoteEs } from "./keepall-vs-milanote/article.es";
 
 /** Every blog article in every language: <slug>/article.tsx in English, <slug>/article.fr.tsx in French, <slug>/article.ar.tsx in Arabic, <slug>/article.es.tsx in Spanish. */
 export const blogArticles = {
@@ -38,6 +50,9 @@ export const blogArticles = {
   "keepall-vs-raindrop": { en: keepallVsRaindrop, fr: keepallVsRaindropFr, ar: keepallVsRaindropAr, es: keepallVsRaindropEs },
   "keepall-vs-mymind": { en: keepallVsMymind, fr: keepallVsMymindFr, ar: keepallVsMymindAr, es: keepallVsMymindEs },
   "local-first-bookmark-manager": { en: localFirstBookmarkManager, fr: localFirstBookmarkManagerFr, ar: localFirstBookmarkManagerAr, es: localFirstBookmarkManagerEs },
+  "keepall-vs-are-na": { en: keepallVsAreNa, fr: keepallVsAreNaFr, ar: keepallVsAreNaAr, es: keepallVsAreNaEs },
+  "keepall-vs-eagle": { en: keepallVsEagle, fr: keepallVsEagleFr, ar: keepallVsEagleAr, es: keepallVsEagleEs },
+  "keepall-vs-milanote": { en: keepallVsMilanote, fr: keepallVsMilanoteFr, ar: keepallVsMilanoteAr, es: keepallVsMilanoteEs },
 } satisfies Record<string, Record<SiteLanguage, BlogArticleContent>>;
 
 export type BlogSlug = keyof typeof blogArticles;

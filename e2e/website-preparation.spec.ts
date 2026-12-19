@@ -6,6 +6,7 @@ const publicRoutes = [
   "/blog/design-reference-library", "/blog/browser-bookmarks",
   "/blog/project-research", "/blog/searchable-screenshots",
   "/blog/local-first-bookmark-manager", "/blog/keepall-vs-raindrop", "/blog/keepall-vs-mymind",
+  "/blog/keepall-vs-are-na", "/blog/keepall-vs-eagle", "/blog/keepall-vs-milanote",
   "/help/search", "/help/documents", "/help/preview", "/help/notes",
 ];
 const informationLinks = [
@@ -252,13 +253,13 @@ test("Settings and the library expose the public information links", { tag: "@sm
 test("blog articles are linked, show actual screenshots, and link to valid Help anchors", async ({ page, request }, testInfo) => {
   await page.goto("/blog");
   const thumbnails = page.locator(".kb-post-thumbnail img");
-  await expect(thumbnails).toHaveCount(7);
+  await expect(thumbnails).toHaveCount(10);
   for (const thumbnail of await thumbnails.all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     await expect.poll(() => thumbnail.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
   const helpAnchors = new Set<string>();
-  for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind"]) {
+  for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind", "keepall-vs-are-na", "keepall-vs-eagle", "keepall-vs-milanote"]) {
     const link = page.locator(`.kb-post-list a[href="/blog/${slug}"]`);
     await expect(link).toHaveCount(1);
     await link.click();
@@ -351,8 +352,8 @@ for (const width of [390, 1707]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about");
     await expect(page.locator(".ka-stack .ka-feature-card")).toHaveCount(3);
-    await expect(page.locator(".ka-bento-card")).toHaveCount(7);
-    await expect(page.locator(".ka-bento-visual [data-feature-demo]")).toHaveCount(7);
+    await expect(page.locator(".ka-bento-card")).toHaveCount(10);
+    await expect(page.locator(".ka-bento-visual [data-feature-demo]")).toHaveCount(10);
     await expect(page.locator('.ka-bento-visual img[src*="/details/"]')).toHaveCount(0);
     if (width === 1707) {
       const reading = (await page.locator(".ka-bento-reading").boundingBox())!;
@@ -569,7 +570,7 @@ for (const width of [390, 1707]) {
   test(`Blog articles keep their section navigation accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 825 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind"]) {
+    for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind", "keepall-vs-are-na", "keepall-vs-eagle", "keepall-vs-milanote"]) {
       await page.goto(`/blog/${slug}`);
       const sidebar = page.locator(".kb-sidebar");
       const article = page.locator(".kb-editorial-article");
