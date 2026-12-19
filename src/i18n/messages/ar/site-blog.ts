@@ -31,10 +31,24 @@ export const siteBlogMessages: CatalogueOf<typeof english> = {
         summary: "استخرج النص الإنجليزي ولوحة الألوان، وابحث عن تفاصيل تتذكرها من صورة.",
         read: "قراءة طريقة العمل مع لقطات الشاشة",
       },
+      "keepall-vs-raindrop": {
+        summary: "أين يتفوق Raindrop.io، وأين يختلف Keepall، وكم يكلّف كل منهما، وكيف تنقل إشاراتك المرجعية من Raindrop.io.",
+        read: "قراءة المقارنة مع Raindrop.io",
+      },
+      "keepall-vs-mymind": {
+        summary: "فرز بالذكاء الاصطناعي أو مجموعات تنظمها بنفسك، وحساب متزامن أو مكتبة على جهازك، وكيف تنقل محفوظاتك.",
+        read: "قراءة المقارنة مع mymind",
+      },
+      "local-first-bookmark-manager": {
+        summary: "ما تكسبه وما تتخلى عنه عندما تبقى مكتبتك في متصفحك، وكيف تحميها بالنسخ الاحتياطية.",
+        read: "قراءة المقال عن المكتبات المحلية",
+      },
     },
-    /** Labels drawn over two article thumbnails. */
+    /** Labels drawn over article thumbnails. */
     researchThumbnail: "القراءة والبحث",
     toolsThumbnail: "النص واللون",
+    comparisonThumbnail: "مقارنة",
+    localThumbnail: "على جهازك",
     helpTitle: "تبحث عن خطوة محددة؟",
     helpBody: "تشرح <help>أدلة المساعدة</help> الحفظ والاستيراد والمجموعات والبحث والنسخ الاحتياطية. ابدأ منها عندما تحتاج إلى العثور على عنصر تحكم أو التحقق من طريقة عمل شيء ما.",
   },

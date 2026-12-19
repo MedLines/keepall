@@ -32,10 +32,24 @@ export const siteBlogMessages = {
         summary: "Recognize English text, extract a palette, and search for details you remember from an image.",
         read: "Read the screenshot workflow",
       },
+      "keepall-vs-raindrop": {
+        summary: "Where Raindrop.io is stronger, where Keepall differs, what each costs, and how to bring your Raindrop.io bookmarks across.",
+        read: "Read the Raindrop.io comparison",
+      },
+      "keepall-vs-mymind": {
+        summary: "AI sorting or your own collections, a synced account or a library on your device, and how to move your saves.",
+        read: "Read the mymind comparison",
+      },
+      "local-first-bookmark-manager": {
+        summary: "What you gain and give up when your library stays in your browser, and how to keep it safe with backups.",
+        read: "Read about local-first libraries",
+      },
     },
-    /** Labels drawn over two article thumbnails. */
+    /** Labels drawn over article thumbnails. */
     researchThumbnail: "Reading & research",
     toolsThumbnail: "Text & color",
+    comparisonThumbnail: "Comparison",
+    localThumbnail: "On your device",
     helpTitle: "Looking for a specific step?",
     helpBody: "The <help>Help guides</help> cover saving, importing, collections, search, and backups. Start there when you need to find a control or check how something works.",
   },
