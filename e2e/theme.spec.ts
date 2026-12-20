@@ -158,8 +158,8 @@ for (const width of [320, 768, 1024, 1440]) {
   test(`shell controls remain reachable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    // Below 768px a fresh load opens the sidebar as a modal navigation dialog, which hides the library.
-    if (width < 768) await page.getByRole("dialog", { name: "Sidebar navigation" }).getByRole("button", { name: "Close navigation", exact: true }).click();
+    // Below 768px navigation stays closed until the toggle opens it.
+    if (width < 768) await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
     const close = page.getByRole("button", { name: "Collapse", exact: true });
     if (width >= 768 && await close.isVisible()) await close.click();
@@ -197,8 +197,7 @@ for (const width of [320, 768, 1024, 1440]) {
 test("a populated grid fits the narrow content panel", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Close navigation", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Close navigation", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
   await page.getByRole("button", { name: "Save item", exact: true }).click();
   await page.getByLabel("Link, note, or image").fill("A narrow-screen note");
   await page.getByRole("button", { name: "Save", exact: true }).click();

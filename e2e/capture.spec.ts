@@ -192,11 +192,8 @@ test("Save item and Alt+K open the capture flow from the side", async ({ page },
   await expect(capture).toBeHidden();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  // Narrow widths show the expanded sidebar as a modal dialog (6990e73); close it before the shortcut.
-  const navigation = page.getByRole("dialog", { name: "Sidebar navigation", exact: true });
-  await expect(navigation).toBeVisible();
-  await navigation.getByRole("button", { name: "Close navigation", exact: true }).click();
-  await expect(navigation).toBeHidden();
+  // Phones open navigation only from the toggle, so resizing to one leaves the library in view.
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation", exact: true })).toHaveCount(0);
   await openCaptureFromShortcut(page);
   await expect.poll(async () => {
     const box = await capture.boundingBox();

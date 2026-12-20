@@ -56,9 +56,7 @@ test("library selectors support tab, arrow, home/end, selection, and Escape", as
 test("selector popup stays inside a 320px viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/");
-  const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
-  await expect(closeNavigation).toBeVisible();
-  await closeNavigation.click();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
 
   const sort = page.getByRole("combobox", { name: /^Sort library:/ });

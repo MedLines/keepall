@@ -133,8 +133,6 @@ test("PDF navigation, reading modes, and zoom work after the preview handoff", a
 for (const width of [390, 1280]) {
   test(`PDF controls and first-page position stay fixed while loading at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 950 });
-    // A resized library can open its mobile sidebar; dismiss it before choosing a file.
-    if (width === 390) await page.getByRole("button", { name: "Close navigation", exact: true }).click();
     await page.evaluate(() => {
       const state = window as typeof window & { pdfInitialLayout: Record<string, number> | null };
       state.pdfInitialLayout = null;

@@ -25,8 +25,6 @@ export function writeShellPanelOpen(open: boolean): void {
 /** Expanded navigation width; the content panel begins at this edge. */
 export const SHELL_SIDEBAR_EXPANDED = "w-64";
 
-/** Collapsed sidebar width (icon rail). */
-export const SHELL_SIDEBAR_COLLAPSED = "w-14";
 
 /** Horizontal padding shared by all sidebar nav rows. */
 export const SHELL_NAV_GUTTER = "px-4";

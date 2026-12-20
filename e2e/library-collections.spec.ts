@@ -226,8 +226,6 @@ test("collection folders preview recent items, lift on hover, and open their col
 
   for (const width of [768, 320]) {
     await page.setViewportSize({ width, height: 825 });
-    const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
-    if (width < 768) await closeNavigation.click();
     await expect(design).toBeVisible();
     await card.scrollIntoViewIfNeeded();
     await design.hover();

@@ -61,7 +61,6 @@ test("search matches remembered words, highlights them, and preserves best match
   await expect(page.getByRole("option", { name: "Newest first", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.getByRole("button", { name: "Close navigation", exact: true }).click();
   await search.fill("animation react");
   await page.getByRole("combobox", { name: "Sort library: Best match", exact: true }).click();
   const popup = page.getByRole("listbox", { name: "Sort library" }).locator("..");
@@ -71,7 +70,7 @@ test("search matches remembered words, highlights them, and preserves best match
   await page.screenshot({ path: testInfo.outputPath("best-match-mobile.png") });
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("button", { name: "Expand", exact: true }).click();
+  // The phone width never touched the desktop preference, so the sidebar comes back open.
   await expect(page.locator("[data-sidebar-panel]")).toHaveAttribute("data-state", "open");
   await expect(page.getByRole("complementary", { name: "Sidebar" })).toHaveCSS("width", "256px");
   await page.screenshot({ path: testInfo.outputPath("search-and-sidebar-arrows.png") });

@@ -86,8 +86,6 @@ test("bulk deletion and permanent deletion work across reloads, with cancellatio
   await page.getByRole("button", { name: "Trash", exact: true }).click();
   await expect(page.locator("[data-item-id]")).toHaveCount(2);
   await page.setViewportSize({ width: 390, height: 844 });
-  const closeNavigation = page.getByRole("button", { name: "Close navigation" });
-  await closeNavigation.click();
   await page.getByRole("button", { name: "Theme", exact: true }).click();
   const row = page.locator('[data-item-id="link"]');
   await row.getByRole("button", { name: "Delete permanently" }).click();
@@ -102,8 +100,10 @@ test("bulk deletion and permanent deletion work across reloads, with cancellatio
   await expect(page.getByRole("heading", { name: "Trash", exact: true })).toBeFocused();
   await page.reload();
   await expect(page.locator("[data-item-id]")).toHaveCount(1);
-  await page.getByRole("button", { name: "Trash", exact: true }).click();
-  await expect(closeNavigation).toBeHidden();
+  await page.getByRole("button", { name: "Expand", exact: true }).click();
+  const navigation = page.getByRole("dialog", { name: "Sidebar navigation" });
+  await navigation.getByRole("button", { name: "Trash", exact: true }).click();
+  await expect(navigation).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("trash-dark-mobile.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Restore", exact: true }).click();
@@ -301,7 +301,6 @@ for (const clearHidden of [false, true]) {
     });
     await page.goto("/?trash=1");
     await page.setViewportSize({ width: clearHidden ? 390 : 2196, height: 900 });
-    if (clearHidden) await page.getByRole("button", { name: "Close navigation" }).click();
     for (const title of ["Restore image", "Restore note"]) {
       await page.getByRole("checkbox", { name: `Select ${title}`, exact: true }).focus();
       await page.keyboard.press("Space");

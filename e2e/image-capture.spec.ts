@@ -159,9 +159,6 @@ test("drawer image controls remove individual photos and clear all attachments",
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/");
-  const navigation = page.getByRole("dialog", { name: "Sidebar navigation", exact: true });
-  await navigation.getByRole("button", { name: "Close navigation", exact: true }).click();
-  await expect(navigation).toBeHidden();
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   await page.keyboard.press("Alt+k");
   const drawer = page.getByRole("dialog", { name: "Save to Keepall" });
@@ -246,12 +243,6 @@ for (const width of [320, 1024]) {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/");
-    if (width < 768) {
-      const navigation = page.getByRole("dialog", { name: "Sidebar navigation", exact: true });
-      await expect(navigation).toBeVisible();
-      await navigation.getByRole("button", { name: "Close navigation", exact: true }).click();
-      await expect(navigation).toBeHidden();
-    }
     await page.keyboard.press("Alt+k");
     await page.getByLabel("Link, note, or image").fill("Unfinished note");
     await page.getByRole("button", { name: "Bulk import", exact: true }).click();
@@ -302,12 +293,6 @@ for (const width of [320, 1024]) {
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    if (width < 768) {
-      const navigation = page.getByRole("dialog", { name: "Sidebar navigation", exact: true });
-      await expect(navigation).toBeVisible();
-      await navigation.getByRole("button", { name: "Close navigation", exact: true }).click();
-      await expect(navigation).toBeHidden();
-    }
     await page.keyboard.press("Alt+k");
     await page.getByLabel("Link, note, or image").fill("Unfinished note");
     await page.getByRole("button", { name: "Bulk import", exact: true }).click();
