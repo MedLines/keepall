@@ -123,7 +123,6 @@ for (const width of [320, 1024]) {
   test(`image choices and caption keep their space at ${width}px with searchable filing and reduced motion`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    if (width < 768) await page.getByRole("button", { name: "Close navigation", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => { const r = indexedDB.open("keepall"); r.onsuccess = () => resolve(r.result); });

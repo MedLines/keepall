@@ -110,8 +110,7 @@ test("imported file contents produce highlighted results through filters, editin
   await expect(page.locator("[data-item-id]")).toHaveAttribute("data-item-id", id!);
   await expect(page.locator(".search-excerpt mark")).toHaveText("Newkeyword");
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.getByRole("button", { name: "Close navigation", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Sidebar navigation", exact: true })).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("document-content-search-mobile.png") });
   expect(errors).toEqual([]);

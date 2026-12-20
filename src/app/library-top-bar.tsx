@@ -111,6 +111,8 @@ export function LibraryTopBar({
   const hasSearchFilter = searchQuery.trim().length > 0;
   const canSortByRelevance = hasSearchFilter && !collectionsView && !tagsView;
   const hasFilters = hasSearchFilter || typeFilterName !== null || tagFilterName !== null;
+  // Mirrors LibraryBulkActions: the slot shows something only for a selection or a notice.
+  const actionSlotBusy = ((selection ?? bulk)?.count ?? 0) > 0 || Boolean(notice);
 
   function clearWithSearchFocus(action: () => void) {
     document.getElementById("library-search")?.focus();
@@ -119,8 +121,10 @@ export function LibraryTopBar({
 
   return (
     <header className="library-top-bar @container/toolbar relative z-40 flex shrink-0 flex-col gap-3 px-3 pb-6 pt-4 sm:px-6 sm:pt-6">
-      <div data-toolbar-row className="flex flex-wrap items-center justify-between gap-3 @min-[44rem]/toolbar:flex-nowrap">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
+      <div data-toolbar-row className="flex flex-wrap items-center justify-between gap-2 @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
+        {/* Below 44rem this group lets its parts join the row: the panel toggle, search, theme and Save item share the
+            first line, and the view controls take the second. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @max-[44rem]/toolbar:contents @min-[44rem]/toolbar:flex-nowrap @min-[44rem]/toolbar:gap-3">
           <Tooltip content={panelOpen ? t("collapseSidebar") : t("expandSidebar")}>
             <IconButton
               size="lg"
@@ -132,7 +136,7 @@ export function LibraryTopBar({
               <ShellPanelIcon open={panelOpen} />
             </IconButton>
           </Tooltip>
-          <div className="relative min-w-35 flex-1 sm:max-w-62.5">
+          <div className="relative min-w-0 flex-1 sm:max-w-62.5 @min-[44rem]/toolbar:min-w-35">
             <label className="sr-only" htmlFor="library-search">{t("search")}</label>
             <span role="status" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-text-secondary">
               <SearchIcon className={`size-4 transition-[visibility] duration-0 ${searchPending ? "invisible delay-200" : "visible"}`} />
@@ -157,7 +161,7 @@ export function LibraryTopBar({
               <span className="flex size-7 items-center justify-center rounded-full group-hover:bg-bg-raised group-hover:text-text-primary"><CloseIcon className="size-4" /></span>
             </button> : null}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @max-[44rem]/toolbar:order-1 @max-[44rem]/toolbar:basis-full">
             {!collectionsView && !tagsView ? <LibraryTypeFilterMenu
               value={typeFilter}
               counts={typeCounts}
@@ -218,7 +222,7 @@ export function LibraryTopBar({
             </Tooltip> : null}
           </div>
         </div>
-        <div className="flex w-full shrink-0 items-center justify-end gap-3 @min-[44rem]/toolbar:w-auto">
+        <div className="flex shrink-0 items-center justify-end gap-2 @max-[44rem]/toolbar:ms-auto @min-[44rem]/toolbar:gap-3">
           <ThemeControl compact />
           {trash ? <Button disabled={trashEmptyDisabled} onClick={onEmptyTrash} variant="danger-ghost" size="lg" className="shrink-0"><DeleteIcon /><span>{t("emptyTrash")}</span></Button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
             <Button
@@ -227,15 +231,20 @@ export function LibraryTopBar({
               onClick={() => openCaptureDialog()}
             >
               <PlusIcon />
-              <span>{t("saveItem")}</span>
+              <span className="max-sm:sr-only">{t("saveItem")}</span>
             </Button>
           </Tooltip>}
         </div>
       </div>
 
-      <div data-library-toolbar-row className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div data-library-toolbar-left className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-1">
-          <div className="flex min-w-0 items-center gap-3">
+      {/* On phones the heading, Remove sample items and the action slot share one 40px line: the slot hides while
+          it has nothing to show, and Remove sample items gives way while it does. Active filters wrap below. */}
+      <div data-library-toolbar-row className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:justify-between sm:gap-2">
+        <div data-library-toolbar-left className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 max-sm:contents sm:flex-1">
+          {/* Remove sample items pulls its box back by its 12px padding inside a 24px gap: beside the count its label
+              sits where it always did, and wrapped under the heading its label lines up with the heading. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 max-sm:contents">
+          <div className="flex min-w-0 items-center gap-3 max-sm:min-h-10 max-sm:flex-1">
           <h1 ref={headingRef} id="library-heading" tabIndex={-1} className="min-w-0 truncate text-2xl font-semibold leading-8.5 text-text-primary sm:text-display">
             {title}
           </h1>
@@ -245,13 +254,14 @@ export function LibraryTopBar({
           </div>
           {/* While busy the button keeps its label and width; aria-busy says it is working and clicks wait. The
               result, or a failure, appears in the notice slot. */}
-          {onRemoveSamples ? <Button size="sm" variant="ghost" className="shrink-0" aria-busy={removeSamplesBusy || undefined}
+          {onRemoveSamples ? <Button size="sm" variant="ghost" className={`-ms-3 shrink-0 ${actionSlotBusy ? "max-sm:hidden" : "max-sm:-me-3"}`} aria-busy={removeSamplesBusy || undefined}
             onClick={removeSamplesBusy ? undefined : onRemoveSamples}>
             {tSamples("removeButton")}
           </Button> : null}
+          </div>
 
           {hasFilters ? (
-            <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:order-1 max-sm:basis-full" role="group" aria-label={t("activeFilters")}>
           <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
           {hasSearchFilter ? (
             <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
@@ -277,7 +287,7 @@ export function LibraryTopBar({
         {/* The full bulk row (library-bulk-bar.tsx) measures about 623px with size="sm" buttons and falls back to its
             compact menu when the slot is narrower. The slot grows to 40rem (the row plus ~17px) only from a 74rem toolbar
             (40rem + 0.5rem gap + 33.5rem), so the filters keep 33.5rem and narrower rows keep min(55%, 37rem). */}
-        <div className="flex h-10 w-full min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)] @min-[74rem]/toolbar:w-160">
+        <div className={`flex h-10 min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)] @min-[74rem]/toolbar:w-160 ${actionSlotBusy ? "max-sm:max-w-3/5 max-sm:shrink" : "max-sm:hidden"}`}>
           <LibraryBulkActions bulk={bulk} selection={selection} notice={notice} />
         </div>
       </div>

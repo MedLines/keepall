@@ -54,6 +54,7 @@ for (const scope of ["collection", "tag"] as const) {
 
 test("sidebar logo returns home and closes mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 825 });
+  await page.getByRole("button", { name: "Expand", exact: true }).click();
   await jumpTo(page, "design", "Tags", page.getByRole("dialog", { name: "Sidebar navigation" }));
   await expect(page).toHaveURL(/tag=tag-design/);
   await page.getByRole("button", { name: "Expand", exact: true }).click();
@@ -136,7 +137,6 @@ test("tags show item previews in cards and open their matching items", async ({ 
   await page.reload();
   await expect(tags).toBeVisible();
   await page.setViewportSize({ width: 320, height: 825 });
-  await page.getByRole("button", { name: "Close navigation", exact: true }).click();
   await expect(page.getByRole("group", { name: "Library layout", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("tags-mobile.png") });
@@ -381,7 +381,6 @@ test("unenriched links show three distinct previews with useful titles and sourc
   await page.getByRole('button', { name: 'Theme', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('tags-links-dark.png') });
   await page.setViewportSize({ width: 320, height: 825 });
-  await page.getByRole('button', { name: 'Close navigation', exact: true }).click();
   await expect(card).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

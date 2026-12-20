@@ -27,25 +27,14 @@ for (const width of [320, 767]) {
     await expect(settings).toBeFocused();
 
     await page.keyboard.press("Escape");
-    expect(await page.locator("#library-sidebar").count()).toBe(1);
     await expect(dialog).toHaveCount(0);
     await expect(expand).toBeFocused();
     await expect(search).toBeVisible();
 
-    // The rail's Collections icon opens the jump palette, not the navigation dialog.
-    const collections = page.getByRole("complementary", { name: "Sidebar" }).getByRole("button", { name: "Collections", exact: true });
+    // Phones have no rail: the toggle is the only way into navigation.
+    await expect(page.getByRole("complementary", { name: "Sidebar" })).toBeHidden();
     const palette = jumpPalette(page);
     const paletteSearch = palette.getByRole("combobox", { name: "Search collections and tags" });
-    await collections.focus();
-    await collections.press("Enter");
-    await expect(paletteSearch).toBeFocused();
-    await expect(palette.getByRole("button", { name: /^Collections/ })).toHaveAttribute("aria-pressed", "true");
-    await expect(dialog).toHaveCount(0);
-    await palette.getByRole("button", { name: "Close", exact: true }).click();
-    expect(await page.locator("#library-sidebar").count()).toBe(1);
-    await expect(palette).toHaveCount(0);
-    // Closing the palette returns focus to its opener; soft so the rest of the flow still runs.
-    await expect.soft(collections).toBeFocused();
 
     // Opened from inside the navigation dialog, the palette returns focus there and leaves the dialog open.
     await expand.press("Enter");
@@ -61,6 +50,15 @@ for (const width of [320, 767]) {
     await expect.soft(dialogTags).toBeFocused();
   });
 }
+
+test("a fresh phone visit starts with navigation closed and no rail", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Collapse", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
+  await expect(page.locator("#library-sidebar")).toHaveCount(0);
+});
 
 test("mobile navigation releases its modal state at the desktop breakpoint", async ({ page }) => {
   await page.setViewportSize({ width: 767, height: 844 });

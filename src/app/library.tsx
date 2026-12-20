@@ -138,7 +138,7 @@ import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useLibraryTypeAlternatives, useLibraryTypeLabel } from "./use-library-type-label";
 import { readShellPanelOpen, writeShellPanelOpen } from "./shell-styles";
-import { isShellMobileViewport } from "./use-shell-mobile";
+import { isShellMobileViewport, useShellMobile } from "./use-shell-mobile";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import {
   decodeLibraryDragIds,
@@ -339,7 +339,9 @@ export function Library() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [panelPreference, setPanelOpen] = useState<boolean | null>(null);
   const storedPanelPreference = useSyncExternalStore(subscribePanelPreference, readShellPanelOpen, panelServerSnapshot);
-  const panelOpen = panelPreference ?? storedPanelPreference ?? true;
+  const shellMobile = useShellMobile();
+  // The stored preference is the desktop sidebar's; on a phone the drawer opens only when asked.
+  const panelOpen = panelPreference ?? (shellMobile ? false : storedPanelPreference ?? true);
   const [previewEnrichProgress, setPreviewEnrichProgress] =
     useState<PreviewEnrichProgress>(null);
 
@@ -1998,7 +2000,7 @@ export function Library() {
       generation={navigationGeneration}
       generationRef={navigationGenerationRef}
     >
-      <div className="relative flex h-full min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5">
+      <div className="relative flex h-full min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5 max-md:ps-2.5">
         <LibraryShell
           panelOpen={panelOpen}
           previewOpen={reviewOpen || previewOpen || pathname.startsWith("/items/")}

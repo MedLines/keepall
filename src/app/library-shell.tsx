@@ -49,7 +49,6 @@ import {
   SHELL_NAV_ITEM_ACTIVE,
   SHELL_NAV_ITEM_IDLE,
   SHELL_NAV_SURFACE,
-  SHELL_SIDEBAR_COLLAPSED,
   SHELL_SIDEBAR_EXPANDED,
 } from "./shell-styles";
 import { useShellMobile } from "./use-shell-mobile";
@@ -151,7 +150,6 @@ export function LibraryShell({
     if (isMobile && expanded && previewOpen) onPanelOpenChange(false);
   }, [isMobile, expanded, previewOpen, onPanelOpenChange]);
   const mobileOpener = useRef<HTMLElement | null>(null);
-  const mobileOpenerAnchor = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     if (!mobileSidebarOpen) {
@@ -160,7 +158,6 @@ export function LibraryShell({
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && focused.matches('button[aria-controls="library-sidebar"]')) {
       mobileOpener.current = focused;
-      mobileOpenerAnchor.current = null;
     }
   }, [mobileSidebarOpen]);
 
@@ -348,22 +345,7 @@ export function LibraryShell({
     <>
       {isMobile ? (
         <>
-          {mobileSidebarOpen ? <div className="w-14 shrink-0" aria-hidden="true" /> : (
-            <aside
-              id="library-sidebar"
-              aria-label={t("sidebar")}
-              className={`${SHELL_ASIDE} ${SHELL_SIDEBAR_COLLAPSED} relative z-30`}
-              onClickCapture={(event) => {
-                const opener = (event.target as HTMLElement).closest<HTMLElement>("button[data-sidebar-anchor]");
-                if (opener) {
-                  mobileOpener.current = opener;
-                  mobileOpenerAnchor.current = opener.dataset.sidebarAnchor ?? null;
-                }
-              }}
-            >
-              {sidebarBody(false, false)}
-            </aside>
-          )}
+          {/* Phones have no rail: the top bar's Expand button opens this drawer. */}
           <Dialog.Root open={mobileSidebarOpen} onOpenChange={onPanelOpenChange}>
             <Dialog.Portal>
               <Dialog.Backdrop className="ui-backdrop fixed inset-0 z-50 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
@@ -373,16 +355,11 @@ export function LibraryShell({
                   initialFocus={() => document.querySelector<HTMLElement>('#library-sidebar [data-sidebar-anchor="All items"]')}
                   finalFocus={() => {
                     if (mobileOpener.current?.isConnected) return mobileOpener.current;
-                    const anchor = mobileOpenerAnchor.current;
-                    if (anchor) {
-                      const returnedRailControl = document.querySelector<HTMLElement>(`#library-sidebar [data-sidebar-anchor="${CSS.escape(anchor)}"]`);
-                      if (returnedRailControl) return returnedRailControl;
-                    }
                     return document.querySelector<HTMLElement>('button[aria-controls="library-sidebar"]');
                   }}
                 >
                   <Dialog.Title className="sr-only">{t("sidebarNavigation")}</Dialog.Title>
-                  <aside id={mobileSidebarOpen ? "library-sidebar" : undefined} aria-label={t("sidebar")} className="flex min-h-0 flex-1 flex-col">
+                  <aside id="library-sidebar" aria-label={t("sidebar")} className="flex min-h-0 flex-1 flex-col">
                     {sidebarBody(true, true)}
                   </aside>
                 </Dialog.Popup>
@@ -396,7 +373,7 @@ export function LibraryShell({
           aria-label={t("sidebar")}
           data-state={expanded ? "open" : "closed"}
           data-ready={panelReady}
-          className="library-sidebar-desktop relative z-50 h-full max-h-full min-h-0 shrink-0 overflow-visible"
+          className="library-sidebar-desktop relative z-50 h-full max-h-full min-h-0 shrink-0 overflow-visible max-md:hidden"
         >
           <div
             className="library-sidebar-panel absolute inset-y-0 start-0 z-10"

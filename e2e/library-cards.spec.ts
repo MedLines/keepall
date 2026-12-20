@@ -415,7 +415,6 @@ test("grid media has one clipping edge and keeps its inset across themes and wid
 
   for (const width of [1707, 1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
-    if (width < 640) await page.getByRole("button", { name: "Close navigation", exact: true }).click();
     for (const theme of ["light", "dark"]) {
       if (await page.locator("html").getAttribute("data-theme") !== theme) {
         await page.getByRole("button", { name: "Theme", exact: true }).click();
@@ -1079,9 +1078,7 @@ test("selecting a card keeps the library header in place and draws the state ins
   await card.screenshot({ path: testInfo.outputPath("selected-dark.png") });
 
   await page.setViewportSize({ width: 320, height: 900 });
-  const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
-  await expect(closeNavigation).toBeVisible();
-  await closeNavigation.click();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
   await expect(bulkActions).toBeVisible();
   await expect(bulkActions.getByRole("button", { name: "Selection actions: 1 selected" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: /^Filter by type:/ })).toBeVisible();
@@ -1242,11 +1239,6 @@ test("list menus support editing, cancel-delete, selection and collection pinnin
 for (const width of [320, 768, 1024, 1440]) {
   test(`open list fits at ${width}px in both themes`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    const close = page.getByRole("button", { name: "Close navigation", exact: true });
-    if (width < 768) {
-      await expect(close).toBeVisible();
-      await close.click();
-    }
     await page.getByRole("button", { name: "List view" }).click();
     const row = page.locator(".library-list-row").first();
     for (const theme of ["light", "dark"]) {
@@ -1462,7 +1454,6 @@ test("image page returns to a card with the same clipped media frame", async ({ 
 
 test("image page fits a narrow viewport with visual gallery controls", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Close navigation", exact: true }).click();
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open("keepall");
@@ -1701,9 +1692,7 @@ test.describe("touch card controls", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test("actions remain visible and open without hover", async ({ page }) => {
-    const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
-    await expect(closeNavigation).toBeVisible();
-    await closeNavigation.tap();
+    await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
     const card = page.locator(".library-card").first();
     await expect(card.locator("button.library-card-actions")).toHaveCSS("opacity", "1");
     await expect(card.locator(".library-card-tag-control")).toHaveCSS("opacity", "1");
@@ -1715,7 +1704,6 @@ test.describe("touch card controls", () => {
   });
 
   test("list actions and selection work without hover", async ({ page }) => {
-    await page.getByRole("button", { name: "Close navigation", exact: true }).tap();
     await page.getByRole("button", { name: "List view" }).tap();
     const row = page.locator(".library-list-row").first();
     await expect(row.locator("button.library-card-actions")).toHaveCSS("opacity", "1");
