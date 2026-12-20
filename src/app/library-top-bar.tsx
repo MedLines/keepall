@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Tooltip } from "@/components/ui/primitives/tooltip";
 import type {
   LibraryLayout,
@@ -84,6 +84,19 @@ type Props = {
   removeSamplesBusy?: boolean;
 };
 
+// Below Tailwind's `sm` (640px), where the heading line takes its phone layout.
+const PHONE_QUERY = "(max-width: 639px)";
+
+function subscribePhone(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const media = window.matchMedia(PHONE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+const readPhone = () => typeof window.matchMedia === "function" && window.matchMedia(PHONE_QUERY).matches;
+const readPhoneOnServer = () => false;
+
 function LibraryBulkActions({ bulk, selection, notice }: { bulk: LibraryBulkBarProps | undefined; selection?: LibraryBulkToolbarProps; notice?: ReactNode }) {
   const toolbar = selection ?? bulk;
   // Selection actions own the slot; a pending notice reappears once it clears.
@@ -113,6 +126,50 @@ export function LibraryTopBar({
   const hasFilters = hasSearchFilter || typeFilterName !== null || tagFilterName !== null;
   // Mirrors LibraryBulkActions: the slot shows something only for a selection or a notice.
   const actionSlotBusy = ((selection ?? bulk)?.count ?? 0) > 0 || Boolean(notice);
+
+  // Below a 44rem toolbar these follow search on the first line, before the view controls, so they render there
+  // too: each copy shows at one width only, and the reading and tab order follow what is on screen.
+  const topActions = (
+    <>
+      <ThemeControl compact />
+      {trash ? <Button disabled={trashEmptyDisabled} onClick={onEmptyTrash} variant="danger-ghost" size="lg" className="shrink-0"><DeleteIcon /><span>{t("emptyTrash")}</span></Button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
+        <Button
+          aria-keyshortcuts={shortcuts.capture.replace(/Key|Digit/g, "").replace("Slash", "/")}
+          variant="primary" size="lg" className="shrink-0"
+          onClick={() => openCaptureDialog()}
+        >
+          <PlusIcon />
+          <span className="max-sm:sr-only">{t("saveItem")}</span>
+        </Button>
+      </Tooltip>}
+    </>
+  );
+
+  // On phones the filters sit under the heading line, after the action slot; they move in the DOM, not by CSS
+  // order, so the tab order follows the screen.
+  const phone = useSyncExternalStore(subscribePhone, readPhone, readPhoneOnServer);
+  const activeFilters = hasFilters ? (
+    <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:basis-full" role="group" aria-label={t("activeFilters")}>
+      <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
+      {hasSearchFilter ? (
+        <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
+          <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
+        </Button>
+      ) : null}
+      {typeFilterName ? (
+        <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
+          <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
+        </Button>
+      ) : null}
+      {tagFilterName ? (
+        <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
+          <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
+        </Button>
+      ) : null}
+      {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an underlined inline text link, not a button control */}
+      <button type="button" className="px-2.5 py-1.5 text-xs font-medium text-text-primary underline-offset-4 hover:underline" onClick={() => clearWithSearchFocus(onClearFilters)}>{t("clearFilters")}</button>
+    </div>
+  ) : null;
 
   function clearWithSearchFocus(action: () => void) {
     document.getElementById("library-search")?.focus();
@@ -161,7 +218,10 @@ export function LibraryTopBar({
               <span className="flex size-7 items-center justify-center rounded-full group-hover:bg-bg-raised group-hover:text-text-primary"><CloseIcon className="size-4" /></span>
             </button> : null}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2 @max-[44rem]/toolbar:order-1 @max-[44rem]/toolbar:basis-full">
+          <div className="hidden shrink-0 items-center gap-2 @max-[44rem]/toolbar:ms-auto @max-[44rem]/toolbar:flex">
+            {topActions}
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @max-[44rem]/toolbar:basis-full">
             {!collectionsView && !tagsView ? <LibraryTypeFilterMenu
               value={typeFilter}
               counts={typeCounts}
@@ -222,18 +282,8 @@ export function LibraryTopBar({
             </Tooltip> : null}
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2 @max-[44rem]/toolbar:ms-auto @min-[44rem]/toolbar:gap-3">
-          <ThemeControl compact />
-          {trash ? <Button disabled={trashEmptyDisabled} onClick={onEmptyTrash} variant="danger-ghost" size="lg" className="shrink-0"><DeleteIcon /><span>{t("emptyTrash")}</span></Button> : <Tooltip content={withShortcut(t("saveItem"), shortcuts.capture)} describe={false}>
-            <Button
-              aria-keyshortcuts={shortcuts.capture.replace(/Key|Digit/g, "").replace("Slash", "/")}
-              variant="primary" size="lg" className="shrink-0"
-              onClick={() => openCaptureDialog()}
-            >
-              <PlusIcon />
-              <span className="max-sm:sr-only">{t("saveItem")}</span>
-            </Button>
-          </Tooltip>}
+        <div className="flex shrink-0 items-center justify-end gap-3 @max-[44rem]/toolbar:hidden">
+          {topActions}
         </div>
       </div>
 
@@ -260,28 +310,7 @@ export function LibraryTopBar({
           </Button> : null}
           </div>
 
-          {hasFilters ? (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:order-1 max-sm:basis-full" role="group" aria-label={t("activeFilters")}>
-          <span className="shrink-0 text-xs text-text-secondary">{t("filteredBy")}</span>
-          {hasSearchFilter ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeSearch", { value: searchQuery })} onClick={() => clearWithSearchFocus(onClearSearchFilter)}>
-              <span className="shrink-0">{t("searchChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{searchQuery}</span><CloseIcon />
-            </Button>
-          ) : null}
-          {typeFilterName ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeType", { value: typeFilterName })} onClick={() => clearWithSearchFocus(onClearTypeFilter)}>
-              <span className="shrink-0">{t("typeChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{typeFilterName}</span><CloseIcon />
-            </Button>
-          ) : null}
-          {tagFilterName ? (
-            <Button size="sm" className="min-w-0 max-w-full sm:max-w-80 justify-start" aria-label={t("removeTag", { value: tagFilterName })} onClick={() => clearWithSearchFocus(onClearTagFilter)}>
-              <span className="shrink-0">{t("tagChip")}</span><span aria-hidden="true">·</span><span className="min-w-0 truncate">{tagFilterName}</span><CloseIcon />
-            </Button>
-          ) : null}
-          {/* oxlint-disable-next-line design-system/no-rebuilt-primitives -- an underlined inline text link, not a button control */}
-          <button type="button" className="px-2.5 py-1.5 text-xs font-medium text-text-primary underline-offset-4 hover:underline" onClick={() => clearWithSearchFocus(onClearFilters)}>{t("clearFilters")}</button>
-            </div>
-          ) : null}
+          {phone ? null : activeFilters}
         </div>
 
         {/* The full bulk row (library-bulk-bar.tsx) measures about 623px with size="sm" buttons and falls back to its
@@ -290,6 +319,7 @@ export function LibraryTopBar({
         <div className={`flex h-10 min-w-0 shrink-0 justify-end sm:w-[min(55%,37rem)] @min-[74rem]/toolbar:w-160 ${actionSlotBusy ? "max-sm:max-w-3/5 max-sm:shrink" : "max-sm:hidden"}`}>
           <LibraryBulkActions bulk={bulk} selection={selection} notice={notice} />
         </div>
+        {phone ? activeFilters : null}
       </div>
 
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">

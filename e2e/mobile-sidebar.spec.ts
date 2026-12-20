@@ -70,9 +70,28 @@ test("mobile navigation releases its modal state at the desktop breakpoint", asy
   await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
   await expect(page.locator("#library-sidebar")).toHaveCount(1);
   await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
+  // The phone drawer is not the desktop sidebar: the desktop keeps its saved (closed) state, and returning to a
+  // phone width does not reopen the drawer.
+  await expect(page.locator("[data-sidebar-panel]")).toHaveAttribute("data-state", "closed");
   await page.setViewportSize({ width: 767, height: 844 });
-  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toBeVisible();
-  await expect(page.locator("#library-sidebar")).toHaveCount(1);
+  await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
+});
+
+test("the desktop sidebar's open state never opens the phone drawer", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("[data-sidebar-panel]")).toHaveAttribute("data-state", "open");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
+  // Choosing a destination in the drawer closes it without collapsing the desktop sidebar.
+  await page.getByRole("button", { name: "Expand", exact: true }).click();
+  await page.getByRole("dialog", { name: "Sidebar navigation" }).getByRole("button", { name: "Unsorted", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
+  await page.reload();
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await expect(page.locator("[data-sidebar-panel]")).toHaveAttribute("data-state", "open");
 });
 
 test("Escape dismisses the top sidebar overlay while preserving the underlying selection", async ({ page }) => {

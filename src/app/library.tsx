@@ -137,8 +137,8 @@ import { LibraryEmptyState, getEmptyStateKind, entireLibrarySearch } from "./lib
 import { useTranslations, type Translations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
 import { useLibraryTypeAlternatives, useLibraryTypeLabel } from "./use-library-type-label";
-import { readShellPanelOpen, writeShellPanelOpen } from "./shell-styles";
-import { isShellMobileViewport, useShellMobile } from "./use-shell-mobile";
+import { isShellMobileViewport } from "./use-shell-mobile";
+import { useShellPanel } from "./use-shell-panel";
 import type { OrgNameSuggestion } from "@/domain/capture-org";
 import {
   decodeLibraryDragIds,
@@ -191,13 +191,6 @@ function libraryViewTitle(
   }
   return typeLabel ?? t("allItems");
 }
-
-function subscribePanelPreference(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-}
-
-const panelServerSnapshot = () => null;
 
 export function Library() {
   const titles = useItemTitles();
@@ -337,11 +330,7 @@ export function Library() {
   >(null);
   const [dragError, setDragError] = useState<string | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
-  const [panelPreference, setPanelOpen] = useState<boolean | null>(null);
-  const storedPanelPreference = useSyncExternalStore(subscribePanelPreference, readShellPanelOpen, panelServerSnapshot);
-  const shellMobile = useShellMobile();
-  // The stored preference is the desktop sidebar's; on a phone the drawer opens only when asked.
-  const panelOpen = panelPreference ?? (shellMobile ? false : storedPanelPreference ?? true);
+  const { panelOpen, panelReady, onPanelOpenChange } = useShellPanel();
   const [previewEnrichProgress, setPreviewEnrichProgress] =
     useState<PreviewEnrichProgress>(null);
 
@@ -364,10 +353,6 @@ export function Library() {
     null,
   );
   const restoreFocusRef = useRef<RestoreFocus | null>(null);
-
-  useEffect(() => {
-    if (panelPreference !== null) writeShellPanelOpen(panelPreference);
-  }, [panelPreference]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1904,7 +1889,7 @@ export function Library() {
         onClearTagFilter={() => updateView({ tag: null }, "push")}
         onClearFilters={clearFilters}
         panelOpen={panelOpen}
-        onPanelOpenChange={setPanelOpen}
+        onPanelOpenChange={onPanelOpenChange}
         libraryLoading={loadState === "loading"}
         onRemoveSamples={hasSampleItems && !view.trash && !view.collections && !view.tags ? sampleItems.remove : undefined}
         removeSamplesBusy={sampleItems.busy || mutationBusy}
@@ -2004,8 +1989,8 @@ export function Library() {
         <LibraryShell
           panelOpen={panelOpen}
           previewOpen={reviewOpen || previewOpen || pathname.startsWith("/items/")}
-          panelReady={panelPreference !== null || storedPanelPreference !== null}
-          onPanelOpenChange={setPanelOpen}
+          panelReady={panelReady}
+          onPanelOpenChange={onPanelOpenChange}
           browseCollectionId={browseCollectionId}
           browseUnsorted={browseUnsorted}
           browseTrash={Boolean(view.trash)}
