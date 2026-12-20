@@ -1,5 +1,7 @@
 # @keepall/mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-medlines-keepall-b17985a0/badge.svg)](https://www.tensorblock.co/mcp/servers/github-medlines-keepall-b17985a0)
+
 Connect Claude Code, Codex, OpenCode, Claude Desktop, or any MCP agent to your [Keepall](https://www.keepall.app) library.
 
 Your library stays in your browser. The agent talks to it through Keepall's relay, encrypted end to end: the relay forwards ciphertext and can't read your library or send it commands.
