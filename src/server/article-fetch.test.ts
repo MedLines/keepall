@@ -145,3 +145,25 @@ test("the article deadline also bounds images and keeps readable text when they 
     expect(articleImages(result.content)).toHaveLength(1);
   } finally { vi.useRealTimers(); }
 });
+
+// parse5 before 8.1.1 throws a RangeError on two consecutive low surrogates (GHSA-wp8c-jm64-5g84); jsdom-reader stays on 7.3.
+const surrogatePage = `<html><body><article><h1>Ocean reporting</h1>${paragraphs}</article></body></html>`;
+
+test("low surrogates in a page's bytes or character references never reach the parser", async () => {
+  const [start, rest] = surrogatePage.split("<h1>");
+  const bytes = Buffer.concat([Buffer.from(start!), Buffer.from([0xed, 0xb0, 0x80, 0xed, 0xb0, 0x80]), Buffer.from(`&#xDC00;&#xDC00;<h1>${rest}`)]);
+  const fetchImpl = vi.fn(async () => new Response(bytes, { headers: { "content-type": "text/html" } }));
+  const article = await fetchArticle("https://example.com/report", { fetchImpl, assertUrl });
+  expect(article.text).toContain("Section 5:");
+});
+
+test("a parser crash ends in a normal article error", async () => {
+  const broken = surrogatePage.replace("<h1>", "\uDC00\uDC00<h1>");
+  expect(() => extractArticleHtml(broken, "https://example.com/report")).toThrow(RangeError);
+  // Hand the parser the same text through the whole capture, as if decoding had let it through.
+  vi.stubGlobal("TextDecoder", class { decode(chunk?: Uint8Array) { return chunk ? broken : ""; } });
+  try {
+    const fetchImpl = vi.fn(async () => new Response("page", { headers: { "content-type": "text/html" } }));
+    await expect(fetchArticle("https://example.com/report", { fetchImpl, assertUrl })).rejects.toBeInstanceOf(ArticleCaptureError);
+  } finally { vi.unstubAllGlobals(); }
+});
