@@ -1,13 +1,17 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Collection } from "@/domain/collection";
 import { normalizeItem, type Item } from "@/domain/item";
 import { parseLibraryViewState } from "@/domain/library-view";
 import type { Tag } from "@/domain/tag";
+import { exportKeepallBackup, importKeepallBackupReplace } from "@/persistence/backup";
 import { getDb } from "@/persistence/db";
-import { listItems, listTrashedItems } from "@/persistence/items";
+import { createNote, listItems, listTrashedItems, saveLinkPreviewResult } from "@/persistence/items";
+import * as previewLayouts from "@/persistence/preview-layouts";
+import { countItemReads } from "../../test-support/count-item-reads";
 import { mockNavigation } from "../../vitest.setup";
+import { dispatchEnrichItemsChanged, ITEMS_CHANGED_EVENT } from "./items-events";
 import { Library } from "./library";
 import { buildLibraryBrowseIndexes, filterAndSortLibraryItems } from "./library-browse-index";
 import { countSidebarItems } from "./library-sidebar-counts";
@@ -49,7 +53,7 @@ function mixedItems(count: number): Item[] {
     };
     const words = index % 2 ? "garden plan" : "city garden";
     const shapes = [
-      { type: "note", title: `Note ${index}`, content: `${words} ${index}`, format: "plain" },
+      { type: "note", title: `Note ${index}`, content: `${words} ${index}` },
       { type: "link", title: `Link ${index} ${words}`, description: "", url: `https://site-${index}.example`, previewStatus: "ready", previewRetry: "none" },
       { type: "image", title: index % 2 ? words : "", assetIds: [`asset-${index}`], caption: words, sourceUrl: "" },
       { type: "video", title: `Video ${index}`, assetId: `video-${index}`, sourceFileName: "clip.mp4", mimeType: "video/mp4", noteContent: words },
@@ -124,5 +128,121 @@ describe("results on 500 mixed items", () => {
       // Text files count as notes too.
       `Notes${byType.note + byType.document - counts.pdfDocuments}`, `Documents${byType.document}`,
     ]);
+  });
+});
+
+describe("returning to the tab", () => {
+  const notes = () => mixedItems(12).filter((item) => item.type === "note" && item.deletedAt === undefined);
+  const focus = async () => { fireEvent.focus(window); fireEvent(document, new Event("visibilitychange")); await settle(); };
+  let reads: ReturnType<typeof countItemReads>;
+  async function open(items = notes()) {
+    await store(items);
+    reads = countItemReads();
+    await openLibrary();
+    reads.reset();
+  }
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  test("the first load reads the items table once, beside the search for link previews to retry", async () => {
+    await store(notes());
+    reads = countItemReads();
+    await openLibrary();
+    expect(reads.count).toBe(2);
+  });
+
+  test("reads no items when nothing changed, and still looks after preview sizes", async () => {
+    await open();
+    const load = vi.spyOn(previewLayouts, "loadPreviewLayouts");
+    const backfill = vi.spyOn(previewLayouts, "backfillPreviewLayouts");
+    await focus();
+    await focus();
+    expect(reads.count).toBe(0);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(backfill).toHaveBeenCalledTimes(2);
+  });
+
+  test("shows what another tab wrote", async () => {
+    await open();
+    // A second copy of the app's modules has its own connection, as another tab does.
+    vi.resetModules();
+    const otherTab = { ...await import("@/persistence/items"), ...await import("@/persistence/db") };
+    expect(otherTab.getDb()).not.toBe(getDb());
+    await otherTab.createNote({ title: "From another tab", content: "New" });
+    otherTab.getDb().close();
+    reads.reset();
+    await focus();
+    expect(screen.getByRole("listitem", { name: "From another tab" })).toBeInTheDocument();
+    expect(reads.count).toBe(1);
+    await focus();
+    expect(reads.count).toBe(1);
+  });
+
+  test("shows a restored library", async () => {
+    await open();
+    const backup = await exportKeepallBackup();
+    await importKeepallBackupReplace({ ...backup, items: backup.items.slice(0, 1) });
+    reads.reset();
+    await focus();
+    expect(shownIds()).toEqual([backup.items[0].id]);
+  });
+
+  test("a change event always reads, also when a focus follows within the same moment", async () => {
+    await open();
+    act(() => { window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); });
+    fireEvent.focus(window);
+    await settle();
+    expect(reads.count).toBe(1);
+  });
+
+  test("keeps reading while the database has no revision yet", async () => {
+    await open();
+    await getDb().backupState.clear();
+    await focus();
+    reads.reset();
+    await focus();
+    await focus();
+    expect(reads.count).toBe(2);
+  });
+
+  test("reads when the revision can't be read", async () => {
+    await open();
+    vi.spyOn(getDb().backupState, "get").mockRejectedValueOnce(new Error("Storage is busy"));
+    await focus();
+    expect(reads.count).toBe(1);
+  });
+
+  test("a load that failed doesn't count as having shown its revision", async () => {
+    await open();
+    await createNote({ title: "Saved while reads failed", content: "New" });
+    reads.reset();
+    vi.spyOn(getDb().items, "toArray").mockRejectedValueOnce(new Error("Storage is busy"));
+    act(() => { window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)); });
+    await settle();
+    expect(screen.queryByRole("listitem", { name: "Saved while reads failed" })).toBeNull();
+    await focus();
+    expect(screen.getByRole("listitem", { name: "Saved while reads failed" })).toBeInTheDocument();
+  });
+
+  test("a first load that failed is tried again", async () => {
+    await store(notes());
+    vi.spyOn(getDb().items, "toArray").mockRejectedValueOnce(new Error("Storage is busy"));
+    mockNavigation.push("/");
+    render(<Library />);
+    await settle();
+    expect(shownIds()).toEqual([]);
+    await focus();
+    expect(shownIds().length).toBeGreaterThan(0);
+  });
+
+  test("reads once more after the list on screen was changed without a full load", async () => {
+    const link = mixedItems(12).find((item) => item.type === "link")!;
+    await open([...notes(), link]);
+    if (link.type !== "link") throw new Error("Expected a link");
+    await saveLinkPreviewResult(link.id, { status: "ready", title: "Fetched", description: "", imageUrl: "" }, link.url);
+    act(() => dispatchEnrichItemsChanged(link.id));
+    await focus();
+    reads.reset();
+    await focus();
+    expect(reads.count).toBe(0);
   });
 });

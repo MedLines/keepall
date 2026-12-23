@@ -66,20 +66,19 @@ import {
   deleteItem,
   restoreItems,
   getItem,
-  listItems,
-  listTrashedItems,
+  getLibraryRevision,
+  loadLibrary,
   replaceImageAssetAtIndex,
   unassignTagFromItem,
   updateImage,
   updateLink,
   saveNoteWithImages,
 } from "@/persistence/items";
-import { createTag, deleteTag, deleteTags, listTags } from "@/persistence/tags";
+import { createTag, deleteTag, deleteTags } from "@/persistence/tags";
 import { updateVideoDetails } from "@/persistence/videos";
 import { DocumentValidationError } from "@/domain/document";
-import { getDocumentRevision, updateDocument } from "@/persistence/documents";
+import { updateDocument } from "@/persistence/documents";
 import {
-  getLibraryPreferences,
   movePinnedCollectionBefore,
   pinCollection,
   unpinCollection,
@@ -191,6 +190,8 @@ function libraryViewTitle(
   return typeLabel ?? t("allItems");
 }
 
+type LibraryData = { items: Item[]; trashedItems: Item[]; tags: Tag[]; collections: Collection[]; pinnedCollectionIds: string[] };
+
 export function Library() {
   const titles = useItemTitles();
   const t = useTranslations("Library");
@@ -275,6 +276,10 @@ export function Library() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [pinnedCollectionIds, setPinnedCollectionIds] = useState<string[]>([]);
+  const shownDataRef = useRef<LibraryData>({ items, trashedItems, tags, collections, pinnedCollectionIds });
+  useLayoutEffect(() => {
+    shownDataRef.current = { items, trashedItems, tags, collections, pinnedCollectionIds };
+  }, [items, trashedItems, tags, collections, pinnedCollectionIds]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -364,6 +369,8 @@ export function Library() {
     let softReloadTimer: number | null = null;
     let requestGeneration = 0;
     let hasLoaded = false;
+    /** The last load that reached the screen. */
+    let loaded: { revision: string | undefined; data: LibraryData } | null = null;
 
     async function reload(options?: { soft?: boolean }) {
       const generation = ++requestGeneration;
@@ -373,14 +380,10 @@ export function Library() {
       }
 
       try {
-        const [nextItems, nextTags, nextCollections, preferences, nextTrash, nextDocumentRevision] = await Promise.all([
-          listItems(),
-          listTags(),
-          listCollections(),
-          getLibraryPreferences(),
-          listTrashedItems(),
-          getDocumentRevision(),
-        ]);
+        const {
+          items: nextItems, trashed: nextTrash, tags: nextTags, collections: nextCollections, preferences,
+          documentRevision: nextDocumentRevision, revision,
+        } = await loadLibrary();
         await loadPreviewLayouts([...nextItems, ...nextTrash]).catch(() => {});
         if (!cancelled && generation === requestGeneration && soft && editorOpenRef.current) {
           heldReloadRef.current = true;
@@ -406,6 +409,10 @@ export function Library() {
             return retained.length === previous.size ? previous : new Set(retained);
           });
           setPinnedCollectionIds(preferences.pinnedCollectionIds);
+          loaded = {
+            revision,
+            data: { items: nextItems, trashedItems: nextTrash, tags: nextTags, collections: nextCollections, pinnedCollectionIds: preferences.pinnedCollectionIds },
+          };
           setLoadState("ready");
         }
       } catch {
@@ -417,14 +424,42 @@ export function Library() {
       }
     }
 
+    /** Whether storage still holds exactly what is on screen. Any doubt counts as no. */
+    async function isUnchanged(): Promise<boolean> {
+      const current = loaded;
+      if (current?.revision === undefined) return false;
+      const revision = await getLibraryRevision().catch(() => undefined);
+      const shown = shownDataRef.current;
+      return revision === current.revision && loaded === current
+        && (Object.keys(shown) as (keyof LibraryData)[]).every((key) => shown[key] === current.data[key]);
+    }
+
+    async function reloadIfChanged() {
+      const unchanged = await isUnchanged();
+      if (cancelled) return;
+      if (unchanged) {
+        // Preview sizes live outside the revision, so they are looked after on every return to the tab.
+        const generation = requestGeneration;
+        const { items: shownItems, trashedItems: shownTrash } = shownDataRef.current;
+        await loadPreviewLayouts([...shownItems, ...shownTrash]).catch(() => {});
+        void backfillPreviewLayouts(shownItems, () => cancelled || generation !== requestGeneration).catch(() => {});
+      } else if (editorOpenRef.current) heldReloadRef.current = true;
+      else void reload({ soft: true });
+    }
+
     void reload();
-    function scheduleSoftReload() {
+    let reloadAnyway = false;
+    function scheduleSoftReload(options?: { onlyIfChanged?: boolean }) {
+      if (!options?.onlyIfChanged) reloadAnyway = true;
       if (softReloadTimer !== null) {
         window.clearTimeout(softReloadTimer);
       }
       softReloadTimer = window.setTimeout(() => {
         softReloadTimer = null;
+        const onlyIfChanged = !reloadAnyway;
+        reloadAnyway = false;
         if (editorOpenRef.current) heldReloadRef.current = true;
+        else if (onlyIfChanged) void reloadIfChanged();
         else void reload({ soft: true });
       }, 150);
     }
@@ -503,11 +538,14 @@ export function Library() {
       }
       scheduleSoftReload();
     }
+    function onFocus() {
+      scheduleSoftReload({ onlyIfChanged: true });
+    }
     function onVisible() {
-      if (document.visibilityState === "visible") scheduleSoftReload();
+      if (document.visibilityState === "visible") scheduleSoftReload({ onlyIfChanged: true });
     }
     window.addEventListener(ITEMS_CHANGED_EVENT, onItemsChanged);
-    window.addEventListener("focus", scheduleSoftReload);
+    window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
@@ -518,7 +556,7 @@ export function Library() {
         window.clearTimeout(softReloadTimer);
       }
       window.removeEventListener(ITEMS_CHANGED_EVENT, onItemsChanged);
-      window.removeEventListener("focus", scheduleSoftReload);
+      window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [loadAttempt]);
