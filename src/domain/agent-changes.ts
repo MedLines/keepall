@@ -120,10 +120,10 @@ export type StepIssue =
 /**
  * A file that couldn't be saved. `code` says why: "not-waiting" when its bytes are gone from this browser,
  * "failed" when saving threw (`reason` is that error's message, `cause` its code when it has one), "unknown"
- * otherwise. `inTrash` is set when an earlier copy, saved and then undone, is still in Trash. `fileFailureText`
+ * otherwise. `itemId` is the item it would have become. `inTrash` is set when an earlier copy, saved and then undone, is still in Trash. `fileFailureText`
  * gives the US English for agents.
  */
-export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string; cause?: string; inTrash?: true };
+export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string; cause?: string; itemId?: string; inTrash?: true };
 
 /** Why a file couldn't be saved, in US English for agents. */
 export function fileFailureText(failure: FileSaveFailure): string {

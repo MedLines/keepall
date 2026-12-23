@@ -113,9 +113,55 @@ export async function getPendingFile(fileId: string): Promise<AgentFileRow | und
   return getDb().agentFiles.get(fileId);
 }
 
-/** Forgets waiting files once they're saved or declined. */
-export async function deletePendingFiles(fileIds: readonly string[]) {
-  if (fileIds.length) await getDb().agentFiles.bulkDelete([...fileIds]);
+const REVIEW_LOCK = "keepall-agent-review";
+let openReviews = 0;
+
+function reviewLocks() {
+  return typeof navigator === "undefined" ? undefined : navigator.locks as LockManager | undefined;
+}
+
+/**
+ * Keeps waiting files while a review with an Undo button is on screen, even once its suggestions are all decided.
+ * Call the returned function when it closes. Other tabs see it through a Web Lock, which the browser releases if
+ * this tab is closed or crashes. Without Web Locks only this tab's reviews count.
+ */
+export function holdReviewFiles(): () => void {
+  openReviews += 1;
+  let release!: () => void;
+  const closed = new Promise<void>((resolve) => { release = resolve; });
+  const held = reviewLocks()?.request(REVIEW_LOCK, { mode: "shared" }, () => closed) ?? closed;
+  return () => {
+    openReviews -= 1;
+    release();
+    void held.catch(() => {}).then(cleanUpReviewedFiles);
+  };
+}
+
+/**
+ * Forgets the waiting files of every review that is over: applied, declined, or decided item by item. Does nothing
+ * while a review is on screen in any tab; that review cleans up when it closes, and the library does when it opens,
+ * for a review that never got to. Never throws: files left behind go next time.
+ */
+export async function cleanUpReviewedFiles(): Promise<void> {
+  if (openReviews) return;
+  const locks = reviewLocks();
+  try {
+    if (locks) await locks.request(REVIEW_LOCK, { ifAvailable: true }, (lock) => (lock ? deleteReviewedFiles() : undefined));
+    else await deleteReviewedFiles();
+  } catch {
+    // Nothing is lost by keeping them longer.
+  }
+}
+
+async function deleteReviewedFiles() {
+  const db = getDb();
+  await db.transaction("rw", db.agentFiles, db.agentProposals, async () => {
+    const stored = await db.agentFiles.toCollection().primaryKeys();
+    if (!stored.length) return;
+    const open = await db.agentProposals.where("status").equals("open").toArray();
+    const waiting = new Set(open.flatMap((proposal) => proposal.requests.flatMap((entry) => requestFileIds(entry.request))));
+    await db.agentFiles.bulkDelete(stored.filter((id) => !waiting.has(id)));
+  });
 }
 
 class PendingFileGoneError extends Error {
@@ -139,7 +185,7 @@ function noteFormat(note: string | undefined, format: "plain" | "markdown" | und
 }
 
 /** Whether an item's original files are all still stored. Counts keys, so a large video isn't read. */
-async function hasOriginals(item: Item): Promise<boolean> {
+export async function hasOriginals(item: Item): Promise<boolean> {
   const db = getDb();
   if (item.type === "document") return await db.documentAssets.where("id").equals(item.assetId).count() > 0;
   if (item.type === "video") return await db.videoAssets.where("id").equals(item.assetId).count() > 0;
@@ -251,7 +297,7 @@ export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFo
       const record: RecordChange | undefined = earlier ? await replaceTrashed(item.id, saved) : { table: "items", id, before: null, after: saved };
       if (record) records.push(record);
     } catch (error) {
-      failed.push({ ...saveFailure(names, error), ...(inTrash ? { inTrash } : {}) });
+      failed.push({ ...saveFailure(names, error), itemId: item.id, ...(inTrash ? { inTrash } : {}) });
     }
   }
   return { records, failed };

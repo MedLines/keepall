@@ -11,14 +11,14 @@ import type { Collection } from "@/domain/collection";
 import { itemListTitle, type Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import {
-  AGENT_CHANGES_CHANNEL, applyAgentItemDecision, applyAgentProposal, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
+  AGENT_CHANGES_CHANNEL, applyAgentItemDecision, applyAgentProposal, filesNotSaved, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
 } from "@/persistence/agent-changes";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { captureStyles } from "./capture-styles";
 import { OrganizationMenu } from "./item-context-menu";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { PendingFileContent, pendingFileIds } from "./pending-file-preview";
-import { registerVideoPosterMaker } from "@/persistence/agent-files";
+import { holdReviewFiles, registerVideoPosterMaker } from "@/persistence/agent-files";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { NoteCompareButton } from "./note-diff-view";
@@ -241,6 +241,9 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
     return { ...next, queue: [...current.queue, ...next.queue.filter((id) => !current.queue.includes(id))] };
   }), () => setLoaded(null)), []);
 
+  // Undo works until this closes, so the files it may need stay until then.
+  useEffect(() => holdReviewFiles(), []);
+
   useEffect(() => {
     void refresh();
     const channel = new BroadcastChannel(AGENT_CHANGES_CHANNEL);
@@ -309,10 +312,17 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   });
   const applyRest = () => void run(async () => {
     if (!loaded) return;
-    await applyAgentProposal(loaded.proposalId);
+    const { skipped } = await applyAgentProposal(loaded.proposalId);
     trackEvent("agent_review_decided", { decision: "apply_rest" });
-    setDecided(new Set(queue));
+    // Files that couldn't be saved are still up for review.
+    const failures = skipped.flatMap(({ why }) => (why?.kind === "saveFailed" ? [why.failure] : []));
+    setDecided(new Set(queue.filter((id) => !failures.some((failure) => failure.itemId === id))));
     setLoaded({ ...loaded, other: [] });
+    if (failures.length) {
+      setNotice("");
+      setError(text.error(filesNotSaved(failures), t("updateFailed")));
+      return;
+    }
     setNotice(t("appliedRest"));
   });
   const declineRest = () => void run(async () => {

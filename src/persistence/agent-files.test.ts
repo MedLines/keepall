@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Blob as NodeBlob } from "node:buffer";
-import { applyAgentItemDecision, applyAgentProposal, listAgentChanges, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem, submitAgentChange, submitAgentFiles, undoAgentChange } from "./agent-changes";
+import { agentChangeStatus, applyAgentItemDecision, applyAgentProposal, listAgentChanges, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem, submitAgentChange, submitAgentFiles, undoAgentChange } from "./agent-changes";
 import type { AgentPairing } from "./agent-pairings";
-import { getPendingFile, saveFileItems } from "./agent-files";
+import { cleanUpReviewedFiles, getPendingFile, holdReviewFiles, registerVideoPosterMaker, saveFileItems } from "./agent-files";
 import { exportKeepallArchive, validateKeepallArchive } from "./backup-archive";
 import { createCollection, deleteCollection, listCollections } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { getItem, permanentlyDeleteItem } from "./items";
+import { createNote, getItem, permanentlyDeleteItem } from "./items";
 import { listTags } from "./tags";
 
 const pairing = (access: AgentPairing["access"]): AgentPairing => ({ id: `pairing-${access}`, relayUrl: "http://localhost:8787", agentName: "Claude Code", pairKey: new Uint8Array(32), createdAt: 1, access });
@@ -108,6 +108,7 @@ describe("saving an agent's file again after Undo", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   const files = {
@@ -276,6 +277,98 @@ describe("saving an agent's file again after Undo", () => {
     expect(await getDb().videoAssets.count()).toBe(0);
   });
 
+  test("a file that fails to save stays up for review with its bytes, and saves on a retry", async () => {
+    const { id, proposalId } = await suggest("document");
+    vi.spyOn(getDb().documentAssets, "add").mockRejectedValueOnce(new Error("Storage is full."));
+    await expect(applyAgentItemDecision(proposalId, id, decision)).rejects.toThrow("Couldn't save plan.md: Storage is full.");
+    expect(await getItem(id)).toBeNull();
+    expect((await listOpenProposals()).map((proposal) => proposal.id)).toEqual([proposalId]);
+    expect(Object.keys((await previewAgentProposal(proposalId))!.items)).toEqual([id]);
+    expect(await getDb().agentFiles.count()).toBe(1);
+
+    expect((await applyAgentItemDecision(proposalId, id, decision)).remaining).toBe(0);
+    expect(await savedBytes(id)).toBe(files.document.data);
+    expect(await listOpenProposals()).toEqual([]);
+    expect(await getDb().agentFiles.count()).toBe(0);
+    await expectWholeLibrary();
+  });
+
+  test("applying everything leaves only the file that failed up for review, and a retry saves just that one", async () => {
+    const agent = pairing("suggest");
+    const [note, other] = [await createNote({ title: "Mine", content: "Body" }), await createNote({ title: "Other", content: "Body" })];
+    await createCollection({ name: "Misc" });
+    await submitAgentChange(agent, "move", "move_to_collection", { item_id: note.id, collection: "Work" });
+    await submitAgentChange(agent, "tag", "tag_items", { item_ids: [note.id, other.id], tags: "later" });
+    await submitAgentChange(agent, "note", "save_note", { text: "Agent idea" });
+    await submitAgentChange(agent, "rename", "rename_collection", { collection: "Misc", new_name: "Inbox" });
+    const result = await submitAgentFiles(agent, "files", { files: [files.document, text] });
+    const [failing, saving] = (result as { itemIds: string[] }).itemIds;
+    const [proposal] = await listOpenProposals();
+
+    vi.spyOn(getDb().documentAssets, "add").mockRejectedValueOnce(new Error("Storage is full."));
+    const first = await applyAgentProposal(proposal.id);
+    expect(first.skipped).toMatchObject([{ reason: "Storage is full.", why: { kind: "saveFailed", failure: { itemId: failing } } }]);
+    expect(await getItem(saving)).not.toBeNull();
+    expect((await getDb().items.get(note.id))?.collectionIds).toHaveLength(1);
+
+    // Only the failed file still waits: nothing applied shows again, as a suggestion or as a conflict.
+    const [open] = await listOpenProposals();
+    expect(open.requests.map((entry) => entry.id)).toEqual(["files"]);
+    expect((await agentChangeStatus(agent.id)).open?.requests.map((entry) => entry.id)).toEqual(["files"]);
+    const preview = (await previewAgentProposal(proposal.id))!;
+    expect(Object.keys(preview.items)).toEqual([failing]);
+    expect(preview.steps.flatMap((step) => step.issues)).toEqual([]);
+
+    const before = await getDb().items.toArray();
+    const second = await applyAgentProposal(proposal.id);
+    expect(second.skipped).toEqual([]);
+    expect(await savedBytes(failing)).toBe(files.document.data);
+    expect((await getDb().items.toArray()).filter((item) => item.id !== failing)).toEqual(before);
+    expect((await getDb().agentChanges.get(second.changeId!))!.records.map((record) => record.id)).toEqual([failing]);
+    expect(await listOpenProposals()).toEqual([]);
+    expect(await getDb().agentFiles.count()).toBe(0);
+    await expectWholeLibrary();
+  });
+
+  test("a suggestion that arrives while files are saving stays up for review", async () => {
+    const { id, proposalId } = await suggest("video");
+    registerVideoPosterMaker(async () => {
+      await submitAgentChange(pairing("suggest"), "late", "save_note", { text: "Late idea" });
+      throw new Error("No poster");
+    });
+    await applyAgentProposal(proposalId);
+    registerVideoPosterMaker(async () => { throw new Error("No poster"); });
+    expect(await getItem(id)).not.toBeNull();
+    const [open] = await listOpenProposals();
+    expect(open.requests.map((entry) => entry.id)).toEqual(["late"]);
+    await applyAgentProposal(open.id);
+    expect((await getDb().items.toArray()).map((item) => item.type).sort()).toEqual(["note", "video"]);
+  });
+
+  test("Undo of one item after applying the rest puts only that item back up for review", async () => {
+    const { id, proposalId } = await suggest("document", true);
+    const first = await applyAgentItemDecision(proposalId, id, decision);
+    await applyAgentProposal(proposalId);
+    await reopenAgentItem(proposalId, id, first.changeId);
+    expect(Object.keys((await previewAgentProposal(proposalId))!.items)).toEqual([id]);
+  });
+
+  test.each(kinds)("shows a trashed %s from its own file once the waiting bytes are gone", async (kind) => {
+    const { id, proposalId } = await suggest(kind);
+    const first = await applyAgentItemDecision(proposalId, id, { ...decision, collection: "First" });
+    await reopenAgentItem(proposalId, id, first.changeId);
+    const trashed = (await getDb().items.get(id))!;
+    expect(await getDb().agentFiles.count()).toBe(0);
+    const shown = (await previewAgentProposal(proposalId))!.items[id];
+    // As saving leaves it: out of Trash, with the agent's organization, and its real file.
+    expect(shown).toMatchObject(kind === "image" ? { assetIds: (trashed as { assetIds: string[] }).assetIds } : { assetId: (trashed as { assetId: string }).assetId });
+    expect(shown.deletedAt).toBeUndefined();
+    expect(shown.collectionIds).toEqual([]);
+    // With no file left anywhere, it's the waiting file again, which the review reports as gone.
+    await removeOriginals();
+    expect(JSON.stringify((await previewAgentProposal(proposalId))!.items[id])).toContain("pending:");
+  });
+
   test("a copy deleted for good can't come back once its bytes are gone, and the error doesn't mention Trash", async () => {
     const { id, proposalId } = await suggest("document");
     const first = await applyAgentItemDecision(proposalId, id, decision);
@@ -283,5 +376,71 @@ describe("saving an agent's file again after Undo", () => {
     await permanentlyDeleteItem(id);
     await expect(applyAgentItemDecision(proposalId, id, decision)).rejects.toThrow("Couldn't save plan.md: The file is no longer waiting");
     expect(await getDb().items.count()).toBe(0);
+  });
+});
+
+describe("when waiting files are deleted", () => {
+  type Mode = "shared" | "exclusive";
+  /** Web Locks across tabs, as far as reviews use them: shared holds, and `ifAvailable` for the clean-up. */
+  function stubLocks() {
+    const held: Mode[] = [];
+    const request = async (_name: string, options: { mode?: Mode; ifAvailable?: boolean }, action: (lock: object | null) => unknown) => {
+      const mode = options.mode ?? "exclusive";
+      if (options.ifAvailable && held.length) return action(null);
+      held.push(mode);
+      try {
+        return await action({ mode });
+      } finally {
+        held.splice(held.indexOf(mode), 1);
+      }
+    };
+    vi.stubGlobal("navigator", { locks: { request } });
+    return { held };
+  }
+  const waiting = () => getDb().agentFiles.count();
+  const leaveOut = { collection: null, tags: [], note: null, trash: true };
+
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test.each([["with", true], ["without", false]])("a decided review keeps them until it closes, %s Web Locks", async (_how, locks) => {
+    if (locks) stubLocks();
+    const close = holdReviewFiles();
+    const result = await submitAgentFiles(pairing("suggest"), "w1", { files: [text] });
+    const [id] = (result as { itemIds: string[] }).itemIds;
+    const [proposal] = await listOpenProposals();
+    expect((await applyAgentItemDecision(proposal.id, id, leaveOut)).remaining).toBe(0);
+    expect(await waiting()).toBe(1);
+    await reopenAgentItem(proposal.id, id);
+    await applyAgentItemDecision(proposal.id, id, { ...leaveOut, trash: false });
+    expect(await getItem(id)).toMatchObject({ type: "document", title: "notes" });
+    expect(await waiting()).toBe(1);
+    close();
+    await vi.waitFor(async () => expect(await waiting()).toBe(0));
+  });
+
+  test("a review in another tab keeps them, and once that tab is gone the next clean-up takes them", async () => {
+    const { held } = stubLocks();
+    held.push("shared");
+    await submitAgentFiles(pairing("suggest"), "w2", { files: [text] });
+    await rejectAgentProposal((await listOpenProposals())[0].id);
+    await cleanUpReviewedFiles();
+    expect(await waiting()).toBe(1);
+    // The browser lets go of a closed or crashed tab's lock.
+    held.pop();
+    await cleanUpReviewedFiles();
+    expect(await waiting()).toBe(0);
+  });
+
+  test("a clean-up leaves files that still wait for a decision", async () => {
+    await submitAgentFiles(pairing("suggest"), "w3", { files: [text, markdown] });
+    await cleanUpReviewedFiles();
+    expect(await waiting()).toBe(2);
+    await rejectAgentProposal((await listOpenProposals())[0].id);
+    expect(await waiting()).toBe(0);
   });
 });
