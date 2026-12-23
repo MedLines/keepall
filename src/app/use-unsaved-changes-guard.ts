@@ -1,4 +1,4 @@
-import { useEffectEvent, useLayoutEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 
 /** An editor with unsaved changes. `ask` opens its discard question, or returns false when it can't be left now. */
 type Editor = { ask: () => boolean };
@@ -68,8 +68,10 @@ export function holdPageOnBack(event: PopStateEvent): boolean {
   if (editors.length === 0 && !returning) return false;
   const key = navigationApi()?.currentEntry?.key;
   if (key !== undefined && key === home?.key) {
-    if (returning) event.stopImmediatePropagation();
-    return returning;
+    if (!returning) return false;
+    event.stopImmediatePropagation();
+    window.setTimeout(endTrip, 0, trip);
+    return true;
   }
   if (editors.length === 0) return false;
   event.stopImmediatePropagation();
@@ -92,12 +94,16 @@ function returnHome() {
   returning = true;
   const { committed, finished } = navigation.traverseTo(home.key);
   finished.catch(() => {});
-  // The trip's own popstate comes in the same task as `committed`; a second Back replaces this trip with a new one.
-  void committed.catch(() => {}).then(() => window.setTimeout(() => {
-    if (current !== trip) return;
-    returning = false;
-    if (leaveOnReturn) leave();
-  }, 0));
+  // Arriving ends the trip in holdPageOnBack, since Firefox can leave `committed` pending after two quick Backs. This
+  // ends one that is refused. The wait lets the trip's own popstate, which comes in the same task, go first.
+  void committed.catch(() => {}).then(() => window.setTimeout(endTrip, 0, current));
+}
+
+/** A second Back during a trip replaces it with a new one, so only the latest trip ends here. */
+function endTrip(ended: number) {
+  if (ended !== trip || !returning) return;
+  returning = false;
+  if (leaveOnReturn) leave();
 }
 
 function leave() {
@@ -124,6 +130,17 @@ function remove(editor: Editor) {
   if (index === -1) return;
   editors.splice(index, 1);
   updateListeners();
+}
+
+/** Asks before a reload or closed tab cuts work short, such as a save. Back is left alone: the work goes on without its page. */
+export function useReloadWarning(working: boolean) {
+  useEffect(() => {
+    if (!working) return;
+    // Its own listener: removing a shared one would also remove the editors'.
+    const ask = (event: BeforeUnloadEvent) => onBeforeUnload(event);
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [working]);
 }
 
 /**

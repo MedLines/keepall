@@ -193,6 +193,31 @@ for (const width of [390, 1280]) {
   });
 }
 
+// Firefox can leave a history trip unreported when a second Back comes a few milliseconds after the first.
+for (const gap of [3, 5, 8, 12]) {
+  test(`two Backs ${gap} ms apart don't leave Back and Forward stuck`, async ({ page }) => {
+    const { viewer, editor, content } = await openEditor(page);
+    const twoBacks = () => page.evaluate((wait) => { history.back(); setTimeout(() => history.back(), wait); }, gap);
+    await typeInto(content);
+    await twoBacks();
+    await question(page).getByRole("button", { name: "Keep editing", exact: true }).click();
+    await expect(page).toHaveURL(/\/items\/draft-note/);
+    await editor.getByRole("button", { name: "Save note", exact: true }).click();
+    await expect(editor).toHaveCount(0);
+    await page.goBack();
+    await expectLibrary(page);
+    await page.goForward();
+    await expect(viewer).toBeVisible();
+
+    await viewer.getByRole("button", { name: "Edit note", exact: true }).click();
+    await content.fill("Dropped");
+    await twoBacks();
+    await question(page).getByRole("button", { name: "Discard changes", exact: true }).click();
+    await expectLibrary(page);
+    expect(await storedText(page)).toBe("Stored text and more");
+  });
+}
+
 test("Back asks in a browser without the Navigation API", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, "navigation", { value: undefined }));
   await page.reload();

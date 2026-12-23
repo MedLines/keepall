@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode, useEffect, useState, type ReactNode } from "react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { Button } from "@/components/ui/primitives/button";
 import { ItemNavigationHistory } from "./item-route-viewer";
@@ -42,6 +42,23 @@ beforeEach(() => {
   window.history.replaceState({ page: "library" }, "", "/library");
   window.history.pushState({ page: "item" }, "", "/items/one");
 });
+
+afterEach(() => { Reflect.deleteProperty(window, "navigation"); });
+
+/** Firefox can leave a traversal's `committed` pending when Back is pressed twice quickly, though it arrives. */
+function useStalledNavigationApi() {
+  const entries = ["library", "item"];
+  const here = () => (window.history.state as { page: string }).page;
+  const pending = new Promise<never>(() => {});
+  Object.defineProperty(window, "navigation", { configurable: true, value: {
+    get currentEntry() { return { key: here() }; },
+    traverseTo(key: string) {
+      window.history.go(entries.indexOf(key) - entries.indexOf(here()));
+      return { committed: pending, finished: pending };
+    },
+    addEventListener() {}, removeEventListener() {},
+  } });
+}
 
 function edit(name: string, text = "Typed") {
   fireEvent.change(screen.getByLabelText(`${name} text`), { target: { value: text } });
@@ -153,4 +170,29 @@ test("a save that ends while the question is open closes it for good", async () 
   edit("note", "Typed again");
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(window.location.pathname).toBe("/items/one");
+});
+
+test("a trip back that arrives but never reports it still lets Discard leave", async () => {
+  useStalledNavigationApi();
+  render(<App><Editor name="note" /></App>);
+  edit("note");
+  await goBack();
+  await answer("note", "Discard changes");
+  expect(routed.mock.calls).toEqual([["/library"]]);
+  expect(window.location.pathname).toBe("/library");
+});
+
+test("a trip back that arrives but never reports it doesn't swallow a later Back or Forward", async () => {
+  useStalledNavigationApi();
+  render(<App><Editor name="note" /></App>);
+  edit("note");
+  await goBack();
+  await answer("note", "Keep editing");
+  fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+  await goBack();
+  await act(async () => {
+    window.history.forward();
+    await new Promise((resolve) => window.setTimeout(resolve, 30));
+  });
+  expect(routed.mock.calls).toEqual([["/library"], ["/items/one"]]);
 });
