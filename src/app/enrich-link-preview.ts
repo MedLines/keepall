@@ -14,6 +14,57 @@ function wasAborted(signal: AbortSignal | undefined, error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+/** Wait when a 429 names no usable time. */
+const DEFAULT_RETRY_AFTER_MS = 60_000;
+/** Longest single wait, so a wrong header cannot stop previews for the day. */
+const MAX_RETRY_AFTER_MS = 15 * 60_000;
+
+/**
+ * Until this time every preview request waits: the limit counts the whole network, not one link.
+ * On performance.now()'s clock, which a change to the computer's clock does not move.
+ */
+let limitedUntil = 0;
+
+function retryAfterMs(response: Response): number {
+  const seconds = Number(response.headers.get("retry-after")?.trim() || Number.NaN);
+  return seconds > 0 ? Math.min(seconds * 1000, MAX_RETRY_AFTER_MS) : DEFAULT_RETRY_AFTER_MS;
+}
+
+async function waitWhileLimited(signal?: AbortSignal): Promise<void> {
+  while (limitedUntil > performance.now()) {
+    signal?.throwIfAborted();
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", done);
+        resolve();
+      };
+      const timer = setTimeout(done, limitedUntil - performance.now());
+      signal?.addEventListener("abort", done, { once: true });
+    });
+  }
+  signal?.throwIfAborted();
+}
+
+/**
+ * POST to a preview route. Too many requests is not a failed preview: hold every request until the time the server
+ * gives, then ask again. The link stays queued meanwhile, and since the coordinator runs a fixed number of links at
+ * once, its queue stops too.
+ */
+async function requestPreview(path: string, url: string, signal?: AbortSignal): Promise<Response> {
+  while (true) {
+    await waitWhileLimited(signal);
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+      signal,
+    });
+    if (response.status !== 429) return response;
+    limitedUntil = Math.max(limitedUntil, performance.now() + retryAfterMs(response));
+  }
+}
+
 function notifyLibraryChanged(linkId: string): void {
   if (isPreviewEnrichPaused()) {
     return;
@@ -34,12 +85,7 @@ async function storeLocalPreviewImage(
 
   let response: Response;
   try {
-    response = await fetch("/api/preview-image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: imageUrl }),
-      signal,
-    });
+    response = await requestPreview("/api/preview-image", imageUrl, signal);
   } catch (error) {
     if (wasAborted(signal, error)) {
       return;
@@ -101,18 +147,15 @@ export async function enrichLinkPreview(
       return;
     }
 
+    // A link that has to wait keeps its current state, so closing the tab leaves it to be picked up as before.
+    await waitWhileLimited(signal);
     await setLinkPreviewPending(linkId, url);
     // No ITEMS_CHANGED here — pending is invisible on cards that already show
     // favicon/letter; notifying forced listItems() on every queued job.
 
     let response: Response;
     try {
-      response = await fetch("/api/preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
-        signal,
-      });
+      response = await requestPreview("/api/preview", url, signal);
     } catch (error) {
       if (wasAborted(signal, error)) {
         return;
