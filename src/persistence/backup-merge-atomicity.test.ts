@@ -157,15 +157,18 @@ test.each(["document write", "final pin write"])("mixed ZIP merge rolls back the
   expect(await storedLibrary()).toEqual(before);
   expect((await getDocumentOriginal(document.id))?.bytes).toEqual(originalBytes);
 
-  expect((await importKeepallArchiveMerge(incoming)).summary).toEqual({ added: 4, updated: 4, unchanged: 0, addedLinkIds: ["new-link"] });
-  expect(await getDb().items.count()).toBe(before.items.length + 4);
+  // Four new items, and the local document's file as its own item: the newer copy has another file.
+  expect((await importKeepallArchiveMerge(incoming)).summary).toEqual({ added: 5, updated: 4, unchanged: 0, addedLinkIds: ["new-link"] });
+  expect(await getDb().items.count()).toBe(before.items.length + 5);
   expect(await getDb().assets.count()).toBe(before.assets.length + 1);
   expect(await getDb().videoAssets.count()).toBe(before.videos.length + 1);
   expect(await getDb().thumbnails.count()).toBe(before.thumbnails.length + 2);
-  expect(await getDb().documentAssets.count()).toBe(1);
+  expect(await getDb().documentAssets.count()).toBe(2);
+  expect((await getDb().documentAssets.toArray()).map((original) => new TextDecoder().decode(original.bytes)))
+    .toContain(new TextDecoder().decode(originalBytes));
   expect(await getDb().tags.count()).toBe(before.tags.length + 1);
   expect(await getDb().collections.count()).toBe(before.collections.length + 1);
   expect((await importKeepallArchiveMerge(incoming)).summary).toEqual({ added: 0, updated: 0, unchanged: 8, addedLinkIds: [] });
-  expect(await getDb().items.count()).toBe(before.items.length + 4);
-  expect(await getDb().documentAssets.count()).toBe(1);
+  expect(await getDb().items.count()).toBe(before.items.length + 5);
+  expect(await getDb().documentAssets.count()).toBe(2);
 });

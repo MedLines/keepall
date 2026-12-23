@@ -8,20 +8,22 @@ import {
 } from "@/domain/backup";
 import { base64ToBytes, bytesToBase64 } from "@/domain/backup-encoding";
 import { isIncomingNewer, unionIds } from "@/domain/backup-merge";
-import { buildAsset, hashAssetBytes, sameContentHashMultiset, type CreateAssetInput } from "@/domain/asset";
+import { buildAsset, hashAssetBytes, type CreateAssetInput } from "@/domain/asset";
 import { normalizeCollection } from "@/domain/collection";
-import { normalizeItem } from "@/domain/item";
+import { normalizeItem, type Item } from "@/domain/item";
 import { articleAssetIds, mapArticleImages, type SavedArticle } from "@/domain/article";
 import type { DocumentAsset, DocumentItem } from "@/domain/document";
+import { isUuid } from "@/domain/extension-file-capture";
 import { mergeDocumentBackup } from "./document-backup";
 import type { VideoItem } from "@/domain/video";
 import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
-import { normalizeLinkUrl } from "@/domain/link";
+import { coerceLinkPreviewFields, normalizeLinkUrl } from "@/domain/link";
 import { coerceLinkScreenshotFields, linkScreenshotAssetIds, linkScreenshots, withoutLinkScreenshotFields, type LinkScreenshot } from "@/domain/link-screenshot";
 import { deleteUnreferencedAssets } from "./items";
-import { replaceNoteImageAssetIds, type NoteItem } from "@/domain/note";
-import { putAsset, ensureContentHash, getAsset } from "./assets";
+import { noteImageAssetIds, replaceNoteImageAssetIds, type NoteItem } from "@/domain/note";
+import { alternateItemId, mergeArticle, mergeGallery, mergeImageAnalysis, mergeWrittenText, type WrittenText } from "@/domain/merge-content";
+import { coerceAsset } from "./assets";
 import { createCollection } from "./collections";
 import { getDb, type Thumbnail, type VideoAsset } from "./db";
 import { imageThumbnail, putThumbnail } from "./thumbnails";
@@ -185,8 +187,9 @@ type PreparedMergeAsset = { sourceId: string; input: CreateAssetInput; thumbnail
 
 /**
  * Merge a `.keepall` backup into the current library (no wipe).
- * Identity: notes by id, links by normalized URL, images by content hash.
+ * Identity: the same id, then links by normalized URL and images by content hash.
  * Field conflicts: newer updatedAt wins. Tags: union. Collection: newer wins.
+ * What only one side holds stays: notes and captions, articles, gallery images, screenshots (see merge-content.ts).
  */
 export async function importKeepallBackupMerge(
   raw: unknown,
@@ -213,24 +216,184 @@ export async function importKeepallBackupMerge(
     });
     onProgress?.({ phase: "preparing-media", completed: assets.length, total: backup.assets.length });
   }
+  const oldAssetHashes = assets.length ? await hashOldAssets(signal) : new Map<string, string>();
   const db = getDb();
   onProgress?.({ phase: "saving-library" });
   return cancellableWrite(db,
     [db.items, db.tags, db.collections, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.preferences],
     signal,
-    async () => mergeValidatedBackup(backup, assets, media, documents, onProgress),
+    async () => mergeValidatedBackup(backup, assets, oldAssetHashes, media, documents, onProgress),
   );
+}
+
+/** Each stored image's content hash by asset ID, read from the index alone, so no original is loaded. */
+async function readAssetHashes(): Promise<Map<string, string>> {
+  const hashes = new Map<string, string>();
+  await getDb().assets.orderBy("contentHash").eachKey((hash, { primaryKey }) => {
+    if (hash) hashes.set(primaryKey as string, hash as string);
+  });
+  return hashes;
+}
+
+/** Hashes for rows saved before content hashes. Run it before the write transaction, which can't wait for Web Crypto. */
+async function hashOldAssets(signal?: AbortSignal): Promise<Map<string, string>> {
+  const { assets } = getDb();
+  const known = await readAssetHashes();
+  const hashes = new Map<string, string>();
+  for (const id of await assets.toCollection().primaryKeys()) {
+    if (known.has(id)) continue;
+    signal?.throwIfAborted();
+    const row = await assets.get(id);
+    if (row) hashes.set(id, await abortable(hashAssetBytes(coerceAsset(row).bytes), signal));
+  }
+  return hashes;
+}
+
+/** Items by ID and by a second key, such as a link's address. Of several with one key, the lowest ID answers. */
+function indexItems<T extends Item>(keyOf: (item: T) => string | null) {
+  const byId = new Map<string, T>();
+  const idsByKey = new Map<string, Set<string>>();
+  return {
+    get: (id: string) => byId.get(id),
+    find(key: string | null) {
+      const [first] = [...(key && idsByKey.get(key)) || []].sort();
+      return first === undefined ? undefined : byId.get(first);
+    },
+    put(item: T) {
+      const previous = byId.get(item.id);
+      const previousKey = previous && keyOf(previous);
+      if (previousKey) idsByKey.get(previousKey)?.delete(item.id);
+      byId.set(item.id, item);
+      const key = keyOf(item);
+      if (key) idsByKey.set(key, (idsByKey.get(key) ?? new Set()).add(item.id));
+    },
+  };
+}
+
+/**
+ * The ID each incoming item has in this library. It keeps its own unless another type of item has it here: a link
+ * whose address was cleared is a note with the same ID.
+ */
+function resolveIncomingIds(incoming: readonly Item[], local: readonly Item[]): Map<string, string> {
+  const localTypes = new Map(local.map((item) => [item.id, item.type]));
+  const localByAlternate = new Map(local.map((item) => [alternateItemId(item.id, item.type), item]));
+  const incomingTypes = new Map(incoming.map((item) => [item.id, item.type]));
+  return new Map(incoming.map(({ id, type }) => {
+    const localType = localTypes.get(id);
+    if (localType === type) return [id, id];
+    if (localType === undefined) {
+      const original = localByAlternate.get(id);
+      return [id, original?.type === type && incomingTypes.get(original.id) !== type ? original.id : id];
+    }
+    let next = id;
+    do next = alternateItemId(next, type);
+    while (incomingTypes.has(next) || (localTypes.has(next) && localTypes.get(next) !== type));
+    return [id, next];
+  }));
+}
+
+/** The item with this note. Only for a text that differs from the item's own, so other rows keep their exact fields. */
+function withNote<T extends LinkItem | VideoItem | DocumentItem>(item: T, note: WrittenText): T {
+  const next = { ...item, noteContent: note.text ?? "" };
+  if (note.format === "markdown") next.noteFormat = "markdown";
+  else delete next.noteFormat;
+  return next;
+}
+
+const noteOf = (item: LinkItem | VideoItem | DocumentItem): WrittenText => ({ text: item.noteContent, format: item.noteFormat });
+
+const sameText = (a: WrittenText, b: WrittenText) =>
+  (a.text ?? "") === (b.text ?? "") && (a.format === "markdown") === (b.format === "markdown");
+
+/**
+ * Merges documents through `mergeDocumentBackup`, where the newer copy wins, and keeps what that would drop: the
+ * older copy's personal note joins the newer one, and an edited file's other version stays as its own item.
+ * Returns how many items it added for those versions.
+ */
+async function mergeDocuments(
+  documents: MergeDocuments,
+  localItems: ReadonlyMap<string, Item>,
+  remapTagIds: (ids: string[]) => string[],
+  remapCollectionIds: (ids: string[]) => string[],
+  itemIdMap: Map<string, string>,
+  summary: KeepallMergeSummary,
+  onItemProcessed: () => void,
+): Promise<number> {
+  const db = getDb();
+  const hashDocuments = async () => {
+    const hashes = new Map<string, string>();
+    await db.documentAssets.orderBy("contentHash").eachKey((hash, { primaryKey }) => { hashes.set(primaryKey as string, hash as string); });
+    return hashes;
+  };
+  const localHashes = await hashDocuments();
+  const incomingAssets = new Map(documents.assets.map((asset) => [asset.id, asset]));
+  const olderVersions: { item: DocumentItem; asset: DocumentAsset }[] = [];
+  const items: DocumentItem[] = [];
+  let updatedNotes = 0;
+  for (const incoming of documents.items) {
+    const local = localItems.get(incoming.id);
+    if (local?.type !== "document") {
+      items.push(incoming);
+      continue;
+    }
+    const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
+    const [newer, older] = useIncoming ? [incoming, local] : [local, incoming];
+    const note = mergeWrittenText(noteOf(newer), noteOf(older));
+    const noteChanged = !sameText(note, noteOf(newer));
+    items.push(useIncoming && noteChanged ? withNote(incoming, note) : incoming);
+    if (!useIncoming && noteChanged) {
+      await db.items.put({ ...withNote(local, note), tagIds: unionIds(local.tagIds, remapTagIds(incoming.tagIds)) });
+      updatedNotes += 1;
+    }
+    const incomingAsset = incomingAssets.get(incoming.assetId);
+    if (incomingAsset && localHashes.get(local.assetId) !== incomingAsset.contentHash) {
+      const asset = useIncoming ? await db.documentAssets.get(local.assetId) : incomingAsset;
+      if (asset) olderVersions.push({ item: older as DocumentItem, asset });
+    }
+  }
+
+  await mergeDocumentBackup({ items, assets: documents.assets }, remapTagIds, remapCollectionIds, itemIdMap, summary, onItemProcessed);
+  // Those local rows already held the merged note, so mergeDocumentBackup counted them as unchanged.
+  summary.unchanged -= updatedNotes;
+  summary.updated += updatedNotes;
+  if (!olderVersions.length) return 0;
+
+  const stored = new Map((await db.items.where("type").equals("document").toArray())
+    .flatMap((item) => item.type === "document" ? [[item.id, item] as const] : []));
+  const hashes = await hashDocuments();
+  const keptFiles = new Set([...stored.values()].map((item) => hashes.get(item.assetId)));
+  let added = 0;
+  for (const { item, asset } of olderVersions) {
+    if (keptFiles.has(asset.contentHash)) continue;
+    keptFiles.add(asset.contentHash);
+    let id = item.id;
+    do id = alternateItemId(id, asset.contentHash);
+    while (await db.items.get(id));
+    const existing = await db.documentAssets.where("contentHash").equals(asset.contentHash).first();
+    const assetId = existing?.id ?? crypto.randomUUID();
+    if (!existing) await db.documentAssets.add({ ...asset, id: assetId });
+    // The note, tags, collection and Trash state are the merged item's; only the file differs.
+    const merged = stored.get(item.id)!;
+    const version: DocumentItem = {
+      ...withNote(merged, {}), id, assetId, format: item.format, title: item.title, sourceFileName: item.sourceFileName,
+      createdAt: item.createdAt, updatedAt: item.updatedAt,
+    };
+    await db.items.add(version);
+    added += 1;
+  }
+  summary.added += added;
+  return added;
 }
 
 async function mergeValidatedBackup(
   backup: KeepallBackup,
   assets: PreparedMergeAsset[],
+  oldAssetHashes: ReadonlyMap<string, string>,
   media?: MergeMedia,
   documents?: MergeDocuments,
   onProgress?: (progress: BackupImportProgress) => void,
 ): Promise<{ backup: KeepallBackup; summary: KeepallMergeSummary }> {
   const db = getDb();
-  const articleCleanup = new Set<string>();
 
   const tagIdMap = new Map<string, string>();
   for (const tag of backup.tags) {
@@ -255,12 +418,34 @@ async function mergeValidatedBackup(
     ),
   );
 
-  const assetIdMap = new Map<string, string>();
-  for (const asset of assets) {
-    const local = await putAsset(asset.input);
-    assetIdMap.set(asset.sourceId, local.id);
-    await putThumbnail(local.id, asset.thumbnail);
+  // Images are compared by hash. The index is read once and kept up to date, so comparing never reads an original.
+  const assetHashes = await readAssetHashes();
+  const storedAssetIds = new Set(await db.assets.toCollection().primaryKeys());
+  for (const id of storedAssetIds) {
+    const hash = oldAssetHashes.get(id);
+    if (hash && !assetHashes.has(id)) assetHashes.set(id, hash);
   }
+  const assetIdsByHash = new Map<string, string>();
+  for (const [id, hash] of assetHashes) if (!assetIdsByHash.has(hash)) assetIdsByHash.set(hash, id);
+  const assetKey = (id: string) => assetHashes.get(id) ?? id;
+
+  const assetIdMap = new Map<string, string>();
+  for (const { sourceId, input, thumbnail } of assets) {
+    const hash = input.contentHash!;
+    let assetId = assetIdsByHash.get(hash);
+    if (!assetId) {
+      // Its own ID when that is free, so an item here that lost this original finds it again.
+      const asset = buildAsset(input, isUuid(sourceId) && !storedAssetIds.has(sourceId) ? { id: sourceId } : undefined);
+      await db.assets.put(asset);
+      assetId = asset.id;
+      assetHashes.set(assetId, hash);
+      assetIdsByHash.set(hash, assetId);
+    }
+    assetIdMap.set(sourceId, assetId);
+    if (thumbnail) await putThumbnail(assetId, thumbnail);
+  }
+  // Originals an item may have stopped using, or that no imported item uses. The unused ones are deleted at the end.
+  const cleanupIds = new Set(assetIdMap.values());
 
   const remapTagIds = (ids: string[]) =>
     unionIds(ids.map((id) => tagIdMap.get(id)).filter((id): id is string => !!id));
@@ -295,10 +480,10 @@ async function mergeValidatedBackup(
       ...(coverAssetId ? { coverAssetId } : {}),
     });
   };
-  // Assets are deduplicated by content hash, so equal bytes share an asset id.
+  // Compared by contents: a library can hold the same bytes under two asset IDs.
   const unionScreenshots = (first: LinkScreenshot[], second: LinkScreenshot[]): LinkScreenshot[] => {
-    const ids = new Set(first.map((shot) => shot.assetId));
-    return [...first, ...second.filter((shot) => !ids.has(shot.assetId))];
+    const keys = new Set(first.map((shot) => assetKey(shot.assetId)));
+    return [...first, ...second.filter((shot) => !keys.has(assetKey(shot.assetId)))];
   };
 
   const itemIdMap = new Map<string, string>();
@@ -309,89 +494,21 @@ async function mergeValidatedBackup(
     addedLinkIds: [],
   };
 
-  const localItems = (await db.items.toArray()).map((row) => normalizeItem(row));
+  const localItems = new Map((await db.items.toArray()).map((row) => normalizeItem(row)).map((item) => [item.id, item]));
   const notesById = new Map<string, NoteItem>();
-  const linksByUrl = new Map<string, LinkItem>();
-  const linksById = new Map<string, LinkItem>();
-  const images: ImageItem[] = [];
-
-  for (const item of localItems) {
-    if (item.type === "note") {
-      notesById.set(item.id, item);
-    } else if (item.type === "link") {
-      linksById.set(item.id, item);
-      const key = normalizeLinkUrl(item.url);
-      if (key && item.deletedAt === undefined) {
-        linksByUrl.set(key, item);
-      }
-    } else if (item.type === "image") {
-      images.push(item);
-    }
+  // Trashed copies stay separate: only the same ID matches them.
+  const links = indexItems<LinkItem>((link) => link.deletedAt === undefined ? normalizeLinkUrl(link.url) : null);
+  const filesKey = (assetIds: readonly string[]) =>
+    assetIds.length && assetIds.every((id) => assetHashes.has(id)) ? assetIds.map(assetKey).sort().join() : null;
+  const images = indexItems<ImageItem>((image) => image.deletedAt === undefined ? filesKey(image.assetIds) : null);
+  for (const item of localItems.values()) {
+    if (item.type === "note") notesById.set(item.id, item);
+    else if (item.type === "link") links.put(item);
+    else if (item.type === "image") images.put(item);
   }
 
-  async function findImageByRemappedAssets(
-    backupImage: ImageItem,
-  ): Promise<ImageItem | null> {
-    const sameId = images.find((image) => image.id === backupImage.id);
-    if (sameId) return sameId;
-    if (backupImage.deletedAt !== undefined) return null;
-    const hashes: string[] = [];
-    for (const backupAssetId of backupImage.assetIds) {
-      const localAssetId = assetIdMap.get(backupAssetId);
-      if (!localAssetId) {
-        return null;
-      }
-      const asset = await getAsset(localAssetId);
-      if (!asset) {
-        return null;
-      }
-      const hashed = await ensureContentHash(asset);
-      hashes.push(hashed.contentHash);
-    }
-    if (hashes.length === 0) {
-      return null;
-    }
-
-    for (const image of images) {
-      if (image.deletedAt !== undefined || image.assetIds.length !== hashes.length) {
-        continue;
-      }
-      const imageHashes: string[] = [];
-      let missing = false;
-      for (const assetId of image.assetIds) {
-        const asset = await getAsset(assetId);
-        if (!asset) {
-          missing = true;
-          break;
-        }
-        const hashed = await ensureContentHash(asset);
-        imageHashes.push(hashed.contentHash);
-      }
-      if (missing) {
-        continue;
-      }
-      if (sameContentHashMultiset(hashes, imageHashes)) {
-        return image;
-      }
-    }
-    return null;
-  }
-
-  async function mergedImageAnalysis(local: ImageItem, incoming: ImageItem): Promise<ImageItem["analysis"]> {
-    const byAsset = new Map(local.analysis?.map(entry => [entry.assetId, entry]));
-    const targetsByHash = new Map<string, string>();
-    for (const id of local.assetIds) {
-      const asset = await getAsset(id);
-      if (asset) targetsByHash.set((await ensureContentHash(asset)).contentHash, id);
-    }
-    for (const entry of incoming.analysis ?? []) {
-      const mappedId = assetIdMap.get(entry.assetId);
-      const asset = mappedId ? await getAsset(mappedId) : undefined;
-      const targetId = asset ? targetsByHash.get((await ensureContentHash(asset)).contentHash) : undefined;
-      if (targetId) byAsset.set(targetId, { ...byAsset.get(targetId), ...entry, assetId: targetId });
-    }
-    return byAsset.size ? [...byAsset.values()] : undefined;
-  }
+  const incomingIds = resolveIncomingIds([...backup.items, ...media?.items ?? [], ...documents?.items ?? []], [...localItems.values()]);
+  const localIdOf = (item: Item) => incomingIds.get(item.id)!;
 
   function mergeOrg(
     local: { tagIds: string[]; collectionIds: string[]; updatedAt: number },
@@ -407,215 +524,169 @@ async function mergeValidatedBackup(
   }
 
   const totalItems = backup.items.length + (media?.items.length ?? 0) + (documents?.items.length ?? 0);
-  const reportItems = () => onProgress?.({ phase: "merging-items", completed: summary.added + summary.updated + summary.unchanged, total: totalItems });
+  // Items added to keep an older version have no backup item of their own, so progress leaves them out.
+  let extraItems = 0;
+  const reportItems = () => onProgress?.({ phase: "merging-items", completed: summary.added + summary.updated + summary.unchanged - extraItems, total: totalItems });
   reportItems();
-  for (const rawIncoming of backup.items) {
+
+  // Each of these returns the row to write, or undefined when nothing changed. They never await: a long run of
+  // awaits without a database request lets IndexedDB commit the transaction early.
+  function mergeNote(incoming: NoteItem): NoteItem | undefined {
+    const id = localIdOf(incoming);
+    const local = notesById.get(id);
+    const imported: NoteItem = { ...incoming, id, content: replaceNoteImageAssetIds(incoming.content, assetIdMap) };
+    itemIdMap.set(incoming.id, id);
+    if (!local) {
+      const next: NoteItem = { ...imported, tagIds: remapTagIds(incoming.tagIds), collectionIds: remapCollectionIds(incoming.collectionIds) };
+      notesById.set(id, next);
+      summary.added += 1;
+      return next;
+    }
+
+    const org = mergeOrg(local, incoming);
+    const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
+    const [newer, older] = useIncoming ? [imported, local] : [local, imported];
+    const textOf = (note: NoteItem): WrittenText => ({ text: note.content, format: note.format });
+    // The same picture can have two asset IDs, so texts are compared with its hash in place of the ID.
+    const text = mergeWrittenText(textOf(newer), textOf(older), (content) => replaceNoteImageAssetIds(content, assetHashes));
+    const textChanged = !sameText(text, textOf(newer));
+    if (!useIncoming && !textChanged && org.tagIds.length === local.tagIds.length) {
+      summary.unchanged += 1;
+      return;
+    }
+    const next: NoteItem = { ...newer, ...org };
+    if (textChanged) {
+      next.content = text.text ?? "";
+      if (text.format === "markdown") next.format = "markdown";
+      else delete next.format;
+    }
+    for (const assetId of noteImageAssetIds(local.content)) cleanupIds.add(assetId);
+    notesById.set(id, next);
+    summary.updated += 1;
+    return next;
+  }
+
+  function mergeLink(incoming: LinkItem): LinkItem | undefined {
+    const id = localIdOf(incoming);
+    const urlKey = normalizeLinkUrl(incoming.url);
+    const local = links.get(id) ?? (incoming.deletedAt === undefined ? links.find(urlKey) : undefined);
+    const imported = withScreenshots({
+      ...incoming,
+      previewAssetId: remapAssetId(incoming.previewAssetId),
+      ...(incoming.article ? { article: remapArticle(incoming.article) } : {}),
+    }, remapScreenshots(incoming), remapAssetId(incoming.coverAssetId ?? null));
+
+    if (!local) {
+      const next: LinkItem = { ...imported, id, tagIds: remapTagIds(incoming.tagIds), collectionIds: remapCollectionIds(incoming.collectionIds) };
+      links.put(next);
+      itemIdMap.set(incoming.id, id);
+      summary.added += 1;
+      if (next.deletedAt === undefined) summary.addedLinkIds.push(id);
+      return next;
+    }
+
+    itemIdMap.set(incoming.id, local.id);
+    const org = mergeOrg(local, incoming);
+    const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
+    const [newer, older] = useIncoming ? [imported, local] : [local, imported];
+    const localUrlKey = normalizeLinkUrl(local.url);
+    const note = mergeWrittenText(noteOf(newer), noteOf(older));
+    const noteChanged = !sameText(note, noteOf(newer));
+    const article = mergeArticle(newer.article, older.article);
+    // Fetching a preview again clears the stored image first, so a newer copy can lack the one the other side has.
+    const keepOlderPreview = !newer.previewAssetId && Boolean(older.previewAssetId) && localUrlKey === urlKey;
+    const newerScreenshots = linkScreenshots(newer);
+    const screenshots = unionScreenshots(newerScreenshots, linkScreenshots(older));
+    const unchanged = !useIncoming && !noteChanged && !keepOlderPreview && article === local.article &&
+      screenshots.length === newerScreenshots.length && org.tagIds.length === local.tagIds.length;
+    if (unchanged) {
+      summary.unchanged += 1;
+      return;
+    }
+
+    const next = withScreenshots({
+      ...(noteChanged ? withNote(newer, note) : newer),
+      ...org,
+      id: local.id,
+      url: useIncoming && localUrlKey !== urlKey ? incoming.url : local.url,
+      ...(article ? { article } : {}),
+      ...(keepOlderPreview ? coerceLinkPreviewFields(older) : {}),
+    }, screenshots, newer.coverAssetId ?? null);
+    for (const assetId of [local.previewAssetId, ...articleAssetIds(local.article), ...linkScreenshotAssetIds(local)]) if (assetId) cleanupIds.add(assetId);
+    links.put(next);
+    summary.updated += 1;
+    return next;
+  }
+
+  function mergeImage(incoming: ImageItem): ImageItem | undefined {
+    const id = localIdOf(incoming);
+    const importedIds = incoming.assetIds.flatMap((assetId) => remapAssetId(assetId) ?? []);
+    const local = images.get(id) ?? (incoming.deletedAt === undefined ? images.find(filesKey(importedIds)) : undefined);
+    // Where both galleries hold a picture, the local asset ID stays.
+    const localAssetIds = new Map([...local?.assetIds ?? []].reverse().map((assetId) => [assetKey(assetId), assetId]));
+    const toLocalAsset = (assetId: string) => localAssetIds.get(assetKey(assetId)) ?? assetId;
+    const importedAnalysis = incoming.analysis?.flatMap((entry) => {
+      const assetId = remapAssetId(entry.assetId);
+      return assetId ? [{ ...entry, assetId: toLocalAsset(assetId) }] : [];
+    });
+    const imported: ImageItem = { ...incoming, assetIds: importedIds.map(toLocalAsset) };
+    delete imported.analysis;
+
+    if (!local) {
+      const analysis = mergeImageAnalysis(imported.assetIds, importedAnalysis, undefined, assetKey);
+      const next: ImageItem = {
+        ...imported, id, ...(analysis ? { analysis } : {}),
+        tagIds: remapTagIds(incoming.tagIds), collectionIds: remapCollectionIds(incoming.collectionIds),
+      };
+      images.put(next);
+      itemIdMap.set(incoming.id, id);
+      summary.added += 1;
+      return next;
+    }
+
+    itemIdMap.set(incoming.id, local.id);
+    const org = mergeOrg(local, incoming);
+    const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
+    const [newer, older] = useIncoming ? [imported, local] : [local, imported];
+    const captionOf = (image: ImageItem): WrittenText => ({ text: image.caption, format: image.captionFormat });
+    const caption = mergeWrittenText(captionOf(newer), captionOf(older));
+    const captionChanged = !sameText(caption, captionOf(newer));
+    const sourceUrl = newer.sourceUrl || older.sourceUrl;
+    const assetIds = mergeGallery(newer.assetIds, older.assetIds, assetKey);
+    const [newerAnalysis, olderAnalysis] = useIncoming ? [importedAnalysis, local.analysis] : [local.analysis, importedAnalysis];
+    const analysis = mergeImageAnalysis(assetIds, newerAnalysis, olderAnalysis, assetKey);
+    const analysisChanged = JSON.stringify(analysis) !== JSON.stringify(mergeImageAnalysis(local.assetIds, local.analysis, undefined, assetKey));
+    const unchanged = !useIncoming && !captionChanged && !analysisChanged && sourceUrl === local.sourceUrl &&
+      assetIds.length === local.assetIds.length && org.tagIds.length === local.tagIds.length;
+    if (unchanged) {
+      summary.unchanged += 1;
+      return;
+    }
+
+    const next: ImageItem = { ...newer, ...org, id: local.id, sourceUrl, assetIds };
+    if (analysis) next.analysis = analysis;
+    else delete next.analysis;
+    if (captionChanged) {
+      next.caption = caption.text ?? "";
+      if (caption.format === "markdown") next.captionFormat = "markdown";
+      else delete next.captionFormat;
+    }
+    for (const assetId of local.assetIds) cleanupIds.add(assetId);
+    images.put(next);
+    summary.updated += 1;
+    return next;
+  }
+
+  // Items with the same ID go first. A link's address or an image's files can then only match what is left as it
+  // will be after the merge, and the order of items in the backup does not change the result.
+  const incomingItems = backup.items.map((item) => normalizeItem(item));
+  const hasLocalCopy = (item: Item) => localItems.get(localIdOf(item))?.type === item.type;
+  for (const incoming of [...incomingItems.filter(hasLocalCopy), ...incomingItems.filter((item) => !hasLocalCopy(item))]) {
     reportItems();
-    const incoming = normalizeItem(rawIncoming);
-
-    if (incoming.type === "note") {
-      const local = notesById.get(incoming.id);
-      if (!local) {
-        const idTaken = await db.items.get(incoming.id);
-        const id = idTaken ? crypto.randomUUID() : incoming.id;
-        const next: NoteItem = {
-          ...incoming,
-          id,
-          content: replaceNoteImageAssetIds(incoming.content, assetIdMap),
-          tagIds: remapTagIds(incoming.tagIds),
-          collectionIds: remapCollectionIds(incoming.collectionIds),
-        };
-        await db.items.put(next);
-        notesById.set(next.id, next);
-        itemIdMap.set(incoming.id, next.id);
-        summary.added += 1;
-        continue;
-      }
-
-      const org = mergeOrg(local, incoming);
-      const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
-      if (!useIncoming && org.tagIds.length === local.tagIds.length) {
-        const sameTags = org.tagIds.every((id, i) => id === local.tagIds[i]);
-        if (sameTags) {
-          itemIdMap.set(incoming.id, local.id);
-          summary.unchanged += 1;
-          continue;
-        }
-      }
-      const next: NoteItem = useIncoming
-        ? {
-            ...incoming,
-            id: local.id,
-            content: replaceNoteImageAssetIds(incoming.content, assetIdMap),
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-          }
-        : {
-            ...local,
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-            updatedAt:
-              org.tagIds.length !== local.tagIds.length
-                ? Math.max(local.updatedAt, incoming.updatedAt)
-                : local.updatedAt,
-          };
-      await db.items.put(next);
-      notesById.set(next.id, next);
-      itemIdMap.set(incoming.id, local.id);
-      summary.updated += 1;
-      continue;
-    }
-
-    if (incoming.type === "link") {
-      const urlKey = normalizeLinkUrl(incoming.url);
-      const local = linksById.get(incoming.id) ??
-        (incoming.deletedAt === undefined && urlKey ? linksByUrl.get(urlKey) : undefined);
-      for (const id of articleAssetIds(local?.article)) articleCleanup.add(id);
-      if (incoming.article) for (const id of articleAssetIds(remapArticle(incoming.article))) articleCleanup.add(id);
-
-      if (!local) {
-        const idTaken = await db.items.get(incoming.id);
-        const id = idTaken ? crypto.randomUUID() : incoming.id;
-        const next = withScreenshots({
-          ...incoming,
-          id,
-          tagIds: remapTagIds(incoming.tagIds),
-          collectionIds: remapCollectionIds(incoming.collectionIds),
-          previewAssetId: remapAssetId(incoming.previewAssetId),
-          ...(incoming.article ? { article: remapArticle(incoming.article) } : {}),
-        }, remapScreenshots(incoming), remapAssetId(incoming.coverAssetId ?? null));
-        await db.items.put(next);
-        linksById.set(next.id, next);
-        if (urlKey && next.deletedAt === undefined) {
-          linksByUrl.set(urlKey, next);
-        }
-        itemIdMap.set(incoming.id, next.id);
-        summary.added += 1;
-        if (next.deletedAt === undefined) summary.addedLinkIds.push(next.id);
-        continue;
-      }
-
-      const org = mergeOrg(local, incoming);
-      const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
-      const localScreenshots = linkScreenshots(local);
-      const incomingScreenshots = remapScreenshots(incoming);
-      const screenshots = useIncoming
-        ? unionScreenshots(incomingScreenshots, localScreenshots)
-        : unionScreenshots(localScreenshots, incomingScreenshots);
-      const gainedScreenshots = screenshots.length !== localScreenshots.length;
-      const next: LinkItem = useIncoming
-        ? withScreenshots({
-            ...incoming,
-            id: local.id,
-            url: normalizeLinkUrl(local.url) === urlKey ? local.url : incoming.url,
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-            previewAssetId: remapAssetId(incoming.previewAssetId),
-            ...(incoming.article ? { article: remapArticle(incoming.article) } : {}),
-          }, screenshots, remapAssetId(incoming.coverAssetId ?? null))
-        : withScreenshots({
-            ...local,
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-            previewAssetId: local.previewAssetId,
-            updatedAt:
-              org.tagIds.length !== local.tagIds.length || gainedScreenshots
-                ? Math.max(local.updatedAt, incoming.updatedAt)
-                : local.updatedAt,
-          }, screenshots, local.coverAssetId ?? null);
-
-      const unchanged =
-        !useIncoming &&
-        !gainedScreenshots &&
-        next.tagIds.length === local.tagIds.length &&
-        next.tagIds.every((id, i) => id === local.tagIds[i]) &&
-        next.collectionIds[0] === local.collectionIds[0];
-
-      if (unchanged) {
-        itemIdMap.set(incoming.id, local.id);
-        summary.unchanged += 1;
-        continue;
-      }
-
-      await db.items.put(next);
-      linksById.set(next.id, next);
-      if (urlKey && next.deletedAt === undefined) {
-        linksByUrl.set(urlKey, next);
-      } else if (urlKey && linksByUrl.get(urlKey)?.id === next.id) {
-        linksByUrl.delete(urlKey);
-      }
-      itemIdMap.set(incoming.id, local.id);
-      summary.updated += 1;
-      continue;
-    }
-
-    if (incoming.type === "image") {
-      const local = await findImageByRemappedAssets(incoming);
-
-      if (!local) {
-        const idTaken = await db.items.get(incoming.id);
-        const id = idTaken ? crypto.randomUUID() : incoming.id;
-        const next: ImageItem = {
-          ...incoming,
-          id,
-          analysis: incoming.analysis?.map(entry => ({ ...entry, assetId: assetIdMap.get(entry.assetId) ?? entry.assetId })),
-          assetIds: incoming.assetIds
-            .map((assetId) => assetIdMap.get(assetId))
-            .filter((assetId): assetId is string => !!assetId),
-          tagIds: remapTagIds(incoming.tagIds),
-          collectionIds: remapCollectionIds(incoming.collectionIds),
-        };
-        if (next.assetIds.length === 0) {
-          summary.unchanged += 1;
-          continue;
-        }
-        await db.items.put(next);
-        images.push(next);
-        itemIdMap.set(incoming.id, next.id);
-        summary.added += 1;
-        continue;
-      }
-
-      const org = mergeOrg(local, incoming);
-      const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
-      const next: ImageItem = useIncoming
-        ? {
-            ...incoming,
-            id: local.id,
-            assetIds: local.assetIds,
-            analysis: await mergedImageAnalysis(local, incoming),
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-          }
-        : {
-            ...local,
-            tagIds: org.tagIds,
-            collectionIds: org.collectionIds,
-            updatedAt:
-              org.tagIds.length !== local.tagIds.length
-                ? Math.max(local.updatedAt, incoming.updatedAt)
-                : local.updatedAt,
-          };
-
-      const unchanged =
-        !useIncoming &&
-        next.tagIds.length === local.tagIds.length &&
-        next.tagIds.every((id, i) => id === local.tagIds[i]);
-
-      if (unchanged) {
-        itemIdMap.set(incoming.id, local.id);
-        summary.unchanged += 1;
-        continue;
-      }
-
-      await db.items.put(next);
-      const idx = images.findIndex((image) => image.id === local.id);
-      if (idx >= 0) {
-        images[idx] = next;
-      }
-      itemIdMap.set(incoming.id, local.id);
-      summary.updated += 1;
-    }
+    const next = incoming.type === "note" ? mergeNote(incoming)
+      : incoming.type === "link" ? mergeLink(incoming)
+        : incoming.type === "image" ? mergeImage(incoming) : undefined;
+    if (next) await db.items.put(next);
   }
 
   if (media) {
@@ -625,13 +696,22 @@ async function mergeValidatedBackup(
       reportItems();
       const source = videoAssetsById.get(incoming.assetId);
       if (!source) throw new Error("Video asset is missing from archive");
-      const existing = await db.items.get(incoming.id);
-      if (existing?.type === "video") {
-        itemIdMap.set(incoming.id, existing.id);
-        summary.unchanged += 1;
+      const id = localIdOf(incoming);
+      itemIdMap.set(incoming.id, id);
+      const local = localItems.get(id);
+      if (local?.type === "video") {
+        // The local title, collection, Trash state and file stay. Only a note or tags it lacks are added.
+        const [newer, older] = isIncomingNewer(local.updatedAt, incoming.updatedAt) ? [incoming, local] : [local, incoming];
+        const note = mergeWrittenText(noteOf(newer), noteOf(older));
+        const tagIds = unionIds(local.tagIds, remapTagIds(incoming.tagIds));
+        if (sameText(note, noteOf(local)) && tagIds.length === local.tagIds.length) {
+          summary.unchanged += 1;
+          continue;
+        }
+        await db.items.put({ ...withNote(local, note), tagIds, updatedAt: newer.updatedAt });
+        summary.updated += 1;
         continue;
       }
-      const id = existing ? crypto.randomUUID() : incoming.id;
       const assetId = crypto.randomUUID();
       const next: VideoItem = {
         ...incoming, id, assetId,
@@ -644,18 +724,20 @@ async function mergeValidatedBackup(
         if (thumbnail) await db.thumbnails.add({ assetId, blob: thumbnail.blob });
         await db.items.add(next);
       });
-      itemIdMap.set(incoming.id, id);
       summary.added += 1;
     }
   }
 
   if (documents) {
     reportItems();
-    await mergeDocumentBackup(documents, remapTagIds, remapCollectionIds, itemIdMap, summary, reportItems);
+    const items = documents.items.map((item) => ({ ...item, id: localIdOf(item) }));
+    extraItems = await mergeDocuments({ items, assets: documents.assets }, localItems, remapTagIds, remapCollectionIds, itemIdMap, summary, reportItems);
+    for (const item of documents.items) itemIdMap.set(item.id, localIdOf(item));
   }
 
   reportItems();
   onProgress?.({ phase: "saving-library" });
+  const itemsNow = (await db.items.toArray()).map((row) => normalizeItem(row));
   for (const backupCollection of backup.collections) {
     const localId = collectionIdMap.get(backupCollection.id);
     if (!localId) {
@@ -670,7 +752,6 @@ async function mergeValidatedBackup(
       .map((id) => itemIdMap.get(id))
       .filter((id): id is string => !!id);
     const candidatePins = unionIds(local.pinnedItemIds, remappedPins);
-    const itemsNow = (await db.items.toArray()).map((row) => normalizeItem(row));
     const inCollection = new Set(
       itemsNow
         .filter((item) => item.collectionIds[0] === localId)
@@ -691,7 +772,7 @@ async function mergeValidatedBackup(
     );
   }
 
-  await deleteUnreferencedAssets([...articleCleanup]);
+  await deleteUnreferencedAssets([...cleanupIds]);
   return { backup, summary };
 }
 

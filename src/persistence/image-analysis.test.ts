@@ -48,8 +48,8 @@ describe("image analysis persistence", () => {
     const backup = buildKeepallBackup({ items: [incoming], tags: [], collections: [], assets: [{ id: "old", mimeType: "image/png", byteLength: 1, dataBase64: "AQ==", createdAt: 1 }] });
     await importKeepallBackupMerge(backup);
     const merged = await getDb().items.get("same");
-    expect(merged?.type === "image" && merged.assetIds).toEqual(["replacement"]);
-    expect(merged?.type === "image" && merged.analysis).toEqual(local.analysis);
+    expect(merged?.type === "image" && merged.assetIds).toEqual(["old", "replacement"]);
+    expect(merged?.type === "image" && merged.analysis).toEqual([{ assetId: "old", ocr }, ...local.analysis]);
   });
   it("maps metadata by content when duplicate originals have different ids", async () => {
     const asset = buildAsset({ bytes: new Uint8Array([1]), mimeType: "image/png" }, { id: "kept" });
