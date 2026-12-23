@@ -6,7 +6,9 @@ import { getDb, deleteKeepallDatabase } from "./db";
 import { exportKeepallArchive, importKeepallArchiveReplace, importKeepallArchiveMerge, validateKeepallArchive, readAutomaticBackupMetadata } from "./backup-archive";
 import { exportKeepallBackup, countCurrentLibrary } from "./backup";
 import { buildNote } from "@/domain/note";
+import { hashAssetBytes } from "@/domain/asset";
 import { pdfFixture } from "../../test-support/pdf-fixture";
+import * as pdfDocument from "./pdf-document";
 
 const bytes = new TextEncoder().encode("\uFEFF# Exact original\r\nمرحبا café\n");
 async function readable(blob: Blob) { return new NodeBlob([new Uint8Array(await blob.arrayBuffer())]) as unknown as Blob; }
@@ -185,4 +187,39 @@ test("a newer document merge preserves an original still shared by another docum
   expect((await getDocumentOriginal(shared.id))?.bytes).toEqual(bytes);
   expect(await getDb().items.get(first.id)).toMatchObject({ noteContent: "New personal note" });
   expect(await getDb().documentAssets.count()).toBe(2);
+});
+
+test("checking an archive never reads PDF text, so it works without the PDF reader, and restoring still reads it", async () => {
+  const item = await createDocument({ fileName: "reference.pdf", bytes: pdfFixture(["Searchable unicorn"]) });
+  const archive = await readable(await exportKeepallArchive(123));
+  const readText = vi.spyOn(pdfDocument, "readPdfText").mockRejectedValueOnce(new Error("Offline"));
+
+  await expect(validateKeepallArchive(archive)).resolves.toMatchObject({ exportedAt: 123 });
+  expect(readText).not.toHaveBeenCalled();
+  readText.mockRestore();
+  await deleteKeepallDatabase();
+  await importKeepallArchiveReplace(archive);
+  expect((await getDocumentOriginal(item.id))?.pdfText).toContain("Searchable unicorn");
+});
+
+test.each([
+  ["changed bytes", (bytes: Uint8Array) => { const changed = bytes.slice(); changed[20] ^= 1; return changed; }, false, "document-original-damaged"],
+  ["bytes that are not a PDF", (bytes: Uint8Array) => bytes.slice().fill(65), true, "document-original-invalid"],
+])("checking an archive rejects a PDF entry with %s", async (_name, change, rehash, code) => {
+  await createDocument({ fileName: "reference.pdf", bytes: pdfFixture(["Page"]) });
+  const original = await exportKeepallArchive();
+  let path = "";
+  const swapped = await modifiedArchive(original, (manifest, files) => {
+    const [record] = manifest.documents as { path: string; contentHash: string }[];
+    files.set(record.path, change(files.get(record.path)!));
+    path = record.path;
+  });
+  // A matching hash leaves only the PDF check to catch the second case.
+  const reader = new ZipReader(new BlobReader(swapped));
+  const entry = (await reader.getEntries()).find((candidate) => candidate.filename === path)!;
+  const contentHash = entry.directory ? "" : await hashAssetBytes(await entry.getData(new Uint8ArrayWriter()));
+  await reader.close();
+  const broken = rehash ? await modifiedArchive(swapped, (manifest) => { (manifest.documents as { contentHash: string }[])[0].contentHash = contentHash; }) : swapped;
+
+  await expect(validateKeepallArchive(broken)).rejects.toMatchObject({ code });
 });

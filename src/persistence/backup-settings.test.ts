@@ -336,3 +336,41 @@ test("turning off during archive generation prevents the later file write", asyn
   expect(writeAutomaticBackup).toHaveBeenCalledOnce();
   expect((await getBackupFolderSettings())?.enabled).toBe(false);
 });
+
+test("a last attempt in the future counts as due, and the next attempt waits the usual interval", async () => {
+  const { runScheduledFolderBackup, AUTOMATIC_BACKUP_INTERVAL_MS } = await import("./backup-settings");
+  restoreStoredHandle();
+  await connectBackupFolder(handle());
+  await getDb().items.add(buildNote({ content: "New" }));
+  // The computer's clock was a day ahead for both the attempt and the completed backup.
+  const now = Date.now();
+  const ahead = now + 24 * 60 * 60 * 1000;
+  const saved = (await getBackupFolderSettings())!;
+  const row = { lastAttemptAt: ahead, completed: saved.completed.map((backup) => ({ ...backup, completedAt: ahead })) };
+  await getDb().backupSettings.update("folder", row);
+  writeAutomaticBackup.mockRejectedValueOnce(new Error("Disk full"));
+
+  expect(await runScheduledFolderBackup(now)).toBe("failed");
+  expect(await runScheduledFolderBackup(now + 60_000)).toBe("not-due");
+  expect(await runScheduledFolderBackup(now + AUTOMATIC_BACKUP_INTERVAL_MS)).toBe("saved");
+});
+
+test.each(["aborted", "turned off"] as const)("a finished backup that is not recorded because the run was %s is removed", async (how) => {
+  const files = new Set(["family.txt"]);
+  const directory = Object.assign(Object.create({
+    queryPermission: vi.fn().mockResolvedValue("granted"), isSameEntry: vi.fn().mockResolvedValue(true),
+    removeEntry: vi.fn(async (name: string) => { files.delete(name); }),
+  }), { kind: "directory", name: "Keepall Backups" }) as BackupFolderHandle;
+  const controller = new AbortController();
+  writeAutomaticBackup.mockImplementationOnce(async (_directory, blob, identity) => {
+    files.add("late.keepall.zip").add("late.keepall.zip.complete.json");
+    if (how === "aborted") controller.abort();
+    else await disableBackupFolder();
+    return { ...identity, fileName: "late.keepall.zip", byteLength: blob.size, exportedAt: 123, completedAt: 456 };
+  });
+
+  const failure = await connectBackupFolder(directory, controller.signal).catch((error: unknown) => error);
+  expect(failure).toBe(how === "aborted" ? controller.signal.reason : undefined);
+  expect([...files]).toEqual(["family.txt"]);
+  expect((await getBackupFolderSettings())?.completed).toEqual([]);
+});

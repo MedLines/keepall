@@ -4,7 +4,7 @@ import { isBackupExportError, type BackupExportCode } from "@/domain/backup-vali
 import type { MissingOriginals } from "@/domain/missing-originals";
 import { getDb } from "./db";
 import { exportKeepallArchive } from "./backup-archive";
-import { BackupFolderError, pruneAutomaticBackups, writeAutomaticBackup, type BackupFolderFailureReason, type CompletedAutomaticBackup } from "./backup-folder";
+import { BackupFolderError, pruneAutomaticBackups, removeAutomaticBackup, writeAutomaticBackup, type BackupFolderFailureReason, type CompletedAutomaticBackup } from "./backup-folder";
 
 export type BackupFolderHandle = FileSystemDirectoryHandle & {
   queryPermission(options: { mode: "readwrite" }): Promise<PermissionState>;
@@ -17,6 +17,7 @@ export type BackupFolderSettings = {
   connectionId: string;
   enabled: boolean;
   directory: BackupFolderHandle;
+  /** In the order they were written; cleanup keeps the last three. */
   completed: CompletedAutomaticBackup[];
   /** English, for logs. The UI shows the message for `lastErrorReason`. */
   lastError: string | null;
@@ -132,6 +133,13 @@ async function connectionIsCurrent(settings: BackupFolderSettings) {
   return current?.enabled && current.connectionId === settings.connectionId;
 }
 
+/** For a run stopped or turned off just after its write. No record of the copy exists, so cleanup would never find it. */
+async function discardUnrecordedBackup(settings: BackupFolderSettings, completed: CompletedAutomaticBackup, signal?: AbortSignal) {
+  await removeAutomaticBackup(settings.directory, completed.fileName);
+  signal?.throwIfAborted();
+  return false;
+}
+
 async function saveConnectedBackup(settings: BackupFolderSettings, signal?: AbortSignal, now = Date.now()) {
   try {
     signal?.throwIfAborted();
@@ -149,13 +157,13 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     signal?.throwIfAborted();
     if (!await connectionIsCurrent(settings)) return false;
     const completed = await writeAutomaticBackup(settings.directory, archive, identity, signal);
-    signal?.throwIfAborted();
     // Persist the new success before pruning, so a crash cannot lose its receipt.
-    const saved = await updateConnection(settings, {
+    const saved = signal?.aborted ? null : await updateConnection(settings, {
       completed: [...settings.completed, completed], lastError: null, lastErrorReason: null, lastErrorValues: null, cleanupWarning: null,
       lastBackupRevision: snapshot.revision, lastBackedUpItemCount: snapshot.items.length,
     });
-    if (!saved || signal?.aborted) return false;
+    if (!saved) return await discardUnrecordedBackup(settings, completed, signal);
+    if (signal?.aborted) return false;
     await ensureLibraryNotEmpty(saved, await getDb().items.count());
     if (!await connectionIsCurrent(settings) || signal?.aborted) return true;
     const cleaned = await pruneAutomaticBackups(settings.directory, settings.libraryId, saved.completed, async () => {
@@ -227,7 +235,9 @@ export async function runScheduledFolderBackup(now = Date.now(), signal?: AbortS
     );
     if (!settings?.enabled || signal?.aborted) return "off";
     if (settings.lastBackupRevision === (state?.revision ?? "initial")) return "unchanged";
-    const lastAttempt = Math.max(settings.lastAttemptAt ?? 0, settings.completed.at(-1)?.completedAt ?? 0);
+    // Times after now come from a clock that was ahead. Waiting for them would stop scheduled backups.
+    const lastAttempt = Math.max(0, ...[settings.lastAttemptAt, settings.completed.at(-1)?.completedAt]
+      .filter((time): time is number => time !== undefined && time <= now));
     if (now - lastAttempt < AUTOMATIC_BACKUP_INTERVAL_MS) return "not-due";
     try {
       return await saveConnectedBackup(settings, signal, now) ? "saved" : "off";
