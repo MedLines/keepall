@@ -195,6 +195,7 @@ export function AgentReview() {
           collections={ready.collections}
           tags={ready.tags}
           startItemId={reviewing.itemId ?? undefined}
+          proposalId={ready.proposalId}
           onClose={() => {
             setReviewing(null);
             void settle();

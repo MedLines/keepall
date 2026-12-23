@@ -15,8 +15,7 @@ export async function readAgentReviewOffer(): Promise<AgentReviewOffer | null> {
   const [proposal] = await listOpenProposals();
   if (!proposal) return null;
   const items = new Set(proposal.requests.flatMap((entry) => ("itemIds" in entry.request ? entry.request.itemIds : entry.request.kind === "note" ? [entry.request.itemId] : [])));
-  const decided = new Set(proposal.decidedItems ?? []);
-  return { agentName: agentDisplayName(proposal.agentName), items: [...items].filter((id) => !decided.has(id)).length || 1 };
+  return { agentName: agentDisplayName(proposal.agentName), items: items.size || 1 };
 }
 
 /** Whether an agent's suggestions wait for review, kept current as agents suggest more and reviews finish. */

@@ -114,6 +114,7 @@ export async function getPendingFile(fileId: string): Promise<AgentFileRow | und
 }
 
 const REVIEW_LOCK = "keepall-agent-review";
+/** Reviews on screen and saves running in this tab. */
 let openReviews = 0;
 
 function reviewLocks() {
@@ -121,26 +122,52 @@ function reviewLocks() {
 }
 
 /**
+ * Keeps waiting files until `release`, in every tab: others see it through a Web Lock, which the browser releases if
+ * this tab is closed or crashes. Without Web Locks only this tab knows. `held` settles once the lock is there.
+ */
+function holdFiles() {
+  openReviews += 1;
+  let finish!: () => void;
+  const finished = new Promise<void>((resolve) => { finish = resolve; });
+  const locks = reviewLocks();
+  let over: Promise<unknown> = finished;
+  const held = locks ? new Promise<void>((resolve) => {
+    // A refused lock leaves this tab's own count, which must not stop a save.
+    over = locks.request(REVIEW_LOCK, { mode: "shared" }, () => { resolve(); return finished; }).catch(() => resolve());
+  }) : Promise.resolve();
+  const release = async () => {
+    openReviews -= 1;
+    finish();
+    await over;
+    await cleanUpReviewedFiles();
+  };
+  return { held, release };
+}
+
+/**
  * Keeps waiting files while a review with an Undo button is on screen, even once its suggestions are all decided.
- * Call the returned function when it closes. Other tabs see it through a Web Lock, which the browser releases if
- * this tab is closed or crashes. Without Web Locks only this tab's reviews count.
+ * Call the returned function when it closes.
  */
 export function holdReviewFiles(): () => void {
-  openReviews += 1;
-  let release!: () => void;
-  const closed = new Promise<void>((resolve) => { release = resolve; });
-  const held = reviewLocks()?.request(REVIEW_LOCK, { mode: "shared" }, () => closed) ?? closed;
-  return () => {
-    openReviews -= 1;
-    release();
-    void held.catch(() => {}).then(cleanUpReviewedFiles);
-  };
+  const { release } = holdFiles();
+  return () => void release();
+}
+
+/** Keeps waiting files while `task` saves some, even if their suggestions are declined meanwhile, in this tab or another. */
+export async function whileSavingFiles<T>(task: () => Promise<T>): Promise<T> {
+  const { held, release } = holdFiles();
+  try {
+    await held;
+    return await task();
+  } finally {
+    await release();
+  }
 }
 
 /**
  * Forgets the waiting files of every review that is over: applied, declined, or decided item by item. Does nothing
- * while a review is on screen in any tab; that review cleans up when it closes, and the library does when it opens,
- * for a review that never got to. Never throws: files left behind go next time.
+ * while a review is on screen or files are being saved, in any tab; whichever it is cleans up when it's over, and the
+ * library does when it opens, for one that never got to. Never throws: files left behind go next time.
  */
 export async function cleanUpReviewedFiles(): Promise<void> {
   if (openReviews) return;

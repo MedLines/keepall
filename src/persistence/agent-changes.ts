@@ -1,6 +1,6 @@
 import {
-  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, fileFailureText, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, restoreFileItem, stepText, withCreatedItemId, type AgentWriteTool,
-  type ChangeRequest, type FileSaveFailure, type LibraryState, type PlannedStep, type RecordChange, type SeenItems, type StepIssue, type StepSummary, type UndoKept,
+  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, fileFailureText, itemFingerprint, parseChangeRequest, planChanges, planUndo, restoreFileItem, stepText, withCreatedItemId, type AgentWriteTool,
+  type ChangeRequest, type FileSaveFailure, type LibraryState, type PlannedStep, type RecordChange, type UndoKept,
 } from "@/domain/agent-changes";
 import type { Item } from "@/domain/item";
 import { decisionRequests, type ItemDecision } from "@/domain/agent-review";
@@ -12,49 +12,18 @@ import { normalizeItem } from "@/domain/item";
 import { pairingAccess, type AgentPairing } from "./agent-pairings";
 import { getBackupFolderSettings, saveFolderBackup, backupFailureMessage } from "./backup-settings";
 import { getDb } from "./db";
-import { cleanUpReviewedFiles, hasOriginals, parseFileArgs, pendingBytes, saveFileItems, storePendingFiles } from "./agent-files";
+import { cleanUpReviewedFiles, hasOriginals, parseFileArgs, pendingBytes, saveFileItems, storePendingFiles, whileSavingFiles } from "./agent-files";
+import {
+  acceptedElsewhere, awaitsDecision, closeProposal, currentShape, partsOf, requestFor, requestItems, skippedStep, waitingRequests, withDecision, withoutItemDecision,
+  type AgentProposal, type AgentProposalRequest, type AgentProposalResult, type BackupOutcome, type ProposalDecision,
+} from "./agent-proposals";
+
+export { skipReasonText } from "./agent-proposals";
+export type { AgentProposal, AgentProposalRequest, AgentProposalResult, BackupOutcome, SkippedStep, SkipReason } from "./agent-proposals";
 
 /** Same-origin contexts announce agent changes here: settings refreshes, and open libraries reload. */
 export const AGENT_CHANGES_CHANNEL = "keepall-agent-changes";
 const JOURNAL_LIMIT = 200;
-
-export type AgentProposalRequest = {
-  id: string; tool: AgentWriteTool | "save_file"; request: ChangeRequest;
-  /** What it does in US English, for agents. `summary` is the same as data, for people; older suggestions lack it. */
-  text: string; summary?: StepSummary;
-  seen: SeenItems; addedAt: number;
-  /** The agent's one-line reason, shown to the reviewer. */
-  reason?: string;
-};
-
-/** Why a suggestion didn't apply. */
-export type SkipReason =
-  | { kind: "notChosen" }
-  | { kind: "alreadyDone" }
-  | { kind: "skipped" }
-  | { kind: "declined" }
-  | { kind: "issues"; issues: StepIssue[] }
-  | { kind: "saveFailed"; failure: FileSaveFailure };
-
-/** A suggestion that didn't apply. `text` and `reason` are US English for agents; `summary` and `why` are data for people, missing on older results. */
-export type SkippedStep = { text: string; reason: string; summary?: StepSummary; why?: SkipReason };
-export type AgentProposalResult = { applied: string[]; skipped: SkippedStep[]; changeId?: string; backup: BackupOutcome; effects?: number };
-
-/** Why a suggestion didn't apply, in US English for agents. */
-export function skipReasonText(why: SkipReason): string {
-  switch (why.kind) {
-    case "notChosen": return "Not chosen";
-    case "alreadyDone": return "Already done";
-    case "skipped": return "Skipped";
-    case "declined": return "Declined";
-    case "issues": return why.issues.map(issueText).join("; ");
-    case "saveFailed": return fileFailureText(why.failure);
-  }
-}
-
-function skippedStep(summary: StepSummary, why: SkipReason): SkippedStep {
-  return { text: stepText(summary), reason: skipReasonText(why), summary, why };
-}
 
 /** The error for files that didn't save. */
 export function filesNotSaved(failures: readonly FileSaveFailure[]) {
@@ -64,22 +33,6 @@ export function filesNotSaved(failures: readonly FileSaveFailure[]) {
 function alreadyReviewed() {
   return new AgentChangeError("already-reviewed", "These suggestions were already reviewed.");
 }
-
-export type AgentProposal = {
-  id: string;
-  pairingId: string;
-  agentName: string;
-  status: "open" | "applied" | "rejected";
-  requests: AgentProposalRequest[];
-  createdAt: number;
-  updatedAt: number;
-  decidedAt?: number;
-  result?: AgentProposalResult;
-  /** Items the reviewer already settled one at a time. Their suggestions no longer apply or show. */
-  decidedItems?: string[];
-  /** Requests "Apply all" already dealt with, on a proposal still open for a file that couldn't be saved. */
-  settledRequests?: string[];
-};
 
 /** One applied batch. `records` holds the before-copy of every row it touched, so it can always be reversed. */
 export type AgentChangeEntry = {
@@ -100,8 +53,6 @@ export type AgentChangeEntry = {
 /** What Undo left as it is: data, or US English from entries undone before Keepall kept the data. */
 export type KeptNote = UndoKept | string;
 
-export type BackupOutcome = { status: "saved" | "off" } | { status: "failed"; message: string };
-
 export type SubmitResult =
   | { status: "applied"; changeId: string; steps: string[]; notes: string[]; itemId?: string; itemIds?: string[] }
   | { status: "waiting_for_review"; proposalId: string; step: string; notes: string[]; pending: number; itemId?: string; itemIds?: string[] }
@@ -119,42 +70,42 @@ function agentTables() {
   return [db.items, db.collections, db.tags, db.agentChanges, db.agentProposals, db.agentFiles];
 }
 
-/** The requests a proposal still asks about: all of them, unless "Apply all" left it open for some. */
-function waitingRequests(proposal: AgentProposal): AgentProposalRequest[] {
-  const settled = new Set(proposal.settledRequests);
-  return proposal.requests.filter((entry) => !settled.has(entry.id));
+async function readProposal(proposalId: string): Promise<AgentProposal | undefined> {
+  const stored = await getDb().agentProposals.get(proposalId);
+  return stored && currentShape(stored);
+}
+
+async function openProposalOf(pairingId: string): Promise<AgentProposal | undefined> {
+  const stored = await getDb().agentProposals.where("pairingId").equals(pairingId).filter((proposal) => proposal.status === "open").first();
+  return stored && currentShape(stored);
+}
+
+/** The planned steps that applied, once their files are saved. One that saved only some names those; one that saved none is left out. */
+function appliedSteps(plan: ChangePlan, isSaved: (itemId: string) => boolean): string[] {
+  return plan.steps.filter((step) => step.status === "planned").flatMap((step) => {
+    const files = plan.files.filter((file) => file.stepId === step.id);
+    const saved = files.filter((file) => isSaved(file.item.id));
+    if (saved.length === files.length) return [step.text];
+    return saved.length ? [stepText({ kind: "saveNamed", names: saved.flatMap((entry) => entry.files.map((file) => file.name)).join(", ") })] : [];
+  });
 }
 
 /**
- * Settles `requests` and every item in them, except the items in `waiting`: files still to be saved, or that
- * couldn't be. The proposal closes with `result` once no request waits.
- */
-function settleRequests(proposal: AgentProposal, requests: readonly AgentProposalRequest[], touched: readonly string[], waiting: ReadonlySet<string>, now: number, result: AgentProposalResult): AgentProposal {
-  const items = (request: ChangeRequest) => [...targetIds(request), ...createdItemIds(request)];
-  const decided = [...touched, ...requests.flatMap((entry) => items(entry.request))].filter((id) => !waiting.has(id));
-  const settled = requests.filter((entry) => !items(entry.request).some((id) => waiting.has(id))).map((entry) => entry.id);
-  const next: AgentProposal = {
-    ...proposal, updatedAt: now,
-    decidedItems: [...new Set([...(proposal.decidedItems ?? []), ...decided])],
-    settledRequests: [...new Set([...(proposal.settledRequests ?? []), ...settled])],
-  };
-  return waitingRequests(next).length ? next : { ...next, status: "applied", decidedAt: now, result };
-}
-
-/**
- * Saves planned file items after their plan's records are written, and adds what they created to the change.
+ * Saves planned file items after their plan's records are written, and adds what they created to the change, whose
+ * steps then say what was saved.
  * Runs outside a transaction: saving a file hashes it and makes thumbnails, as Add files does.
  */
-async function saveFilesInto(changeId: string | undefined, files: ChangePlan["files"], base: Omit<AgentChangeEntry, "id" | "records" | "steps">, steps: string[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>) {
+async function saveFilesInto(changeId: string | undefined, files: ChangePlan["files"], base: Omit<AgentChangeEntry, "id" | "records" | "steps">, stepsAfter: (failed: readonly FileSaveFailure[]) => string[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>) {
   if (!files.length) return { changeId, failed: [] as FileSaveFailure[] };
   const saved = await saveFileItems(files, bytesFor);
-  if (!saved.records.length) return { changeId, failed: saved.failed };
+  if (!saved.records.length && !changeId) return { changeId, failed: saved.failed };
+  const steps = stepsAfter(saved.failed);
   const db = getDb();
   const id = changeId ?? crypto.randomUUID();
   await db.transaction("rw", db.agentChanges, async () => {
     const existing = await db.agentChanges.get(id);
-    if (existing) await db.agentChanges.put({ ...existing, records: [...existing.records, ...saved.records] });
-    else await db.agentChanges.add({ ...base, id, steps, records: saved.records });
+    if (existing) await db.agentChanges.put({ ...existing, steps: steps.length ? steps : existing.steps, records: [...existing.records, ...saved.records] });
+    else if (saved.records.length) await db.agentChanges.add({ ...base, id, steps, records: saved.records });
   });
   await pruneJournal();
   return { changeId: id, failed: saved.failed };
@@ -198,7 +149,8 @@ function targetIds(request: ChangeRequest): string[] {
 
 /**
  * Takes one write from an agent. Under "change", a small change applies at once with its before-copy; anything
- * larger, or anything from a "suggest" agent, joins that agent's open proposal for review. Request IDs make retries safe.
+ * larger, or anything from a "suggest" agent, joins that agent's open proposal for review. So does a small change while
+ * the reviewer still has something to decide there, which keeps an agent's changes in order. Request IDs make retries safe.
  */
 export async function submitAgentChange(pairing: AgentPairing, requestId: string, tool: AgentWriteTool, args: Record<string, unknown>, reason?: string): Promise<SubmitResult> {
   const access = pairingAccess(pairing);
@@ -210,9 +162,9 @@ export async function submitAgentChange(pairing: AgentPairing, requestId: string
   const result = await db.transaction("rw", agentTables(), async (): Promise<SubmitResult> => {
     const previous = await db.agentChanges.where("requestId").equals(requestId).first();
     if (previous) return { status: "applied", changeId: previous.id, steps: previous.steps, notes: [] };
-    const open = await db.agentProposals.where("pairingId").equals(pairing.id).filter((proposal) => proposal.status === "open").first();
+    const open = await openProposalOf(pairing.id);
     const queued = open?.requests.find((entry) => entry.id === requestId);
-    if (open && queued) return { status: "waiting_for_review", proposalId: open.id, step: queued.text, notes: [], pending: open.requests.length };
+    if (open && queued) return { status: "waiting_for_review", proposalId: open.id, step: queued.text, notes: [], pending: waitingRequests(open).length };
 
     const state = await readState();
     const now = Date.now();
@@ -223,7 +175,7 @@ export async function submitAgentChange(pairing: AgentPairing, requestId: string
     const itemId = createdItemId(request) && plan.created.items.length ? createdItemId(request) : step.itemIds[0];
     const created = createdItemId(request) ? { itemId } : {};
 
-    if (access === "change" && !open && plan.itemsAffected <= DIRECT_CHANGE_LIMIT) {
+    if (access === "change" && !(open && awaitsDecision(open)) && plan.itemsAffected <= DIRECT_CHANGE_LIMIT) {
       await writeRecords(plan.records);
       const changeId = crypto.randomUUID();
       await db.agentChanges.add({ id: changeId, pairingId: pairing.id, agentName: pairing.agentName, requestId, createdAt: now, steps: [step.text], records: plan.records });
@@ -238,7 +190,7 @@ export async function submitAgentChange(pairing: AgentPairing, requestId: string
       ? { ...open, requests: [...open.requests, entry], updatedAt: now }
       : { id: crypto.randomUUID(), pairingId: pairing.id, agentName: pairing.agentName, status: "open", requests: [entry], createdAt: now, updatedAt: now };
     await db.agentProposals.put(proposal);
-    return { status: "waiting_for_review", proposalId: proposal.id, step: step.text, notes: step.notes, pending: proposal.requests.length, ...created };
+    return { status: "waiting_for_review", proposalId: proposal.id, step: step.text, notes: step.notes, pending: waitingRequests(proposal).length, ...created };
   });
   announce({ type: result.status === "applied" ? "applied" : "proposal", pairingId: pairing.id });
   return result;
@@ -256,15 +208,10 @@ async function backUpFirst(): Promise<BackupOutcome> {
   }
 }
 
-/** Plans a proposal, leaving out every effect on items the reviewer already decided one at a time. */
+/** Plans what still waits for a decision in a proposal. */
 function planOpenProposal(state: LibraryState, proposal: AgentProposal, options: { now: number; excluded?: readonly string[] }) {
   const inputs = waitingRequests(proposal).map(({ id, request, seen }) => ({ id, request, seen }));
-  const newId = () => crypto.randomUUID();
-  const decided = new Set(proposal.decidedItems ?? []);
-  const keys = decided.size
-    ? planChanges(state, inputs, { now: options.now, newId }).steps.flatMap((step) => step.effects).filter((effect) => "itemId" in effect && decided.has(effect.itemId)).map((effect) => effect.key)
-    : [];
-  return planChanges(state, inputs, { now: options.now, newId, excluded: new Set([...keys, ...(options.excluded ?? [])]) });
+  return planChanges(state, inputs, { now: options.now, newId: () => crypto.randomUUID(), excluded: new Set(options.excluded) });
 }
 
 export type ProposalPreview = {
@@ -292,12 +239,12 @@ export async function submitAgentFiles(pairing: AgentPairing, requestId: string,
   const outcome = await db.transaction("rw", agentTables(), async (): Promise<Outcome> => {
     const previous = await db.agentChanges.where("requestId").equals(requestId).first();
     if (previous) return { result: { status: "applied", changeId: previous.id, steps: previous.steps, notes: [] } as SubmitResult };
-    const open = await db.agentProposals.where("pairingId").equals(pairing.id).filter((proposal) => proposal.status === "open").first();
+    const open = await openProposalOf(pairing.id);
     const queued = open?.requests.find((entry) => entry.id === requestId);
-    if (open && queued) return { result: { status: "waiting_for_review", proposalId: open.id, step: queued.text, notes: [], pending: open.requests.length } as SubmitResult };
+    if (open && queued) return { result: { status: "waiting_for_review", proposalId: open.id, step: queued.text, notes: [], pending: waitingRequests(open).length } as SubmitResult };
     const plan = planChanges(await readState(), [{ id: requestId, request }], { now, newId: () => crypto.randomUUID() });
     const [step] = plan.steps;
-    if (access === "change" && !open && plan.itemsAffected <= DIRECT_CHANGE_LIMIT) {
+    if (access === "change" && !(open && awaitsDecision(open)) && plan.itemsAffected <= DIRECT_CHANGE_LIMIT) {
       // New collections and tags first, so the files save into them.
       await writeRecords(plan.records);
       return { plan, step };
@@ -308,7 +255,7 @@ export async function submitAgentFiles(pairing: AgentPairing, requestId: string,
       ? { ...open, requests: [...open.requests, entry], updatedAt: now }
       : { id: crypto.randomUUID(), pairingId: pairing.id, agentName: pairing.agentName, status: "open", requests: [entry], createdAt: now, updatedAt: now };
     await db.agentProposals.put(proposal);
-    return { result: { status: "waiting_for_review", proposalId: proposal.id, step: step.text, notes: step.notes, pending: proposal.requests.length, itemIds: request.itemIds } as SubmitResult };
+    return { result: { status: "waiting_for_review", proposalId: proposal.id, step: step.text, notes: step.notes, pending: waitingRequests(proposal).length, itemIds: request.itemIds } as SubmitResult };
   });
   if ("result" in outcome) {
     announce({ type: outcome.result.status === "applied" ? "applied" : "proposal", pairingId: pairing.id });
@@ -322,7 +269,7 @@ export async function submitAgentFiles(pairing: AgentPairing, requestId: string,
     await db.agentChanges.add({ ...base, id, steps: [outcome.step.text], records: outcome.plan.records });
     return id;
   })() : undefined;
-  const saved = await saveFilesInto(collectionsAndTags, outcome.plan.files, base, [outcome.step.text], async (fileId) => bytes.get(fileId));
+  const saved = await saveFilesInto(collectionsAndTags, outcome.plan.files, base, () => [outcome.step.text], async (fileId) => bytes.get(fileId));
   announce({ type: "applied", pairingId: pairing.id });
   if (!saved.changeId || (saved.failed.length === outcome.plan.files.length)) {
     throw new AgentToolError(`Couldn't save ${saved.failed.map((entry) => `${entry.name} (${entry.reason})`).join("; ")}.`);
@@ -337,7 +284,7 @@ export async function submitAgentFiles(pairing: AgentPairing, requestId: string,
 export async function previewAgentProposal(proposalId: string): Promise<ProposalPreview | null> {
   const db = getDb();
   return db.transaction("r", [db.items, db.collections, db.tags, db.agentProposals, db.assets, db.documentAssets, db.videoAssets], async () => {
-    const proposal = await db.agentProposals.get(proposalId);
+    const proposal = await readProposal(proposalId);
     if (!proposal) return null;
     const state = await readState();
     const now = Date.now();
@@ -371,17 +318,23 @@ export async function previewAgentProposal(proposalId: string): Promise<Proposal
 
 /**
  * Applies a proposal as one change, re-planned against the library as it is now, leaving out unticked effects. A file
- * that can't be saved stays up for review with its bytes, alone; everything else is settled.
+ * that can't be saved stays up for review with its bytes, alone; everything else that waited is settled. Returns what
+ * this call did; the proposal's own result, once it closes, covers every decision.
  */
 export async function applyAgentProposal(proposalId: string, excludedKeys: readonly string[] = []): Promise<AgentProposalResult> {
   const backup = await backUpFirst();
+  const outcome = await whileSavingFiles(() => applyWaiting(proposalId, excludedKeys, backup));
+  announce({ type: "applied", proposalId });
+  return outcome;
+}
+
+async function applyWaiting(proposalId: string, excludedKeys: readonly string[], backup: BackupOutcome): Promise<AgentProposalResult> {
   const db = getDb();
-  const result = await db.transaction("rw", agentTables(), async () => {
-    const proposal = await db.agentProposals.get(proposalId);
+  const { plan, proposal, now, decision } = await db.transaction("rw", agentTables(), async () => {
+    const proposal = await readProposal(proposalId);
     if (!proposal || proposal.status !== "open") throw alreadyReviewed();
     const now = Date.now();
     const plan = planOpenProposal(await readState(), proposal, { now, excluded: excludedKeys });
-    const { applied } = summarize(plan.steps);
     const skipped = plan.steps.filter((step) => step.status !== "planned" || step.issues.length).map((step) => skippedStep(step.summary,
       step.status === "excluded" ? { kind: "notChosen" }
         : step.issues.length ? { kind: "issues", issues: step.issues }
@@ -390,92 +343,113 @@ export async function applyAgentProposal(proposalId: string, excludedKeys: reado
     if (plan.records.length) {
       changeId = crypto.randomUUID();
       await writeRecords(plan.records);
-      await db.agentChanges.add({ id: changeId, pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now, steps: applied, records: plan.records });
+      await db.agentChanges.add({ id: changeId, pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now, steps: summarize(plan.steps).applied, records: plan.records });
       await pruneJournal();
     }
-    const outcome: AgentProposalResult = { applied, skipped, changeId, backup, effects: plan.steps.reduce((total, step) => total + step.effects.length, 0) };
-    // Files save after this transaction. Until they have, they keep the proposal open, so a crash loses none.
-    const touched = plan.steps.flatMap((step) => step.effects.flatMap((effect) => ("itemId" in effect ? [effect.itemId] : [])));
-    await db.agentProposals.put(settleRequests(proposal, proposal.requests, touched, new Set(plan.files.map((file) => file.item.id)), now, outcome));
-    return { outcome, plan, proposal, now };
+    // Files save after this transaction. Until they have, they aren't decided and keep the proposal open, so a crash loses none.
+    const saving = plan.files.map((file) => file.item.id);
+    const decision: ProposalDecision = {
+      id: crypto.randomUUID(), kind: "all", parts: partsOf(waitingRequests(proposal), saving), applied: appliedSteps(plan, () => false), skipped, changeId, backup,
+      effects: plan.steps.reduce((total, step) => total + step.effects.length, 0) - saving.length,
+    };
+    const decided = withDecision({ ...proposal, updatedAt: now, unsaved: [...new Set([...(proposal.unsaved ?? []), ...saving])] }, decision);
+    await db.agentProposals.put(waitingRequests(decided).length ? decided : closeProposal(decided, now));
+    return { plan, proposal, now, decision };
   });
+  const outcome = ({ applied, skipped, changeId, effects }: ProposalDecision): AgentProposalResult => ({ applied, skipped, changeId, backup, effects });
+  if (!plan.files.length) return outcome(decision);
+
   // Files save after the rest is written, through Add files' functions, then join the same change.
-  const { plan, proposal, now } = result;
-  let outcome = result.outcome;
-  if (plan.files.length) {
-    const saved = await saveFilesInto(outcome.changeId, plan.files, { pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now }, outcome.applied, pendingBytes);
-    const failed = saved.failed.map((failure) => skippedStep({ kind: "saveNamed", names: failure.name }, { kind: "saveFailed", failure }));
-    outcome = { ...outcome, changeId: saved.changeId, skipped: [...outcome.skipped, ...failed] };
-    const unsaved = new Set(saved.failed.flatMap((failure) => failure.itemId ?? []));
-    await db.transaction("rw", db.agentProposals, async () => {
-      // Read again: the agent may have suggested more meanwhile, and that isn't settled.
-      const current = await db.agentProposals.get(proposalId);
-      if (current?.status === "open") await db.agentProposals.put(settleRequests(current, proposal.requests, [], unsaved, Date.now(), outcome));
-    });
-  }
-  await cleanUpReviewedFiles();
-  announce({ type: "applied", proposalId });
-  return outcome;
+  const failedIds = (failed: readonly FileSaveFailure[]) => new Set(failed.map((failure) => failure.itemId));
+  const base = { pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now };
+  const { changeId, failed } = await saveFilesInto(decision.changeId, plan.files, base, (failures) => appliedSteps(plan, (id) => !failedIds(failures).has(id)), pendingBytes);
+  const unsaved = failedIds(failed);
+  const failures = failed.map((failure) => skippedStep({ kind: "saveNamed", names: failure.name }, { kind: "saveFailed", failure }));
+  return db.transaction("rw", db.agentProposals, async () => {
+    // Read again: meanwhile the agent may have suggested more, and the reviewer declined or decided some of this in another tab.
+    const current = await readProposal(proposalId);
+    const elsewhere = current ? acceptedElsewhere(current, decision.id) : new Set<string>();
+    const saved = plan.files.filter((file) => !unsaved.has(file.item.id) && !elsewhere.has(file.item.id));
+    const savedIds = saved.map((file) => file.item.id);
+    const settled: ProposalDecision = {
+      ...decision, changeId, applied: appliedSteps(plan, (id) => savedIds.includes(id)), skipped: [...decision.skipped, ...failures],
+      parts: [...decision.parts, ...saved.map((file) => ({ requestId: file.stepId, items: [file.item.id] }))], effects: (decision.effects ?? 0) + saved.length,
+    };
+    if (current) {
+      const later = Date.now();
+      const next = withDecision({ ...current, updatedAt: later }, settled, savedIds);
+      await db.agentProposals.put(current.status === "open" && waitingRequests(next).length ? next : closeProposal(next, later));
+    }
+    return outcome(settled);
+  });
 }
 
 /**
- * Marks one item decided, and closes the proposal once nothing in it is left to decide. Returns how much is. Call
- * inside a transaction on agentTables().
+ * Records a decision about one item, and closes the proposal once nothing in it is left to decide. Returns how much is.
+ * Call inside a transaction on agentTables().
  */
-async function markItemDecided(proposalId: string, itemId: string, now: number): Promise<number> {
-  const db = getDb();
-  const proposal = await db.agentProposals.get(proposalId);
-  if (!proposal || proposal.status !== "open") return 0;
-  const decided = { ...proposal, decidedItems: [...new Set([...(proposal.decidedItems ?? []), itemId])], updatedAt: now };
-  const remaining = planOpenProposal(await readState(), decided, { now }).steps.reduce((total, step) => total + step.effects.length, 0);
-  await db.agentProposals.put(remaining ? decided : {
-    ...decided, status: "applied", decidedAt: now, result: { applied: [], skipped: [], backup: { status: "off" }, effects: 0 },
-  });
+async function recordItemDecision(proposalId: string, itemId: string, decision: ProposalDecision, now: number): Promise<number> {
+  const current = await readProposal(proposalId);
+  if (!current) return 0;
+  const next = withDecision({ ...current, updatedAt: now }, decision, [itemId]);
+  // Declined while the item's file was being saved: it stays closed, and says the file was saved.
+  const remaining = current.status === "open" ? planOpenProposal(await readState(), next, { now }).steps.reduce((total, step) => total + step.effects.length, 0) : 0;
+  await getDb().agentProposals.put(remaining ? next : closeProposal(next, now));
   return remaining;
 }
 
 /**
  * Applies the reviewer's decision for one item as its own change, with a before-copy like any agent change, and
- * marks the item decided. A file that can't be saved isn't decided, so it can be tried again. The proposal closes
- * once nothing in it is left to decide.
+ * settles what was suggested about that item so far. A file that can't be saved isn't decided, so it can be tried
+ * again. The proposal closes once nothing in it is left to decide.
  */
 export async function applyAgentItemDecision(proposalId: string, itemId: string, decision: ItemDecision): Promise<{ changeId?: string; remaining: number }> {
+  const result = await whileSavingFiles(() => applyToItem(proposalId, itemId, decision));
+  announce({ type: "applied", proposalId });
+  return result;
+}
+
+async function applyToItem(proposalId: string, itemId: string, decision: ItemDecision): Promise<{ changeId?: string; remaining: number }> {
   const db = getDb();
   const result = await db.transaction("rw", agentTables(), async () => {
-    const proposal = await db.agentProposals.get(proposalId);
+    const proposal = await readProposal(proposalId);
     if (!proposal || proposal.status !== "open") throw alreadyReviewed();
     const state = await readState();
     const item = state.items.find((entry) => entry.id === itemId && entry.deletedAt === undefined);
     const creating = item ? undefined : proposal.requests.find((entry) => createdItemIds(entry.request).includes(itemId));
     if (!item && !creating) throw new AgentChangeError("item-gone", "This item is no longer in your library.");
     const now = Date.now();
+    // Saving a link that's in the library already is about that item too, though the request doesn't name it.
+    const touching = new Set(planOpenProposal(state, proposal, { now }).steps.filter((step) => step.effects.some((effect) => "itemId" in effect && effect.itemId === itemId)).map((step) => step.id));
+    const parts = waitingRequests(proposal).flatMap((entry) => (requestItems(entry.request).includes(itemId) ? [{ requestId: entry.id, items: [itemId] }] : touching.has(entry.id) ? [{ requestId: entry.id }] : []));
     // A new item is saved with the reviewer's collection and tags; "Move to Trash" on it means don't save it.
-    const requests = item ? decisionRequests(item, decision, nameIndex(state.tags, state.collections).tags)
-      : decision.trash ? [] : [savingRequest(creating!.request, decision)];
     // A file request can make several items; this decision saves only this one.
-    const others = creating?.request.kind === "save_file" ? creating.request.itemIds.filter((id) => id !== itemId) : [];
-    const excluded = new Set(others.map((id) => effectKeys.create(`${itemId}:0`, id)));
-    const plan = planChanges(state, requests.map((request, index) => ({ id: `${itemId}:${index}`, request })), { now, newId: () => crypto.randomUUID(), excluded });
+    const requests = item ? decisionRequests(item, decision, nameIndex(state.tags, state.collections).tags)
+      : decision.trash ? [] : [savingRequest(requestFor(creating!.request, [itemId]), decision)];
+    const plan = planChanges(state, requests.map((request, index) => ({ id: `${itemId}:${index}`, request })), { now, newId: () => crypto.randomUUID() });
+    const steps = summarize(plan.steps).applied;
     let changeId: string | undefined;
     if (plan.records.length) {
       changeId = crypto.randomUUID();
       await writeRecords(plan.records);
-      await db.agentChanges.add({ id: changeId, pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now, steps: summarize(plan.steps).applied, records: plan.records });
+      await db.agentChanges.add({ id: changeId, pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now, steps, records: plan.records });
       await pruneJournal();
     }
+    const decided: ProposalDecision = {
+      id: crypto.randomUUID(), kind: "item", itemId, parts, applied: steps, skipped: [], changeId, effects: plan.steps.reduce((total, step) => total + step.effects.length, 0),
+    };
     // A file is decided once it's saved, below.
-    const remaining = plan.files.length ? 0 : await markItemDecided(proposalId, itemId, now);
-    return { changeId, remaining, plan, proposal, now, steps: summarize(plan.steps).applied };
+    let remaining = 0;
+    if (plan.files.length) await db.agentProposals.put({ ...proposal, unsaved: [...new Set([...(proposal.unsaved ?? []), itemId])], updatedAt: now });
+    else remaining = await recordItemDecision(proposalId, itemId, decided, now);
+    return { remaining, plan, proposal, now, decided };
   });
-  let { changeId, remaining } = result;
-  if (result.plan.files.length) {
-    const saved = await saveFilesInto(changeId, result.plan.files, { pairingId: result.proposal.pairingId, agentName: result.proposal.agentName, proposalId, createdAt: result.now }, result.steps, pendingBytes);
-    if (saved.failed.length) throw filesNotSaved(saved.failed);
-    changeId = saved.changeId;
-    remaining = await db.transaction("rw", agentTables(), () => markItemDecided(proposalId, itemId, Date.now()));
-  }
-  await cleanUpReviewedFiles();
-  announce({ type: "applied", proposalId });
+  const { plan, proposal, now, decided } = result;
+  if (!plan.files.length) return { changeId: decided.changeId, remaining: result.remaining };
+  const base = { pairingId: proposal.pairingId, agentName: proposal.agentName, proposalId, createdAt: now };
+  const { changeId, failed } = await saveFilesInto(decided.changeId, plan.files, base, (failures) => (failures.length ? [] : decided.applied), pendingBytes);
+  if (failed.length) throw filesNotSaved(failed);
+  const remaining = await db.transaction("rw", agentTables(), () => recordItemDecision(proposalId, itemId, { ...decided, changeId }, Date.now()));
   return { changeId, remaining };
 }
 
@@ -487,31 +461,31 @@ function savingRequest(request: ChangeRequest, decision: ItemDecision): ChangeRe
   return request;
 }
 
-/** Undoes one item's decision and puts the item back up for review. */
+/** Undoes one item's decision and puts what it settled back up for review. Other decisions stand. */
 export async function reopenAgentItem(proposalId: string, itemId: string, changeId?: string): Promise<{ kept: string[]; keptNotes: KeptNote[] }> {
   const undo = changeId ? await undoAgentChange(changeId) : { restored: 0, kept: [], keptNotes: [] };
   const db = getDb();
   await db.transaction("rw", db.agentProposals, db.items, async () => {
-    const proposal = await db.agentProposals.get(proposalId);
+    const proposal = await readProposal(proposalId);
     if (!proposal) return;
     // Undo restored the item, so the suggestions hold again; record what they now see.
     const row = await db.items.get(itemId);
     const fingerprint = row ? itemFingerprint(normalizeItem(row)) : undefined;
     const requests = proposal.requests.map((entry) => (fingerprint !== undefined && entry.seen[itemId] !== undefined ? { ...entry, seen: { ...entry.seen, [itemId]: fingerprint } } : entry));
-    await db.agentProposals.put({ ...proposal, requests, status: "open", decidedAt: undefined, settledRequests: undefined, decidedItems: (proposal.decidedItems ?? []).filter((id) => id !== itemId), updatedAt: Date.now() });
+    await db.agentProposals.put({ ...withoutItemDecision(proposal, itemId, changeId), requests, updatedAt: Date.now() });
   });
   announce({ type: "reopened", proposalId });
   return { kept: undo.kept, keptNotes: undo.keptNotes };
 }
 
+/** Declines everything that still waits. What was applied before, or is being saved right now, stays in the record as applied. */
 export async function rejectAgentProposal(proposalId: string): Promise<void> {
   const db = getDb();
   await db.transaction("rw", db.agentProposals, async () => {
-    const proposal = await db.agentProposals.get(proposalId);
+    const proposal = await readProposal(proposalId);
     if (!proposal || proposal.status !== "open") return;
-    const now = Date.now();
-    const skipped = waitingRequests(proposal).map((entry): SkippedStep => ({ text: entry.text, reason: "Declined", ...(entry.summary ? { summary: entry.summary } : {}), why: { kind: "declined" } }));
-    await db.agentProposals.put({ ...proposal, status: "rejected", decidedAt: now, updatedAt: now, result: { applied: [], skipped, backup: { status: "off" } } });
+    const declined: ProposalDecision = { id: crypto.randomUUID(), kind: "declined", parts: partsOf(waitingRequests(proposal)), applied: [], skipped: [] };
+    await db.agentProposals.put(closeProposal(withDecision(proposal, declined), Date.now()));
   });
   await cleanUpReviewedFiles();
   announce({ type: "rejected", proposalId });
@@ -540,7 +514,7 @@ export async function undoAgentChange(changeId: string): Promise<{ restored: num
 /** Proposals waiting for review, oldest first, each with the requests it still asks about. */
 export async function listOpenProposals(): Promise<AgentProposal[]> {
   const open = await getDb().agentProposals.where("status").equals("open").toArray();
-  return open.sort((left, right) => left.createdAt - right.createdAt).map((proposal) => ({ ...proposal, requests: waitingRequests(proposal) }));
+  return open.sort((left, right) => left.createdAt - right.createdAt).map(currentShape).map((proposal) => ({ ...proposal, requests: waitingRequests(proposal) }));
 }
 
 /** Every change applied from one suggestion, oldest first: items applied one at a time, then the rest at once. */
@@ -550,7 +524,7 @@ export async function listProposalChanges(proposalId: string): Promise<AgentChan
 }
 
 export async function getAgentProposal(proposalId: string): Promise<AgentProposal | undefined> {
-  return getDb().agentProposals.get(proposalId);
+  return readProposal(proposalId);
 }
 
 export async function listAgentChanges(limit = 30): Promise<AgentChangeEntry[]> {
@@ -561,7 +535,7 @@ export async function listAgentChanges(limit = 30): Promise<AgentChangeEntry[]> 
 export async function agentChangeStatus(pairingId: string) {
   const db = getDb();
   const [proposals, changes] = await Promise.all([
-    db.agentProposals.where("pairingId").equals(pairingId).toArray(),
+    db.agentProposals.where("pairingId").equals(pairingId).toArray().then((rows) => rows.map(currentShape)),
     db.agentChanges.where("pairingId").equals(pairingId).toArray(),
   ]);
   const open = proposals.find((proposal) => proposal.status === "open");

@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { StepEffect } from "@/domain/agent-changes";
-import { listOpenProposals, submitAgentFiles } from "@/persistence/agent-changes";
+import { listOpenProposals, submitAgentChange, submitAgentFiles } from "@/persistence/agent-changes";
 import type { AgentPairing } from "@/persistence/agent-pairings";
 import { getDb } from "@/persistence/db";
-import { getItem } from "@/persistence/items";
+import { createNote, getItem } from "@/persistence/items";
 import { AgentChangesReview, SuggestionSummary } from "./agent-changes-review";
 
 afterEach(() => vi.restoreAllMocks());
@@ -49,6 +49,48 @@ test("a file that fails in Apply the rest stays in the review, says why, and can
   press("Apply the rest as suggested");
   await screen.findByRole("heading", { name: "Review complete" });
   expect(await getItem(ids[0])).toMatchObject({ title: "one" });
+});
+
+test("Undo goes back to the review the decision was made in, after another agent's review opened", async () => {
+  const result = await submitAgentFiles(agent, "files", { files: [{ name: "plan.txt", type: "text/plain", data: btoa("Plan") }] });
+  const [id] = (result as { itemIds: string[] }).itemIds;
+  const note = await createNote({ title: "Other agent's note", content: "Body" });
+  await submitAgentChange({ ...agent, id: "second", agentName: "Claude" }, "tag", "tag_items", { item_id: note.id, tags: "later" });
+  render(<AgentChangesReview collections={[]} tags={[]} onClose={vi.fn()} onOpenItem={vi.fn()} returnFocus={() => null} />);
+  await screen.findByRole("heading", { name: "plan" });
+  press("Don't save");
+  press("Don't save");
+  await screen.findByRole("heading", { name: "Other agent's note" });
+  press("Undo");
+  await screen.findByRole("heading", { name: "plan" });
+  press("Save it");
+  press("Save to library");
+  await waitFor(async () => expect(await getItem(id)).toMatchObject({ title: "plan" }));
+  // Then the other agent's review, still whole.
+  await screen.findByRole("heading", { name: "Other agent's note" });
+  expect(await listOpenProposals()).toHaveLength(1);
+});
+
+test("a new suggestion for an item decided a moment ago comes up in the same review", async () => {
+  const [one, two] = [await createNote({ title: "One", content: "1" }), await createNote({ title: "Two", content: "2" })];
+  await submitAgentChange(agent, "r1", "tag_items", { item_ids: [one.id, two.id], tags: "first" });
+  render(<AgentChangesReview collections={[]} tags={[]} onClose={vi.fn()} onOpenItem={vi.fn()} returnFocus={() => null} />);
+  await screen.findByRole("heading", { name: "One" });
+  press("Apply changes");
+  await screen.findByRole("heading", { name: "Two" });
+  await submitAgentChange(agent, "r2", "tag_items", { item_id: one.id, tags: "second" });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Previous item" })).toBeEnabled());
+  press("Previous item");
+  await screen.findByRole("heading", { name: "One" });
+  expect(screen.getByText("+ second")).toBeInTheDocument();
+});
+
+test("opens on the proposal the overview shows, not the oldest one", async () => {
+  await submitAgentFiles(agent, "files", { files: [{ name: "plan.txt", type: "text/plain", data: btoa("Plan") }] });
+  const note = await createNote({ title: "Second agent's note", content: "Body" });
+  const second = await submitAgentChange({ ...agent, id: "second", agentName: "Claude" }, "tag", "tag_items", { item_id: note.id, tags: "later" });
+  render(<AgentChangesReview proposalId={(second as { proposalId: string }).proposalId} collections={[]} tags={[]} onClose={vi.fn()} onOpenItem={vi.fn()} returnFocus={() => null} />);
+  await screen.findByRole("heading", { name: "Second agent's note" });
 });
 
 test("labels every kind of suggested change", () => {

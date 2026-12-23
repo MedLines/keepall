@@ -72,6 +72,8 @@ async function checkChanges(context: AgentCallContext) {
       applied: proposal.result?.applied ?? [],
       skipped: (proposal.result?.skipped ?? []).map(({ text, reason }) => ({ text, reason })),
       ...(proposal.result?.changeId ? { change_id: proposal.result.changeId } : {}),
+      // Decided in parts, each its own change to undo.
+      ...(proposal.result?.changeIds ? { change_ids: proposal.result.changeIds } : {}),
     })),
     recent_changes: recent.map((entry) => ({ change_id: entry.id, at: new Date(entry.createdAt).toISOString(), changed: entry.steps, undone: !!entry.undoneAt })),
     what_to_do_next: next,
