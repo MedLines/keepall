@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { saveAgentPairing } from "@/persistence/agent-pairings";
+import { formatSetupCode } from "@/domain/agent-protocol";
+import { getDb } from "@/persistence/db";
 import { startAgentHost } from "./agent-host";
 
 const BLOCKED = { id: "a-blocked", relayUrl: "https://other-relay.example" };
@@ -24,7 +25,10 @@ beforeEach(async () => {
     close() {}
   });
   for (const { id, relayUrl } of [BLOCKED, WORKING]) {
-    await saveAgentPairing({ id, relayUrl, agentName: "Codex", pairKey: new Uint8Array(32), createdAt: 1 });
+    await getDb().agentPairings.put({
+      id, relayUrl, agentName: "Codex", pairKey: new Uint8Array(32), createdAt: 1, access: "suggest",
+      setupCode: formatSetupCode({ relayUrl, appOrigin: "https://keepall.example", channelId: id, secret: new Uint8Array(32) }),
+    });
   }
   // Only the retry timer: the database needs the real clock.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
