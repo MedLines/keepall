@@ -638,9 +638,10 @@ export function Library() {
   const resultQuery = view.collections || view.tags ? searchQuery : documentSearch.query;
   const resultView = useMemo(() => ({ ...view, q: resultQuery }), [view, resultQuery]);
   const browseIndexes = view.trash ? trashIndexes : liveBrowseIndexes;
+  const typeFilterActive = browseType !== null;
   const typeCountIndexes = useMemo(
-    () => buildLibraryBrowseIndexes(browseItems),
-    [browseItems],
+    () => typeFilterActive ? buildLibraryBrowseIndexes(browseItems) : null,
+    [browseItems, typeFilterActive],
   );
   const sidebarCounts = useMemo(() => countSidebarItems(items), [items]);
   const recentItems = useCallback((kind: "collection" | "tag", id: string) => {
@@ -650,17 +651,6 @@ export function Library() {
       .sort((left, right) => addedAt(right) - addedAt(left))
       .slice(0, 4);
   }, [items]);
-  const typeFilterCounts = useMemo(
-    () => countSidebarItems(filterAndSortLibraryItems(
-      browseItems,
-      tags,
-      { ...resultView, type: null },
-      collectionsById,
-      typeCountIndexes,
-      documentSearch.matches,
-    )),
-    [browseItems, tags, resultView, collectionsById, typeCountIndexes, documentSearch.matches],
-  );
   const orderedCollections = useMemo(
     () => orderCollectionsByPins(collections, pinnedCollectionIds),
     [collections, pinnedCollectionIds],
@@ -681,18 +671,6 @@ export function Library() {
   const overviewEntries = view.collections ? collectionFolders : tagCards;
   const visibleOverviewEntries = overviewEntries.filter(entry => entry.organization.name.toLowerCase().includes(normalizeSearchQuery(view.q)));
   const overviewCount = visibleOverviewEntries.length;
-  const headerItemCount = useMemo(
-    () =>
-      filterAndSortLibraryItems(
-        browseItems,
-        tags,
-        resultView,
-        collectionsById,
-        browseIndexes,
-        documentSearch.matches,
-      ).length,
-    [browseItems, tags, resultView, collectionsById, browseIndexes, browseIndexEpoch, documentSearch.matches],
-  );
   const visibleItems = useMemo(
     () =>
       filterAndSortLibraryItems(
@@ -704,6 +682,19 @@ export function Library() {
         documentSearch.matches,
       ),
     [browseItems, tags, resultView, collectionsById, browseIndexes, browseIndexEpoch, documentSearch.matches],
+  );
+  const headerItemCount = visibleItems.length;
+  // Without a type filter the results already hold every type; with one, the others need a second pass.
+  const typeFilterCounts = useMemo(
+    () => countSidebarItems(typeCountIndexes === null ? visibleItems : filterAndSortLibraryItems(
+      browseItems,
+      tags,
+      { ...resultView, type: null },
+      collectionsById,
+      typeCountIndexes,
+      documentSearch.matches,
+    )),
+    [visibleItems, browseItems, tags, resultView, collectionsById, typeCountIndexes, documentSearch.matches],
   );
   const editorOpen = editingId !== null && !view.collections && !view.tags && visibleItems.some((item) => item.id === editingId);
   useLayoutEffect(() => {
