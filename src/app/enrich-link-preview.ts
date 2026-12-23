@@ -16,8 +16,8 @@ function wasAborted(signal: AbortSignal | undefined, error: unknown): boolean {
 
 /** Wait when a 429 names no usable time. */
 const DEFAULT_RETRY_AFTER_MS = 60_000;
-/** Longest single wait, so a wrong header cannot stop previews for the day. */
-const MAX_RETRY_AFTER_MS = 15 * 60_000;
+/** Longest single wait. The app's limits and its firewall rule both count by the minute, so a longer time is a wrong header. */
+const MAX_RETRY_AFTER_MS = 2 * 60_000;
 
 /**
  * Until this time every preview request waits: the limit counts the whole network, not one link.
@@ -147,7 +147,8 @@ export async function enrichLinkPreview(
       return;
     }
 
-    // A link that has to wait keeps its current state, so closing the tab leaves it to be picked up as before.
+    // A link not yet asked for keeps its state while it waits, so closing the tab leaves it to be picked up as before.
+    // The links whose own request got the 429 are already pending, and stay so until they are asked for again.
     await waitWhileLimited(signal);
     await setLinkPreviewPending(linkId, url);
     // No ITEMS_CHANGED here — pending is invisible on cards that already show

@@ -47,6 +47,12 @@ function isQuote(character: string | undefined): character is Quote {
   return character === '"' || character === "'";
 }
 
+/** Whether a quoted value runs past its tag into another <meta>. Its closing quote then belongs to something else. */
+function runsIntoNextTag(value: string): boolean {
+  const tagEnd = value.indexOf(">");
+  return tagEnd !== -1 && /<meta[\s/]/i.test(value.slice(tagEnd));
+}
+
 /** Read the attribute that starts at `start`. `end` is where the search goes on. */
 function readAttribute(html: string, start: number, lastQuotes: LastQuotes): { name: string; value?: string; end: number } {
   const nameEnd = find(NAME_END, html, start + 1);
@@ -58,7 +64,8 @@ function readAttribute(html: string, start: number, lastQuotes: LastQuotes): { n
   const quote = html[at];
   if (isQuote(quote) && at < lastQuotes[quote]) {
     const close = html.indexOf(quote, at + 1);
-    return { name, value: html.slice(at + 1, Math.min(close, at + 1 + MAX_VALUE_CHARACTERS)), end: close + 1 };
+    const value = html.slice(at + 1, close);
+    if (!runsIntoNextTag(value)) return { name, value: value.slice(0, MAX_VALUE_CHARACTERS), end: close + 1 };
   }
   const end = find(UNQUOTED_END, html, at);
   // A quote that is never closed starts no value. Skipping it keeps the rest of the page readable.

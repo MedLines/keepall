@@ -48,6 +48,18 @@ describe("parseOpenGraphHtml attribute forms", () => {
     expect(read(`<meta name='x content=1><meta property="og:title" content="After"><title>Own</title>`).title).toBe("After");
   });
 
+  test.each([
+    ["the next tag's quote closes", `<meta name="author" content="Foo />\n<meta property="og:title" content="After">`],
+    ["a word in the page closes", `<meta name="author" content='Foo"><meta property="og:title" content="After"></head><p>We don't`],
+  ])("reads the tags after a quote that only %s", (_name, page) => {
+    expect(read(page).title).toBe("After");
+  });
+
+  test("keeps markup inside a quoted value", () => {
+    expect(read(`<meta name="description" content="Use <b> > <i>, then <meta> tags"><meta property="og:title" content="After">`)).toMatchObject({ title: "After" });
+    expect(read(`<meta name="description" content="Type <meta charset='utf-8'> first">`).description).toBe("Type <meta charset='utf-8'> first");
+  });
+
   test("ignores tags and attributes that only start with the same letters", () => {
     expect(read('<metadata property="og:title" content="A"></metadata><titlebar>B</titlebar><meta data-property="og:title" content="C"><title>D</title>').title).toBe("D");
   });
@@ -59,6 +71,7 @@ describe("parseOpenGraphHtml attribute forms", () => {
     ["closed meta tags without content", '<meta property="og:title">'],
     ["meta tags with an open double quote", '<meta content="'],
     ["meta tags with mixed open quotes", `<meta a="<meta b='`],
+    ["quotes that run into the next tag", `<meta a="><meta b='>`],
     ["unclosed title tags", "<title"],
     ["title tags never ended", "<title>"],
     ["title tags with other tags inside", "<title>a<b>"],

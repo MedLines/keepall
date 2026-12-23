@@ -28,23 +28,26 @@ test("rejects mixed public/private DNS answers", async () => {
 test("rejects hosts that resolve to blocked addresses and allows public ones", async () => {
   const dns = vi.fn().mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]).mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }]);
   await expect(resolveArticleAddress("https://evil.example", dns)).rejects.toBeInstanceOf(PreviewUrlBlockedError);
-  const { url, address } = await resolveArticleAddress("https://example.com/page", dns);
+  const { url, addresses } = await resolveArticleAddress("https://example.com/page", dns);
   expect(url.hostname).toBe("example.com");
-  expect(address.address).toBe("93.184.216.34");
+  expect(addresses).toEqual([{ address: "93.184.216.34", family: 4 }]);
 });
 
 test("tells a failed lookup apart from a blocked address", async () => {
   await expect(resolveArticleAddress("https://gone.example", vi.fn().mockRejectedValue(new Error("ENOTFOUND")))).rejects.toBeInstanceOf(AddressLookupError);
 });
 
-test("pins request lookup to the approved address, disables family autoselection and removes DNS abort listener", async () => {
-  resolveDns.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+test("pins request lookup to the approved addresses and removes DNS abort listener", async () => {
+  const approved = [{ address: "93.184.216.34", family: 4 }, { address: "93.184.216.35", family: 4 }];
+  resolveDns.mockResolvedValue(approved);
   const request = Object.assign(new EventEmitter(), { end: vi.fn() });
   httpsRequest.mockImplementation((_url, options, onResponse) => {
     const lookupResult = vi.fn();
     options.lookup("example.com", { all: false }, lookupResult);
     expect(lookupResult).toHaveBeenCalledWith(null, "93.184.216.34", 4);
-    expect(options).toMatchObject({ autoSelectFamily: false, agent: false, method: "GET" });
+    options.lookup("example.com", { all: true }, lookupResult);
+    expect(lookupResult).toHaveBeenLastCalledWith(null, approved);
+    expect(options).toMatchObject({ agent: false, method: "GET" });
     const response = Object.assign(Readable.from([Buffer.from("captured page")]), { statusCode: 200, headers: { "content-type": "text/html" } });
     onResponse(response);
     return request;

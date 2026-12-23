@@ -2,6 +2,8 @@ import { PreviewFetchError } from "./preview-fetch";
 import { encodeRasterAsWebp } from "./raster-image";
 
 export const MAX_STORED_PREVIEW_BYTES = 512 * 1024;
+/** A share image can be a full camera photo. */
+const MAX_SOURCE_PIXELS = 40_000_000;
 const ENCODE_TIMEOUT_MS = 8_000;
 const ATTEMPTS = [{ size: 1200, quality: 80 }, { size: 1200, quality: 60 }, { size: 720, quality: 50 }];
 
@@ -14,6 +16,7 @@ export async function optimizePreviewImage(input: Uint8Array): Promise<{
   try {
     result = await encodeRasterAsWebp(input, {
       attempts: ATTEMPTS,
+      maxPixels: MAX_SOURCE_PIXELS,
       maxBytes: MAX_STORED_PREVIEW_BYTES,
       signal: AbortSignal.timeout(ENCODE_TIMEOUT_MS),
       deadline: Date.now() + ENCODE_TIMEOUT_MS,

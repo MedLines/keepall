@@ -2,9 +2,12 @@ import { lookup } from "node:dns/promises";
 import { request as httpRequest, type IncomingMessage, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
-import { pipeline, Readable } from "node:stream";
-import { constants, createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { pipeline, Readable, Transform } from "node:stream";
+import { constants, createBrotliDecompress, createGunzip, createInflateRaw } from "node:zlib";
 import { isBlockedIpAddress, parsePreviewCandidateUrl, PreviewUrlBlockedError } from "./preview-ssrf";
+
+/** Time one address gets to connect before the next is tried. Long enough for a lost first packet to be sent again. */
+const CONNECT_ATTEMPT_MS = 2_000;
 
 export class AddressLookupError extends Error {
   constructor(options?: ErrorOptions) {
@@ -23,17 +26,33 @@ export async function resolveArticleAddress(raw: string, resolveDns: typeof look
   if (!addresses.length || addresses.some(({ address }) => isBlockedIpAddress(address))) {
     throw new PreviewUrlBlockedError("URL host resolves to a blocked address");
   }
-  return { url, address: addresses[0]! };
+  return { url, addresses };
 }
 
-/** Requests ask for `identity`, but some servers compress anyway. */
-function createDecoder(encoding: string) {
-  // Sync flush accepts a stream cut short, as browsers do.
-  const flush = { flush: constants.Z_SYNC_FLUSH, finishFlush: constants.Z_SYNC_FLUSH };
-  if (encoding === "gzip" || encoding === "x-gzip") return createGunzip(flush);
-  if (encoding === "deflate") return createInflate(flush);
-  if (encoding === "br") return createBrotliDecompress({ flush: constants.BROTLI_OPERATION_FLUSH, finishFlush: constants.BROTLI_OPERATION_FLUSH });
-  throw new Error("Unsupported content encoding");
+// Sync flush accepts a stream cut short, as browsers do.
+const ZLIB_FLUSH = { flush: constants.Z_SYNC_FLUSH, finishFlush: constants.Z_SYNC_FLUSH };
+const BROTLI_FLUSH = { flush: constants.BROTLI_OPERATION_FLUSH, finishFlush: constants.BROTLI_OPERATION_FLUSH };
+
+/** Some servers send `deflate` without its two-byte zlib header. Dropping the header lets both be read the same way. */
+function dropZlibHeader(): Transform {
+  let left: number | undefined;
+  return new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      left ??= (chunk[0]! & 0x0f) === 8 ? 2 : 0;
+      const dropped = Math.min(left, chunk.byteLength);
+      left -= dropped;
+      done(null, chunk.subarray(dropped));
+    },
+  });
+}
+
+/** Requests ask for `identity`, but some servers compress anyway. An unknown encoding is read as it came, as fetch does. */
+function decode(incoming: IncomingMessage, encoding: string): Readable | null {
+  // Destroying either end of a pipeline destroys the other; the reader sees the error.
+  if (encoding === "gzip" || encoding === "x-gzip") return pipeline(incoming, createGunzip(ZLIB_FLUSH), () => {});
+  if (encoding === "br") return pipeline(incoming, createBrotliDecompress(BROTLI_FLUSH), () => {});
+  if (encoding === "deflate") return pipeline(incoming, dropZlibHeader(), createInflateRaw(ZLIB_FLUSH), () => {});
+  return null;
 }
 
 /**
@@ -47,21 +66,19 @@ function toResponse(incoming: IncomingMessage): Response {
   }
   const status = incoming.statusCode ?? 502;
   if ([204, 205, 304].includes(status)) {
-    incoming.resume();
+    // These have no body to read. One sent anyway must not keep downloading.
+    incoming.destroy();
     return new Response(null, { status, headers });
   }
-  let body: Readable = incoming;
-  const encoding = (headers.get("content-encoding") ?? "").trim().toLowerCase();
-  if (encoding && encoding !== "identity") {
-    // Destroying either stream destroys the other; the reader sees the error.
-    body = pipeline(incoming, createDecoder(encoding), () => {});
+  const decoded = decode(incoming, (headers.get("content-encoding") ?? "").trim().toLowerCase());
+  if (decoded) {
     headers.delete("content-encoding");
     headers.delete("content-length");
   }
-  return new Response(Readable.toWeb(body) as ReadableStream<Uint8Array>, { status, headers });
+  return new Response(Readable.toWeb(decoded ?? incoming) as ReadableStream<Uint8Array>, { status, headers });
 }
 
-/** Pin the socket's lookup to an approved address; DNS cannot change between validation and connect. */
+/** Pin the socket's lookup to the approved addresses; DNS cannot change between validation and connect. */
 export async function fetchPublicArticlePage(
   raw: string,
   signal: AbortSignal,
@@ -77,12 +94,17 @@ export async function fetchPublicArticlePage(
       else signal.addEventListener("abort", abort, { once: true });
     }),
   ]).finally(() => { if (abort) signal.removeEventListener("abort", abort); });
-  const { url, address } = resolved;
+  const { url, addresses } = resolved;
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
-    const options: RequestOptions & { autoSelectFamily: boolean } = {
-      method: "GET", signal, agent: false, autoSelectFamily: false,
-      lookup: (_hostname, _options, callback) => callback(null, address.address, address.family),
+    const options: RequestOptions & { autoSelectFamily: boolean; autoSelectFamilyAttemptTimeout: number } = {
+      method: "GET", signal, agent: false,
+      // Every address was checked, so when one does not connect the next may be tried.
+      autoSelectFamily: true, autoSelectFamilyAttemptTimeout: CONNECT_ATTEMPT_MS,
+      lookup: (_hostname, { all }, callback) => {
+        if (all) callback(null, addresses);
+        else callback(null, addresses[0]!.address, addresses[0]!.family);
+      },
       headers: { Accept: accept, "Accept-Encoding": "identity", "User-Agent": "KeepallReader/1.0", ...extraHeaders },
     };
     const request = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, options, response => {
@@ -91,6 +113,8 @@ export async function fetchPublicArticlePage(
       catch (error) { response.destroy(); reject(error); }
     });
     request.once("error", reject);
+    // Node reports a switch to another protocol (101) with neither a response nor an error, only by closing.
+    request.once("close", () => reject(new Error("The connection closed without a response")));
     request.end();
   });
 }

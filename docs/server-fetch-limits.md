@@ -38,4 +38,4 @@ Keep the 429 action. The app waits after a 429, but it records a 403 (Deny) or a
 
 ## Large imports
 
-After an import, the browser fetches previews for up to 300 links, two at a time, with up to two requests per link. If it gets a 429, `src/app/enrich-link-preview.ts` holds every preview request until the `Retry-After` time (one minute if there is none), then asks for the same link again. Links that are waiting are not marked as failed.
+After an import, the browser fetches previews for up to 300 links, two at a time, with up to two requests per link. If it gets a 429, `src/app/enrich-link-preview.ts` holds every preview request until the `Retry-After` time (one minute if there is none, two minutes at most), then asks for the same link again. Links that are waiting are not marked as failed.

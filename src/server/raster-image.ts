@@ -1,8 +1,5 @@
 import sharp from "sharp";
 
-/** Decoded size limit for images other sites supply. */
-export const MAX_RASTER_PIXELS = 16_000_000;
-
 // Only raster formats are accepted below. libvips picks a loader from the bytes, so its SVG loader is also switched off.
 sharp.block({ operation: ["VipsForeignLoadSvg"] });
 
@@ -34,13 +31,13 @@ export type EncodeAttempt = { size: number; quality: number };
  */
 export async function encodeRasterAsWebp(
   source: Uint8Array,
-  options: { attempts: readonly EncodeAttempt[]; maxBytes: number; signal: AbortSignal; deadline: number },
+  options: { attempts: readonly EncodeAttempt[]; maxPixels: number; maxBytes: number; signal: AbortSignal; deadline: number },
 ): Promise<Buffer | null> {
   if (!isRasterImage(source)) throw new Error("The file is not a supported raster image.");
   for (const { size, quality } of options.attempts) {
     options.signal.throwIfAborted();
     const seconds = Math.max(1, Math.ceil((options.deadline - Date.now()) / 1000));
-    const pipeline = sharp(source, { limitInputPixels: MAX_RASTER_PIXELS, animated: false, failOn: "error" })
+    const pipeline = sharp(source, { limitInputPixels: options.maxPixels, animated: false, failOn: "error" })
       .rotate().resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
       .webp({ quality }).timeout({ seconds });
     const result = await abortable(pipeline.toBuffer(), options.signal, () => { pipeline.destroy(); });

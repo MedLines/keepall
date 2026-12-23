@@ -111,6 +111,19 @@ test("waits a minute when a 429 has no usable Retry-After, as a firewall may sen
   expect((await stored()).every(link => link.previewStatus === "ready")).toBe(true);
 });
 
+test("waits two minutes at most, however long a Retry-After is", async () => {
+  serveWithLimit(1, () => ({ "Retry-After": "86400" }));
+  await addLinks(2);
+  await enrichLinkPreview("l0", "https://site-0.example/");
+  const second = enrichLinkPreview("l1", "https://site-1.example/");
+  await untilQuiet();
+  await vi.advanceTimersByTimeAsync(119_000);
+  expect(answers).toHaveLength(3);
+  await vi.advanceTimersByTimeAsync(1_000);
+  await second;
+  expect((await stored()).every(link => link.previewStatus === "ready")).toBe(true);
+});
+
 test("a link stopped while it waits its turn is left as it was", async () => {
   serveWithLimit(1);
   await addLinks(3);

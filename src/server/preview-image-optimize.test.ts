@@ -35,8 +35,14 @@ describe("optimizePreviewImage", () => {
     await expect(optimizePreviewImage(new Uint8Array(tiff))).rejects.toThrow("Could not process image");
   });
 
-  test("reports more than 16 megapixels as too large", async () => {
-    const source = await sharp({ create: { width: 4001, height: 4000, channels: 3, background: "#407baa" } }).png().toBuffer();
+  test("accepts a 24 megapixel photo", { timeout: 20_000 }, async () => {
+    const source = await sharp({ create: { width: 6000, height: 4000, channels: 3, background: "#407baa" } }).jpeg().toBuffer();
+    const result = await optimizePreviewImage(new Uint8Array(source));
+    expect(await sharp(result.bytes).metadata()).toMatchObject({ format: "webp", width: 1200, height: 800 });
+  });
+
+  test("reports more than 40 megapixels as too large", async () => {
+    const source = await sharp({ create: { width: 8001, height: 5000, channels: 3, background: "#407baa" } }).png().toBuffer();
     await expect(optimizePreviewImage(new Uint8Array(source))).rejects.toThrow("Image too large");
   });
 

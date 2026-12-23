@@ -5,6 +5,8 @@ import { abortable, encodeRasterAsWebp } from "./raster-image";
 
 const IMAGE_ACCEPT = "image/avif,image/webp,image/png,image/jpeg,image/gif";
 const IMAGE_TYPES = new Set(IMAGE_ACCEPT.split(","));
+/** Lower than for previews: one article may have many images to decode. */
+const MAX_SOURCE_PIXELS = 16_000_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 const ENCODE_ATTEMPTS = [{ size: 1600, quality: 82 }, { size: 1200, quality: 72 }, { size: 960, quality: 65 }];
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -73,7 +75,7 @@ export async function captureArticleImages(content: ArticleNode[] | undefined, o
     try {
       const source = await fetchImage(sourceUrl, options);
       const image = await encodeRasterAsWebp(source, {
-        attempts: ENCODE_ATTEMPTS, maxBytes: Math.min(MAX_OUTPUT_BYTES, MAX_ARTICLE_IMAGES_BYTES - storedBytes), signal: options.signal, deadline: options.deadline,
+        attempts: ENCODE_ATTEMPTS, maxPixels: MAX_SOURCE_PIXELS, maxBytes: Math.min(MAX_OUTPUT_BYTES, MAX_ARTICLE_IMAGES_BYTES - storedBytes), signal: options.signal, deadline: options.deadline,
       });
       if (!image) continue;
       storedBytes += image.byteLength;
