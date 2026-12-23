@@ -53,6 +53,50 @@ describe("parseBookmarksHtml", () => {
   });
 });
 
+describe("entities in a bookmarks file", () => {
+  const parseOne = (attributes: string, title = "Title") => parseBookmarksHtml(`<DL><p><DT><A ${attributes}>${title}</A></DL><p>`)[0];
+
+  test.each([
+    ["https://s.com/?a=1&amp;b=2", "https://s.com/?a=1&b=2"],
+    ["https://s.com/?a=1&AMP;b=2", "https://s.com/?a=1&b=2"],
+    ["https://s.com/?a=1&#38;b=2&#x26;c=3&#X26;d=4", "https://s.com/?a=1&b=2&c=3&d=4"],
+    ["https://s.com/?q=&quot;x&quot;&lt;y&gt;&#39;z&apos;", "https://s.com/?q=\"x\"<y>'z'"],
+    ["https://s.com/&#233;&#x1F600;&#x10FFFF;", "https://s.com/\u00e9\u{1F600}\u{10FFFF}"],
+    // Decoded once: what was escaped twice stays escaped once.
+    ["https://s.com/?a=1&amp;amp;b=2", "https://s.com/?a=1&amp;b=2"],
+    ["https://s.com/?a=1&amp;lt;b", "https://s.com/?a=1&lt;b"],
+    ["https://s.com/?a=1&#38;amp;b", "https://s.com/?a=1&amp;b"],
+    ["https://s.com/?a=1&amp;#39;b", "https://s.com/?a=1&#39;b"],
+  ])("decodes an address once: %s", (href, url) => {
+    expect(parseOne(`HREF="${href}"`).url).toBe(url);
+  });
+
+  // Chrome and Firefox write a query as it is, without escaping its "&".
+  test.each([
+    "https://s.com/?a=1&b=2",
+    "https://s.com/?a=1&copy=1&lt=5&gt=6&amp=7&quot=8",
+    "https://s.com/?a=1&#section",
+    "https://s.com/?a=1&#38",
+    "https://s.com/?a=1&",
+    // Not a character: left as written.
+    "https://s.com/&#0;&#x0;",
+    "https://s.com/&#xD800;&#57343;",
+    "https://s.com/&#x110000;&#99999999999999999999999;",
+    "https://s.com/&#;&#x;&#xZZ;",
+  ])("leaves an address as written: %s", (href) => {
+    expect(parseOne(`HREF="${href}"`).url).toBe(href);
+  });
+
+  test("decodes tags, titles and folder names once", () => {
+    expect(parseOne('HREF="https://s.com/" TAGS="R&amp;D,caf&#233;,a&amp;amp;b,x&y"', "Q&amp;A &amp;lt;b&amp;gt; &#x2014; end")).toMatchObject({
+      tagNames: ["R&D", "caf\u00e9", "a&amp;b", "x&y"],
+      title: "Q&A &lt;b&gt; \u2014 end",
+    });
+    expect(parseBookmarksHtml('<DL><p><DT><H3>R&amp;D &#8211; 1</H3><DL><p><DT><A HREF="https://s.com/">S</A></DL><p></DL><p>')[0].leafCollectionName)
+      .toBe("R&D \u2013 1");
+  });
+});
+
 describe("shouldApplyHtmlCollection", () => {
   test("always files new links when a folder exists", () => {
     expect(
