@@ -10,7 +10,7 @@ describe("shared note edit dialog", () => {
     render(<NoteItemEditDialog item={buildNote({ content: "A test note" })} open busy={false} error={null} onOpenChange={vi.fn()} onSave={onSave} />);
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Note content" }), { key: "Enter", ctrlKey: true });
     expect(onSave).toHaveBeenCalledOnce();
-    expect(onSave).toHaveBeenCalledWith({ content: "A test note", format: "plain", images: [] });
+    expect(onSave).toHaveBeenCalledWith({ content: "A test note", format: "plain", images: [], base: { content: "A test note", format: "plain" } });
   });
 
   test("keeps its draft and error after a failed save and offers images and preview", () => {
@@ -41,7 +41,7 @@ describe("shared note edit dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("textbox", { name: "Note content" })).toHaveValue("# My heading");
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
-    expect(onSave).toHaveBeenCalledWith({ content: "# My heading", format: "markdown", images: [] });
+    expect(onSave).toHaveBeenCalledWith({ content: "# My heading", format: "markdown", images: [], base: { content: "# My heading", format: "plain" } });
   });
 
 });

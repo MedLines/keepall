@@ -10,6 +10,7 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     untitled: "Note",
     saveFailed: "Impossible d’enregistrer la note.",
     checklistFailed: "Impossible de mettre à jour la liste de contrôle.",
+    checklistChanged: "Cette note a été modifiée ailleurs, votre coche n’a donc pas été enregistrée. Cochez de nouveau la case.",
     addTagFailed: "Impossible d’ajouter l’étiquette.",
     removeTagFailed: "Impossible de retirer l’étiquette.",
     moveToUnsortedFailed: "Impossible de déplacer vers « Non classés ».",
