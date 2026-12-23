@@ -9,6 +9,7 @@ import { BackupFolderControls } from "./(app)/settings/backup-folder-controls";
 import { SettingsLink } from "./(app)/settings/settings-link";
 import { useRouter } from "next/navigation";
 import { BackupValidationError, type BackupCounts, type BackupImportProgress } from "@/domain/backup";
+import { isBackupExportError } from "@/domain/backup-validation";
 import { exportKeepallArchive, prepareBackupFile, validateKeepallArchive, type PreparedBackup } from "@/persistence/backup-archive";
 import { countCurrentLibrary } from "@/persistence/backup";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
@@ -127,9 +128,7 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     if (!(caught instanceof BackupValidationError)) return t("exportError");
     const reason = validationReason(caught);
     // These say what to do on their own. Any other reason comes from checking the finished file.
-    return caught.code === "export-manifest-size" || caught.code === "export-document-missing"
-      ? reason
-      : t("exportInvalid", { reason });
+    return isBackupExportError(caught) ? reason : t("exportInvalid", { reason });
   }
 
   async function onExport() {
@@ -428,8 +427,8 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
         <p
           className={
             variant === "sidebar"
-              ? "mt-2 text-xs text-text-danger"
-              : "mt-2 text-sm text-text-danger"
+              ? "mt-2 text-xs wrap-anywhere text-text-danger"
+              : "mt-2 text-sm wrap-anywhere text-text-danger"
           }
           role="alert"
         >

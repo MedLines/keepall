@@ -3,6 +3,7 @@ import { parseArchiveDocuments, readArchiveDocuments, type ArchiveDocument } fro
 import { BlobReader, BlobWriter, TextWriter, Uint8ArrayWriter, ZipReader, ZipWriter } from "@zip.js/zip.js";
 import { BackupValidationError, KEEPALL_BACKUP_VERSION, parseTrashFields, parseKeepallBackup, summarizeBackupContents, type BackupCounts, type KeepallBackup } from "@/domain/backup";
 import { base64ToBytes } from "@/domain/backup-encoding";
+import { findMissingOriginals } from "@/domain/missing-originals";
 import { assetToBlob, hashAssetBytes, inertAssetMime } from "@/domain/asset";
 import { MAX_LOCAL_IMAGE_BYTES } from "@/domain/image";
 import { MAX_LOCAL_VIDEO_BYTES, type VideoItem } from "@/domain/video";
@@ -57,7 +58,9 @@ export async function exportKeepallArchive(
     withoutDanglingReferences(snapshot ?? await readBackupSnapshot());
   const referenced = new Set(items.filter((item) => item.type === "document").map((item) => item.assetId));
   const documents = allDocuments.filter((asset) => referenced.has(asset.id));
-  if (documents.length !== referenced.size) throw new BackupValidationError("export-document-missing");
+  const idsOf = (originals: { id: string }[]) => new Set(originals.map((original) => original.id));
+  const missing = findMissingOriginals(items, { images: idsOf(assets), videos: idsOf(videos), documents: idsOf(documents) });
+  if (missing) throw new BackupValidationError("export-original-missing", missing);
   const manifest: ArchiveManifest = {
     format: "keepall", version: ARCHIVE_VERSION, exportedAt,
     items, tags, collections,

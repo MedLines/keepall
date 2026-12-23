@@ -9,9 +9,11 @@ import { buildImage } from "@/domain/image";
 import { buildLink } from "@/domain/link";
 import { buildNote } from "@/domain/note";
 import { buildVideo } from "@/domain/video";
+import { saveLinkArticle } from "./articles";
 import { assetToBlob, getAsset } from "./assets";
 import { exportKeepallArchive, importKeepallArchiveMerge, importKeepallArchiveReplace, prepareBackupFile, validateKeepallArchive } from "./backup-archive";
 import { deleteKeepallDatabase, getDb } from "./db";
+import { deleteItem, emptyTrash, permanentlyDeleteItem, removeImageAssetAtIndex, updateNote } from "./items";
 
 const VIDEO_ID = "11111111-1111-4111-8111-111111111111";
 const ORPHAN_VIDEO_ID = "22222222-2222-4222-8222-222222222222";
@@ -195,4 +197,84 @@ test.each([
     expect(Array.from(asset.bytes)).toEqual(Array.from(bytes));
     expect(assetToBlob(asset).type).toBe(expected);
   }
+});
+
+const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]);
+const assetRow = (id: string) => ({ id, mimeType: "image/png", byteLength: PNG.byteLength, bytes: PNG, contentHash: "", createdAt: 1 });
+const articleUrl = "https://example.com/story";
+const articleLink = (assetId?: string) => ({
+  ...buildLink({ url: articleUrl, title: "Long read" }, { id: "link", now: 1 }),
+  article: { title: "Story", text: "Text", sourceUrl: articleUrl, capturedAt: 1, content: [
+    { tag: "p" as const, children: [{ text: "Text" }] },
+    { tag: "img" as const, src: "https://example.com/a.png", ...(assetId ? { assetId } : {}), children: [] },
+  ] },
+});
+const documentItem = {
+  id: "document", type: "document" as const, format: "text" as const, title: "Lease", sourceFileName: "lease.txt",
+  assetId: GONE_ASSET_ID, noteContent: "", tagIds: [], collectionIds: [], createdAt: 1, updatedAt: 1,
+};
+
+test.each<[string, Item, object]>([
+  ["a note image", buildNote({ content: `Trip plan\n![Map](keepall-image:${GONE_ASSET_ID})` }, { id: "note", now: 1 }),
+    { items: [{ title: { text: "Trip plan" }, inTrash: false }], fixes: ["note"], removal: "ifUnfixed" }],
+  ["an article image", articleLink(GONE_ASSET_ID),
+    { items: [{ title: { text: "Long read" }, inTrash: false }], fixes: ["article"], removal: "ifUnfixed" }],
+  ["an image", buildImage({ assetId: GONE_ASSET_ID }, { id: "image", now: 1 }),
+    { items: [{ title: { untitled: "image" }, inTrash: false }], fixes: ["image"], removal: "ifUnfixed" }],
+  ["a video", buildVideo({ assetId: GONE_ASSET_ID, fileName: "clip.mp4" }, { id: "video", now: 1 }),
+    { items: [{ title: { text: "clip" }, inTrash: false }], fixes: [], removal: "required" }],
+  ["a document", documentItem,
+    { items: [{ title: { text: "Lease" }, inTrash: false }], fixes: [], removal: "required" }],
+  ["an image in Trash", { ...buildImage({ assetId: GONE_ASSET_ID }, { id: "image", now: 1 }), title: "Poster", deletedAt: 5 },
+    { items: [{ title: { text: "Poster" }, inTrash: true }], fixes: [], removal: "fromTrash" }],
+])("an export names the item when the original of %s is missing", async (_name, item, values) => {
+  await getDb().items.bulkAdd([buildNote({ content: "Healthy" }, { id: "healthy", now: 1 }), item]);
+
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject({ code: "export-original-missing", values: { count: 1, ...values } });
+  expect(await getDb().items.count()).toBe(2);
+});
+
+test("an export names three items with missing originals, counts all of them, and reads the ones outside Trash first", async () => {
+  const missing = (id: string, title: string) => ({ ...documentItem, id, title, assetId: `gone-${id}` });
+  await getDb().items.bulkAdd([
+    { ...missing("a", "Trashed"), deletedAt: 5 }, missing("b", "Second"), missing("c", "Third"), missing("d", "Fourth"), missing("e", "Fifth"),
+  ]);
+
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject({ code: "export-original-missing", values: {
+    count: 5, removal: "required", items: [
+      { title: { text: "Second" }, inTrash: false }, { title: { text: "Third" }, inTrash: false }, { title: { text: "Fourth" }, inTrash: false },
+    ],
+  } });
+});
+
+test("each fix the message names makes the library export again", async () => {
+  const db = getDb();
+  await db.assets.add(assetRow(IMAGE_ID));
+  const failure = { code: "export-original-missing" };
+
+  await db.items.add(buildNote({ content: `Trip plan\n![Map](keepall-image:${GONE_ASSET_ID})` }, { id: "note", now: 1 }));
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject(failure);
+  await updateNote("note", { content: "Trip plan" });
+  await validateKeepallArchive(await exportKeepallArchive(123));
+
+  const gallery = { ...buildImage({ assetId: IMAGE_ID }, { id: "image", now: 1 }), assetIds: [IMAGE_ID, GONE_ASSET_ID] };
+  await db.items.add(gallery);
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject(failure);
+  await removeImageAssetAtIndex("image", 1);
+  await validateKeepallArchive(await exportKeepallArchive(123));
+
+  await db.items.add(articleLink(GONE_ASSET_ID));
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject(failure);
+  await saveLinkArticle("link", articleUrl, articleLink().article);
+  await validateKeepallArchive(await exportKeepallArchive(123));
+
+  await db.items.add(documentItem);
+  await deleteItem("document");
+  await expect(exportKeepallArchive(123)).rejects.toMatchObject({ ...failure, values: { removal: "fromTrash" } });
+  await permanentlyDeleteItem("document");
+  await validateKeepallArchive(await exportKeepallArchive(123));
+
+  await db.items.add({ ...documentItem, deletedAt: 5 });
+  await emptyTrash(["document"]);
+  await validateKeepallArchive(await exportKeepallArchive(123));
 });

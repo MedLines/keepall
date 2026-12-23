@@ -224,13 +224,17 @@ describe("export", () => {
     ["an archive that fails its check", () => validateKeepallArchive.mockRejectedValue(new BackupValidationError("archive-asset-damaged", { id: "asset-1" })),
       "The backup didn't pass its check, so no file was downloaded. Try again. If it happens again, contact Keepall support with this reason: Archive asset is damaged: asset-1"],
     ["a library over the size limit", () => exportKeepallArchive.mockRejectedValue(new BackupValidationError("export-manifest-size")),
-      "Your library has too much text for one backup file, so no backup was made. Remove some saved articles or long notes, then try again."],
+      "Your library has too much text for one backup file, so no backup was made. Permanently delete some long saved articles or notes, then try again."],
+    ["a library with an item in Trash whose original is missing", () => exportKeepallArchive.mockRejectedValue(new BackupValidationError("export-original-missing", {
+      count: 1, items: [{ title: { text: "Lease" }, inTrash: true }], fixes: [], removal: "fromTrash" })),
+      "No backup was made because an original file is missing from this item: “Lease” (in Trash). To back up again, open Trash and delete it permanently."],
     ["an unexpected failure", () => exportKeepallArchive.mockRejectedValue(new Error("Disk error")), "Couldn't export backup."],
   ])("%s shows why and downloads nothing", async (_name, fail, message) => {
     fail();
     render(<BackupPanel />);
     fireEvent.click(screen.getByRole("button", { name: "Export backup" }));
-    expect((await screen.findByRole("alert")).textContent).toBe(message);
+    // The isolate marks around an item's title are invisible.
+    expect((await screen.findByRole("alert")).textContent!.replace(/[\u2068\u2069]/g, "")).toBe(message);
     expect(downloads).toEqual([]);
     expect(screen.getByRole("status")).not.toHaveTextContent("Backup downloaded");
     expect(screen.getByRole("button", { name: "Export backup" })).toBeEnabled();

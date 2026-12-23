@@ -65,8 +65,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "document-original-damaged": "الملف الأصلي للمستند تالف.",
       "document-original-invalid": "الملف الأصلي للمستند غير صالح.",
       "document-original-missing": "الملف الأصلي للمستند مفقود أو تالف.",
-      "export-document-missing": "الملف الأصلي لأحد المستندات مفقود. تم الاحتفاظ بالنسخ الاحتياطية الموجودة.",
-      "export-manifest-size": "تحتوي مكتبتك على نص أكثر مما يتسع له ملف نسخة احتياطية واحد، لذلك لم تُنشأ أي نسخة احتياطية. احذف بعض المقالات المحفوظة أو الملاحظات الطويلة، ثم أعد المحاولة.",
+      "export-original-missing": "{count, plural, one {لم تُنشأ أي نسخة احتياطية لأن ملفًا أصليًا مفقود من هذا العنصر: {items}.} two {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من عنصرين: {items}.} few {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عناصر: {items}.} many {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عنصرًا: {items}.} other {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عنصر: {items}.}}{note, select, yes { إذا كان العنصر ملاحظة، فعدّلها وأزل الصورة المفقودة ثم احفظ.} other {}}{image, select, yes { إذا كان صورة، فافتحها واستبدل الصورة المفقودة، أو أزلها إذا كان العنصر يضم صورًا أخرى.} other {}}{article, select, yes { إذا كان مقالة محفوظة، فافتح الرابط واختر «تحديث المقالة المحفوظة».} other {}} {removal, select, fromTrash {لاستئناف النسخ الاحتياطي، افتح سلة المهملات {count, plural, one {واحذفه} two {واحذفهما} other {واحذفها}} نهائيًا.} required {لاستئناف النسخ الاحتياطي، {count, plural, one {انقله إلى سلة المهملات ثم احذفه} two {انقلهما إلى سلة المهملات ثم احذفهما} other {انقلها إلى سلة المهملات ثم احذفها}} نهائيًا من هناك.} other {إذا تعذّر عليك إصلاح عنصر، فانقله إلى سلة المهملات ثم احذفه نهائيًا من هناك.}}",
+      "export-manifest-size": "تحتوي مكتبتك على نص أكثر مما يتسع له ملف نسخة احتياطية واحد، لذلك لم تُنشأ أي نسخة احتياطية. احذف نهائيًا بعض المقالات المحفوظة أو الملاحظات الطويلة، ثم أعد المحاولة.",
       "archive-entries": "يحتوي الأرشيف على إدخالات مفقودة أو مكرّرة",
       "archive-manifest-size": "ملف بيان الأرشيف كبير جدًا",
       "archive-manifest-json": "ملف بيان الأرشيف ليس JSON صالحًا",
@@ -92,6 +92,13 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "not-json-or-zip": "ملف النسخة الاحتياطية ليس ملف JSON أو ZIP صالحًا",
       "backup-asset-invalid": "أصل في النسخة الاحتياطية غير صالح: {id}",
       "backup-asset-damaged": "أصل في النسخة الاحتياطية تالف: {id}",
+    },
+    /** How "export-original-missing" names each item in its list. {title} is the item's own title, up to 64 characters. */
+    missingOriginals: {
+      item: "«{title}»",
+      itemInTrash: "«{title}» (في سلة المهملات)",
+      /** The last entry of the list when there are more items than it names. */
+      more: "{count, plural, one {عنصر واحد آخر} two {عنصران آخران} few {# عناصر أخرى} many {# عنصرًا آخر} other {# عنصر آخر}}",
     },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */

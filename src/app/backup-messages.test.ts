@@ -6,24 +6,42 @@ import { DocumentValidationError, MAX_PDF_PAGES } from "@/domain/document";
 import { buildImage } from "@/domain/image";
 import { ImageAnalysisError, validateImageAnalysis } from "@/domain/image-analysis";
 import { DEFAULT_SHORTCUTS, ShortcutValidationError, validateShortcuts } from "@/domain/keyboard-shortcuts";
+import type { MissingOriginals } from "@/domain/missing-originals";
+import { ar } from "@/i18n/messages/ar";
 import { en } from "@/i18n/messages/en";
+import { es } from "@/i18n/messages/es";
+import { fr } from "@/i18n/messages/fr";
 import { BackupFolderError, type BackupFolderFailureReason } from "@/persistence/backup-folder";
 import { backupFailureMessage, backupFailureReason } from "@/persistence/backup-settings";
 import { backupValidationReason } from "./backup-validation-reason";
 import { storageQuotaWarningForImport, storageQuotaWarningText } from "./storage-quota-warning";
 
-const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "ItemErrors" | "BackupFolderFailure" | "BackupFolderNotice" | "StorageQuotaWarning">(namespace: N) =>
+const translator = <N extends "BackupValidation" | "KeyboardShortcuts" | "ItemErrors" | "ItemTitles" | "BackupFolderFailure" | "BackupFolderNotice" | "StorageQuotaWarning">(namespace: N) =>
   createTranslator({ locale: "en", messages: en, namespace });
 const t = translator("BackupValidation");
 const shortcuts = translator("KeyboardShortcuts");
 const items = translator("ItemErrors");
-const reason = (error: BackupValidationError) => backupValidationReason(t, shortcuts, items, error);
+const titles = translator("ItemTitles");
+/** Titles are isolated on screen with invisible marks, which the English message for logs leaves out. */
+const withoutMarks = (text: string) => text.replace(/[\u2068\u2069]/g, "");
+const reason = (error: BackupValidationError) => withoutMarks(backupValidationReason({ t, shortcuts, items, titles, locale: "en" }, error));
+
+const missing = (text: string, inTrash = false) => ({ title: { text }, inTrash });
+const missingOriginals: MissingOriginals[] = [
+  { count: 1, items: [missing("Lease")], fixes: [], removal: "required" },
+  { count: 1, items: [{ title: { untitled: "image" }, inTrash: true }], fixes: [], removal: "fromTrash" },
+  { count: 2, items: [missing("A"), missing("B")], fixes: ["note", "article"], removal: "ifUnfixed" },
+  { count: 3, items: [missing("A", true), missing("B", true), missing("C", true)], fixes: [], removal: "fromTrash" },
+  { count: 4, items: [missing("A"), missing("B"), missing("C")], fixes: ["note", "image", "article"], removal: "ifUnfixed" },
+  { count: 1234, items: [missing("A"), missing("B"), missing("C")], fixes: [], removal: "required" },
+];
 
 /** Large numbers check that indexes print without grouping, as the English message does. */
 const samples: Partial<{ [C in BackupValidationCode]: BackupValidationValues[C][] }> = {
   "unsupported-version": [{ latest: 7 }],
   "duplicate-id": (["tag", "collection", "asset", "item"] as const).map((kind) => ({ kind, id: "id-1" })),
   "id-list-array": (["tagIds", "collectionIds", "pinnedItemIds"] as const).map((field) => ({ index: 12345, field })),
+  "export-original-missing": missingOriginals,
   "id-list-entry": [{ index: 0, field: "tagIds", entryIndex: 4321 }],
 };
 
@@ -43,6 +61,29 @@ describe("backup validation reasons", () => {
       return got === error.message ? [] : [`${code} ${JSON.stringify(values)}: got ${JSON.stringify(got)} / expected ${JSON.stringify(error.message)}`];
     }));
     expect(mismatches).toEqual([]);
+  });
+
+  it("names items with a missing original, the rest as a count, and only the fixes that apply", () => {
+    const text = (values: MissingOriginals) => reason(new BackupValidationError("export-original-missing", values));
+    expect(text(missingOriginals[1])).toBe("No backup was made because an original file is missing from this item: “Image” (in Trash). To back up again, open Trash and delete it permanently.");
+    expect(text(missingOriginals[4])).toBe("No backup was made because original files are missing from 4 items: “A”, “B”, “C”, and 1 more item. " +
+      "For a note, edit it, remove the missing image and save. For an image, open it and replace the missing image, or remove it if the item has others. " +
+      "For a saved article, open the link and choose Update saved article. If you can't fix an item, move it to Trash, then delete it permanently there.");
+    expect(text(missingOriginals[5])).toContain("from 1,234 items: “A”, “B”, “C”, and 1,231 more items. To back up again, move them to Trash");
+  });
+
+  it.each([["ar", ar], ["es", es], ["fr", fr]] as const)("names items with a missing original in %s", (locale, messages) => {
+    const translate = <N extends "BackupValidation" | "KeyboardShortcuts" | "ItemErrors" | "ItemTitles">(namespace: N) =>
+      createTranslator({ locale, messages: messages as unknown as typeof en, namespace, onError: (error) => { throw error; } });
+    const translators = {
+      t: translate("BackupValidation"), shortcuts: translate("KeyboardShortcuts"), items: translate("ItemErrors"), titles: translate("ItemTitles"), locale,
+    };
+    for (const values of missingOriginals) {
+      const error = new BackupValidationError("export-original-missing", values);
+      const text = backupValidationReason(translators, error);
+      for (const { title } of values.items) expect(text).toContain("text" in title ? `\u2068${title.text}\u2069` : messages.ItemTitles.untitled[title.untitled]);
+      expect(text).not.toMatch(/[{}]| {2}| $/);
+    }
   });
 
   it("has a message for every code and no others", () => {
@@ -143,6 +184,15 @@ describe("folder backup failures", () => {
     });
     expect(reasons.length).toBeGreaterThan(0);
     expect(mismatches).toEqual([]);
+  });
+
+  it("keeps the reasons that come from the library itself", () => {
+    const errors = [new BackupValidationError("export-manifest-size"), new BackupValidationError("export-original-missing", missingOriginals[0])];
+    for (const error of errors) {
+      expect(backupFailureReason(error)).toBe(error.code);
+      expect(backupFailureMessage(error)).toBe(error.message);
+    }
+    expect(backupFailureReason(new BackupValidationError("archive-entries"))).toBe("unknown");
   });
 
   it("maps anything else to the generic failure", () => {

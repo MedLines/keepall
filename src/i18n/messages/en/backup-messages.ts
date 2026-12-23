@@ -65,8 +65,8 @@ export const backupMessages = {
       "document-original-damaged": "Document original is damaged.",
       "document-original-invalid": "Document original is invalid.",
       "document-original-missing": "Document original is missing or damaged.",
-      "export-document-missing": "A document original is missing. Existing backups were kept.",
-      "export-manifest-size": "Your library has too much text for one backup file, so no backup was made. Remove some saved articles or long notes, then try again.",
+      "export-original-missing": "{count, plural, one {No backup was made because an original file is missing from this item: {items}.} other {No backup was made because original files are missing from # items: {items}.}}{note, select, yes { For a note, edit it, remove the missing image and save.} other {}}{image, select, yes { For an image, open it and replace the missing image, or remove it if the item has others.} other {}}{article, select, yes { For a saved article, open the link and choose Update saved article.} other {}} {removal, select, fromTrash {To back up again, open Trash and delete {count, plural, one {it} other {them}} permanently.} required {To back up again, move {count, plural, one {it} other {them}} to Trash, then delete {count, plural, one {it} other {them}} permanently there.} other {If you can't fix an item, move it to Trash, then delete it permanently there.}}",
+      "export-manifest-size": "Your library has too much text for one backup file, so no backup was made. Permanently delete some long saved articles or notes, then try again.",
       "archive-entries": "Archive has missing or duplicate entries",
       "archive-manifest-size": "Archive manifest is too large",
       "archive-manifest-json": "Archive manifest is invalid JSON",
@@ -92,6 +92,13 @@ export const backupMessages = {
       "not-json-or-zip": "Backup file is not valid JSON or ZIP",
       "backup-asset-invalid": "Backup asset is invalid: {id}",
       "backup-asset-damaged": "Backup asset is damaged: {id}",
+    },
+    /** How "export-original-missing" names each item in its list. {title} is the item's own title, up to 64 characters. */
+    missingOriginals: {
+      item: "“{title}”",
+      itemInTrash: "“{title}” (in Trash)",
+      /** The last entry of the list when there are more items than it names. */
+      more: "{count, plural, one {# more item} other {# more items}}",
     },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */

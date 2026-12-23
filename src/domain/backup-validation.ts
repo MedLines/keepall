@@ -1,3 +1,5 @@
+import { missingOriginalsMessage, type MissingOriginals } from "./missing-originals";
+
 type Index = { index: number };
 type Id = { id: string };
 type IndexId = Index & Id;
@@ -67,7 +69,7 @@ type CallerValues = {
   /** Wraps the document's own validation error, kept as `cause`. */
   "document-original-invalid": object;
   "document-original-missing": object;
-  "export-document-missing": object;
+  "export-original-missing": MissingOriginals;
   "export-manifest-size": object;
   "archive-entries": object;
   "archive-manifest-size": object;
@@ -185,8 +187,8 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "document-original-damaged": () => "Document original is damaged.",
   "document-original-invalid": (_, cause) => causeMessage(cause, "Document original is invalid."),
   "document-original-missing": () => "Document original is missing or damaged.",
-  "export-document-missing": () => "A document original is missing. Existing backups were kept.",
-  "export-manifest-size": () => "Your library has too much text for one backup file, so no backup was made. Remove some saved articles or long notes, then try again.",
+  "export-original-missing": missingOriginalsMessage,
+  "export-manifest-size": () => "Your library has too much text for one backup file, so no backup was made. Permanently delete some long saved articles or notes, then try again.",
   "archive-entries": () => "Archive has missing or duplicate entries",
   "archive-manifest-size": () => "Archive manifest is too large",
   "archive-manifest-json": () => "Archive manifest is invalid JSON",
@@ -215,6 +217,13 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
 };
 
 export const BACKUP_VALIDATION_CODES = Object.keys(ENGLISH) as BackupValidationCode[];
+
+/** Rejections of the library itself, before a backup file exists. Their messages say what to do. */
+export type BackupExportCode = "export-manifest-size" | "export-original-missing";
+
+export function isBackupExportError(error: unknown): error is BackupValidationError<BackupExportCode> {
+  return error instanceof BackupValidationError && (error.code === "export-manifest-size" || error.code === "export-original-missing");
+}
 
 type ValuesArgument<C extends BackupValidationCode> = object extends CallerValues[C]
   ? [values?: CallerValues[C], options?: { cause?: unknown }]

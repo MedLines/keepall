@@ -65,8 +65,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "document-original-damaged": "L’original du document est endommagé.",
       "document-original-invalid": "L’original du document n’est pas valide.",
       "document-original-missing": "L’original du document est manquant ou endommagé.",
-      "export-document-missing": "L’original d’un document est manquant. Les sauvegardes existantes ont été conservées.",
-      "export-manifest-size": "Votre bibliothèque contient trop de texte pour un seul fichier de sauvegarde. Aucune sauvegarde n’a été créée. Supprimez des articles enregistrés ou de longues notes, puis réessayez.",
+      "export-original-missing": "{count, plural, one {Aucune sauvegarde n’a été créée, car un fichier d’origine de cet élément est manquant : {items}.} other {Aucune sauvegarde n’a été créée, car des fichiers d’origine de # éléments sont manquants : {items}.}}{note, select, yes { Pour une note, modifiez-la, retirez l’image manquante et enregistrez.} other {}}{image, select, yes { Pour une image, ouvrez-la et remplacez l’image manquante, ou retirez-la si l’élément en contient d’autres.} other {}}{article, select, yes { Pour un article enregistré, ouvrez le lien et choisissez Mettre à jour l’article enregistré.} other {}} {removal, select, fromTrash {Pour pouvoir à nouveau sauvegarder, ouvrez la corbeille et {count, plural, one {supprimez-le} other {supprimez-les}} définitivement.} required {Pour pouvoir à nouveau sauvegarder, {count, plural, one {placez-le} other {placez-les}} dans la corbeille, puis {count, plural, one {supprimez-le} other {supprimez-les}} définitivement depuis celle-ci.} other {Si vous ne pouvez pas réparer un élément, placez-le dans la corbeille, puis supprimez-le définitivement depuis celle-ci.}}",
+      "export-manifest-size": "Votre bibliothèque contient trop de texte pour un seul fichier de sauvegarde. Aucune sauvegarde n’a été créée. Supprimez définitivement de longs articles enregistrés ou de longues notes, puis réessayez.",
       "archive-entries": "L’archive contient des entrées manquantes ou en double",
       "archive-manifest-size": "Le manifeste de l’archive est trop volumineux",
       "archive-manifest-json": "Le manifeste de l’archive n’est pas un JSON valide",
@@ -92,6 +92,13 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "not-json-or-zip": "Le fichier de sauvegarde n’est pas un fichier JSON ou ZIP valide",
       "backup-asset-invalid": "Ressource de sauvegarde non valide : {id}",
       "backup-asset-damaged": "Ressource de sauvegarde endommagée : {id}",
+    },
+    /** How "export-original-missing" names each item in its list. {title} is the item's own title, up to 64 characters. */
+    missingOriginals: {
+      item: "« {title} »",
+      itemInTrash: "« {title} » (dans la corbeille)",
+      /** The last entry of the list when there are more items than it names. */
+      more: "{count, plural, one {# autre élément} other {# autres éléments}}",
     },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */
