@@ -46,18 +46,18 @@
     "dexie": "^4.4.5",
     "jsdom-reader": "npm:jsdom@26.1.0",
     "motion": "^13.1.1",
-    "next": "16.3.1",
+    "next": "16.4.5",
     "pdfjs-dist": "6.4.299",
     "posthog-js": "^1.458.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tesseract.js": "7.0.0",
     "use-intl": "^4.15.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "3.5.23",

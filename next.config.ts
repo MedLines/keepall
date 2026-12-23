@@ -81,6 +81,10 @@ function keepDesignChunksApart(splitChunks: unknown) {
 const ANALYTICS_PROXY_SEGMENT = ANALYTICS_PROXY_PATH.slice(1);
 
 const nextConfig: NextConfig = {
+  // Next 16.4 matches routes strictly: (app)/@viewer/[...catchAll] also matches the pages of (bridge) and (design), and
+  // the build rejects those pages because (app) has no default.tsx for its children. This can go once the viewer's
+  // catch-all no longer matches other groups' pages, or (app) has a default.tsx, and `pnpm build` passes without it.
+  deprecated: { looseRouteMatching: true },
   serverExternalPackages: ["jsdom-reader"],
   // PostHog's API paths end in a slash (/e/, /flags/); Next's own redirect would strip it before the analytics
   // rewrite. Off here, and redirects() strips it again for every other path, so pages keep one URL.
