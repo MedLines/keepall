@@ -138,6 +138,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
   AgentChangeErrors: {
     "already-reviewed": "Ces suggestions ont déjà été examinées.",
     "item-gone": "Cet élément n’est plus dans votre bibliothèque.",
+    "item-changed": "Cet élément a changé pendant que vous l’examiniez, donc rien n’a été appliqué. Vérifiez-le à nouveau, puis appliquez.",
     "files-not-saved": "Impossible d’enregistrer {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "Aucune modification ne correspond à l’ID {changeId}. Appelez check_changes pour obtenir les ID des modifications récentes.",

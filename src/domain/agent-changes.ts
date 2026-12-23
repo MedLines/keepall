@@ -131,7 +131,7 @@ export function fileFailureText(failure: FileSaveFailure): string {
 }
 
 /** Why a reviewer's action on agent changes failed. Its message is US English, and safe to show agents. */
-export type AgentChangeErrorCode = "already-reviewed" | "item-gone" | "files-not-saved" | "change-not-found";
+export type AgentChangeErrorCode = "already-reviewed" | "item-gone" | "item-changed" | "files-not-saved" | "change-not-found";
 
 export class AgentChangeError extends AgentToolError {
   constructor(
@@ -168,7 +168,8 @@ export type ChangePlan = {
  * updates such as a fetched link preview don't invalidate it. Older proposals stored the item's version number.
  */
 export type SeenItems = Record<string, string | number>;
-export type PlanInput = { id: string; request: ChangeRequest; seen?: SeenItems };
+/** `settled` lists items this request may no longer change, though it doesn't name them: saved links decided before. */
+export type PlanInput = { id: string; request: ChangeRequest; seen?: SeenItems; settled?: readonly string[] };
 
 export const effectKeys = {
   collection: (itemId: string) => `${itemId}#collection`,
@@ -464,10 +465,10 @@ class ChangePlanner {
   }
 
   plan(inputs: readonly PlanInput[]): ChangePlan {
-    const steps = inputs.map(({ id, request, seen }) => {
+    const steps = inputs.map(({ id, request, seen, settled }) => {
       const step: PlannedStep = { id, text: "", summary: { kind: "saveNamed", names: "" }, status: "planned", notes: [], issues: [], itemIds: [], effects: [] };
       this.skippedByReviewer = 0;
-      this.apply(step, request, seen);
+      this.apply(step, request, seen, settled);
       if (step.status !== "planned" && this.skippedByReviewer && !step.effects.length) step.status = "excluded";
       return step;
     });
@@ -482,13 +483,13 @@ class ChangePlanner {
     return true;
   }
 
-  private apply(step: PlannedStep, request: ChangeRequest, seen: SeenItems | undefined) {
+  private apply(step: PlannedStep, request: ChangeRequest, seen: SeenItems | undefined, settled: readonly string[] = []) {
     switch (request.kind) {
       case "move": return this.move(step, request, seen);
       case "tag": return this.tag(step, request, seen);
       case "note": return this.note(step, request, seen);
       case "rename_collection": return this.rename(step, request);
-      case "save_link": return this.saveLink(step, request);
+      case "save_link": return this.saveLink(step, request, settled);
       case "save_note": return this.saveNote(step, request);
       case "save_file": return this.saveFile(step, request);
       case "trash": return this.trash(step, request, seen);
@@ -687,7 +688,31 @@ class ChangePlanner {
     }
   }
 
-  private saveLink(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_link" }>) {
+  /** A new item as saving it leaves it. One saved before and undone comes back from Trash, with what the user wrote in it. */
+  private savedBefore(built: Item): Item {
+    const trashed = this.items.get(built.id);
+    if (!trashed) return built;
+    const next = this.bump({ ...trashed, collectionIds: [], tagIds: [] });
+    delete next.collectionAddedAt;
+    delete next.deletedAt;
+    return next;
+  }
+
+  /** Whether the item a request creates is in the library already: undone, then taken out of Trash by the user. */
+  private isSaved(itemId: string | undefined): itemId is string {
+    const item = itemId === undefined ? undefined : this.items.get(itemId);
+    return !!item && item.deletedAt === undefined;
+  }
+
+  /** Asks about a new item that is saved already, without writing over it. */
+  private keepSaved(step: PlannedStep, itemId: string, target: SaveTarget) {
+    describe(step, { kind: "save", target, organized: { tags: [] } });
+    if (this.unticked(effectKeys.create(step.id))) return void (step.status = "excluded");
+    step.itemIds = [itemId];
+    step.effects.push({ kind: "create", key: effectKeys.create(step.id), itemId });
+  }
+
+  private saveLink(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_link" }>, settled: readonly string[]) {
     const key = normalizeLinkUrl(request.url);
     if (!key || !/^https?:/i.test(key)) {
       describe(step, { kind: "save", target: { kind: "link", title: short(request.url) }, organized: { tags: [] } });
@@ -695,7 +720,16 @@ class ChangePlanner {
       addIssues(step, [{ kind: "notWebAddress" }]);
       return;
     }
+    if (this.isSaved(request.itemId)) {
+      this.keepSaved(step, request.itemId, { kind: "link", title: short(request.title || request.url) });
+      return;
+    }
     const existing = [...this.items.values()].find((item) => item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === key);
+    if (existing && settled.includes(existing.id)) {
+      describe(step, { kind: "alreadySaved", title: short(itemListTitle(existing)), organized: { tags: [] }, note: false });
+      step.status = "excluded";
+      return;
+    }
     if (existing) {
       this.updateSavedLink(step, existing, request);
       return;
@@ -708,7 +742,7 @@ class ChangePlanner {
       return;
     }
     const link = buildLink({ url, title: request.title, noteContent: request.note, ...(request.note ? { noteFormat: resolvedFormat(request.format, request.note) } : {}) }, { id: request.itemId ?? this.newId(), now: this.now });
-    const organized = this.organize(step, link, request.collection, request.tags, false);
+    const organized = this.organize(step, this.savedBefore(link), request.collection, request.tags, false);
     this.putItem(organized.item);
     this.created.items.push(link.id);
     step.itemIds = [link.id];
@@ -736,12 +770,16 @@ class ChangePlanner {
   private saveNote(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_note" }>) {
     const note = buildNote({ content: request.text, title: request.title, format: resolvedFormat(request.format, request.text) }, { id: request.itemId ?? this.newId(), now: this.now });
     const target: SaveTarget = { kind: "note", title: titleOf(note) };
+    if (this.isSaved(request.itemId)) {
+      this.keepSaved(step, request.itemId, target);
+      return;
+    }
     describe(step, { kind: "save", target, organized: { tags: [] } });
     if (this.unticked(effectKeys.create(step.id))) {
       step.status = "excluded";
       return;
     }
-    const organized = this.organize(step, note, request.collection, request.tags, false);
+    const organized = this.organize(step, this.savedBefore(note), request.collection, request.tags, false);
     this.putItem(organized.item);
     this.created.items.push(note.id);
     step.itemIds = [note.id];

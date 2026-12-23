@@ -1,6 +1,7 @@
 // How a proposal keeps track of what was decided: across later suggestions, failed and slow saves, declines, and Undo.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Blob as NodeBlob } from "node:buffer";
+import { shownItem } from "@/domain/agent-review";
 import {
   agentChangeStatus, applyAgentItemDecision, applyAgentProposal, getAgentProposal, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
   submitAgentChange, submitAgentFiles,
@@ -8,10 +9,10 @@ import {
 import { registerVideoPosterMaker } from "./agent-files";
 import type { AgentPairing } from "./agent-pairings";
 import { runAgentWriteTool } from "./agent-writes";
-import { createCollection, listCollections } from "./collections";
+import { createCollection, listCollections, renameCollection } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { createNote, getItem } from "./items";
-import { listTags } from "./tags";
+import { assignCollectionToItem, assignTagToItem, createLink, createNote, getItem, restoreItem, updateNote } from "./items";
+import { createTag, listTags } from "./tags";
 
 const pairing = (id: string, access: AgentPairing["access"] = "suggest"): AgentPairing => ({ id, relayUrl: "http://localhost:8787", agentName: id, pairKey: new Uint8Array(32), createdAt: 1, access });
 const agent = pairing("codex");
@@ -297,6 +298,25 @@ describe("proposals stored by earlier versions", () => {
     expect(await tagNames(note)).toEqual(["one", "two"]);
   });
 
+  test("a saved link decided on its own stays decided, though the request that touched it names another ID", async () => {
+    const link = await createLink({ url: "https://studio.example/", title: "Studio", noteContent: "Mine" });
+    const other = await createNote({ content: "O" });
+    await submitAgentChange(agent, "l1", "save_link", { url: "https://studio.example/", note: "Agent", tags: "unwanted" });
+    await submitAgentChange(agent, "r1", "tag_items", { item_id: other.id, tags: "one" });
+    const { result, decidedAt, decisions, unsaved, ...row } = (await getDb().agentProposals.toArray())[0];
+    expect([result, decidedAt, decisions, unsaved]).toEqual([undefined, undefined, undefined, undefined]);
+    await getDb().agentProposals.put({ ...row, decidedItems: [link.id] } as never);
+    expect(await effects(row.id)).toEqual([`${other.id}#tag:add:one`]);
+
+    // A later one about the same link is new.
+    await submitAgentChange(agent, "l2", "save_link", { url: "https://studio.example/", tags: ["unwanted", "later"] });
+    expect(await effects(row.id)).toEqual([`${other.id}#tag:add:one`, `${link.id}#tag:add:unwanted`, `${link.id}#tag:add:later`]);
+    await applyAgentProposal(row.id, [`${link.id}#tag:add:unwanted`]);
+    expect(await getItem(link.id)).toMatchObject({ noteContent: "Mine" });
+    expect(await tagNames(link.id)).toEqual(["later"]);
+    expect(await listOpenProposals()).toEqual([]);
+  });
+
   test("one left open for a failed file keeps what was settled", async () => {
     const { id, note, fileId } = await stored((ids) => ({ decidedItems: [ids.note], settledRequests: ["r1"] }));
     expect(await openRequests()).toEqual([["files"]]);
@@ -304,5 +324,163 @@ describe("proposals stored by earlier versions", () => {
     await applyAgentItemDecision(id, fileId, keep);
     expect(await openRequests()).toEqual([["r2"]]);
     expect(await effects(id)).toEqual([`${note}#tag:add:two`]);
+  });
+});
+
+describe("a declined suggestion stays declined", () => {
+  /** Tags "one" applied on its own, then a later tag declined with the rest. */
+  async function declinedLater() {
+    const [note, other] = [await createNote({ title: "N", content: "N" }), await createNote({ title: "O", content: "O" })];
+    await submitAgentChange(agent, "r1", "tag_items", { item_ids: [note.id, other.id], tags: "one" });
+    const [{ id }] = await listOpenProposals();
+    const applied = await applyAgentItemDecision(id, note.id, { ...keep, tags: ["one"] });
+    return { id, note: note.id, other: other.id, applied };
+  }
+
+  test.each([["leaving the earlier tag out", []], ["keeping it", ["one"]]])("after another decision about the same item is undone and made again, %s", async (_how, tags) => {
+    const { id, note, applied } = await declinedLater();
+    await submitAgentChange(agent, "r2", "tag_items", { item_id: note, tags: "unwanted" });
+    await rejectAgentProposal(id);
+    await reopenAgentItem(id, note, applied.changeId);
+    expect(await effects(id)).toEqual([`${note}#tag:add:one`]);
+    await applyAgentItemDecision(id, note, { ...keep, tags });
+    expect(await listOpenProposals()).toEqual([]);
+    expect(await tagNames(note)).toEqual(tags);
+    const [last] = (await reviewed()).recently_reviewed;
+    expect(last.skipped).toContainEqual({ text: 'Tags on "N": add "unwanted"', reason: "Declined" });
+  });
+
+  test("after a different item is undone and something new is decided about it", async () => {
+    const { id, note, other, applied } = await declinedLater();
+    await rejectAgentProposal(id);
+    await reopenAgentItem(id, note, applied.changeId);
+    await submitAgentChange(agent, "r2", "tag_items", { item_id: other, tags: "two" });
+    await applyAgentItemDecision(id, other, keep);
+    expect(await effects(id)).toEqual([`${note}#tag:add:one`]);
+    await applyAgentProposal(id);
+    expect(await tagNames(other)).toEqual([]);
+  });
+});
+
+describe("the reviewer applies only what they saw", () => {
+  async function suggested() {
+    const work = await createCollection({ name: "Work" });
+    const mine = await createTag({ name: "mine" });
+    const note = await createNote({ title: "N", content: "Body" });
+    await assignCollectionToItem(note.id, work.id);
+    await assignTagToItem(note.id, mine.id);
+    await submitAgentChange(agent, "r1", "add_note", { item_id: note.id, text: "Agent" });
+    const [{ id }] = await listOpenProposals();
+    const preview = (await previewAgentProposal(id))!;
+    const names = { collections: new Map(Object.entries(preview.names.collections)), tags: new Map(Object.entries(preview.names.tags)) };
+    return { id, note: note.id, work, mine, shown: { requests: preview.steps.map((step) => step.id), item: shownItem(preview.items[note.id], names) } };
+  }
+  const decision = { collection: "Work", tags: ["mine"], note: "Body\n\nAgent", trash: false };
+
+  test.each<[string, (ids: { note: string; work: string }) => Promise<unknown>]>([
+    ["note", ({ note }) => updateNote(note, { content: "Edited by me" })],
+    ["collection", async ({ note }) => assignCollectionToItem(note, (await createCollection({ name: "Other" })).id)],
+    ["tags", async ({ note }) => assignTagToItem(note, (await createTag({ name: "new" })).id)],
+    ["collection's name", ({ work }) => renameCollection(work, "Renamed")],
+  ])("an item whose %s changed since is left alone, and stays up for review", async (_what, edit) => {
+    const { id, note, work, shown } = await suggested();
+    await edit({ note, work: work.id });
+    const before = await getDb().items.toArray();
+    await expect(applyAgentItemDecision(id, note, decision, shown)).rejects.toMatchObject({ code: "item-changed" });
+    expect(await getDb().items.toArray()).toEqual(before);
+    expect(await getDb().agentChanges.count()).toBe(0);
+    expect(await openRequests()).toEqual([["r1"]]);
+    expect(await effects(id)).toEqual([`${note}#note:r1`]);
+  });
+
+  test("an unchanged item applies, and a suggestion about it that arrived unseen is asked about next", async () => {
+    const { id, note, shown } = await suggested();
+    await submitAgentChange(agent, "r2", "move_to_trash", { item_id: note });
+    expect((await applyAgentItemDecision(id, note, decision, shown)).remaining).toBe(1);
+    expect(await getItem(note)).toMatchObject({ content: "Body\n\nAgent" });
+    expect(await effects(id)).toEqual([`${note}#trash`]);
+  });
+
+  test("Apply all leaves a suggestion that arrived after the click up for review", async () => {
+    const { id, note, shown } = await suggested();
+    await submitAgentChange(agent, "r2", "move_to_trash", { item_id: note });
+    await applyAgentProposal(id, [], shown.requests);
+    expect(await getItem(note)).toMatchObject({ content: "Body\n\nAgent" });
+    expect(await openRequests()).toEqual([["r2"]]);
+    expect(await effects(id)).toEqual([`${note}#trash`]);
+  });
+
+  test.each([["in Trash", false], ["taken out of Trash", true]])("a saved note the user edited and then undid isn't written over by saving it again, %s", async (_where, restored) => {
+    const result = await submitAgentChange(agent, "r1", "save_note", { text: "Agent idea" });
+    const note = (result as { itemId: string }).itemId;
+    const [{ id }] = await listOpenProposals();
+    const saved = await applyAgentItemDecision(id, note, keep);
+    await updateNote(note, { content: "Edited by me" });
+    await reopenAgentItem(id, note, saved.changeId);
+    if (restored) await restoreItem(note);
+    expect((await previewAgentProposal(id))!.items[note]).toMatchObject({ content: "Edited by me" });
+    await applyAgentProposal(id);
+    expect(await getItem(note)).toMatchObject({ content: "Edited by me" });
+    expect(await listOpenProposals()).toEqual([]);
+  });
+
+  test("a decision made in another tab isn't made twice", async () => {
+    const { id, note, shown } = await suggested();
+    await submitAgentChange(agent, "r2", "save_note", { text: "Other" });
+    await applyAgentItemDecision(id, note, { ...decision, note: null }, shown);
+    await expect(applyAgentItemDecision(id, note, decision, shown)).rejects.toMatchObject({ code: "already-reviewed" });
+  });
+});
+
+describe("two tabs saving the same file", () => {
+  test.each([["first", 0], ["second", 1]])("Undo in the %s offers it again, and nothing is left open empty", async (_which, tab) => {
+    const [fileId] = await sendFiles("files", ["a.txt"]);
+    const [{ id }] = await listOpenProposals();
+    // The second tab decides while the first one saves, and gets to the file once it's there.
+    let second: ReturnType<typeof applyAgentItemDecision> | undefined;
+    const get = getDb().items.get.bind(getDb().items);
+    const spy = vi.spyOn(getDb().items, "get").mockImplementationOnce(((key: string) => {
+      // The first tab looked; now the second one decides and waits for the first.
+      spy.mockImplementationOnce((async (other: string) => { await first; return get(other); }) as never);
+      second = applyAgentItemDecision(id, fileId, keep);
+      return new Promise((resolve) => { setTimeout(() => resolve(get(key)), 50); });
+    }) as never);
+    const first: ReturnType<typeof applyAgentItemDecision> = applyAgentItemDecision(id, fileId, keep);
+    const results = [await first, await second!];
+    expect(await getItem(fileId)).not.toBeNull();
+    expect(await listOpenProposals()).toEqual([]);
+    const [{ applied }] = (await reviewed()).recently_reviewed;
+
+    await reopenAgentItem(id, fileId, results[tab].changeId);
+    expect(await getItem(fileId)).toBeNull();
+    expect(await openRequests()).toEqual([["files"]]);
+    expect(await effects(id)).toEqual([`create:files:${fileId}`]);
+    // The other tab's Undo has nothing left to take back.
+    await reopenAgentItem(id, fileId, results[1 - tab].changeId);
+    expect(await openRequests()).toEqual([["files"]]);
+    expect(applied).toEqual(['Save "a.txt"']);
+  });
+});
+
+describe("answers to the agent", () => {
+  test("a new item the reviewer doesn't save reads as declined", async () => {
+    const [fileId] = await sendFiles("files", ["a.txt"]);
+    const [{ id }] = await listOpenProposals();
+    await applyAgentItemDecision(id, fileId, { ...keep, trash: true });
+    const status = await reviewed();
+    expect(status.recently_reviewed).toMatchObject([{ decision: "declined", applied: [], skipped: [{ text: 'Save "a.txt"', reason: "Declined" }] }]);
+    expect(status.what_to_do_next).toContain("declined");
+    await reopenAgentItem(id, fileId);
+    expect(await openRequests()).toEqual([["files"]]);
+  });
+
+  test("a retry of a reviewed request doesn't say it still waits", async () => {
+    const note = await createNote({ content: "N" });
+    await submitAgentChange(agent, "r1", "tag_items", { item_id: note.id, tags: "one" });
+    await sendFiles("files", ["a.txt"]);
+    const [{ id }] = await listOpenProposals();
+    await applyAgentItemDecision(id, note.id, { ...keep, tags: ["one"] });
+    expect(await submitAgentChange(agent, "r1", "tag_items", { item_id: note.id, tags: "one" })).toMatchObject({ status: "nothing_to_do", notes: [expect.stringContaining("already reviewed")] });
+    expect(await submitAgentFiles(agent, "files", { files: [file("a.txt")] })).toMatchObject({ status: "waiting_for_review", pending: 1 });
   });
 });

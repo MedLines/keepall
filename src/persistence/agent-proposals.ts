@@ -31,11 +31,11 @@ export type AgentProposalResult = { applied: string[]; skipped: SkippedStep[]; c
 /** What a decision settled in one request: these items or, without `items`, everything it asks. */
 export type DecidedPart = { requestId: string; items?: string[] };
 
-/** One decision: about one item, everything that waited ("all"), or declining everything that waited. */
+/** One decision: about one item, everything that waited ("all"), or declining: everything that waited, or one item. */
 export type ProposalDecision = {
   id: string;
   kind: "item" | "all" | "declined";
-  /** The item an "item" decision is about. */
+  /** The item it's about, when it's about one. */
   itemId?: string;
   parts: DecidedPart[];
   /** What it did and didn't do, in US English for agents. Declined suggestions are listed from `parts`. */
@@ -103,6 +103,11 @@ function entryFor(entry: AgentProposalRequest, items: readonly string[]): AgentP
   return { ...entry, request, summary, text: stepText(summary) };
 }
 
+/** Items already decided for a request that doesn't name them: a saved link, in a proposal from an earlier version. */
+export function decidedElsewhere(proposal: AgentProposal, { id, request }: AgentProposalRequest): string[] {
+  return (proposal.decisions ?? []).flatMap((decision) => decision.parts).filter((part) => part.requestId === id).flatMap((part) => part.items ?? []).filter((item) => !requestItems(request).includes(item));
+}
+
 /** The requests nobody decided yet, each with only the items still to decide. */
 export function waitingRequests(proposal: AgentProposal): AgentProposalRequest[] {
   const parts = (proposal.decisions ?? []).flatMap((decision) => decision.parts);
@@ -125,42 +130,59 @@ export function partsOf(entries: readonly AgentProposalRequest[], except: readon
   });
 }
 
-function settledItems(decisions: readonly ProposalDecision[]): Set<string> {
-  return new Set(decisions.flatMap((decision) => decision.parts.flatMap((part) => part.items ?? [])));
+function overlaps(left: DecidedPart, right: DecidedPart): boolean {
+  return left.requestId === right.requestId && (!left.items || !right.items || left.items.some((id) => right.items!.includes(id)));
 }
 
-/** Items another decision than `decisionId` settled, other than by declining them. */
-export function acceptedElsewhere(proposal: AgentProposal, decisionId: string): Set<string> {
-  return settledItems((proposal.decisions ?? []).filter((decision) => decision.id !== decisionId && decision.kind !== "declined"));
+/** `parts` without what `taken` covers. */
+function withoutParts(parts: readonly DecidedPart[], taken: readonly DecidedPart[]): DecidedPart[] {
+  return parts.flatMap((part): DecidedPart[] => {
+    const over = taken.filter((entry) => overlaps(part, entry));
+    if (!over.length) return [part];
+    const items = over.every((entry) => entry.items) ? part.items?.filter((id) => !over.some((entry) => entry.items!.includes(id))) : undefined;
+    return items?.length ? [{ ...part, items }] : [];
+  });
+}
+
+/** Whether something other than declining already settled any of `parts`, such as another tab that saved the same file. */
+export function isAccepted(proposal: AgentProposal, parts: readonly DecidedPart[]): boolean {
+  return (proposal.decisions ?? []).some((decision) => decision.kind !== "declined" && decision.parts.some((part) => parts.some((entry) => overlaps(part, entry))));
+}
+
+function waitingFiles(proposal: AgentProposal): Set<string> {
+  return new Set(waitingRequests(proposal).flatMap(({ request }) => (request.kind === "save_file" ? request.itemIds : [])));
+}
+
+function withDecisions(proposal: AgentProposal, decisions: ProposalDecision[]): AgentProposal {
+  const waiting = waitingFiles({ ...proposal, decisions });
+  return { ...proposal, decisions, unsaved: proposal.unsaved?.filter((id) => waiting.has(id)) };
 }
 
 /**
- * Adds a decision, or replaces the one with its ID. Files in `saved` were saved after all, so they no longer count as
- * declined when the reviewer declined them meanwhile.
+ * Adds a decision, or replaces the one with its ID. What it settles no longer counts as declined: that is a file
+ * declined while it was being saved.
  */
-export function withDecision(proposal: AgentProposal, decision: ProposalDecision, saved: readonly string[] = []): AgentProposal {
-  const earlier = (proposal.decisions ?? []).map((entry) => (entry.kind === "declined" ? {
-    ...entry,
-    parts: entry.parts.flatMap((part): DecidedPart[] => {
-      const items = part.items?.filter((id) => !saved.includes(id));
-      return items && !items.length ? [] : [{ ...part, ...(items ? { items } : {}) }];
-    }),
-  } : entry));
-  const decisions = earlier.some((entry) => entry.id === decision.id) ? earlier.map((entry) => (entry.id === decision.id ? decision : entry)) : [...earlier, decision];
-  const settled = settledItems(decisions);
-  return { ...proposal, decisions, unsaved: proposal.unsaved?.filter((id) => !settled.has(id)) };
+export function withDecision(proposal: AgentProposal, decision: ProposalDecision): AgentProposal {
+  const earlier = (proposal.decisions ?? []).map((entry) => (entry.kind === "declined" ? { ...entry, parts: withoutParts(entry.parts, decision.parts) } : entry));
+  return withDecisions(proposal, earlier.some((entry) => entry.id === decision.id) ? earlier.map((entry) => (entry.id === decision.id ? decision : entry)) : [...earlier, decision]);
 }
 
-/** Takes back the last decision about one item, or the one that made `changeId`, and opens the proposal again. */
-export function withoutItemDecision(proposal: AgentProposal, itemId: string, changeId?: string): AgentProposal {
-  const decisions = proposal.decisions ?? [];
-  const about = decisions.filter((decision) => decision.kind === "item" && decision.itemId === itemId);
-  const undone = about.findLast((decision) => decision.changeId === changeId) ?? about.at(-1);
-  if (!undone) return proposal;
-  return {
-    ...proposal, status: "open", decidedAt: undefined, result: undefined,
-    decisions: decisions.filter((decision) => decision !== undone), unsaved: proposal.unsaved?.filter((id) => id !== itemId),
-  };
+/**
+ * The decisions Undo takes back for one item: the last one that made `changeId`, or made no change without it, and any
+ * other about the item that settled the same, as when two tabs saved one file.
+ */
+export function itemDecisions(proposal: AgentProposal, itemId: string, changeId?: string): ProposalDecision[] {
+  const about = (proposal.decisions ?? []).filter((decision) => decision.itemId === itemId);
+  const undone = about.findLast((decision) => decision.changeId === changeId);
+  return about.filter((decision) => decision === undone || undone?.parts.some((part) => decision.parts.some((entry) => overlaps(part, entry))));
+}
+
+/** Takes decisions back, with every other hold on what they settled, and opens the proposal again if anything waits. */
+export function withoutDecisions(proposal: AgentProposal, undone: readonly ProposalDecision[], now: number): AgentProposal {
+  if (!undone.length) return proposal;
+  const parts = undone.flatMap((decision) => decision.parts);
+  const next = withDecisions(proposal, (proposal.decisions ?? []).filter((decision) => !undone.includes(decision)).map((decision) => ({ ...decision, parts: withoutParts(decision.parts, parts) })));
+  return waitingRequests(next).length ? { ...next, status: "open", decidedAt: undefined, result: undefined, updatedAt: now } : closeProposal(next, now);
 }
 
 function declinedSteps(proposal: AgentProposal, decision: ProposalDecision): SkippedStep[] {
@@ -176,8 +198,8 @@ function declinedSteps(proposal: AgentProposal, decision: ProposalDecision): Ski
 /** What every decision did, together. A file that failed counts only while nothing else was decided about it. */
 function proposalResult(proposal: AgentProposal): AgentProposalResult {
   const decisions = proposal.decisions ?? [];
-  const settled = settledItems(decisions);
-  const over = ({ why }: SkippedStep) => why?.kind === "saveFailed" && !!why.failure.itemId && settled.has(why.failure.itemId);
+  const waiting = waitingFiles(proposal);
+  const over = ({ why }: SkippedStep) => why?.kind === "saveFailed" && !!why.failure.itemId && !waiting.has(why.failure.itemId);
   const changeIds = decisions.flatMap((decision) => decision.changeId ?? []);
   return {
     applied: decisions.flatMap((decision) => decision.applied),
@@ -203,14 +225,15 @@ export function awaitsDecision(proposal: AgentProposal): boolean {
 
 /**
  * A stored proposal with its decisions as a log. Earlier versions listed the items and requests settled so far, which
- * can only be about the requests there now: later ones are added after this ran.
+ * can only be about the requests there now: later ones are added after this ran. A saved link was listed by its own ID,
+ * which the request to save it again doesn't name, so each of those keeps it.
  */
 export function currentShape(stored: AgentProposal): AgentProposal {
   const { decidedItems = [], settledRequests = [], ...proposal } = stored as StoredProposal;
   if (!decidedItems.length && !settledRequests.length) return proposal;
   const earlier = (id: string, kind: ProposalDecision["kind"], parts: DecidedPart[]): ProposalDecision => ({ id, kind, parts, applied: [], skipped: [] });
   const items = decidedItems.map((itemId) => ({
-    ...earlier(`item:${itemId}`, "item", proposal.requests.filter((entry) => requestItems(entry.request).includes(itemId)).map((entry) => ({ requestId: entry.id, items: [itemId] }))), itemId,
+    ...earlier(`item:${itemId}`, "item", proposal.requests.filter((entry) => entry.request.kind === "save_link" || requestItems(entry.request).includes(itemId)).map((entry) => ({ requestId: entry.id, items: [itemId] }))), itemId,
   }));
   const settled = partsOf(proposal.requests.filter((entry) => settledRequests.includes(entry.id)), decidedItems);
   return { ...proposal, decisions: [...items, ...(settled.length ? [earlier("settled", "all", settled)] : []), ...(proposal.decisions ?? [])] };

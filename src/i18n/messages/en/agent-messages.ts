@@ -139,6 +139,7 @@ export const agentMessages = {
   AgentChangeErrors: {
     "already-reviewed": "These suggestions were already reviewed.",
     "item-gone": "This item is no longer in your library.",
+    "item-changed": "This item changed while you were reviewing it, so nothing was applied. Check it again, then apply.",
     "files-not-saved": "Couldn't save {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "No change has the ID {changeId}. Call check_changes for recent change IDs.",

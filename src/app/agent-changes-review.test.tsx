@@ -4,7 +4,8 @@ import type { StepEffect } from "@/domain/agent-changes";
 import { listOpenProposals, submitAgentChange, submitAgentFiles } from "@/persistence/agent-changes";
 import type { AgentPairing } from "@/persistence/agent-pairings";
 import { getDb } from "@/persistence/db";
-import { createNote, getItem } from "@/persistence/items";
+import { assignTagToItem, createNote, getItem, updateNote } from "@/persistence/items";
+import { createTag, listTags } from "@/persistence/tags";
 import { AgentChangesReview, SuggestionSummary } from "./agent-changes-review";
 
 afterEach(() => vi.restoreAllMocks());
@@ -91,6 +92,31 @@ test("opens on the proposal the overview shows, not the oldest one", async () =>
   const second = await submitAgentChange({ ...agent, id: "second", agentName: "Claude" }, "tag", "tag_items", { item_id: note.id, tags: "later" });
   render(<AgentChangesReview proposalId={(second as { proposalId: string }).proposalId} collections={[]} tags={[]} onClose={vi.fn()} onOpenItem={vi.fn()} returnFocus={() => null} />);
   await screen.findByRole("heading", { name: "Second agent's note" });
+});
+
+test("an item edited in another tab isn't written over, and the reviewer's own changes survive the reload", async () => {
+  const note = await createNote({ title: "Mine", content: "Body" });
+  await submitAgentChange(agent, "note", "add_note", { item_id: note.id, text: "Agent text" });
+  await submitAgentChange(agent, "tag", "tag_items", { item_id: note.id, tags: ["wanted", "unwanted"] });
+  render(<AgentChangesReview collections={[]} tags={[]} onClose={vi.fn()} onOpenItem={vi.fn()} returnFocus={() => null} />);
+  await screen.findByRole("heading", { name: "Mine" });
+  press("Remove tag unwanted");
+  await updateNote(note.id, { content: "Edited by me" });
+  await assignTagToItem(note.id, (await createTag({ name: "mine" })).id);
+  press("Apply changes");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This item changed while you were reviewing it, so nothing was applied.");
+  expect(await getItem(note.id)).toMatchObject({ content: "Edited by me" });
+
+  // The review shows the item as it is now, still without the tag the reviewer took off.
+  await screen.findByRole("button", { name: "Remove tag mine" });
+  await screen.findByRole("button", { name: "Remove tag wanted" });
+  expect(screen.queryByRole("button", { name: "Remove tag unwanted" })).toBeNull();
+  press("Apply changes");
+  await screen.findByRole("heading", { name: "Review complete" });
+  const names = new Map((await listTags()).map((tag) => [tag.id, tag.name]));
+  const saved = (await getItem(note.id))!;
+  expect(saved).toMatchObject({ content: expect.stringContaining("Edited by me") });
+  expect(saved.tagIds.map((id) => names.get(id)).sort()).toEqual(["mine", "wanted"]);
 });
 
 test("labels every kind of suggested change", () => {
