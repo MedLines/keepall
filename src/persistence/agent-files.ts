@@ -1,16 +1,16 @@
 // Files agents save. In "suggest" the bytes wait in agentFiles until the user decides; applying saves them through
 // the same functions as Add files, so thumbnails, PDF text, and duplicate detection behave the same.
 import { describeAgentFile, fileGroups, MAX_CALL_BYTES, MAX_FILES_PER_CALL, type AgentFile } from "@/domain/agent-files";
-import { looksLikeMarkdown, type ChangeRequest, type FileSaveFailure, type PlannedFileItem, type RecordChange } from "@/domain/agent-changes";
+import { looksLikeMarkdown, restoreFileItem, type ChangeRequest, type FileSaveFailure, type PlannedFileItem, type RecordChange } from "@/domain/agent-changes";
 import { AgentToolError } from "@/domain/agent-tools";
 import { normalizeCollectionName } from "@/domain/collection";
 import { assertPdfBytes, decodeTextDocument } from "@/domain/document";
 import { assertLocalImageBytes } from "@/domain/image";
-import type { Item } from "@/domain/item";
+import { normalizeItem, type Item } from "@/domain/item";
 import { normalizeTagName } from "@/domain/tag";
 import { getDb } from "./db";
 import { createDocument } from "./documents";
-import { createImage } from "./items";
+import { createImage, permanentlyDeleteItem } from "./items";
 import { createVideo } from "./videos";
 
 /** A waiting file's bytes, keyed by the file ID its request refers to. Device-local and outside backups. */
@@ -113,9 +113,82 @@ export async function getPendingFile(fileId: string): Promise<AgentFileRow | und
   return getDb().agentFiles.get(fileId);
 }
 
-/** Forgets waiting files once they're saved or declined. */
-export async function deletePendingFiles(fileIds: readonly string[]) {
-  if (fileIds.length) await getDb().agentFiles.bulkDelete([...fileIds]);
+const REVIEW_LOCK = "keepall-agent-review";
+/** Reviews on screen and saves running in this tab. */
+let openReviews = 0;
+
+function reviewLocks() {
+  return typeof navigator === "undefined" ? undefined : navigator.locks as LockManager | undefined;
+}
+
+/**
+ * Keeps waiting files until `release`, in every tab: others see it through a Web Lock, which the browser releases if
+ * this tab is closed or crashes. Without Web Locks only this tab knows. `held` settles once the lock is there.
+ */
+function holdFiles() {
+  openReviews += 1;
+  let finish!: () => void;
+  const finished = new Promise<void>((resolve) => { finish = resolve; });
+  const locks = reviewLocks();
+  let over: Promise<unknown> = finished;
+  const held = locks ? new Promise<void>((resolve) => {
+    // A refused lock leaves this tab's own count, which must not stop a save.
+    over = locks.request(REVIEW_LOCK, { mode: "shared" }, () => { resolve(); return finished; }).catch(() => resolve());
+  }) : Promise.resolve();
+  const release = async () => {
+    openReviews -= 1;
+    finish();
+    await over;
+    await cleanUpReviewedFiles();
+  };
+  return { held, release };
+}
+
+/**
+ * Keeps waiting files while a review with an Undo button is on screen, even once its suggestions are all decided.
+ * Call the returned function when it closes.
+ */
+export function holdReviewFiles(): () => void {
+  const { release } = holdFiles();
+  return () => void release();
+}
+
+/** Keeps waiting files while `task` saves some, even if their suggestions are declined meanwhile, in this tab or another. */
+export async function whileSavingFiles<T>(task: () => Promise<T>): Promise<T> {
+  const { held, release } = holdFiles();
+  try {
+    await held;
+    return await task();
+  } finally {
+    await release();
+  }
+}
+
+/**
+ * Forgets the waiting files of every review that is over: applied, declined, or decided item by item. Does nothing
+ * while a review is on screen or files are being saved, in any tab; whichever it is cleans up when it's over, and the
+ * library does when it opens, for one that never got to. Never throws: files left behind go next time.
+ */
+export async function cleanUpReviewedFiles(): Promise<void> {
+  if (openReviews) return;
+  const locks = reviewLocks();
+  try {
+    if (locks) await locks.request(REVIEW_LOCK, { ifAvailable: true }, (lock) => (lock ? deleteReviewedFiles() : undefined));
+    else await deleteReviewedFiles();
+  } catch {
+    // Nothing is lost by keeping them longer.
+  }
+}
+
+async function deleteReviewedFiles() {
+  const db = getDb();
+  await db.transaction("rw", db.agentFiles, db.agentProposals, async () => {
+    const stored = await db.agentFiles.toCollection().primaryKeys();
+    if (!stored.length) return;
+    const open = await db.agentProposals.where("status").equals("open").toArray();
+    const waiting = new Set(open.flatMap((proposal) => proposal.requests.flatMap((entry) => requestFileIds(entry.request))));
+    await db.agentFiles.bulkDelete(stored.filter((id) => !waiting.has(id)));
+  });
 }
 
 class PendingFileGoneError extends Error {
@@ -138,10 +211,72 @@ function noteFormat(note: string | undefined, format: "plain" | "markdown" | und
   return format ?? (looksLikeMarkdown(note) ? "markdown" : "plain");
 }
 
+/** Whether an item's original files are all still stored. Counts keys, so a large video isn't read. */
+export async function hasOriginals(item: Item): Promise<boolean> {
+  const db = getDb();
+  if (item.type === "document") return await db.documentAssets.where("id").equals(item.assetId).count() > 0;
+  if (item.type === "video") return await db.videoAssets.where("id").equals(item.assetId).count() > 0;
+  if (item.type !== "image" || !item.assetIds.length) return false;
+  const ids = [...new Set(item.assetIds)];
+  return await db.assets.where("id").anyOf(ids).count() === ids.length;
+}
+
+/**
+ * Takes a file saved before and then undone out of Trash, as the reviewer now wants it. Returns its journal record,
+ * whose before-copy is the trashed row, so another Undo puts it back in Trash. "saved" means it's in the library
+ * already, "no-original" that its file is gone; neither writes anything.
+ */
+async function restoreFromTrash(planned: PlannedFileItem): Promise<RecordChange | "saved" | "no-original"> {
+  const db = getDb();
+  return db.transaction("rw", [db.items, db.assets, db.documentAssets, db.videoAssets, db.collections, db.tags], async () => {
+    const row = await db.items.get(planned.item.id);
+    if (row && row.deletedAt === undefined) return "saved";
+    const before = row && normalizeItem(row);
+    if (!before || !await hasOriginals(before)) return "no-original";
+    const after = restoreFileItem(before, planned, Date.now());
+    for (const id of after.collectionIds) if (!await db.collections.get(id)) throw new Error("The selected collection no longer exists.");
+    for (const id of after.tagIds) if (!await db.tags.get(id)) throw new Error("The selected tag no longer exists.");
+    await db.items.put(after);
+    return { table: "items", id: after.id, before, after };
+  });
+}
+
+/** Removes a copy that isn't needed after all, with its files. */
+async function discardCopy(copy: Item) {
+  await getDb().items.put({ ...copy, deletedAt: Date.now() });
+  await permanentlyDeleteItem(copy.id);
+}
+
+/**
+ * Puts a newly saved copy in the place of a trashed one whose file is gone, under the ID the agent was told. The
+ * trashed row, and what is left of its files, go in the same transaction. If the item is back in the library
+ * already, the new copy goes instead and nothing is returned.
+ */
+async function replaceTrashed(id: string, copy: Item): Promise<RecordChange | undefined> {
+  const db = getDb();
+  return db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections], async () => {
+    const row = await db.items.get(id);
+    if (row && row.deletedAt === undefined) {
+      await discardCopy(copy);
+      return undefined;
+    }
+    // The new copy still holds its files here, so this can't remove one they share.
+    if (row) await permanentlyDeleteItem(id);
+    const after = { ...copy, id };
+    await db.items.delete(copy.id);
+    await db.items.add(after);
+    return { table: "items", id, before: row ? normalizeItem(row) : null, after } satisfies RecordChange;
+  }).catch(async (error: unknown) => {
+    await discardCopy(copy);
+    throw error;
+  });
+}
+
 /**
  * Saves planned file items through Add files' create functions, with the IDs the agent was told and the collection
- * and tags the plan resolved (write the plan's records first, so new ones exist). Saving the same item twice
- * returns the saved one, so a retry is safe. Returns journal records for what it created.
+ * and tags the plan resolved (write the plan's records first, so new ones exist). An item saved before and then
+ * undone comes back from Trash instead; its waiting bytes may be gone by then. Saving the same item twice returns the
+ * saved one, so a retry is safe. Returns journal records for what it created or brought back.
  */
 export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFor: (fileId: string) => Promise<Uint8Array | undefined>): Promise<{ records: RecordChange[]; failed: FileSaveFailure[] }> {
   const records: RecordChange[] = [];
@@ -149,12 +284,23 @@ export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFo
   for (const entry of planned) {
     const { item, files } = entry;
     const names = files.map((file) => file.name).join(", ");
+    let inTrash = false;
     try {
-      // Saved before, then undone from the review: that copy is in Trash. Saving again replaces it.
       const earlier = await getDb().items.get(item.id);
-      if (earlier?.deletedAt !== undefined) await getDb().items.delete(item.id);
       // Already saved, by an earlier attempt that finished: nothing more to do.
-      else if (earlier) continue;
+      if (earlier && earlier.deletedAt === undefined) continue;
+      // Saved before, then undone from the review: that copy is in Trash, and stays there unless this save works.
+      inTrash = !!earlier;
+      if (earlier) {
+        const restored = await restoreFromTrash(entry);
+        if (restored === "saved") continue;
+        if (restored !== "no-original") {
+          records.push(restored);
+          continue;
+        }
+      }
+      // The trashed copy keeps the item's ID until the new one takes its place.
+      const id = earlier ? crypto.randomUUID() : item.id;
       const contents = await Promise.all(files.map(async (file) => {
         const bytes = await bytesFor(file.fileId);
         if (!bytes) throw new PendingFileGoneError();
@@ -165,19 +311,20 @@ export async function saveFileItems(planned: readonly PlannedFileItem[], bytesFo
       let saved: Item;
       if (item.type === "image") {
         saved = await createImage({
-          id: item.id, assets: contents.map((bytes, index) => ({ bytes, mimeType: files[index].mimeType })), sourceFileName: files[0].name,
+          id, assets: contents.map((bytes, index) => ({ bytes, mimeType: files[index].mimeType })), sourceFileName: files[0].name,
           caption: entry.note, captionFormat: format, title: entry.title, ...organization,
         });
       } else if (item.type === "document") {
-        saved = await createDocument({ id: item.id, fileName: files[0].name, bytes: contents[0], title: entry.title, noteContent: entry.note, noteFormat: format, ...organization });
+        saved = await createDocument({ id, fileName: files[0].name, bytes: contents[0], title: entry.title, noteContent: entry.note, noteFormat: format, ...organization });
       } else {
         const file = new File([contents[0] as BlobPart], files[0].name, { type: files[0].mimeType });
         const poster = makePoster ? await makePoster(file).catch(() => null) : null;
-        saved = await createVideo(file, poster, entry.title, entry.note ? { content: entry.note, format: format ?? "plain" } : undefined, item.collectionIds, { id: item.id, tagIds: item.tagIds });
+        saved = await createVideo(file, poster, entry.title, entry.note ? { content: entry.note, format: format ?? "plain" } : undefined, item.collectionIds, { id, tagIds: item.tagIds });
       }
-      records.push({ table: "items", id: saved.id, before: null, after: saved });
+      const record: RecordChange | undefined = earlier ? await replaceTrashed(item.id, saved) : { table: "items", id, before: null, after: saved };
+      if (record) records.push(record);
     } catch (error) {
-      failed.push(saveFailure(names, error));
+      failed.push({ ...saveFailure(names, error), itemId: item.id, ...(inTrash ? { inTrash } : {}) });
     }
   }
   return { records, failed };

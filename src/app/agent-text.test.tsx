@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AgentChangeError, issueText, keptText, stepText, type FileSaveFailure, type StepIssue, type StepSummary, type UndoKept } from "@/domain/agent-changes";
+import { AgentChangeError, fileFailureText, issueText, keptText, stepText, type FileSaveFailure, type StepIssue, type StepSummary, type UndoKept } from "@/domain/agent-changes";
 import type { DigestLine, ItemChange, ReviewGroupTitle } from "@/domain/agent-review";
 import { SETUP_AGENTS } from "@/domain/agent-setup";
 import { skipReasonText, type SkipReason } from "@/persistence/agent-changes";
@@ -57,12 +57,16 @@ const issues: StepIssue[] = [
 const kept: UndoKept[] = [
   { kind: "itemEdited", title: "Hero ideas" }, { kind: "itemEdited", title: null }, { kind: "collectionInUse", name: "Jobs" },
   { kind: "collectionRenamed", name: "Jobs" }, { kind: "nameTaken", name: "Inbox", previous: "Misc" }, { kind: "tagInUse", name: "career" },
+  { kind: "collectionGone", title: "Hero ideas", itemId: "i1" }, { kind: "collectionGone", title: null, itemId: "i1" },
+  { kind: "tagsGone", title: "Hero ideas", count: 1, itemId: "i1" }, { kind: "tagsGone", title: "Hero ideas", count: 3, itemId: "i1" },
 ];
 
 const failures: FileSaveFailure[] = [
   { name: "grid.png", code: "not-waiting", reason: "The file is no longer waiting in this browser. Ask the agent to save it again." },
   { name: "a.mov, b.mov", code: "failed", reason: "This video can't be read." },
   { name: "c.pdf", code: "unknown", reason: "Couldn't save this file." },
+  { name: "d.pdf", code: "not-waiting", reason: "The file is no longer waiting in this browser. Ask the agent to save it again.", inTrash: true },
+  { name: "e.mov", code: "failed", reason: "This video can't be read.", inTrash: true },
 ];
 
 describe("agent text in the interface language", () => {
@@ -90,7 +94,7 @@ describe("agent text in the interface language", () => {
       new AgentChangeError("already-reviewed", "These suggestions were already reviewed."),
       new AgentChangeError("item-gone", "This item is no longer in your library."),
       new AgentChangeError("change-not-found", "No change has the ID e1. Call check_changes for recent change IDs.", "e1"),
-      new AgentChangeError("files-not-saved", `Couldn't save ${failures.map((entry) => `${entry.name}: ${entry.reason}`).join("; ")}`, undefined, failures),
+      new AgentChangeError("files-not-saved", `Couldn't save ${failures.map((entry) => `${entry.name}: ${fileFailureText(entry)}`).join("; ")}`, undefined, failures),
     ];
     for (const error of errors) expect(text.error(error, "Fallback")).toBe(error.message);
     expect(text.error(new Error("IndexedDB is closed"), "Fallback")).toBe("Fallback");

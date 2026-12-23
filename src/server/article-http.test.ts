@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
 import { expect, test, vi } from "vitest";
-import { fetchPublicArticlePage, resolveArticleAddress } from "./article-http";
+import { AddressLookupError, fetchPublicArticlePage, resolveArticleAddress } from "./article-http";
+import { PreviewUrlBlockedError } from "./preview-ssrf";
 
 const { resolveDns, httpRequest, httpsRequest } = vi.hoisted(() => ({ resolveDns: vi.fn(), httpRequest: vi.fn(), httpsRequest: vi.fn() }));
 vi.mock("node:dns/promises", () => ({ lookup: resolveDns, default: { lookup: resolveDns } }));
@@ -24,14 +25,29 @@ test("rejects mixed public/private DNS answers", async () => {
   expect(dns).toHaveBeenCalledWith("rebind.example", { all: true });
 });
 
-test("pins request lookup to the approved address, disables family autoselection and removes DNS abort listener", async () => {
-  resolveDns.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
+test("rejects hosts that resolve to blocked addresses and allows public ones", async () => {
+  const dns = vi.fn().mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]).mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }]);
+  await expect(resolveArticleAddress("https://evil.example", dns)).rejects.toBeInstanceOf(PreviewUrlBlockedError);
+  const { url, addresses } = await resolveArticleAddress("https://example.com/page", dns);
+  expect(url.hostname).toBe("example.com");
+  expect(addresses).toEqual([{ address: "93.184.216.34", family: 4 }]);
+});
+
+test("tells a failed lookup apart from a blocked address", async () => {
+  await expect(resolveArticleAddress("https://gone.example", vi.fn().mockRejectedValue(new Error("ENOTFOUND")))).rejects.toBeInstanceOf(AddressLookupError);
+});
+
+test("pins request lookup to the approved addresses and removes DNS abort listener", async () => {
+  const approved = [{ address: "93.184.216.34", family: 4 }, { address: "93.184.216.35", family: 4 }];
+  resolveDns.mockResolvedValue(approved);
   const request = Object.assign(new EventEmitter(), { end: vi.fn() });
   httpsRequest.mockImplementation((_url, options, onResponse) => {
     const lookupResult = vi.fn();
     options.lookup("example.com", { all: false }, lookupResult);
     expect(lookupResult).toHaveBeenCalledWith(null, "93.184.216.34", 4);
-    expect(options).toMatchObject({ autoSelectFamily: false, agent: false, method: "GET" });
+    options.lookup("example.com", { all: true }, lookupResult);
+    expect(lookupResult).toHaveBeenLastCalledWith(null, approved);
+    expect(options).toMatchObject({ agent: false, method: "GET" });
     const response = Object.assign(Readable.from([Buffer.from("captured page")]), { statusCode: 200, headers: { "content-type": "text/html" } });
     onResponse(response);
     return request;

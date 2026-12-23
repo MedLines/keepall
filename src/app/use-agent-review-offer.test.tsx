@@ -1,6 +1,7 @@
-import { renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AgentProposal } from "@/persistence/agent-changes";
+import { getDb } from "@/persistence/db";
 import { useAgentReviewOffer } from "./use-agent-review-offer";
 
 const read = vi.hoisted(() => ({ finish: undefined as ((proposals: AgentProposal[]) => void) | undefined }));
@@ -21,4 +22,10 @@ test("drops a read that finishes after the shell unmounts", async () => {
   vi.stubGlobal("window", undefined);
   read.finish!([]);
   await new Promise((resolve) => setImmediate(resolve));
+});
+
+test("opening the library deletes files left by a review whose tab went away before it could", async () => {
+  await getDb().agentFiles.put({ id: "left", requestId: "r", name: "a.txt", mimeType: "text/plain", bytes: new Uint8Array([1]), createdAt: 1 });
+  renderHook(() => useAgentReviewOffer());
+  await waitFor(async () => expect(await getDb().agentFiles.count()).toBe(0));
 });

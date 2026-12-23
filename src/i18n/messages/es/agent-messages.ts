@@ -66,6 +66,8 @@ export const agentMessages: CatalogueOf<typeof english> = {
     collectionRenamed: "La colección \"{name}\" volvió a cambiar de nombre, así que se dejó como estaba",
     nameTaken: "No se pudo devolver a \"{name}\" su nombre anterior, \"{previous}\", porque ese nombre ya está en uso",
     tagInUse: "Se conservó la etiqueta nueva \"{name}\" porque hay elementos que la usan",
+    collectionGone: "\"{title}\" volvió a Sin clasificar porque su colección anterior ya no existe",
+    tagsGone: "\"{title}\" se restauró sin {count, plural, one {# etiqueta que ya no existe} other {# etiquetas que ya no existen}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -136,6 +138,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
   AgentChangeErrors: {
     "already-reviewed": "Estas sugerencias ya se revisaron.",
     "item-gone": "Este elemento ya no está en su biblioteca.",
+    "item-changed": "Este elemento cambió mientras lo revisaba, así que no se aplicó nada. Revíselo de nuevo y aplique los cambios.",
     "files-not-saved": "No se pudo guardar: {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "No hay ningún cambio con el ID {changeId}. Llame a check_changes para ver los ID de cambios recientes.",
@@ -143,5 +146,6 @@ export const agentMessages: CatalogueOf<typeof english> = {
     failureSeparator: "; ",
     fileNotWaiting: "El archivo ya no está esperando en este navegador. Pídale al agente que vuelva a guardarlo.",
     fileUnknown: "No se pudo guardar este archivo.",
+    fileStillInTrash: "La copia anterior sigue en la papelera. {reason}",
   },
 };

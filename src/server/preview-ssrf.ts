@@ -1,4 +1,3 @@
-import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
 export class PreviewUrlBlockedError extends Error {
@@ -61,7 +60,7 @@ export function isBlockedIpAddress(ip: string): boolean {
 
 /**
  * Parse and reject unsafe URL shapes before any network I/O.
- * Does not resolve DNS. Call assertPreviewUrlAllowed for that.
+ * Does not resolve DNS. fetchPublicArticlePage (article-http.ts) does that and connects only to an address it checked.
  */
 export function parsePreviewCandidateUrl(raw: string): URL {
   let parsed: URL;
@@ -90,32 +89,6 @@ export function parsePreviewCandidateUrl(raw: string): URL {
 
   if (isIP(hostname) !== 0 && isBlockedIpAddress(hostname)) {
     throw new PreviewUrlBlockedError("URL host is not allowed");
-  }
-
-  return parsed;
-}
-
-export async function assertPreviewUrlAllowed(
-  raw: string,
-  resolveDns: typeof lookup = lookup,
-): Promise<URL> {
-  const parsed = parsePreviewCandidateUrl(raw);
-
-  const hostname = parsed.hostname.replace(/^\[|\]$/g, "");
-  if (isIP(hostname) !== 0) {
-    return parsed;
-  }
-
-  let lookupResult: Awaited<ReturnType<typeof lookup>>;
-  try {
-    lookupResult = await resolveDns(hostname, { all: false });
-  } catch {
-    throw new PreviewUrlBlockedError("URL host could not be resolved");
-  }
-
-  const address = typeof lookupResult === "string" ? lookupResult : lookupResult.address;
-  if (isBlockedIpAddress(address)) {
-    throw new PreviewUrlBlockedError("URL host resolves to a blocked address");
   }
 
   return parsed;

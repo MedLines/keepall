@@ -1,7 +1,6 @@
-import {
-  assertPreviewUrlAllowed,
-  PreviewUrlBlockedError,
-} from "./preview-ssrf";
+import { AddressLookupError, fetchPublicArticlePage } from "./article-http";
+import { MAX_PREVIEW_HTML_CHARACTERS, readPageMetadata } from "./preview-html";
+import { parsePreviewCandidateUrl, PreviewUrlBlockedError } from "./preview-ssrf";
 
 export type LinkPreviewPayload = {
   title: string;
@@ -17,56 +16,23 @@ export class PreviewFetchError extends Error {
 }
 
 const MAX_REDIRECTS = 5;
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = MAX_PREVIEW_HTML_CHARACTERS;
 const FETCH_TIMEOUT_MS = 8_000;
+const PAGE_ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
+/** Some sites (Amazon, for one) send a stub page when Accept-Language is missing. */
+const PREVIEW_HEADERS = { "User-Agent": "KeepallPreview/1.0", "Accept-Language": "*" };
 
-function metaContent(html: string, property: string): string {
-  const patterns = [
-    new RegExp(
-      `<meta[^>]+(?:property|name)=["']${property}["'][^>]+content=["']([^"']*)["']`,
-      "i",
-    ),
-    new RegExp(
-      `<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${property}["']`,
-      "i",
-    ),
-  ];
-
-  for (const pattern of patterns) {
-    const match = html.match(pattern);
-    if (match?.[1]) {
-      return decodeHtmlEntities(match[1].trim());
-    }
-  }
-
-  return "";
-}
-
-function decodeHtmlEntities(value: string): string {
-  return value
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-function titleTag(html: string): string {
-  const match = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-  return match?.[1] ? decodeHtmlEntities(match[1].trim()) : "";
-}
+export type PreviewFetchOptions = {
+  fetchImpl?: typeof fetch;
+  assertUrl?: (url: string) => Promise<URL>;
+};
 
 export function parseOpenGraphHtml(html: string, pageUrl: string): LinkPreviewPayload {
-  const title =
-    metaContent(html, "og:title") ||
-    metaContent(html, "twitter:title") ||
-    titleTag(html);
+  const { properties, title: titleTag } = readPageMetadata(html);
+  const title = properties.get("og:title") || properties.get("twitter:title") || titleTag;
   const description =
-    metaContent(html, "og:description") ||
-    metaContent(html, "twitter:description") ||
-    metaContent(html, "description");
-  const rawImage =
-    metaContent(html, "og:image") || metaContent(html, "twitter:image");
+    properties.get("og:description") || properties.get("twitter:description") || properties.get("description") || "";
+  const rawImage = properties.get("og:image") || properties.get("twitter:image");
 
   let imageUrl = "";
   if (rawImage) {
@@ -96,6 +62,8 @@ async function readPreviewHtml(response: Response, pageUrl: string): Promise<Lin
   let html = "";
   let bytes = 0;
   let checkedHead = false;
+  // End of the text already searched for </head>, long enough to hold a tag split across chunks.
+  let tail = "";
 
   try {
     while (bytes < MAX_BYTES) {
@@ -106,12 +74,17 @@ async function readPreviewHtml(response: Response, pageUrl: string): Promise<Lin
       }
       const chunk = value.subarray(0, MAX_BYTES - bytes);
       bytes += chunk.byteLength;
-      html += decoder.decode(chunk, { stream: true });
+      const text = decoder.decode(chunk, { stream: true });
+      html += text;
 
-      if (!checkedHead && /<\/head\s*>/i.test(html)) {
-        checkedHead = true;
-        const preview = parseOpenGraphHtml(html, pageUrl);
-        if (preview.title && preview.description && preview.imageUrl) return preview;
+      if (!checkedHead) {
+        tail += text;
+        if (/<\/head[\s>]/i.test(tail)) {
+          checkedHead = true;
+          const preview = parseOpenGraphHtml(html, pageUrl);
+          if (preview.title && preview.description && preview.imageUrl) return preview;
+        }
+        tail = tail.slice(-"</head".length);
       }
     }
 
@@ -125,15 +98,19 @@ async function readPreviewHtml(response: Response, pageUrl: string): Promise<Lin
   }
 }
 
-export async function fetchLinkPreview(
+/**
+ * Follow redirects to the final response and hand it to `read`. Every hop has its address checked and its socket
+ * pinned to a checked address, and `read` runs inside the hop's time limit.
+ */
+export async function withPreviewResponse<T>(
   rawUrl: string,
-  options?: {
-    fetchImpl?: typeof fetch;
-    assertUrl?: typeof assertPreviewUrlAllowed;
-  },
-): Promise<LinkPreviewPayload> {
-  const fetchImpl = options?.fetchImpl ?? fetch;
-  const assertUrl = options?.assertUrl ?? assertPreviewUrlAllowed;
+  accept: string,
+  failure: string,
+  options: PreviewFetchOptions | undefined,
+  read: (response: Response, url: string) => Promise<T>,
+): Promise<T> {
+  const fetchImpl = options?.fetchImpl ?? ((url, init) => fetchPublicArticlePage(String(url), init!.signal as AbortSignal, accept, PREVIEW_HEADERS));
+  const assertUrl = options?.assertUrl ?? (async (url: string) => parsePreviewCandidateUrl(url));
   let current = rawUrl;
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
@@ -146,10 +123,7 @@ export async function fetchLinkPreview(
         method: "GET",
         redirect: "manual",
         signal: controller.signal,
-        headers: {
-          Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-          "User-Agent": "KeepallPreview/1.0",
-        },
+        headers: { Accept: accept, ...PREVIEW_HEADERS },
       });
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         await response.body?.cancel();
@@ -168,22 +142,29 @@ export async function fetchLinkPreview(
         throw new PreviewFetchError(`Upstream responded with ${response.status}`);
       }
 
-      const contentType = response.headers.get("content-type") ?? "";
-      if (contentType && !contentType.includes("text/html") && !contentType.includes("application/xhtml")) {
-        await response.body?.cancel();
-        throw new PreviewFetchError("Unsupported content type");
-      }
-
-      return await readPreviewHtml(response, allowed.toString());
+      return await read(response, allowed.toString());
     } catch (error) {
-      if (error instanceof PreviewFetchError) throw error;
-      throw new PreviewFetchError("Could not fetch URL");
+      if (error instanceof PreviewFetchError || error instanceof PreviewUrlBlockedError) throw error;
+      // A host that does not resolve counts as a blocked address, so the client does not keep asking for it.
+      if (error instanceof AddressLookupError) throw new PreviewUrlBlockedError(error.message);
+      throw new PreviewFetchError(failure);
     } finally {
       clearTimeout(timer);
     }
   }
 
   throw new PreviewFetchError("Too many redirects");
+}
+
+export async function fetchLinkPreview(rawUrl: string, options?: PreviewFetchOptions): Promise<LinkPreviewPayload> {
+  return withPreviewResponse(rawUrl, PAGE_ACCEPT, "Could not fetch URL", options, async (response, url) => {
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType && !contentType.includes("text/html") && !contentType.includes("application/xhtml")) {
+      await response.body?.cancel();
+      throw new PreviewFetchError("Unsupported content type");
+    }
+    return readPreviewHtml(response, url);
+  });
 }
 
 export { PreviewUrlBlockedError };

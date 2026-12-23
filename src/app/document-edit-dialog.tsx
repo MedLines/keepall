@@ -43,7 +43,7 @@ function LoadedDocumentEditor({ item, initialContent, open, busy, error, onOpenC
   const [noteFormat, setNoteFormat] = useState<"plain" | "markdown">(item.noteFormat ?? "plain");
   const [preview, setPreview] = useState(false);
   const dirty = title !== item.title || content !== initialContent || notes !== item.noteContent || noteFormat !== (item.noteFormat ?? "plain");
-  const dismissal = useDirtyDismissal(dirty, () => onOpenChange(false));
+  const dismissal = useDirtyDismissal(open && dirty, () => onOpenChange(false), busy);
   return <>
     <ModalDialog open={open} busy={busy} title={t("title")} size="editor"
       description={t("description")}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planChanges, type LibraryState } from "./agent-changes";
-import { agentDisplayName, decisionRequests, digestChanges, effectsByItem, groupEffects, reviewSummary, reviewedItems, suggestedDecision } from "./agent-review";
+import { agentDisplayName, decisionRequests, digestChanges, effectsByItem, groupEffects, reviewSummary, reviewedItems, shownItem, suggestedDecision } from "./agent-review";
 import type { Item } from "./item";
 
 const image = (id: string, extra: Partial<Item> = {}) =>
@@ -14,6 +14,14 @@ describe("agentDisplayName", () => {
     expect(agentDisplayName("claude-code")).toBe("Claude Code");
     expect(agentDisplayName("my-local_agent")).toBe("My Local Agent");
     expect(agentDisplayName("Zed Assistant")).toBe("Zed Assistant");
+  });
+});
+
+describe("shownItem", () => {
+  it("tells a file that still waits from the item another tab saved from it", () => {
+    const names = { collections: new Map<string, string>(), tags: new Map<string, string>() };
+    expect(shownItem(image("a", { assetIds: ["pending:file"] } as Partial<Item>), names)).not.toBe(shownItem(image("a"), names));
+    expect(shownItem(image("a", { title: "Renamed" }), names)).toBe(shownItem(image("a"), names));
   });
 });
 

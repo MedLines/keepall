@@ -102,7 +102,7 @@ function MediaItemEditDialog({
   const [sourceUrl, setSourceUrl] = useState(initialSourceUrl);
   const [preview, setPreview] = useState(false);
   const [baseline] = useState({ title: initialTitle, notes: initialNotes, format: initialFormat, sourceUrl: initialSourceUrl });
-  const dismissal = useDirtyDismissal(title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl, () => onOpenChange(false));
+  const dismissal = useDirtyDismissal(open && (title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl), () => onOpenChange(false), busy);
   const submitLabel = media === "link" && !sourceUrl.trim() ? t("saveAsNote") : t("saveChanges");
 
   return (
@@ -272,7 +272,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, conflict =
   const editorRef = useRef<HTMLDivElement | null>(null);
   const saveRef = useRef<HTMLButtonElement | null>(null);
   const addNewerRef = useRef<HTMLButtonElement | null>(null);
-  const dismissal = useDirtyDismissal(content !== baseline.content || format !== baseline.format || images.some((image) => noteImageAssetIds(content).includes(image.id)), () => onOpenChange(false));
+  const dismissal = useDirtyDismissal(open && (content !== baseline.content || format !== baseline.format || images.some((image) => noteImageAssetIds(content).includes(image.id))), () => onOpenChange(false), disabled);
 
   useEffect(() => () => {
     generationRef.current += 1;

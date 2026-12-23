@@ -4,7 +4,7 @@ import { fetchArticle, ArticleCaptureError } from "@/server/article-fetch";
 import { PreviewUrlBlockedError } from "@/server/preview-ssrf";
 
 vi.mock("@/server/article-fetch", () => ({ fetchArticle: vi.fn(), ArticleCaptureError: class extends Error { constructor(readonly code: string, message: string) { super(message); } } }));
-const request = (body: string, origin?: string) => new Request("https://keepall.example/api/article", { method: "POST", headers: { "Content-Type": "application/json", ...(origin ? { origin } : {}) }, body });
+const request = (body: string, origin: string | null = "https://keepall.example") => new Request("https://keepall.example/api/article", { method: "POST", headers: { "Content-Type": "application/json", ...(origin ? { origin } : {}) }, body });
 
 test("captures only valid bounded same-origin requests with uncached responses", async () => {
   vi.mocked(fetchArticle).mockReset();
@@ -19,6 +19,14 @@ test("captures only valid bounded same-origin requests with uncached responses",
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toEqual(article);
+});
+
+test("refuses a request without an Origin, which every browser sends with a POST", async () => {
+  vi.mocked(fetchArticle).mockReset();
+  const response = await POST(request('{"url":"https://example.com"}', null));
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({ error: "Save articles from Keepall.", code: "cross-origin" });
+  expect(fetchArticle).not.toHaveBeenCalled();
 });
 
 test("blocked targets and extraction failures return useful safe errors", async () => {
@@ -49,4 +57,15 @@ test("uses the browser-facing host for local aliases and proxy TLS termination",
     expect((await capture({ origin, host: "localhost:3100", "x-forwarded-host": "www.keepall.app" })).status).toBe(403);
   }
   expect(fetchArticle).toHaveBeenCalledTimes(3);
+});
+
+test("asks a caller over the limit to come back, with a message the interface can show", async () => {
+  vi.mocked(fetchArticle).mockReset().mockResolvedValue({ title: "Title", text: "Captured", sourceUrl: "https://example.com/", capturedAt: 1 });
+  let response: Response;
+  let captured = 0;
+  do { response = await POST(request('{"url":"https://example.com"}')); captured += Number(response.ok); } while (response.ok && captured < 100);
+  expect(response.status).toBe(429);
+  expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
+  expect(await response.json()).toEqual({ error: "Couldn't save this article. Try again later.", code: "failed" });
+  expect(fetchArticle).toHaveBeenCalledTimes(captured);
 });

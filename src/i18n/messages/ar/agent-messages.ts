@@ -66,6 +66,8 @@ export const agentMessages: CatalogueOf<typeof english> = {
     collectionRenamed: "أُعيدت تسمية المجموعة «{name}» مرة أخرى، لذا تُركت كما هي",
     nameTaken: "تعذّر إرجاع اسم «{name}» إلى «{previous}» لأن هذا الاسم مستخدم",
     tagInUse: "تم الإبقاء على الوسم الجديد «{name}» لأن هناك عناصر تستخدمه",
+    collectionGone: "أُعيد العنصر «{title}» إلى «غير مصنّفة» لأن مجموعته السابقة لم تعد موجودة",
+    tagsGone: "أُعيد العنصر «{title}» من دون {count, plural, one {وسم واحد لم يعد موجودًا} two {وسمين لم يعودا موجودين} few {# وسوم لم تعد موجودة} many {# وسمًا لم تعد موجودة} other {# وسم لم تعد موجودة}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -136,6 +138,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
   AgentChangeErrors: {
     "already-reviewed": "تمت مراجعة هذه الاقتراحات بالفعل.",
     "item-gone": "لم يعد هذا العنصر في مكتبتك.",
+    "item-changed": "تغيّر هذا العنصر أثناء مراجعتك له، لذا لم يُطبَّق أي شيء. راجعه مرة أخرى ثم طبِّق.",
     "files-not-saved": "تعذّر حفظ {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "لا يوجد تغيير بالمعرّف {changeId}. استدعِ check_changes لمعرفة معرّفات التغييرات الأخيرة.",
@@ -143,5 +146,6 @@ export const agentMessages: CatalogueOf<typeof english> = {
     failureSeparator: "؛ ",
     fileNotWaiting: "لم يعد الملف بانتظار الحفظ في هذا المتصفح. اطلب من الوكيل حفظه مرة أخرى.",
     fileUnknown: "تعذّر حفظ هذا الملف.",
+    fileStillInTrash: "لا تزال النسخة السابقة في سلة المهملات. {reason}",
   },
 };
