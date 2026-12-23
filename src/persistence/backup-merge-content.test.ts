@@ -14,10 +14,11 @@ import { buildNote, type NoteItem } from "@/domain/note";
 import type { Tag } from "@/domain/tag";
 import { buildVideo, type VideoItem } from "@/domain/video";
 import { importKeepallBackupMerge } from "./backup";
+import { submitAgentChange, undoAgentChange } from "./agent-changes";
 import { exportKeepallArchive, importKeepallArchiveMerge } from "./backup-archive";
 import { getDb, type VideoAsset } from "./db";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
-import { createImage, createLink, createNote, deleteItem, setLinkPreviewPending, updateLink } from "./items";
+import { createImage, createLink, createNote, deleteItem, saveNoteWithImages, setLinkPreviewPending, updateLink, updateNote } from "./items";
 
 /** What one library holds. `picture-1` in two libraries has different IDs and the same bytes. */
 type Library = { items: Item[]; assets?: Asset[]; videos?: VideoAsset[]; documents?: DocumentAsset[]; tags?: Tag[]; collections?: Collection[] };
@@ -220,6 +221,45 @@ describe("written text", () => {
   });
 });
 
+/** What a device holds now, as a backup another device can merge. */
+async function takeLibrary(): Promise<Library> {
+  const db = getDb();
+  const [items, assets, videos, documents, tags, collections] = await Promise.all([
+    db.items.toArray(), db.assets.toArray(), db.videoAssets.toArray(), db.documentAssets.toArray(), db.tags.toArray(), db.collections.toArray(),
+  ]);
+  return { items, assets, videos, documents, tags, collections };
+}
+
+describe("devices that keep editing and merging", () => {
+  const sections = (library: Library) => (library.items[0] as NoteItem).content.split(JOIN);
+  const start = (text: string, now: number): Library => ({ items: [buildNote({ content: `${text}\n\nThe rest of the note.` }, { id: "note", now })] });
+  async function on(device: Library, change: () => Promise<unknown>): Promise<Library> {
+    await load(device);
+    await change();
+    return takeLibrary();
+  }
+  const editFirstLine = (device: Library, line: string) =>
+    on(device, () => updateNote("note", { content: sections(device).join(JOIN).replace(/^.*/, line) }));
+
+  test.each([
+    { name: "two devices, both ways", devices: 2, bothWays: true },
+    { name: "two devices, one way per round", devices: 2, bothWays: false },
+    { name: "three devices in a ring", devices: 3, bothWays: true },
+  ])("a joined note never holds a text twice: $name", async ({ devices, bothWays }) => {
+    let library = Array.from({ length: devices }, (_, index) => start(`Device ${index}`, index + 1));
+    for (let round = 0; round < 6; round += 1) {
+      for (const [index, device] of library.entries()) library[index] = await editFirstLine(device, `Round ${round}, device ${index}`);
+      const before = [...library];
+      library = [];
+      for (const [index, device] of before.entries()) {
+        const other = before[(index + 1) % devices];
+        library.push(bothWays || round % devices === index ? await on(device, () => merge(other)) : device);
+      }
+      for (const device of library) expect(sections(device).length).toBe(new Set(sections(device)).size);
+    }
+  });
+});
+
 describe("links", () => {
   const article = (text: string, capturedAt: number, assetId?: string): SavedArticle => ({
     title: "Story", text, sourceUrl: URL, capturedAt,
@@ -293,6 +333,43 @@ describe("links", () => {
     await load({ items: [link("new", 20)], assets: [await picture("new", "new")] });
     await merge({ items: [link("old", 10)], assets: [await picture("old", "old")] });
     expect((await getDb().assets.toArray()).map((asset) => asset.id)).toEqual(["new"]);
+  });
+
+  test.each([
+    { newer: "local", at: "address" }, { newer: "incoming", at: "address" }, { newer: "local", at: "ID" }, { newer: "incoming", at: "ID" },
+  ] as const)("empty fields of a newer copy (newer: $newer, matched by $at)", async ({ newer, at }) => {
+    const shot = (assetId: string) => ({ assetId, capturedAt: 1, width: 2, height: 2 });
+    const older: LinkItem = {
+      ...buildLink({ url: URL, title: "My own title" }, { id: "first", now: 10 }),
+      collectionIds: ["reading"], collectionAddedAt: 7, screenshots: [shot("one"), shot("two")], coverAssetId: "two",
+    } as LinkItem;
+    const full: Library = {
+      items: [older], assets: [await picture("one", "one"), await picture("two", "two")],
+      collections: [{ id: "reading", name: "Reading", createdAt: 1, pinnedItemIds: [] }],
+    };
+    // The newer copy has one of the same pictures under another ID.
+    const empty: Library = {
+      items: [{ ...buildLink({ url: URL }, { id: at === "ID" ? "first" : "second", now: 20 }), screenshots: [shot("again")] }],
+      assets: [await picture("two", "again")],
+    };
+    await load(newer === "local" ? empty : full);
+    const incoming = newer === "local" ? full : empty;
+    await merge(incoming);
+    const [link] = await getDb().items.toArray() as LinkItem[];
+    const cover = link.coverAssetId && new TextDecoder().decode((await getDb().assets.get(link.coverAssetId))?.bytes);
+    const collection = link.collectionIds[0] && (await getDb().collections.get(link.collectionIds[0]))?.name;
+    // Two copies saved separately know nothing of each other; one item's newer copy was cleared on purpose.
+    expect([link.title, collection, cover]).toEqual(at === "address" ? ["My own title", "Reading", "two"] : ["", undefined, undefined]);
+    if (at === "address") expect(link).toMatchObject({ collectionAddedAt: 7 });
+    expect(link.updatedAt).toBe(20);
+    await expectSecondMergeChangesNothing(incoming);
+  });
+
+  test("a title and collection of a newer copy with the same address still win", async () => {
+    await load({ items: [{ ...buildLink({ url: URL, title: "Old" }, { id: "first", now: 10 }), collectionIds: ["a"] }], collections: [{ id: "a", name: "A", createdAt: 1, pinnedItemIds: [] }] });
+    await merge({ items: [{ ...buildLink({ url: URL, title: "New" }, { id: "second", now: 20 }), collectionIds: ["b"] }], collections: [{ id: "b", name: "B", createdAt: 1, pinnedItemIds: [] }] });
+    const link = await getItem("first", "link");
+    expect([link.title, (await getDb().collections.get(link.collectionIds[0]))?.name]).toEqual(["New", "B"]);
   });
 
   test("an address match does not follow a link whose address or Trash state the same backup changes", async () => {
@@ -421,6 +498,18 @@ describe("galleries", () => {
     await expectSecondMergeChangesNothing(incoming);
   });
 
+  test.each(["local", "incoming"] as const)("a separately saved copy of the same picture keeps the title and collection the newer one lacks (newer: %s)", async (newer) => {
+    const collections = [{ id: "reading", name: "Reading", createdAt: 1, pinnedItemIds: [] }];
+    const full: Library = { items: [{ ...buildImage({ assetId: "a", title: "Mine" }, { id: "first", now: 10 }), collectionIds: ["reading"] }], assets: [await picture("a", "a")], collections };
+    const empty: Library = { items: [buildImage({ assetId: "b" }, { id: "second", now: 20 })], assets: [await picture("a", "b")] };
+    await load(newer === "local" ? empty : full);
+    const incoming = newer === "local" ? full : empty;
+    await merge(incoming);
+    const [image] = await getDb().items.toArray();
+    expect([image.title, (await getDb().collections.get(image.collectionIds[0]))?.name]).toEqual(["Mine", "Reading"]);
+    await expectSecondMergeChangesNothing(incoming);
+  });
+
   test("the source address stays when the newer copy has none", async () => {
     const image = (now: number, sourceUrl: string) => buildImage({ assetId: "a", sourceUrl }, { id: "image", now });
     const assets = [await picture("a", "a")];
@@ -484,6 +573,44 @@ describe("documents and videos", () => {
     await expectSecondMergeChangesNothing(incoming);
   });
 
+  test.each([["Trash", 5], ["the library", undefined]])("the older version stays when its only other copy is in %s", async (_place, deletedAt) => {
+    await load({
+      items: [document("local", 10), document("local", 10, { id: "other", ...trashed(deletedAt) })], documents: [await documentFile("old text", "local-file")],
+    });
+    const incoming: Library = { items: [document("incoming", 20)], documents: [await documentFile("new text", "incoming-file")] };
+    expect(await merge(incoming)).toMatchObject({ added: deletedAt ? 1 : 0, updated: 1 });
+    expect(await getDb().documentAssets.count()).toBe(2);
+    await expectSecondMergeChangesNothing(incoming);
+    if (!deletedAt) return;
+
+    // The version this merge added is the user's to delete: it stays in Trash.
+    const [version] = (await getDb().items.toArray()).filter((item) => !["doc", "other"].includes(item.id));
+    await deleteItem(version.id);
+    const past: Library = { items: [document("incoming", 5)], documents: [await documentFile("old text", "incoming-file")] };
+    expect(await merge(past)).toMatchObject({ added: 0 });
+    expect((await getDb().items.get(version.id))?.deletedAt).toBeDefined();
+  });
+
+  test("a picture never takes the ID of a stored video or document, so the next backup is accepted", async () => {
+    const [videoId, documentId] = [crypto.randomUUID(), crypto.randomUUID()];
+    await load({
+      items: [buildVideo({ assetId: videoId, fileName: "clip.mp4" }, { id: "video", now: 1 }), document("local", 1, { assetId: documentId })],
+      videos: [{ id: videoId, mimeType: "video/mp4", byteLength: 4, blob: nodeBlob("clip"), createdAt: 1 }],
+      documents: [await documentFile("text", documentId)],
+    });
+    const incoming: Library = {
+      items: [buildImage({ assetId: videoId }, { id: "one", now: 1 }), buildImage({ assetId: documentId }, { id: "two", now: 1 })],
+      assets: [await picture("one", videoId), await picture("two", documentId)],
+    };
+    await merge(incoming);
+    const db = getDb();
+    const ids = [db.assets, db.videoAssets, db.documentAssets].map((table) => table.toCollection().primaryKeys());
+    const stored = (await Promise.all(ids)).flat();
+    expect(stored).toHaveLength(4);
+    expect(new Set(stored).size).toBe(4);
+    await expectSecondMergeChangesNothing(incoming);
+  });
+
   test("a file another document already holds is not kept twice", async () => {
     await load({
       items: [document("local", 10), document("local", 10, { id: "other" })], documents: [await documentFile("old text", "local-file")],
@@ -506,6 +633,48 @@ describe("documents and videos", () => {
     const names = new Map((await getDb().tags.toArray()).map((row) => [row.id, row.name]));
     expect((await getItem("video", "video")).tagIds.map((id) => names.get(id))).toEqual(["local", "incoming"]);
     await expectSecondMergeChangesNothing(video("incoming"));
+  });
+});
+
+describe("Undo after a merge", () => {
+  const pairing = { id: "pairing", relayUrl: "x", agentName: "Agent", pairKey: new Uint8Array(32), createdAt: 1, access: "change" } as const;
+  const replaceNote = (id: string) => submitAgentChange(pairing, "request", "add_note", { item_id: id, text: "Agent text", replace: true }) as Promise<{ changeId: string }>;
+
+  test.each(["the note's own backup", "a backup that replaces the only other note with the picture"])("the picture of a note an agent replaced is still there: %s", async (scenario) => {
+    const png = await picture("one", crypto.randomUUID());
+    const text = `Look\n\n![Image](keepall-image:${png.id})`;
+    const addPicture = (id: string) => saveNoteWithImages(id, { content: text }, [{ id: png.id, bytes: png.bytes, mimeType: png.mimeType }]);
+    const note = await createNote({ content: "Look" });
+    const other = await createNote({ content: "Look" });
+    await addPicture(note.id);
+    const shared = scenario.startsWith("a backup");
+    if (shared) await addPicture(other.id);
+    const { changeId } = await replaceNote(note.id);
+    const incoming = await takeLibrary();
+    if (shared) {
+      incoming.items = [{ ...other, content: "Look: no picture now", updatedAt: Date.now() + 1000 }];
+      incoming.assets = [];
+    }
+    await merge(incoming);
+    expect(await undoAgentChange(changeId)).toMatchObject({ restored: 1, kept: [] });
+    expect((await getItem(note.id, "note")).content).toBe(text);
+    expect(await getDb().assets.count()).toBe(1);
+    await exportKeepallArchive();
+  });
+
+  test("the files of a video and a document an agent changed stay", async () => {
+    const id = crypto.randomUUID();
+    await load({
+      items: [buildVideo({ assetId: id, fileName: "clip.mp4", noteContent: "Mine" }, { id: "video", now: 1 })],
+      videos: [{ id, mimeType: "video/mp4", byteLength: 4, blob: nodeBlob("clip"), createdAt: 1 }],
+    });
+    const doc = await createDocument({ fileName: "a.md", bytes: bytesOf("text"), noteContent: "Mine" });
+    const before = await takeLibrary();
+    const changes = [await submitAgentChange(pairing, "one", "add_note", { item_id: "video", text: "Agent text", replace: true }), await submitAgentChange(pairing, "two", "move_to_trash", { item_ids: [doc.id] })] as { changeId: string }[];
+    await merge(before);
+    for (const { changeId } of changes) await undoAgentChange(changeId);
+    expect((await getDocumentOriginal(doc.id))?.bytes).toEqual(bytesOf("text"));
+    expect(await getDb().videoAssets.count()).toBe(1);
   });
 });
 

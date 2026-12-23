@@ -48,6 +48,30 @@ describe("mergeWrittenText", () => {
     expect(mergeWrittenText(there, here)).toBe(there);
     expect(mergeWrittenText(here, plain("B"))).toBe(here);
   });
+
+  test("only the versions the newer text lacks are added, once", () => {
+    const joined = (...versions: string[]) => plain(versions.join("\n\n---\n\n"));
+    expect(mergeWrittenText(joined("A2", "B"), joined("A1", "B"))).toEqual(joined("A2", "B", "A1"));
+    expect(mergeWrittenText(joined("A", "B"), joined("B", "C", "A"))).toEqual(joined("B", "C", "A"));
+    expect(mergeWrittenText(joined("A", "B"), joined("B", "C", "D"))).toEqual(joined("A", "B", "C", "D"));
+    expect(mergeWrittenText(plain("New"), plain("One\r\n\r\n---\r\n\r\nTwo"))).toEqual(plain("New\n\n---\n\nOne\r\n\r\n---\r\n\r\nTwo"));
+  });
+
+  test.each([
+    ["one repeated letter", "a".repeat(400_000), "a".repeat(200_000)],
+    ["a repeated letter with another start", "a".repeat(400_000), `b${"a".repeat(200_000)}`],
+    ["repeated words", "word soup ".repeat(100_000), `${"word soup ".repeat(50_000)}end`],
+    ["a very long text", "word soup ".repeat(2_000_000), `${"word soup ".repeat(1_000_000)}end`],
+    ["thousands of versions", Array.from({ length: 5_000 }, (_, i) => `version ${i} here`).join("\n\n---\n\n"), Array.from({ length: 5_000 }, (_, i) => `edition ${i} here`).join("\n\n---\n\n")],
+  ])("%s is compared quickly and nothing is lost", (_name, long, short) => {
+    const started = performance.now();
+    const merged = [mergeWrittenText(plain(long), plain(short)).text!, mergeWrittenText(plain(short), plain(long)).text!];
+    // About 200 ms each on the main thread, with room for a busy test machine.
+    expect(performance.now() - started).toBeLessThan(2_000);
+    // `includes` would be as slow as the search this replaced, so look only at the ends.
+    const holds = (text: string, part: string) => text.startsWith(part) || text.trimEnd().endsWith(part);
+    for (const text of merged) expect([holds(text, long.trim()), holds(text, short.trim())]).toEqual([true, true]);
+  });
 });
 
 test("mergeArticle keeps the only article, then the one captured last, then the newer side's", () => {
