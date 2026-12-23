@@ -96,12 +96,26 @@ keeps it. Drafts live only in the extension's isolated page memory, request no
 new permissions, and disappear when the page reloads or the tab closes.
 
 When the page is already saved, the drawer loads its title, note, Markdown
-choice, collection, and tags. You can edit the title and note there. If the
-link changes in Keepall while the drawer is open, saving is refused rather than
-overwriting the newer version. The drawer then loads the latest version, keeps
-your typed text and your collection and tag choices, and asks you to review and
-save again. Notes containing local images show their text read-only; edit those
-notes in Keepall so their image assets stay intact. Without a collection choice,
+choice, collection, and tags. You can edit the title and note there. If you type
+a note before the saved one loads, the drawer puts the saved note above your text
+and tells you. A Markdown note stays Markdown.
+
+If the link changes in Keepall while the drawer is open, saving is refused rather
+than overwriting the newer version. The drawer then loads the latest version and
+keeps your text and your collection and tag choices. If the note changed too, the
+newer note goes above your text. Review the note, then save again.
+
+Notes containing local images show their text read-only; edit those notes in
+Keepall so their image assets stay intact. Text you typed before such a note
+loaded is not added to it. The drawer shows that text below the fields so you can
+copy it, and puts it back in the note field if the images or the link are gone
+the next time the link loads.
+
+A note can hold 10,000 characters. If the saved note and your text are longer
+together, shorten the note before you save. If the saved note is over the limit on
+its own, the drawer can't change that link; edit it in Keepall.
+
+Without a collection choice,
 a new link goes to Unsorted. A toolbar click leaves the organization of an
 already saved link alone. If the shortcut is already claimed, assign it at
 `chrome://extensions/shortcuts`. Chrome does not allow injection on its internal
