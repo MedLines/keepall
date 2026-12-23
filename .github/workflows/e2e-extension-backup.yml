@@ -1,0 +1,67 @@
+# The extension, bridge and backup specs, on pull requests that touch what they cover. Don't make this check required:
+# GitHub leaves a required check pending forever when the path filter skips its workflow. That is also why it is not
+# a job in ci.yml, whose jobs must run on every pull request.
+name: Extension and backup E2E
+
+on:
+  pull_request:
+    paths:
+      - "extension/**"
+      - "src/app/extension-bridge/**"
+      - "src/app/(bridge)/**"
+      - "src/persistence/**"
+      - "src/domain/**"
+      - "e2e/extension-*.spec.ts"
+      - "e2e/agent-access.spec.ts"
+      - "e2e/*backup*.spec.ts"
+      - "playwright.config.ts"
+      - ".github/workflows/e2e-extension-backup.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-extension-backup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-backup:
+    name: Extension and backup E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - run: pnpm build
+      # Each argument is a pattern matched against the spec's path. Keep them in step with the paths above.
+      - run: pnpm exec playwright test --project=chromium 'e2e/extension-' e2e/agent-access 'backup.*\.spec\.ts'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-extension-backup-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

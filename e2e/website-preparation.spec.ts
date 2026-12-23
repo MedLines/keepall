@@ -352,8 +352,8 @@ for (const width of [390, 1707]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about");
     await expect(page.locator(".ka-stack .ka-feature-card")).toHaveCount(3);
-    await expect(page.locator(".ka-bento-card")).toHaveCount(10);
-    await expect(page.locator(".ka-bento-visual [data-feature-demo]")).toHaveCount(10);
+    await expect(page.locator(".ka-bento-card")).toHaveCount(7);
+    await expect(page.locator(".ka-bento-visual [data-feature-demo]")).toHaveCount(7);
     await expect(page.locator('.ka-bento-visual img[src*="/details/"]')).toHaveCount(0);
     if (width === 1707) {
       const reading = (await page.locator(".ka-bento-reading").boundingBox())!;

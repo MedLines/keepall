@@ -1,0 +1,65 @@
+# The full Playwright suite (playwright.config.ts), every night and on demand. It reports on main after the fact and
+# never blocks a merge: pull requests are gated by ci.yml. docs/ci.md says how to start it and lists known flakes.
+name: Nightly E2E
+
+on:
+  schedule:
+    # 02:23 UTC. An odd minute, because GitHub delays or drops scheduled runs at the top of the hour.
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A manual run waits for the scheduled one on the same branch instead of competing with it.
+concurrency:
+  group: e2e-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-suite:
+    name: Full suite (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # Every shard reports, so one broken test doesn't hide failures in the others.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # As in ci.yml, plus Firefox, which runs three of the specs. Its own cache key: ci.yml caches Chromium alone.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-firefox
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium firefox
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium firefox
+      - run: pnpm build
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # The HTML report embeds the traces of failed attempts.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-nightly-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
