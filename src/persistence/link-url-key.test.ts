@@ -4,14 +4,14 @@ import { buildLink, normalizeLinkUrl } from "@/domain/link";
 import { buildNote } from "@/domain/note";
 import type { Item } from "@/domain/item";
 import { deleteKeepallDatabase, getDb, KEEPALL_DB_NAME } from "./db";
-import { exportKeepallBackup, importKeepallBackupReplace } from "./backup";
+import { exportKeepallBackup, importKeepallBackupMerge, importKeepallBackupReplace } from "./backup";
 import { readBackupSnapshot } from "./backup-snapshot";
 import {
   createLink, createOrReuseLink, deleteItem, emptyTrash, findLinkByNormalizedUrl, permanentlyDeleteItem, restoreItem, updateLink,
 } from "./items";
 import { saveExtensionLink } from "./extension-capture";
 import { saveExtensionSelection } from "./extension-selection";
-import { BACKFILL_STATE_ID, backfillLinkUrlKeys, findActiveLinkByUrlKey, type LinkUrlKeyBackfillState } from "./link-url-key";
+import { BACKFILL_STATE_ID, backfillLinkUrlKeys, findActiveLinkByUrlKey, LINK_URL_KEY_VERSION, type LinkUrlKeyBackfillState } from "./link-url-key";
 
 const captureId = () => crypto.randomUUID();
 const V15_STORES = {
@@ -20,6 +20,8 @@ const V15_STORES = {
   previewLayouts: "assetId", agentPairings: "id", agentProposals: "id, pairingId, status",
   agentChanges: "id, pairingId, createdAt, requestId", agentFiles: "id, requestId",
 };
+
+const V16_STORES = { ...V15_STORES, linkUrlKeys: "id, urlKey" };
 
 beforeEach(async () => { await deleteKeepallDatabase(); });
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
@@ -31,6 +33,40 @@ async function seedVersion15(rows: object[]) {
   await legacy.table("items").bulkAdd(rows);
   legacy.close();
 }
+
+/** The key rule before ports counted, for addresses in the shape these tests use. */
+const portlessKey = (url: string) => normalizeLinkUrl(url)!.replace(/:\d+(?=\/)/, "");
+
+/** A library whose keys were filled in, or partly filled in, before ports counted. */
+async function seedPortlessKeys(links: Array<{ id: string; url: string }>, state: object = { complete: true }) {
+  const legacy = openOldTab();
+  await legacy.table("items").bulkAdd(links);
+  await legacy.table("linkUrlKeys").bulkAdd([...links.map((link) => ({ id: link.id, urlKey: portlessKey(link.url) })), { id: BACKFILL_STATE_ID, ...state }]);
+  legacy.close();
+}
+
+/** A connection that knows nothing of the current key rule, like a tab still running the previous release. */
+function openOldTab() {
+  const legacy = new Dexie(KEEPALL_DB_NAME);
+  legacy.version(16).stores(V16_STORES);
+  return legacy;
+}
+
+/** One chunk of the previous release's backfill: portless keys, and a state row without a rule version. */
+async function oldBackfillChunk(legacy: Dexie, chunkSize: number) {
+  return legacy.transaction("rw", "items", "linkUrlKeys", async () => {
+    const state = await legacy.table("linkUrlKeys").get(BACKFILL_STATE_ID) as LinkUrlKeyBackfillState | undefined;
+    if (state?.complete) return true;
+    const items = legacy.table("items");
+    const rows = await (state?.after === undefined ? items.orderBy(":id") : items.where(":id").above(state.after)).limit(chunkSize).toArray();
+    await legacy.table("linkUrlKeys").bulkPut(rows.map((row) => ({ id: row.id, urlKey: portlessKey(row.url) })));
+    await legacy.table("linkUrlKeys").put({ id: BACKFILL_STATE_ID, after: rows.at(-1)?.id ?? state?.after, complete: rows.length < chunkSize });
+    return rows.length < chunkSize;
+  });
+}
+
+const orderedId = (index: number) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+const portLinks = (count: number) => Array.from({ length: count }, (_, index) => buildLink({ url: `http://localhost:${3000 + index}/` }, { id: orderedId(index) }));
 
 async function keyRows() {
   return Object.fromEntries((await getDb().linkUrlKeys.toArray()).filter((row) => row.id !== BACKFILL_STATE_ID).map((row) => [row.id, (row as { urlKey: string }).urlKey]));
@@ -73,7 +109,7 @@ test("upgrading a version 15 library creates the table without rewriting items o
 
 test("a new database starts with a complete index", async () => {
   await getDb().open();
-  expect(await backfillState()).toEqual({ id: BACKFILL_STATE_ID, complete: true });
+  expect(await backfillState()).toEqual({ id: BACKFILL_STATE_ID, complete: true, version: LINK_URL_KEY_VERSION });
 });
 
 test("the backfill fills every link in chunks, skips other rows and resumes after an interruption", async () => {
@@ -246,4 +282,119 @@ test("backups leave the keys out and a restore rebuilds them", async () => {
   await importKeepallBackupReplace(JSON.parse(JSON.stringify(backup)));
   expect(await keyRows()).toEqual({ [link.id]: "https://example.com/backup" });
   expect((await saveExtensionLink({ captureId: captureId(), url: "https://example.com/backup/", title: "Again" })).itemId).toBe(link.id);
+});
+
+test("keys filled in before ports counted: duplicate checks are right before, during and after the backfill", async () => {
+  const links = [...portLinks(5), buildLink({ url: "https://example.com/plain" }, { id: orderedId(5) })];
+  await seedPortlessKeys(links);
+  const db = getDb();
+  const expectRightLookups = async () => {
+    for (const link of links) expect((await findLinkByNormalizedUrl(link.url))?.id).toBe(link.id);
+    expect(await findLinkByNormalizedUrl("http://localhost:9999/")).toBeNull();
+    expect(await findLinkByNormalizedUrl("http://localhost/")).toBeNull();
+  };
+  await db.open();
+  await expectRightLookups();
+
+  // Closed after one chunk: the next run carries on from there.
+  const stop = new AbortController();
+  const bulkPut = db.linkUrlKeys.bulkPut.bind(db.linkUrlKeys);
+  const chunks = vi.spyOn(db.linkUrlKeys, "bulkPut").mockImplementation((...args) => { stop.abort(); return bulkPut(...args); });
+  expect(await backfillLinkUrlKeys(db, { chunkSize: 2, signal: stop.signal })).toBe(false);
+  chunks.mockRestore();
+  expect(await backfillState()).toEqual({ id: BACKFILL_STATE_ID, after: links[1].id, complete: false, version: LINK_URL_KEY_VERSION });
+  await expectRightLookups();
+  // A save in the middle of the run.
+  const added = await createOrReuseLink({ url: "http://localhost:4000/" });
+  expect(added.created).toBe(true);
+
+  const transaction = vi.spyOn(db, "transaction");
+  expect(await backfillLinkUrlKeys(db, { chunkSize: 2 })).toBe(true);
+  expect(transaction).toHaveBeenCalledTimes(3);
+  await expectKeysInSync();
+  await expectRightLookups();
+  expect(await createOrReuseLink({ url: "http://localhost:4000/#top" })).toMatchObject({ created: false, link: { id: added.link.id } });
+
+  // Now served by the index.
+  const where = vi.spyOn(db.items, "where");
+  await expectRightLookups();
+  expect(where).not.toHaveBeenCalled();
+});
+
+test("a backfill the previous release left unfinished starts over with the current rule", async () => {
+  const links = portLinks(6);
+  await seedPortlessKeys(links, { after: orderedId(3), complete: false });
+  await getDb().open();
+  expect(await backfillLinkUrlKeys(getDb(), { chunkSize: 2 })).toBe(true);
+  await expectKeysInSync();
+  expect(await backfillState()).toMatchObject({ complete: true, version: LINK_URL_KEY_VERSION });
+});
+
+test("two tabs running the backfill together finish with every key right", async () => {
+  await seedPortlessKeys(portLinks(9));
+  const db = getDb();
+  await db.open();
+  expect(await Promise.all([backfillLinkUrlKeys(db, { chunkSize: 2 }), backfillLinkUrlKeys(db, { chunkSize: 2 })])).toEqual([true, true]);
+  await expectKeysInSync();
+});
+
+test("a tab on the previous release running its own backfill cannot stall this one or leave old keys", async () => {
+  const links = portLinks(12);
+  await seedPortlessKeys(links);
+  const db = getDb();
+  await db.open();
+  const oldTab = openOldTab();
+  await oldTab.open();
+  try {
+    // The old tab takes a turn after every chunk, so it always has the last word on the state row.
+    const run = db.transaction.bind(db) as (...args: unknown[]) => Promise<unknown>;
+    let turns = 0;
+    vi.spyOn(db, "transaction").mockImplementation((async (...args: unknown[]) => {
+      if (++turns > 30) throw new Error("The backfill is going in circles");
+      const result = await run(...args);
+      await oldBackfillChunk(oldTab, 2);
+      return result;
+    }) as never);
+    expect(await backfillLinkUrlKeys(db, { chunkSize: 2 })).toBe(true);
+    vi.restoreAllMocks();
+    await expectKeysInSync();
+    expect(await backfillState()).toMatchObject({ complete: true, version: LINK_URL_KEY_VERSION });
+  } finally {
+    oldTab.close();
+  }
+});
+
+test("a link saved by a tab on the previous release after the backfill is still found by its port", async () => {
+  const db = getDb();
+  await db.open();
+  const oldTab = openOldTab();
+  const [three, two, one] = [3, 2, 1].map((index) => buildLink({ url: `http://localhost:${3000 + index}/a` }, { id: orderedId(index) }));
+  const again = buildLink({ url: "http://www.localhost:3003/a/" }, { id: orderedId(0) });
+  try {
+    for (const link of [three, two, one]) {
+      await oldTab.table("items").add(link);
+      await oldTab.table("linkUrlKeys").put({ id: link.id, urlKey: portlessKey(link.url) });
+    }
+  } finally {
+    oldTab.close();
+  }
+  for (const link of [one, two, three]) expect((await findLinkByNormalizedUrl(link.url))?.id).toBe(link.id);
+  expect(await findLinkByNormalizedUrl("http://localhost/a")).toBeNull();
+  expect(await findLinkByNormalizedUrl("http://localhost:3004/a")).toBeNull();
+  // Same first match as a scan, whichever rule wrote the key.
+  await db.items.add(again);
+  expect((await findLinkByNormalizedUrl(three.url))?.id).toBe(again.id);
+  // The next write here puts the key right.
+  await updateLink(two.id, { url: two.url, title: "Edited" });
+  expect((await keyRows())[two.id]).toBe("http://localhost:3002/a");
+});
+
+test("merging a backup keeps links on different ports apart", async () => {
+  await createLink({ url: "http://localhost:3000/" });
+  const backup = JSON.parse(JSON.stringify(await exportKeepallBackup()));
+  await deleteKeepallDatabase();
+  await createLink({ url: "http://localhost:8080/" });
+  expect((await importKeepallBackupMerge(backup)).summary).toMatchObject({ added: 1 });
+  expect((await getDb().items.toArray()).map((item) => (item as { url: string }).url).sort()).toEqual(["http://localhost:3000/", "http://localhost:8080/"]);
+  await expectKeysInSync();
 });

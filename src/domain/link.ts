@@ -137,9 +137,17 @@ export function linkNeedsPreviewRetry(
   return false;
 }
 
+const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+/**
+ * `example.com:8443/x` or `localhost:3000`, which SCHEME alone would read as a scheme. The name needs a dot or must be
+ * localhost: a bare word before digits can be a real scheme, as in `tel:911`.
+ */
+const HOST_AND_PORT = /^(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+):\d+(?:[/?#]|$)/i;
+
 /**
  * Compare key for “same page?”. Not what we store on first save.
- * Lowercases host, strips www., trailing slash, and hash; defaults https.
+ * Lowercases host, strips www., trailing slash, hash, and the scheme's default port; defaults https.
+ * The `linkUrlKeys` table stores these keys: when this rule changes, raise LINK_URL_KEY_VERSION.
  */
 export function normalizeLinkUrl(raw: string): string | null {
   const trimmed = raw.trim();
@@ -148,7 +156,7 @@ export function normalizeLinkUrl(raw: string): string | null {
   }
 
   let candidate = trimmed;
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+  if (!SCHEME.test(candidate) || HOST_AND_PORT.test(candidate)) {
     candidate = `https://${candidate}`;
   }
 
@@ -158,7 +166,7 @@ export function normalizeLinkUrl(raw: string): string | null {
       return null;
     }
 
-    let host = url.hostname.toLowerCase();
+    let host = url.host.toLowerCase();
     if (host.startsWith("www.")) {
       host = host.slice(4);
     }
