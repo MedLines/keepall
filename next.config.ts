@@ -2,11 +2,12 @@ import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { version as pdfVersion } from "pdfjs-dist/package.json";
+import { bridgePolicy, pagePolicy } from "./src/app/content-security-policy";
 import { DESIGN_HOST, DESIGN_PAGES } from "./src/app/design-site";
 import { ANALYTICS_PROXY_PATH } from "./src/domain/product-analytics";
-import { WEBSITE_ORIGIN } from "./src/app/website-routes";
+import { SITE_LANGUAGE_PREFIXES, WEBSITE_ORIGIN, WEBSITE_ROUTES } from "./src/app/website-routes";
 
 const pdfAssetPath = join(process.cwd(), "public", "pdfjs", pdfVersion);
 const pdfPrecacheEntries = readdirSync(pdfAssetPath, { recursive: true, encoding: "utf8" })
@@ -16,6 +17,35 @@ const pdfPrecacheEntries = readdirSync(pdfAssetPath, { recursive: true, encoding
     revision: createHash("sha256").update(readFileSync(join(pdfAssetPath, file))).digest("hex"),
   }));
 
+/** Client entries the offline library never opens: the design site, and the website's pages in every language. */
+const ONLINE_ONLY_ENTRY = new RegExp(`^app/(\\(design\\)|\\(app\\)(${[...WEBSITE_ROUTES, ...SITE_LANGUAGE_PREFIXES].join("|")}))/`);
+
+/** Names of the pictures website pages import. The library imports none: some reach its chunks through the Help guides, which it takes a link from. */
+const WEBSITE_IMAGES = new Set(["blog", "help", "marketing"].flatMap((folder) => readdirSync(join(process.cwd(), "public", folder)).map((file) => parse(file).name)));
+
+type EntryGroup = { name?: string | null; getParents(): EntryGroup[] };
+type AssetChunk = { files: ReadonlySet<string>; auxiliaryFiles: ReadonlySet<string>; groupsIterable: Iterable<EntryGroup> };
+
+/** Whether only online-only entries load this group, directly or through another group. Anything else, such as a worker, counts as the app's. */
+function loadsOnlineOnly(group: EntryGroup, seen = new Set<EntryGroup>()): boolean {
+  if (seen.has(group)) return true;
+  seen.add(group);
+  if (ONLINE_ONLY_ENTRY.test(group.name ?? "")) return true;
+  const parents = group.getParents();
+  return parents.length > 0 && parents.every((parent) => loadsOnlineOnly(parent, seen));
+}
+
+/**
+ * Leaves the website's and the design site's own code, styles and images out of the offline download. For code and
+ * styles it follows webpack's chunk graph, so a file the app also loads always stays in.
+ */
+function isOnlineOnlyAsset({ asset, compilation }: { asset: { name: string }; compilation: { chunks: Iterable<AssetChunk> } }): boolean {
+  const image = /static\/media\/(.+)\.[0-9a-f]+\.webp$/.exec(asset.name)?.[1];
+  if (image && WEBSITE_IMAGES.has(image)) return true;
+  const owners = [...compilation.chunks].filter((chunk) => chunk.files.has(asset.name) || chunk.auxiliaryFiles.has(asset.name));
+  return owners.length > 0 && owners.every((chunk) => [...chunk.groupsIterable].every((group) => loadsOnlineOnly(group)));
+}
+
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
@@ -23,6 +53,7 @@ const withSerwist = withSerwistInit({
   // Registration is owned by SerwistProvider; keep inject from auto-reloading on "online".
   register: false,
   reloadOnOnline: false,
+  exclude: [isOnlineOnlyAsset],
   additionalPrecacheEntries: [{ url: "/~offline", revision: "keepall-offline-1" }, ...pdfPrecacheEntries],
 });
 
@@ -193,6 +224,7 @@ const nextConfig: NextConfig = {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
           },
+          { key: "Content-Security-Policy", value: pagePolicy(process.env) },
         ],
       },
       {
@@ -200,7 +232,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Content-Security-Policy", value: "frame-ancestors chrome-extension://flmcadkppebdjebeiiellmeldfbckppo chrome-extension://ehloefgfecmfjbncknaoleakbnjhkpea" },
+          { key: "Content-Security-Policy", value: bridgePolicy(process.env) },
         ],
       },
       {
