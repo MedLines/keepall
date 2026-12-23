@@ -66,6 +66,8 @@ export const agentMessages: CatalogueOf<typeof english> = {
     collectionRenamed: "La colección \"{name}\" volvió a cambiar de nombre, así que se dejó como estaba",
     nameTaken: "No se pudo devolver a \"{name}\" su nombre anterior, \"{previous}\", porque ese nombre ya está en uso",
     tagInUse: "Se conservó la etiqueta nueva \"{name}\" porque hay elementos que la usan",
+    collectionGone: "\"{title}\" volvió a Sin clasificar porque su colección anterior ya no existe",
+    tagsGone: "\"{title}\" se restauró sin {count, plural, one {# etiqueta que ya no existe} other {# etiquetas que ya no existen}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -143,5 +145,6 @@ export const agentMessages: CatalogueOf<typeof english> = {
     failureSeparator: "; ",
     fileNotWaiting: "El archivo ya no está esperando en este navegador. Pídale al agente que vuelva a guardarlo.",
     fileUnknown: "No se pudo guardar este archivo.",
+    fileStillInTrash: "La copia anterior sigue en la papelera. {reason}",
   },
 };

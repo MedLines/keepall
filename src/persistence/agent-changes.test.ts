@@ -4,10 +4,11 @@ import {
   reopenAgentItem, submitAgentChange, undoAgentChange,
 } from "./agent-changes";
 import type { AgentPairing } from "./agent-pairings";
-import { createCollection, listCollections } from "./collections";
+import { exportKeepallArchive, validateKeepallArchive } from "./backup-archive";
+import { createCollection, deleteCollection, listCollections } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { createNote, getItem, listItems, updateNote } from "./items";
-import { listTags } from "./tags";
+import { assignCollectionToItem, assignTagToItem, createNote, getItem, listItems, updateNote } from "./items";
+import { createTag, deleteTag, listTags } from "./tags";
 
 const pairing = (access: AgentPairing["access"]): AgentPairing => ({ id: `pairing-${access}`, relayUrl: "http://localhost:8787", agentName: "Claude Code", pairKey: new Uint8Array(32), createdAt: 1, access });
 
@@ -152,5 +153,64 @@ describe("suggestions and background updates", () => {
     await getDb().items.update("site", { previewTitle: "Studio home", previewStatus: "ready", updatedAt: 50 } as never);
     const [proposal] = await listOpenProposals();
     expect((await previewAgentProposal(proposal.id))!.steps[0]).toMatchObject({ status: "planned", notes: [] });
+  });
+});
+
+describe("undo after the user deleted what an item was in", () => {
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+
+  test("a move back to a deleted collection leaves the item in Unsorted, says so, and backups still import", async () => {
+    const [note, other] = await notes(2);
+    const old = await createCollection({ name: "Old" });
+    await assignCollectionToItem(note.id, old.id);
+    const moved = await submitAgentChange(pairing("change"), "m1", "move_to_collection", { item_ids: [note.id, other.id], collection: "New" });
+    if (moved.status !== "applied") throw new Error("expected applied");
+    await deleteCollection(old.id);
+
+    const undo = await undoAgentChange(moved.changeId);
+    await expect(validateKeepallArchive(await exportKeepallArchive())).resolves.toBeDefined();
+    expect(undo.keptNotes).toEqual([{ kind: "collectionGone", title: "Note 0", itemId: note.id }]);
+    expect(undo.kept).toEqual(['"Note 0" was put back in Unsorted because its old collection no longer exists']);
+    const item = await getItem(note.id);
+    expect(item?.collectionIds).toEqual([]);
+    expect(item).not.toHaveProperty("collectionAddedAt");
+    expect(await listCollections()).toEqual([]);
+  });
+
+  test("a tag deleted since isn't put back, the others are, and backups still import", async () => {
+    const [note] = await notes(1);
+    const gone = await createTag({ name: "gone" });
+    const stays = await createTag({ name: "stays" });
+    await assignTagToItem(note.id, gone.id);
+    await assignTagToItem(note.id, stays.id);
+    const tagged = await submitAgentChange(pairing("change"), "t1", "tag_items", { item_id: note.id, remove: ["gone", "stays"] });
+    if (tagged.status !== "applied") throw new Error("expected applied");
+    await deleteTag(gone.id);
+
+    const undo = await undoAgentChange(tagged.changeId);
+    await expect(validateKeepallArchive(await exportKeepallArchive())).resolves.toBeDefined();
+    expect(undo.keptNotes).toEqual([{ kind: "tagsGone", title: "Note 0", count: 1, itemId: note.id }]);
+    expect((await getItem(note.id))?.tagIds).toEqual([stays.id]);
+  });
+});
+
+describe("links agents save", () => {
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+
+  test("keep the address the agent gave, match a saved page by its key, and save once on a retry", async () => {
+    const url = "https://www.example.com:8443/app/?tab=1#/settings";
+    const first = await submitAgentChange(pairing("change"), "l1", "save_link", { url });
+    const retry = await submitAgentChange(pairing("change"), "l1", "save_link", { url });
+    expect(retry).toMatchObject({ status: "applied", changeId: (first as { changeId: string }).changeId });
+    expect(await listItems()).toMatchObject([{ type: "link", url }]);
+
+    // The same key: no www, no hash.
+    const again = await submitAgentChange(pairing("change"), "l2", "save_link", { url: "https://example.com:8443/app?tab=1", tags: "seen" });
+    expect(again).toMatchObject({ status: "applied" });
+    expect(await listItems()).toMatchObject([{ url, tagIds: [(await listTags())[0].id] }]);
   });
 });

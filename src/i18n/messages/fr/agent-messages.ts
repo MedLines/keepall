@@ -66,6 +66,8 @@ export const agentMessages: CatalogueOf<typeof english> = {
     collectionRenamed: "La collection « {name} » a de nouveau été renommée ; l’annulation n’y a pas touché",
     nameTaken: "Impossible de redonner le nom « {previous} » à « {name} », car ce nom est déjà pris",
     tagInUse: "La nouvelle étiquette « {name} » a été conservée, car des éléments l’utilisent",
+    collectionGone: "« {title} » a été remis dans « Non classés », car son ancienne collection n’existe plus",
+    tagsGone: "« {title} » a été rétabli sans {count, plural, one {# étiquette qui n’existe plus} other {# étiquettes qui n’existent plus}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -143,5 +145,6 @@ export const agentMessages: CatalogueOf<typeof english> = {
     failureSeparator: " ; ",
     fileNotWaiting: "Le fichier n’est plus en attente dans ce navigateur. Demandez à l’agent de l’enregistrer à nouveau.",
     fileUnknown: "Impossible d’enregistrer ce fichier.",
+    fileStillInTrash: "La copie précédente est toujours dans la corbeille. {reason}",
   },
 };

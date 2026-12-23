@@ -120,9 +120,15 @@ export type StepIssue =
 /**
  * A file that couldn't be saved. `code` says why: "not-waiting" when its bytes are gone from this browser,
  * "failed" when saving threw (`reason` is that error's message, `cause` its code when it has one), "unknown"
- * otherwise. `reason` is the English that agents read.
+ * otherwise. `inTrash` is set when an earlier copy, saved and then undone, is still in Trash. `fileFailureText`
+ * gives the US English for agents.
  */
-export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string; cause?: string };
+export type FileSaveFailure = { name: string; code: "not-waiting" | "failed" | "unknown"; reason: string; cause?: string; inTrash?: true };
+
+/** Why a file couldn't be saved, in US English for agents. */
+export function fileFailureText(failure: FileSaveFailure): string {
+  return failure.inTrash ? `The earlier copy is still in Trash. ${failure.reason}` : failure.reason;
+}
 
 /** Why a reviewer's action on agent changes failed. Its message is US English, and safe to show agents. */
 export type AgentChangeErrorCode = "already-reviewed" | "item-gone" | "files-not-saved" | "change-not-found";
@@ -398,6 +404,22 @@ export function itemNoteFormat(item: Item): NoteFormat {
   return (item as Record<string, unknown>)[NOTE_FORMAT_FIELD[item.type]] === "markdown" ? "markdown" : "plain";
 }
 
+/**
+ * A file item in Trash as saving it again leaves it: out of Trash, with the collection and tags the reviewer settled
+ * on, and the title and note when the save gives them. Everything else stays, such as the file and its edits.
+ */
+export function restoreFileItem(trashed: Item, { item, title, note, format }: PlannedFileItem, now: number): Item {
+  const next: Item = { ...trashed, collectionIds: item.collectionIds, tagIds: item.tagIds, updatedAt: Math.max(now, trashed.updatedAt + 1) };
+  delete next.deletedAt;
+  const [collectionId] = item.collectionIds;
+  if (!collectionId) delete next.collectionAddedAt;
+  else if (!trashed.collectionIds.includes(collectionId)) next.collectionAddedAt = now;
+  if (title?.trim()) next.title = title.trim();
+  if (note === undefined) return next;
+  const text = note.trim();
+  return withNoteFormat({ ...next, [NOTE_FIELD[next.type]]: text } as Item, text ? resolvedFormat(format, text) : "plain");
+}
+
 type Targets = { found: Item[]; issues: StepIssue[] };
 
 /** Sets a step's summary and its English text together. */
@@ -413,6 +435,12 @@ function addIssues(step: PlannedStep, issues: readonly StepIssue[]) {
 
 function isItem(value: Item | StepIssue): value is Item {
   return "type" in value;
+}
+
+/** The address to save, as the agent gave it. `normalizeLinkUrl` only tells whether two addresses are the same page. */
+function linkAddress(given: string): string {
+  const address = given.trim();
+  return new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(address) ? address : `https://${address}`).href;
 }
 
 /** Applies requests to a working copy of the library, recording each touched row's original and planned state. */
@@ -660,18 +688,19 @@ class ChangePlanner {
   }
 
   private saveLink(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_link" }>) {
-    const url = normalizeLinkUrl(request.url);
-    if (!url || !/^https?:/i.test(url)) {
+    const key = normalizeLinkUrl(request.url);
+    if (!key || !/^https?:/i.test(key)) {
       describe(step, { kind: "save", target: { kind: "link", title: short(request.url) }, organized: { tags: [] } });
       step.status = "skipped";
       addIssues(step, [{ kind: "notWebAddress" }]);
       return;
     }
-    const existing = [...this.items.values()].find((item) => item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === url);
+    const existing = [...this.items.values()].find((item) => item.type === "link" && item.deletedAt === undefined && normalizeLinkUrl(item.url) === key);
     if (existing) {
       this.updateSavedLink(step, existing, request);
       return;
     }
+    const url = linkAddress(request.url);
     const target: SaveTarget = { kind: "link", title: short(request.title || url) };
     describe(step, { kind: "save", target, organized: { tags: [] } });
     if (this.unticked(effectKeys.create(step.id))) {
@@ -796,7 +825,11 @@ export type UndoKept =
   | { kind: "collectionInUse"; name: Quoted }
   | { kind: "collectionRenamed"; name: Quoted }
   | { kind: "nameTaken"; name: Quoted; previous: Quoted }
-  | { kind: "tagInUse"; name: Quoted };
+  | { kind: "tagInUse"; name: Quoted }
+  /** The item is back, but its old collection was deleted since, so it's in Unsorted. */
+  | { kind: "collectionGone"; title: QuotedTitle; itemId: string }
+  /** The item is back without `count` old tags that were deleted since. */
+  | { kind: "tagsGone"; title: QuotedTitle; count: number; itemId: string };
 
 /** What Undo left as it is, in US English for agents. */
 export function keptText(kept: UndoKept): string {
@@ -806,6 +839,8 @@ export function keptText(kept: UndoKept): string {
     case "collectionRenamed": return `Collection ${quote(kept.name)} was renamed again, so it was left as it is`;
     case "nameTaken": return `Couldn't rename ${quote(kept.name)} back to ${quote(kept.previous)} because that name is taken`;
     case "tagInUse": return `Kept the new tag ${quote(kept.name)} because items use it`;
+    case "collectionGone": return `${quoteTitle(kept.title)} was put back in Unsorted because its old collection no longer exists`;
+    case "tagsGone": return `${quoteTitle(kept.title)} was put back without ${kept.count} ${kept.count === 1 ? "tag that no longer exists" : "tags that no longer exist"}`;
   }
 }
 
@@ -813,6 +848,35 @@ export function keptText(kept: UndoKept): string {
 export type UndoPlan = { records: RecordChange[]; restored: number; kept: string[]; keptNotes: UndoKept[] };
 
 type UndoState = { items: Map<string, Item>; collections: Map<string, Collection>; tags: Map<string, Tag>; records: RecordChange[]; kept: UndoKept[]; now: number };
+
+/**
+ * Puts back the collections and tags the change deleted, unless their name is taken again. Runs before the items,
+ * which may go back into them.
+ */
+function undoDeletion(change: Exclude<RecordChange, { table: "items" }>, state: UndoState) {
+  if (!change.before || change.after) return;
+  const { before } = change;
+  const rows: Map<string, Collection | Tag> = change.table === "collections" ? state.collections : state.tags;
+  if (rows.has(change.id) || [...rows.values()].some((row) => same(row.name, before.name))) return;
+  rows.set(change.id, before);
+  state.records.push({ table: change.table, id: change.id, before: null, after: before } as RecordChange);
+}
+
+/** Drops an item's collection and tags that no longer exist, and reports what it dropped. */
+function withoutMissing(item: Item, state: UndoState): Item {
+  const collectionIds = item.collectionIds.filter((id) => state.collections.has(id));
+  const tagIds = item.tagIds.filter((id) => state.tags.has(id));
+  const next = { ...item, collectionIds, tagIds };
+  const lostCollection = collectionIds.length < item.collectionIds.length;
+  const lostTags = item.tagIds.length - tagIds.length;
+  if (lostCollection) delete next.collectionAddedAt;
+  // An item going back to Trash is in no list, so where it would have been filed isn't worth a note.
+  if (item.deletedAt !== undefined) return next;
+  const about = { title: titleOf(item), itemId: item.id };
+  if (lostCollection) state.kept.push({ kind: "collectionGone", ...about });
+  if (lostTags) state.kept.push({ kind: "tagsGone", ...about, count: lostTags });
+  return next;
+}
 
 function undoItem(change: Extract<RecordChange, { table: "items" }>, state: UndoState) {
   const current = state.items.get(change.id);
@@ -835,8 +899,11 @@ function undoItem(change: Extract<RecordChange, { table: "items" }>, state: Undo
     if (value === undefined) delete next[field];
     else next[field] = value;
   }
-  state.items.set(change.id, next as Item);
-  state.records.push({ table: "items", id: change.id, before: current, after: next as Item });
+  // Only saving a trashed file again changes a title. A title the user changed since stays.
+  if (change.before.title !== change.after.title && current.title === change.after.title) next.title = change.before.title;
+  const restored = withoutMissing(next as Item, state);
+  state.items.set(change.id, restored);
+  state.records.push({ table: "items", id: change.id, before: current, after: restored });
 }
 
 function undoCollection(change: Extract<RecordChange, { table: "collections" }>, state: UndoState) {
@@ -850,7 +917,9 @@ function undoCollection(change: Extract<RecordChange, { table: "collections" }>,
     }
     return;
   }
-  if (!change.after || current.name !== change.after.name) {
+  // The change deleted it: undoDeletion put it back, or found it here already.
+  if (!change.after) return;
+  if (current.name !== change.after.name) {
     state.kept.push({ kind: "collectionRenamed", name: short(current.name) });
     return;
   }
@@ -874,7 +943,8 @@ function undoTag(change: Extract<RecordChange, { table: "tags" }>, state: UndoSt
 
 /**
  * Reverses one applied change, record by record. Anything edited since the agent's change is left alone and
- * listed in `kept`. Items the agent created go to Trash rather than being deleted.
+ * listed in `kept`, as are an item's old collection and tags when they no longer exist. Items the agent created
+ * go to Trash rather than being deleted.
  */
 export function planUndo(changes: readonly RecordChange[], library: LibraryState, now: number): UndoPlan {
   const state: UndoState = {
@@ -883,7 +953,8 @@ export function planUndo(changes: readonly RecordChange[], library: LibraryState
     tags: new Map(library.tags.map((tag) => [tag.id, tag])),
     records: [], kept: [], now,
   };
-  // Items first, so new collections and tags are only removed once nothing uses them.
+  for (const change of changes) if (change.table !== "items") undoDeletion(change, state);
+  // Then items, so new collections and tags are only removed once nothing uses them.
   for (const change of changes) if (change.table === "items") undoItem(change, state);
   for (const change of changes) {
     if (change.table === "collections") undoCollection(change, state);

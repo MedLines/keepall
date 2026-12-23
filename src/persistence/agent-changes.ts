@@ -1,5 +1,5 @@
 import {
-  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, stepText, withCreatedItemId, type AgentWriteTool,
+  AgentChangeError, createdItemId, createdItemIds, DIRECT_CHANGE_LIMIT, effectKeys, fileFailureText, issueText, itemFingerprint, parseChangeRequest, planChanges, planUndo, stepText, withCreatedItemId, type AgentWriteTool,
   type ChangeRequest, type FileSaveFailure, type LibraryState, type PlannedStep, type RecordChange, type SeenItems, type StepIssue, type StepSummary, type UndoKept,
 } from "@/domain/agent-changes";
 import type { Item } from "@/domain/item";
@@ -48,7 +48,7 @@ export function skipReasonText(why: SkipReason): string {
     case "skipped": return "Skipped";
     case "declined": return "Declined";
     case "issues": return why.issues.map(issueText).join("; ");
-    case "saveFailed": return why.failure.reason;
+    case "saveFailed": return fileFailureText(why.failure);
   }
 }
 
@@ -418,7 +418,7 @@ export async function applyAgentItemDecision(proposalId: string, itemId: string,
   if (result.plan.files.length) {
     const saved = await saveFilesInto(changeId, result.plan.files, { pairingId: result.proposal.pairingId, agentName: result.proposal.agentName, proposalId, createdAt: result.now }, result.steps, pendingBytes);
     if (saved.failed.length) {
-      throw new AgentChangeError("files-not-saved", `Couldn't save ${saved.failed.map((entry) => `${entry.name}: ${entry.reason}`).join("; ")}`, undefined, saved.failed);
+      throw new AgentChangeError("files-not-saved", `Couldn't save ${saved.failed.map((entry) => `${entry.name}: ${fileFailureText(entry)}`).join("; ")}`, undefined, saved.failed);
     }
     changeId = saved.changeId;
   }
