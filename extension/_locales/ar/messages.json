@@ -1017,6 +1017,15 @@
     "description": "Capture drawer message when the saved note and the text typed before it loaded are too long together. Saving is refused until the note is shorter.",
     "placeholders": { "limit": { "content": "$1", "example": "10,000" } }
   },
+  "pageUiNewerNoteAdded": {
+    "message": "تغيّر هذا الرابط في Keepall. تمت إضافة أحدث ملاحظة له فوق ملاحظتك. راجع الملاحظة، ثم احفظ.",
+    "description": "Capture drawer message when the link's note changed in Keepall while the user edited it here. The note field now holds the latest note, then the user's text."
+  },
+  "pageUiSavedNoteTooLong": {
+    "message": "تتجاوز الملاحظة المحفوظة الحد الأقصى لعدد الأحرف ($LIMIT$)، لذلك لا يمكن تعديل هذا الرابط هنا. عدّله في Keepall.",
+    "description": "Capture drawer message when the link's saved note is too long on its own for the drawer to save any change to the link.",
+    "placeholders": { "limit": { "content": "$1", "example": "10,000" } }
+  },
   "pageUiTypedNoteNotAdded": {
     "message": "تتضمن هذه الملاحظة صورًا، لذلك لم تتم إضافة ما كتبته. انسخه من هنا لإضافته في Keepall:\n$TEXT$",
     "description": "Capture drawer message when the saved note holds images, so the text typed before it loaded could not join it. The text is what the user typed.",

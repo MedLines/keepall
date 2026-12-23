@@ -1533,7 +1533,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
   });
   await close();
   await open();
-  await expect(note).toHaveValue("# Unfinished note");
+  await expect(note).toHaveValue("Newer library note\n\n# Unfinished note");
   await close("Discard draft");
   await open();
   await expect(note).toHaveValue("Newer library note");
@@ -1606,7 +1606,7 @@ async function drawerFixture(page: Page) {
   return {
     editor,
     note: editor.getByRole("textbox", { name: "Your note (optional)" }),
-    message: editor.locator("form .fields > .error"),
+    message: editor.locator("form .fields > p[role]"),
     async open() {
       editorId = crypto.randomUUID();
       await send({ type: "editor", url: "https://example.com/article", origin, title: "Page title" });
@@ -1624,7 +1624,8 @@ async function drawerFixture(page: Page) {
       return (await bridge.evaluate((value) => value.saves())).at(-1);
     },
     saveCount: () => bridge.evaluate((value) => value.saves().length),
-    failSave: (message: string, reason?: string) => send({ type: "editor-feedback", success: false, message, ...(reason ? { reason } : {}) }),
+    conflict: () => send({ type: "editor-feedback", success: false, message: "This link changed in Keepall.", reason: "link-changed" }),
+    failSave: (message: string) => send({ type: "editor-feedback", success: false, message }),
   };
 }
 
@@ -1701,6 +1702,7 @@ test("the drawer adds an unseen saved note above typed text once", async ({ page
   expect(await note.evaluate((node: HTMLTextAreaElement) =>
     [node.value.slice(node.selectionStart, node.selectionEnd), node.selectionDirection])).toEqual(["ped", "backward"]);
   await expect(message).toHaveText("Your saved note was added above what you typed. Check the note, then save.");
+  await expect(message).toHaveRole("status");
   await expect(message).toBeInViewport({ ratio: 1 });
   await expect(note).toBeInViewport({ ratio: 1 });
 
@@ -1714,12 +1716,105 @@ test("the drawer adds an unseen saved note above typed text once", async ({ page
   await expect(note).toHaveValue("Saved note\n\nTyped text");
   await expect(message).toHaveText("");
   expect(await drawer.save()).toMatchObject({ noteContent: "Saved note\n\nTyped text", noteFormat: "plain", existingLink: savedLink });
+});
 
-  // A conflict retry keeps the text as the user left it.
-  await drawer.failSave("This link changed in Keepall.", "link-changed");
-  await drawer.answer({ ...savedLink, noteContent: "Newer note" });
-  await expect(note).toHaveValue("Saved note\n\nTyped text");
-  await expect(message).toContainText("Loaded the latest version from Keepall.");
+const newerAdded = "This link changed in Keepall. Its latest note was added above yours. Check the note, then save.";
+const conflictLoaded = "Loaded the latest version from Keepall. Review your changes, then save again.";
+
+test("a conflict retry adds the newer note above the user's text, once per version", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  const { note, message } = drawer;
+  await drawer.open();
+  await note.fill("Typed text");
+  await drawer.answer(savedLink);
+  for (const noteContent of ["Newer note", "Newest note\n\nWith more"]) {
+    await drawer.save();
+    await drawer.conflict();
+    await drawer.answer({ ...savedLink, noteContent });
+    await expect(note).toHaveValue(`${noteContent}\n\nTyped text`);
+    await expect(message).toHaveText(newerAdded);
+    await expect(message).toHaveRole("alert");
+    await expect(message).toBeInViewport({ ratio: 1 });
+  }
+  // Only the title changed: the note stays as it is.
+  await drawer.save();
+  await drawer.conflict();
+  await drawer.answer({ ...savedLink, title: "New title", noteContent: "Newest note\n\nWith more" });
+  await expect(note).toHaveValue("Newest note\n\nWith more\n\nTyped text");
+  await expect(message).toHaveText(conflictLoaded);
+
+  // Closed during the refresh, then again after the note joined.
+  await drawer.save();
+  await drawer.conflict();
+  await drawer.close();
+  const last = { ...savedLink, noteContent: "Last note", noteFormat: "markdown" };
+  await drawer.open();
+  await drawer.answer(last);
+  await expect(note).toHaveValue("Last note\n\nTyped text");
+  await expect(message).toHaveText(newerAdded);
+  await drawer.close();
+  await drawer.open();
+  await drawer.answer(last);
+  await expect(note).toHaveValue("Last note\n\nTyped text");
+  expect(await drawer.save()).toMatchObject({ noteContent: "Last note\n\nTyped text", noteFormat: "markdown", existingLink: last });
+});
+
+test("a conflict retry keeps an edited saved note and the newer one", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  const { editor, note } = drawer;
+  const markdown = { ...savedLink, noteFormat: "markdown" };
+  await drawer.open();
+  await drawer.answer(markdown);
+  await note.fill("Saved note, edited");
+  await editor.getByRole("button", { name: "Plain text", exact: true }).click();
+  await drawer.save();
+  await drawer.conflict();
+  const newer = { ...markdown, noteContent: "Newer note" };
+  await drawer.answer(newer);
+  await expect(note).toHaveValue("Newer note\n\nSaved note, edited");
+  expect(await drawer.save()).toMatchObject({ noteFormat: "plain", existingLink: newer });
+});
+
+test("a conflict retry does not repeat a note the user already has", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  const { editor, note, message } = drawer;
+  const conflictWith = async (noteContent: string) => {
+    await drawer.save();
+    await drawer.conflict();
+    await drawer.answer({ ...savedLink, noteContent });
+  };
+  // A save that landed although its answer was lost, then more typing.
+  await drawer.open();
+  await drawer.answer(savedLink);
+  await note.fill("My edit");
+  await drawer.save();
+  await drawer.failSave("Keepall did not answer.");
+  await note.fill("My edit, longer");
+  await drawer.close();
+  await drawer.open();
+  await drawer.answer({ ...savedLink, noteContent: "My edit" });
+  await expect(note).toHaveValue("My edit, longer");
+  await editor.getByRole("button", { name: "Discard draft" }).click();
+
+  // Only the format was touched: the newer note replaces the untouched text.
+  await drawer.open();
+  await drawer.answer(savedLink);
+  await editor.getByRole("button", { name: "Markdown", exact: true }).click();
+  await conflictWith("Newer note");
+  await expect(note).toHaveValue("Newer note");
+  await expect(message).toHaveText(conflictLoaded);
+  await expect(editor.getByRole("button", { name: "Markdown", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  // The text already holds the library's note as a paragraph.
+  await note.fill("Newest note\n\nMy addition");
+  await conflictWith("Newest note");
+  await expect(note).toHaveValue("Newest note\n\nMy addition");
+  await expect(message).toHaveText(conflictLoaded);
+
+  // A cleared note does not hide a newer one.
+  await note.fill("");
+  await conflictWith("Another note");
+  await expect(note).toHaveValue("Another note");
 });
 
 test("a draft closed before the library answered gets the saved note once", async ({ page }) => {
@@ -1800,6 +1895,96 @@ test("a saved note with images stays read-only and the typed text is shown", asy
   await drawer.open();
   await drawer.answer(savedLink);
   await expect(note).toHaveValue("Saved note\n\nTyped text\nSecond line");
+});
+
+test("text kept beside an image note returns to the field when the images or the link go", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  const { editor, note, message } = drawer;
+  const images = { ...savedLink, noteContent: "![Photo](keepall-image:one)", noteFormat: "markdown" };
+  const help = editor.locator("#keepall-note-help");
+  const openWithImages = async () => {
+    await drawer.open();
+    await note.fill("Typed text");
+    await drawer.answer(images, true);
+    await expect(note).not.toBeEditable();
+    await drawer.save();
+    await drawer.conflict();
+    // The text stays on screen while the latest version loads.
+    await expect(message).toContainText("Typed text");
+  };
+  await openWithImages();
+  await drawer.answer();
+  await expect(note).toHaveValue("Typed text");
+  await expect(note).toBeEditable();
+  await expect(help).toBeHidden();
+  await expect(message).toHaveText("This link is no longer in Keepall. Saving will add it again.");
+  await expect(editor.getByRole("button", { name: "Plain text", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const saved = await drawer.save();
+  expect(saved).toMatchObject({ noteContent: "Typed text", noteFormat: "plain" });
+  expect(saved).not.toHaveProperty("existingLink");
+  await drawer.failSave("Could not save.");
+  await drawer.close();
+  await drawer.open();
+  await expect(note).toHaveValue("Typed text");
+  await editor.getByRole("button", { name: "Discard draft" }).click();
+
+  await openWithImages();
+  const long = { ...savedLink, noteContent: "a".repeat(9_995) };
+  await drawer.answer(long);
+  await expect(note).toHaveValue(`${long.noteContent}\n\nTyped text`);
+  await expect(note).toBeEditable();
+  await expect(help).toBeHidden();
+  await expect(note).not.toHaveAttribute("aria-describedby");
+  await expect(message).toContainText("is over 10,000 characters");
+  const saves = await drawer.saveCount();
+  await drawer.save();
+  expect(await drawer.saveCount()).toBe(saves);
+});
+
+test("a conflict that brings images keeps the user's text on screen, without the library's old note", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  await drawer.open();
+  await drawer.note.fill("Typed text");
+  await drawer.answer(savedLink);
+  await drawer.save();
+  await drawer.conflict();
+  await drawer.answer({ ...savedLink, noteContent: "![Photo](keepall-image:one)", noteFormat: "markdown" }, true);
+  await expect(drawer.note).toHaveValue("![Photo](keepall-image:one)");
+  expect(await drawer.message.textContent()).toMatch(/^Loaded the latest version.*\nThis note has images.*:\nTyped text$/);
+});
+
+test("bulk import leaves the kept text on screen", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  await drawer.open();
+  await drawer.note.fill("Typed text");
+  await drawer.answer({ ...savedLink, noteContent: "![Photo](keepall-image:one)", noteFormat: "markdown" }, true);
+  // The fake worker gives no answer, so the import also fails.
+  await drawer.editor.getByRole("button", { name: "Bulk import" }).click();
+  await expect(drawer.message).toContainText("Could not open Bulk import");
+  await expect(drawer.message).toContainText("Typed text");
+});
+
+test("a saved note that is too long on its own points to Keepall", async ({ page }) => {
+  const drawer = await drawerFixture(page);
+  const { note, message } = drawer;
+  const long = { ...savedLink, noteContent: "a".repeat(10_001) };
+  const warning = "The saved note is over 10,000 characters, so this link can't be edited here. Edit it in Keepall.";
+  await drawer.open();
+  await note.fill("Typed text");
+  await drawer.answer(long);
+  await expect(note).toHaveValue(`${long.noteContent}\n\nTyped text`);
+  await expect(message).toHaveText(warning);
+  await note.fill("Short");
+  await drawer.save();
+  await expect(message).toHaveText(warning);
+  expect(await drawer.saveCount()).toBe(0);
+
+  // Shortened in Keepall as told, the note joins the draft and can be saved.
+  await drawer.close();
+  await drawer.open();
+  await drawer.answer(savedLink);
+  await expect(note).toHaveValue("Saved note\n\nShort");
+  expect(await drawer.save()).toMatchObject({ noteContent: "Saved note\n\nShort", existingLink: savedLink });
 });
 
 test("notes that are too long together are not saved until shortened", async ({ page }) => {
