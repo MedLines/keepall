@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
+import { holdPageOnBack } from "./use-unsaved-changes-guard";
 import { useTranslations } from "@/i18n/use-translations";
 import { wrapTab } from "@/components/ui/primitives/dialog";
 
@@ -13,6 +14,7 @@ export function ItemNavigationHistory() {
   useLayoutEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onPopState = (event: PopStateEvent) => {
+      if (holdPageOnBack(event)) return;
       if (timer !== null) clearTimeout(timer);
       if (window.location.pathname !== "/" || !document.querySelector("[data-item-route-viewer]")) return;
       event.stopImmediatePropagation();
@@ -45,13 +47,14 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
     const background = document.getElementById("route-content");
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const wasInert = background?.inert ?? false;
-    const previousOverflow = document.body.style.overflow;
     if (background) background.inert = true;
-    document.body.style.overflow = "hidden";
+    // An attribute, not a saved and restored style: a drawer that closes meanwhile restores its own. Base UI watches
+    // body's attributes too, so a dialog that outlives the viewer takes the lock over.
+    document.body.toggleAttribute("data-item-viewer-open", true);
     viewerRef.current?.focus({ preventScroll: true });
     return () => {
       if (background) background.inert = wasInert;
-      document.body.style.overflow = previousOverflow;
+      document.body.toggleAttribute("data-item-viewer-open", false);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, [router]);

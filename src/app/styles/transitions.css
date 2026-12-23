@@ -23,6 +23,8 @@
 ::view-transition-group(.library-layout-crossfade) { animation: none; }
 ::view-transition-old(.library-layout-crossfade) { animation: library-layout-hide var(--motion-moderate-enter) var(--ease-standard) both; }
 ::view-transition-new(.library-layout-crossfade) { animation: library-content-reveal var(--motion-moderate-enter) var(--ease-standard) both; }
+/* The page behind the full item view stays still. */
+body[data-item-viewer-open] { overflow: hidden; }
 .item-viewer-enter { animation: library-content-reveal var(--motion-moderate-enter) var(--ease-standard) both; }
 @keyframes library-layout-hide { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
