@@ -501,8 +501,7 @@ test("review limits folder and tag rows while content scrolls and actions stay v
     for (const label of ["Previous item", "Next item", "Apply changes", "Delete", "Undo"]) {
       const spacing = await dialog.getByRole("button", { name: label, exact: true }).evaluate(node => {
         const icon = node.querySelector("svg")!.getBoundingClientRect();
-        const text = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent?.trim())!;
-        const range = document.createRange(); range.selectNodeContents(text);
+        const range = document.createRange(); range.selectNodeContents(node.querySelector(":scope > span")!);
         const words = range.getBoundingClientRect();
         const button = node.getBoundingClientRect();
         const trailing = words.left < icon.left;
@@ -512,7 +511,8 @@ test("review limits folder and tag rows while content scrolls and actions stay v
           inside: trailing ? icon.left - words.right : words.left - icon.right,
         };
       });
-      expect(Math.abs(spacing.outside - spacing.inside), `${label} at ${width}px: ${JSON.stringify(spacing)}`).toBeLessThanOrEqual(1);
+      // Button's md size: 10px on the icon side, a 6px gap to the label (docs/interface-conventions.md).
+      expect(Math.abs(spacing.outside - spacing.inside - 4), `${label} at ${width}px: ${JSON.stringify(spacing)}`).toBeLessThanOrEqual(1);
     }
     expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     const content = dialog.getByRole("region", { name: "Preview content", exact: true }).locator('[data-slot="scroll-area-viewport"]');

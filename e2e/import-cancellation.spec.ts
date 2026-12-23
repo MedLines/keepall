@@ -2,13 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-async function holdWrites(page: Page) {
-  await page.addInitScript(() => {
+/**
+ * Holds every write that covers `store` open while `holdImportWrites` is set. A backup import needs "preferences":
+ * holding all writes to "items" also catches the link key check that runs 500 ms after the database opens
+ * (backfillLinkUrlKeysAfterOpen), and nothing would release that one when the import is canceled.
+ */
+async function holdWrites(page: Page, store: "items" | "preferences" = "items") {
+  await page.addInitScript((store) => {
     const original = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = function (...args: Parameters<typeof original>) {
       const tx = original.apply(this, args);
       const gate = window as typeof window & { holdImportWrites?: boolean; writesBeforeHold?: number };
-      if (gate.holdImportWrites && tx.mode === "readwrite" && tx.objectStoreNames.contains("items")) {
+      if (gate.holdImportWrites && tx.mode === "readwrite" && tx.objectStoreNames.contains(store)) {
         if ((gate.writesBeforeHold ?? 0) > 0) gate.writesBeforeHold! -= 1;
         else {
           const keepAlive = () => {
@@ -21,7 +26,7 @@ async function holdWrites(page: Page) {
       }
       return tx;
     };
-  });
+  }, store);
 }
 
 async function snapshot(page: Page) {
@@ -47,7 +52,7 @@ for (const mode of ["merge", "replace"] as const) {
   test(`canceling ${mode} while committing rolls back the whole backup`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await holdWrites(page);
+    await holdWrites(page, "preferences");
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
     await page.evaluate(async () => {

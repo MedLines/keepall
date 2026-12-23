@@ -29,8 +29,11 @@ test("both imports stay available when the active library is empty and Trash has
   await page.setViewportSize({ width: 390, height: 844 });
   const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
   if (await closeNavigation.isVisible()) await closeNavigation.click();
-  await expect(page.getByRole("button", { name: "Import your bookmarks", exact: true })).toBeInViewport();
-  await expect(page.getByRole("link", { name: "Import backup", exact: true })).toBeInViewport();
+  // The four start cards stack on a phone, so the imports start below the fold. Scrolling has to bring each fully in.
+  for (const choice of [page.getByRole("button", { name: "Import your bookmarks", exact: true }), page.getByRole("link", { name: "Import backup", exact: true })]) {
+    await choice.scrollIntoViewIfNeeded();
+    await expect(choice).toBeInViewport({ ratio: .99 });
+  }
   await page.screenshot({ path: testInfo.outputPath("empty-with-trash-mobile.png") });
   await page.setViewportSize({ width: 1280, height: 720 });
   // The bookmarks card opens the file picker straight away, with no dialog in between.
