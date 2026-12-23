@@ -100,15 +100,10 @@ Rerun these alone before you treat a failure as real. The list comes from local 
 
 - "media keeps its grid clipping after switching through list view" (`library-cards`)
 - "List: search highlights hidden notes and preview fields" (`library-cards`). The Grid version is stable and in the smoke set.
-- The About page's animation tests: the footer tests in `about`, `hero-flight` and `hero-motion`. They sample frames of short animations.
+- "gallery videos autoplay, restart on selection, advance, and respect manual pause" (`about`): Playwright scrolls to reach the Pause button, the video pauses because it left the view, and the click then lands on "Resume".
 - "extension uses actual app controls and styles" (`extension-design-parity`), which can reach its 90 s limit.
+- "blog articles are linked, show actual screenshots, and link to valid Help anchors" (`website-preparation`), which opens every link in the blog and can reach its 30 s limit.
 
 ### Known failures
 
-These failed again when run alone on a quieter machine, so expect a red nightly run until the tests are fixed. Remove a line when you fix its test:
-
-- "About preserves the stack and uses seven live demos in an asymmetric bento" (`website-preparation`, both widths): expects 10 cards where the page has 7.
-- "search excerpts survive virtualized layout changes and clipped titles" (`library-cards`): expects the desktop sidebar to be absent on phones, but the page now hides it with CSS.
-- "canceling merge while committing rolls back the whole backup" (`import-cancellation`): the test also holds an unrelated background write, which blocks its own read. It passes on a slow machine.
-- "both imports stay available when the active library is empty and Trash has items" (`library-empty-imports`): cause unknown.
-- "review limits folder and tag rows while content scrolls and actions stay visible" (`unsorted-review`): cause unknown.
+None. When a test keeps failing on a quiet machine and can't be fixed yet, list it here with its cause, and remove the line with the fix.
