@@ -209,13 +209,17 @@ describe("parseKeepallBackup", () => {
     ).toThrow(/Duplicate tag id/);
   });
 
-  test("rejects dangling tag references", () => {
-    expect(() =>
-      parseKeepallBackup({
-        ...valid,
-        items: [{ ...note, tagIds: ["missing"] }],
-      }),
-    ).toThrow(/missing tag id/);
+  test("drops references to missing tags and collections and keeps the rest of the item", () => {
+    const [restored] = parseKeepallBackup({
+      ...valid,
+      items: [{ ...note, tagIds: ["missing", "t1"], collectionIds: ["missing"] }],
+    }).items;
+    expect(restored).toEqual({ ...note, tagIds: ["t1"], collectionIds: [] });
+  });
+
+  test("still rejects tag and collection lists that are damaged", () => {
+    expect(() => parseKeepallBackup({ ...valid, items: [{ ...note, tagIds: "t1" }] })).toThrow(/tagIds as an array/);
+    expect(() => parseKeepallBackup({ ...valid, items: [{ ...note, collectionIds: [7] }] })).toThrow(/invalid collectionIds entry/);
   });
 
   test("rejects invalid link URLs", () => {

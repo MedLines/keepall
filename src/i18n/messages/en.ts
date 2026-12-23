@@ -1085,6 +1085,7 @@ export const en = {
     cancelling: "Canceling…",
     downloaded: "Backup downloaded.",
     exportError: "Couldn't export backup.",
+    exportInvalid: "The backup didn't pass its check, so no file was downloaded. Try again. If it happens again, contact Keepall support with this reason: {reason}",
     readCancelled: "Backup reading canceled. Your library wasn't changed.",
     invalidBackup: "{reason}. Choose another Keepall backup.",
     readError: "Couldn't read backup file. Try again or choose another file.",

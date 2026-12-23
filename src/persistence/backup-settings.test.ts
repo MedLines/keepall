@@ -1,5 +1,7 @@
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import Dexie from "dexie";
+import { BackupValidationError } from "@/domain/backup";
+import { buildImage } from "@/domain/image";
 import { buildNote } from "@/domain/note";
 import { exportKeepallBackup, importKeepallBackupReplace } from "./backup";
 import { getDb, deleteKeepallDatabase } from "./db";
@@ -144,6 +146,36 @@ test("a failed first backup keeps the connection pending and never claims succes
   await expect(connectBackupFolder(handle())).rejects.toThrow();
   expect(await getBackupFolderSettings()).toMatchObject({ enabled: true, completed: [], lastError: "Couldn't save the backup. Check folder access and disk space, then try again.", lastErrorReason: "unknown" });
   expect(pruneAutomaticBackups).not.toHaveBeenCalled();
+});
+
+test("an item without its original stays named after a reload, until a backup succeeds", async () => {
+  await getDb().items.add({ ...buildImage({ assetId: "33333333-3333-4333-8333-333333333333" }, { id: "image" }), title: "Poster" });
+  await expect(connectBackupFolder(handle())).rejects.toMatchObject({ code: "export-original-missing" });
+  getDb().close();
+  await getDb().open();
+  expect(await getBackupFolderSettings()).toMatchObject({
+    enabled: true, completed: [], lastError: expect.stringContaining("Poster"), lastErrorReason: "export-original-missing",
+    lastErrorValues: { count: 1, items: [{ title: { text: "Poster" }, inTrash: false }], fixes: ["image"], removal: "ifUnfixed" },
+  });
+  expect(writeAutomaticBackup).not.toHaveBeenCalled();
+  expect(pruneAutomaticBackups).not.toHaveBeenCalled();
+
+  writeAutomaticBackup.mockRejectedValueOnce(new Error("Disk full"));
+  await getDb().items.delete("image");
+  await expect(connectBackupFolder(handle())).rejects.toThrow("Disk full");
+  expect(await getBackupFolderSettings()).toMatchObject({ lastErrorReason: "unknown", lastErrorValues: null });
+  await connectBackupFolder(handle());
+  expect(await getBackupFolderSettings()).toMatchObject({ lastError: null, lastErrorReason: null, lastErrorValues: null });
+});
+
+test("a library over the size limit records that as the reason", async () => {
+  const archive = await import("./backup-archive");
+  vi.spyOn(archive, "exportKeepallArchive").mockRejectedValueOnce(new BackupValidationError("export-manifest-size"));
+  await expect(connectBackupFolder(handle())).rejects.toMatchObject({ code: "export-manifest-size" });
+  expect(await getBackupFolderSettings()).toMatchObject({
+    completed: [], lastError: expect.stringMatching(/too much text/), lastErrorReason: "export-manifest-size", lastErrorValues: null,
+  });
+  expect(writeAutomaticBackup).not.toHaveBeenCalled();
 });
 
 test("turning off during a write cannot be undone by the late backup result", async () => {

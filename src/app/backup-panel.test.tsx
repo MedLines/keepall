@@ -1,12 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BackupValidationError, type BackupCounts, type BackupImportProgress } from "@/domain/backup";
 import { BackupPanel } from "./backup-panel";
 
-const { prepareBackupFile, countCurrentLibrary } = vi.hoisted(() => ({
-  prepareBackupFile: vi.fn(), countCurrentLibrary: vi.fn(),
+const { prepareBackupFile, countCurrentLibrary, exportKeepallArchive, validateKeepallArchive } = vi.hoisted(() => ({
+  prepareBackupFile: vi.fn(), countCurrentLibrary: vi.fn(), exportKeepallArchive: vi.fn(), validateKeepallArchive: vi.fn(),
 }));
-vi.mock("@/persistence/backup-archive", () => ({ prepareBackupFile, exportKeepallArchive: vi.fn() }));
+vi.mock("@/persistence/backup-archive", () => ({ prepareBackupFile, exportKeepallArchive, validateKeepallArchive }));
 vi.mock("@/persistence/backup", () => ({ countCurrentLibrary }));
 
 const counts: BackupCounts = { total: 2, active: 1, trash: 1, links: 0, notes: 2,
@@ -191,4 +191,52 @@ test.each(["merge", "replace"] as const)("failed %s releases the dialog and expl
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(screen.getByRole("button", { name: "Import backup" })).toBeEnabled();
   expect(screen.getByRole("status")).not.toHaveTextContent(/Merged:|Library replaced/);
+});
+
+describe("export", () => {
+  const archive = new Blob(["archive"], { type: "application/zip" });
+  let downloads: string[];
+  beforeEach(() => {
+    downloads = [];
+    exportKeepallArchive.mockReset().mockResolvedValue(archive);
+    validateKeepallArchive.mockReset().mockResolvedValue({ exportedAt: 1 });
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:backup"), revokeObjectURL: vi.fn() }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { downloads.push(this.download); });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("stays busy until the finished archive passes its check, then downloads it", async () => {
+    let pass!: (value: unknown) => void;
+    validateKeepallArchive.mockReturnValueOnce(new Promise((resolve) => { pass = resolve; }));
+    render(<BackupPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Export backup" }));
+    await waitFor(() => expect(validateKeepallArchive).toHaveBeenCalledWith(archive));
+    expect(screen.getByRole("status")).toHaveTextContent("Preparing backup…");
+    expect(screen.getByRole("progressbar")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Export backup" })).toBeDisabled();
+    expect(downloads).toEqual([]);
+    await act(async () => pass({ exportedAt: 1 }));
+    expect(screen.getByRole("status")).toHaveTextContent("Backup downloaded.");
+    expect(downloads).toEqual([expect.stringMatching(/^keepall-backup-\d+\.keepall\.zip$/)]);
+  });
+
+  test.each([
+    ["an archive that fails its check", () => validateKeepallArchive.mockRejectedValue(new BackupValidationError("archive-asset-damaged", { id: "asset-1" })),
+      "The backup didn't pass its check, so no file was downloaded. Try again. If it happens again, contact Keepall support with this reason: Archive asset is damaged: asset-1"],
+    ["a library over the size limit", () => exportKeepallArchive.mockRejectedValue(new BackupValidationError("export-manifest-size")),
+      "Your library has too much text for one backup file, so no backup was made. Permanently delete some long saved articles or notes, then try again."],
+    ["a library with an item in Trash whose original is missing", () => exportKeepallArchive.mockRejectedValue(new BackupValidationError("export-original-missing", {
+      count: 1, items: [{ title: { text: "Lease" }, inTrash: true }], fixes: [], removal: "fromTrash" })),
+      "No backup was made because an original file is missing from this item: “Lease” (in Trash). To back up again, open Trash and delete it permanently."],
+    ["an unexpected failure", () => exportKeepallArchive.mockRejectedValue(new Error("Disk error")), "Couldn't export backup."],
+  ])("%s shows why and downloads nothing", async (_name, fail, message) => {
+    fail();
+    render(<BackupPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Export backup" }));
+    // The isolate marks around an item's title are invisible.
+    expect((await screen.findByRole("alert")).textContent!.replace(/[\u2068\u2069]/g, "")).toBe(message);
+    expect(downloads).toEqual([]);
+    expect(screen.getByRole("status")).not.toHaveTextContent("Backup downloaded");
+    expect(screen.getByRole("button", { name: "Export backup" })).toBeEnabled();
+  });
 });

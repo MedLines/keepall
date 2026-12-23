@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import { BackupFolderControls } from "./backup-folder-controls";
+import { BackupValidationError } from "@/domain/backup";
 import { BackupFolderError } from "@/persistence/backup-folder";
 import type { BackupFolderHandle, BackupFolderSettings } from "@/persistence/backup-settings";
 
@@ -10,6 +11,11 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/persistence/backup-settings", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/persistence/backup-settings")>(), ...mocks,
+}));
+
+const { trackEvent } = vi.hoisted(() => ({ trackEvent: vi.fn() }));
+vi.mock("../../product-analytics", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../product-analytics")>(), trackEvent,
 }));
 
 let emit: (settings: BackupFolderSettings | undefined, hasPendingChanges?: boolean) => void;
@@ -30,6 +36,7 @@ function settings(completed = true): BackupFolderSettings {
 
 beforeEach(() => {
   current = undefined;
+  trackEvent.mockReset();
   for (const mock of Object.values(mocks)) mock.mockReset();
   directory.queryPermission = vi.fn().mockResolvedValue("granted");
   directory.requestPermission = vi.fn().mockResolvedValue("granted");
@@ -95,6 +102,37 @@ test("an unsuccessful first backup shows failure and offers retry without a succ
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not save the backup. Check folder access and available disk space.");
   expect(screen.getByText("No completed backup yet")).toBeVisible();
   expect(screen.getByRole("button", { name: "Back up now" })).toBeEnabled();
+});
+
+/** The isolate marks around a title are invisible; the text around them is what people read. */
+const alertText = async () => (await screen.findByRole("alert")).textContent!.replace(/[\u2068\u2069]/g, "");
+const missingPoster = {
+  count: 1, items: [{ title: { text: "Poster" }, inTrash: false }], fixes: ["image" as const], removal: "ifUnfixed" as const,
+};
+const missingPosterText = "No backup was made because an original file is missing from this item: “Poster”. " +
+  "For an image, open it and replace the missing image, or remove it if the item has others. " +
+  "If you can't fix an item, move it to Trash, then delete it permanently there.";
+const tooLargeText = "Your library has too much text for one backup file, so no backup was made. Permanently delete some long saved articles or notes, then try again.";
+
+test.each([
+  ["a missing original", { lastErrorReason: "export-original-missing" as const, lastErrorValues: missingPoster }, missingPosterText],
+  ["the size limit", { lastErrorReason: "export-manifest-size" as const, lastErrorValues: null }, tooLargeText],
+  ["a generic failure saved by the previous release", { lastErrorReason: "unknown" as const },
+    "Couldn't save the backup. Check folder access and disk space, then try again."],
+  ["a failure saved before reasons were stored", {}, "Saved English text"],
+])("after a reload the saved reason still reads for %s", async (_name, saved, text) => {
+  current = { ...settings(), lastError: "Saved English text", ...saved };
+  render(<BackupFolderControls />);
+  expect(await alertText()).toBe(text);
+});
+
+test("a manual folder backup shows which item stops it and reports only the kind of failure", async () => {
+  current = settings();
+  mocks.saveFolderBackup.mockRejectedValue(new BackupValidationError("export-original-missing", missingPoster));
+  render(<BackupFolderControls />);
+  fireEvent.click(await screen.findByRole("button", { name: "Back up now" }));
+  expect(await alertText()).toBe(missingPosterText);
+  expect(trackEvent.mock.calls).toEqual([["backup_failed", { kind: "save", reason: "export-original-missing" }]]);
 });
 
 test("turning off during a pending backup cancels it and keeps existing files", async () => {

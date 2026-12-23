@@ -61,14 +61,19 @@ async function requirePermission(directory: BackupDirectory) {
   }
 }
 
-async function requireNewFile(directory: BackupDirectory, name: string) {
+/** False only when the folder has no file with this name. A permission or read error is thrown. */
+async function fileExists(directory: BackupDirectory, name: string): Promise<boolean> {
   try {
     await directory.getFileHandle(name);
+    return true;
   } catch (error) {
-    if (error instanceof DOMException && error.name === "NotFoundError") return;
+    if (error instanceof DOMException && error.name === "NotFoundError") return false;
     throw error;
   }
-  throw new BackupFolderError("file-exists");
+}
+
+async function requireNewFile(directory: BackupDirectory, name: string) {
+  if (await fileExists(directory, name)) throw new BackupFolderError("file-exists");
 }
 
 async function writeFile(directory: BackupDirectory, name: string, data: Blob | string, signal?: AbortSignal) {
@@ -150,6 +155,8 @@ export async function writeAutomaticBackup(
     await validateKeepallArchive(saved);
   } catch (error) {
     if (signal?.aborted) throw error;
+    // This run created the file (requireNewFile above), so an unusable copy must not stay and fill the disk.
+    await directory.removeEntry(fileName).catch(() => {});
     throw folderError("saved-unverified", error);
   }
   const completed: CompletedAutomaticBackup = { ...identity, fileName, exportedAt, completedAt: Date.now(), byteLength: archive.size };
@@ -165,10 +172,13 @@ export async function writeAutomaticBackup(
   return completed;
 }
 
-async function verifyCompletedBackup(directory: BackupDirectory, completed: CompletedAutomaticBackup) {
+function requireOwnFileName(completed: CompletedAutomaticBackup) {
   if (completed.fileName !== automaticBackupFileName(completed, completed.exportedAt)) {
     throw new Error("Backup filename does not match its identity");
   }
+}
+
+async function verifyCompletedBackup(directory: BackupDirectory, completed: CompletedAutomaticBackup) {
   const marker = await (await directory.getFileHandle(`${completed.fileName}.complete.json`)).getFile();
   if (marker.size > 4096 || !matchesRecord(JSON.parse(await marker.text()), completed)) {
     throw new Error("Backup completion record is missing or changed");
@@ -182,14 +192,18 @@ async function verifyCompletedBackup(directory: BackupDirectory, completed: Comp
   }
 }
 
-/** Call only after a new verified backup; the caller serializes jobs across tabs. */
+/**
+ * Call only after a new verified backup; the caller serializes jobs across tabs. Records whose archive is
+ * gone are forgotten, so a backup deleted by hand doesn't stop cleanup. Any other problem deletes nothing.
+ */
 export async function pruneAutomaticBackups(
   directory: BackupDirectory,
   libraryId: string,
   completed: CompletedAutomaticBackup[],
   canPrune?: () => Promise<boolean>,
 ): Promise<{ backups: CompletedAutomaticBackup[]; cleanupError: Error | null }> {
-  const removed = new Set<string>();
+  /** Archives that are no longer in the folder: already missing, or removed here. */
+  const gone = new Set<string>();
   try {
     await requirePermission(directory);
     const ownBackups = completed.filter((backup) => backup.libraryId === libraryId)
@@ -198,18 +212,23 @@ export async function pruneAutomaticBackups(
       throw new Error("Backup history contains duplicate filenames");
     }
     if (ownBackups.length <= 3) return { backups: completed, cleanupError: null };
+    ownBackups.forEach(requireOwnFileName);
+    for (const backup of ownBackups) {
+      if (!await fileExists(directory, backup.fileName)) gone.add(backup.fileName);
+    }
+    const existing = ownBackups.filter((backup) => !gone.has(backup.fileName));
     // Verify every retained and removable record before deleting any archive.
-    for (const backup of ownBackups) await verifyCompletedBackup(directory, backup);
-    for (const backup of ownBackups.slice(3)) {
+    if (existing.length > 3) for (const backup of existing) await verifyCompletedBackup(directory, backup);
+    for (const backup of existing.slice(3)) {
       if (canPrune && !await canPrune()) break;
       await directory.removeEntry(backup.fileName);
-      removed.add(backup.fileName);
+      gone.add(backup.fileName);
       await directory.removeEntry(`${backup.fileName}.complete.json`);
     }
-    return { backups: completed.filter((backup) => !removed.has(backup.fileName)), cleanupError: null };
+    return { backups: completed.filter((backup) => !gone.has(backup.fileName)), cleanupError: null };
   } catch (error) {
     return {
-      backups: completed.filter((backup) => !removed.has(backup.fileName)),
+      backups: completed.filter((backup) => !gone.has(backup.fileName)),
       cleanupError: error instanceof Error ? error : new Error("Could not clean up older backups"),
     };
   }

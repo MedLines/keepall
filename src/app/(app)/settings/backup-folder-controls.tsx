@@ -4,17 +4,31 @@ import { useFormatLocale, useTranslations, type Translations } from "@/i18n/use-
 import { useEffect, useRef, useState } from "react";
 import { BackupIcon, ClockIcon, EditIcon } from "@/components/ui/primitives/icons";
 import {
-  backupFailureReason, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
+  backupFailureReason, backupFailureValues, chooseBackupFolder, connectBackupFolder, disableBackupFolder,
   observeBackupFolderStatus, saveFolderBackup, supportsFolderBackups,
-  type BackupFolderHandle, type BackupFolderSettings,
+  type BackupFailureReason, type BackupFolderHandle, type BackupFolderSettings,
 } from "@/persistence/backup-settings";
 import { Button } from "@/components/ui/primitives/button";
+import { BackupValidationError } from "@/domain/backup";
+import type { MissingOriginals } from "@/domain/missing-originals";
+import { useBackupValidationReason } from "../../backup-validation-reason";
 import { trackEvent } from "../../product-analytics";
 
 type View = { supported: boolean; settings?: BackupFolderSettings; permission: PermissionState; hasPendingChanges?: boolean };
 type Action = "choose" | "save" | "reconnect";
 type T = Translations<"BackupFolder">;
-type FailureT = Translations<"BackupFolderFailure">;
+type FailureText = (reason: BackupFailureReason, values?: MissingOriginals | null) => string;
+
+/** The message for a failure, live or saved. Reasons that come from the library read as they do under Export backup. */
+function useFailureText(): FailureText {
+  const t = useTranslations("BackupFolderFailure");
+  const validationReason = useBackupValidationReason();
+  return (reason, values) => {
+    if (reason === "export-manifest-size") return validationReason(new BackupValidationError(reason));
+    if (reason === "export-original-missing") return values ? validationReason(new BackupValidationError(reason, values)) : t("unknown");
+    return t(reason);
+  };
+}
 
 function useBackupFolderView(t: T) {
   const [view, setView] = useState<View | null>(null);
@@ -53,7 +67,7 @@ function useBackupFolderView(t: T) {
   return { view, error: error === "read" ? t("readError") : null };
 }
 
-function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, onBusyChange?: (busy: boolean) => void) {
+function useBackupFolderActions(t: T, failureText: FailureText, disabled: boolean, onBusyChange?: (busy: boolean) => void) {
   const [action, setAction] = useState<Action | null>(null);
   const [turningOff, setTurningOff] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +90,7 @@ function useBackupFolderActions(t: T, failureText: FailureT, disabled: boolean, 
       if (!controller.signal.aborted) {
         const reason = backupFailureReason(caught);
         trackEvent("backup_failed", { kind: next, reason });
-        setError(failureText(reason));
+        setError(failureText(reason, backupFailureValues(caught)));
       }
     } finally {
       if (active.current === controller) {
@@ -203,13 +217,13 @@ export function BackupFolderControls({ disabled = false, onBusyChange }: {
   onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useTranslations("BackupFolder");
-  const failureText = useTranslations("BackupFolderFailure");
+  const failureText = useFailureText();
   const { view, error } = useBackupFolderView(t);
   const actions = useBackupFolderActions(t, failureText, disabled, onBusyChange);
   const settings = view?.settings;
   const enabled = settings?.enabled ?? false;
   // Failures saved before reasons were stored keep their English text.
-  const savedFailure = enabled && settings?.lastError ? settings.lastErrorReason ? failureText(settings.lastErrorReason) : settings.lastError : null;
+  const savedFailure = enabled && settings?.lastError ? settings.lastErrorReason ? failureText(settings.lastErrorReason, settings.lastErrorValues) : settings.lastError : null;
   const failure = actions.error ?? error ?? savedFailure;
   const status = statusLabel(t, settings, actions.action, view?.permission ?? "prompt", !!failure);
 
@@ -223,7 +237,7 @@ export function BackupFolderControls({ disabled = false, onBusyChange }: {
       {!view ? <p className="mt-3 text-sm text-text-secondary">{t("checking")}</p> : !view.supported ? (
         <p className="mt-3 text-sm leading-6 text-text-secondary">{t("unsupported")}</p>
       ) : <FolderBackupContent view={view} disabled={disabled} actions={actions} status={status} />}
-      {failure ? <p className="mt-3 text-sm text-text-danger" role="alert">{failure}</p> : null}
+      {failure ? <p className="mt-3 text-sm wrap-anywhere text-text-danger" role="alert">{failure}</p> : null}
     </div>
   );
 }

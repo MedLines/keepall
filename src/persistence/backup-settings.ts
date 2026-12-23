@@ -1,5 +1,7 @@
 import { readBackupSnapshot } from "./backup-snapshot";
 import { liveQuery } from "dexie";
+import { isBackupExportError, type BackupExportCode } from "@/domain/backup-validation";
+import type { MissingOriginals } from "@/domain/missing-originals";
 import { getDb } from "./db";
 import { exportKeepallArchive } from "./backup-archive";
 import { BackupFolderError, pruneAutomaticBackups, writeAutomaticBackup, type BackupFolderFailureReason, type CompletedAutomaticBackup } from "./backup-folder";
@@ -20,6 +22,8 @@ export type BackupFolderSettings = {
   lastError: string | null;
   /** Missing on failures recorded before reasons were stored. */
   lastErrorReason?: BackupFailureReason | null;
+  /** The items the message names when the reason is "export-original-missing". Missing on older rows. */
+  lastErrorValues?: MissingOriginals | null;
   /** English, for logs. Set when older backups couldn't be removed. */
   cleanupWarning: string | null;
   lastBackupRevision?: string;
@@ -77,16 +81,22 @@ export function observeBackupFolderStatus(
   return () => subscription.unsubscribe();
 }
 
-/** Why a folder backup failed; "unknown" for anything that is not a BackupFolderError. */
-export type BackupFailureReason = BackupFolderFailureReason | "unknown";
+/** Why a folder backup failed: the folder, the library itself, or "unknown" for anything else. */
+export type BackupFailureReason = BackupFolderFailureReason | BackupExportCode | "unknown";
 
 export function backupFailureReason(error: unknown): BackupFailureReason {
+  if (isBackupExportError(error)) return error.code;
   return error instanceof BackupFolderError ? error.reason : "unknown";
+}
+
+/** The items a failure names, stored beside its reason. */
+export function backupFailureValues(error: unknown): MissingOriginals | null {
+  return isBackupExportError(error) && error.code === "export-original-missing" ? error.values as MissingOriginals : null;
 }
 
 /** English, for logs and agents. People read the message for backupFailureReason. */
 export function backupFailureMessage(error: unknown): string {
-  return error instanceof BackupFolderError ? error.message :
+  return error instanceof BackupFolderError || isBackupExportError(error) ? error.message :
     "Couldn't save the backup. Check folder access and disk space, then try again.";
 }
 
@@ -142,7 +152,7 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     signal?.throwIfAborted();
     // Persist the new success before pruning, so a crash cannot lose its receipt.
     const saved = await updateConnection(settings, {
-      completed: [...settings.completed, completed], lastError: null, lastErrorReason: null, cleanupWarning: null,
+      completed: [...settings.completed, completed], lastError: null, lastErrorReason: null, lastErrorValues: null, cleanupWarning: null,
       lastBackupRevision: snapshot.revision, lastBackedUpItemCount: snapshot.items.length,
     });
     if (!saved || signal?.aborted) return false;
@@ -159,7 +169,9 @@ async function saveConnectedBackup(settings: BackupFolderSettings, signal?: Abor
     });
     return true;
   } catch (error) {
-    if (!signal?.aborted) await updateConnection(settings, { lastError: backupFailureMessage(error), lastErrorReason: backupFailureReason(error) });
+    if (!signal?.aborted) await updateConnection(settings, {
+      lastError: backupFailureMessage(error), lastErrorReason: backupFailureReason(error), lastErrorValues: backupFailureValues(error),
+    });
     throw error;
   }
 }
@@ -175,7 +187,7 @@ export function connectBackupFolder(directory: BackupFolderHandle, signal?: Abor
     const settings: BackupFolderSettings = {
       id: "folder", libraryId: previous?.libraryId ?? crypto.randomUUID(), connectionId: crypto.randomUUID(),
       enabled: true, directory, completed: sameFolder ? previous!.completed : [],
-      lastError: null, lastErrorReason: null, cleanupWarning: null,
+      lastError: null, lastErrorReason: null, lastErrorValues: null, cleanupWarning: null,
       lastBackedUpItemCount: previous?.lastBackedUpItemCount ?? (previous?.completed.length ? 1 : undefined),
     };
     signal?.throwIfAborted();
@@ -197,7 +209,7 @@ export async function disableBackupFolder() {
   await db.transaction("rw", db.backupSettings, async () => {
     const settings = await db.backupSettings.get("folder");
     if (settings) await db.backupSettings.put({
-      ...settings, enabled: false, connectionId: crypto.randomUUID(), lastError: null, lastErrorReason: null, cleanupWarning: null,
+      ...settings, enabled: false, connectionId: crypto.randomUUID(), lastError: null, lastErrorReason: null, lastErrorValues: null, cleanupWarning: null,
     });
   });
 }

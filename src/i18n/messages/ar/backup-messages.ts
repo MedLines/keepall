@@ -43,8 +43,6 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "item-timestamps": "يحتاج العنصر في الموضع {index, number, ::group-off} إلى قيمتين رقميتين في {field} و{otherField}",
       "item-collection-added-at": "يحتاج العنصر في الموضع {index, number, ::group-off} إلى قيمة {field} رقمية",
       "item-title": "يحتاج العنصر في الموضع {index, number, ::group-off} إلى عنوان نصي",
-      "item-missing-tag": "يشير العنصر في الموضع {index, number, ::group-off} إلى معرّف وسم غير موجود: {id}",
-      "item-missing-collection": "يشير العنصر في الموضع {index, number, ::group-off} إلى معرّف مجموعة غير موجود: {id}",
       "item-type": "العنصر في الموضع {index, number, ::group-off} من نوع غير مدعوم",
       "item-deleted-at": "يحتوي العنصر على طابع زمني غير صالح في {field}",
       "note-content": "تحتاج الملاحظة في الموضع {index, number, ::group-off} إلى محتوى غير فارغ",
@@ -67,7 +65,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "document-original-damaged": "الملف الأصلي للمستند تالف.",
       "document-original-invalid": "الملف الأصلي للمستند غير صالح.",
       "document-original-missing": "الملف الأصلي للمستند مفقود أو تالف.",
-      "export-document-missing": "الملف الأصلي لأحد المستندات مفقود. تم الاحتفاظ بالنسخ الاحتياطية الموجودة.",
+      "export-original-missing": "{count, plural, one {لم تُنشأ أي نسخة احتياطية لأن ملفًا أصليًا مفقود من هذا العنصر: {items}.} two {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من عنصرين: {items}.} few {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عناصر: {items}.} many {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عنصرًا: {items}.} other {لم تُنشأ أي نسخة احتياطية لأن ملفات أصلية مفقودة من # عنصر: {items}.}}{note, select, yes { إذا كان العنصر ملاحظة، فعدّلها وأزل الصورة المفقودة ثم احفظ.} other {}}{image, select, yes { إذا كان صورة، فافتحها واستبدل الصورة المفقودة، أو أزلها إذا كان العنصر يضم صورًا أخرى.} other {}}{article, select, yes { إذا كان مقالة محفوظة، فافتح الرابط واختر «تحديث المقالة المحفوظة».} other {}} {removal, select, fromTrash {لاستئناف النسخ الاحتياطي، افتح سلة المهملات {count, plural, one {واحذفه} two {واحذفهما} other {واحذفها}} نهائيًا.} required {لاستئناف النسخ الاحتياطي، {count, plural, one {انقله إلى سلة المهملات ثم احذفه} two {انقلهما إلى سلة المهملات ثم احذفهما} other {انقلها إلى سلة المهملات ثم احذفها}} نهائيًا من هناك.} other {إذا تعذّر عليك إصلاح عنصر، فانقله إلى سلة المهملات ثم احذفه نهائيًا من هناك.}}",
+      "export-manifest-size": "تحتوي مكتبتك على نص أكثر مما يتسع له ملف نسخة احتياطية واحد، لذلك لم تُنشأ أي نسخة احتياطية. احذف نهائيًا بعض المقالات المحفوظة أو الملاحظات الطويلة، ثم أعد المحاولة.",
       "archive-entries": "يحتوي الأرشيف على إدخالات مفقودة أو مكرّرة",
       "archive-manifest-size": "ملف بيان الأرشيف كبير جدًا",
       "archive-manifest-json": "ملف بيان الأرشيف ليس JSON صالحًا",
@@ -79,10 +78,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "archive-thumbnail-metadata": "يحتوي الأرشيف على بيانات وصفية غير صالحة لصورة مصغّرة",
       "archive-files-mismatch": "ملفات الأرشيف لا تطابق ملف البيان الخاص به",
       "archive-video-item": "يحتوي الأرشيف على عنصر فيديو غير صالح",
-      "archive-unreferenced-video": "يحتوي الأرشيف على فيديو غير مُشار إليه",
       "archive-pdf-unsupported": "إصدار الأرشيف هذا لا يدعم ملفات PDF.",
       "archive-unreferenced-document": "يحتوي الأرشيف على ملف أصلي لمستند غير مُشار إليه.",
-      "archive-video-references": "تشير الفيديوهات في الأرشيف إلى مجموعات أو وسوم غير موجودة أو إلى معرّف عنصر مكرّر",
       "archive-asset-missing": "أصل في الأرشيف مفقود أو تالف: {id}",
       "archive-asset-damaged": "أصل في الأرشيف تالف: {id}",
       "archive-video-missing": "فيديو في الأرشيف مفقود أو تالف: {id}",
@@ -95,6 +92,13 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "not-json-or-zip": "ملف النسخة الاحتياطية ليس ملف JSON أو ZIP صالحًا",
       "backup-asset-invalid": "أصل في النسخة الاحتياطية غير صالح: {id}",
       "backup-asset-damaged": "أصل في النسخة الاحتياطية تالف: {id}",
+    },
+    /** How "export-original-missing" names each item in its list. {title} is the item's own title, up to 64 characters. */
+    missingOriginals: {
+      item: "«{title}»",
+      itemInTrash: "«{title}» (في سلة المهملات)",
+      /** The last entry of the list when there are more items than it names. */
+      more: "{count, plural, one {عنصر واحد آخر} two {عنصران آخران} few {# عناصر أخرى} many {# عنصرًا آخر} other {# عنصر آخر}}",
     },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */

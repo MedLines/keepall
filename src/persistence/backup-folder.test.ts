@@ -28,6 +28,7 @@ function folder() {
   const files = new Map<string, Blob>();
   let permission: PermissionState = "granted";
   let failure: "write" | "close" | "read" | "corrupt" | "marker" | "remove" | "permission" | null = null;
+  let unreadable: string | null = null;
   let onWrite: (() => void) | undefined;
   const aborted: string[] = [];
   const directory: BackupDirectory = {
@@ -39,7 +40,7 @@ function folder() {
       }
       return {
         async getFile() {
-          if (failure === "read") throw new DOMException("Cannot read", "NotReadableError");
+          if (failure === "read" || name === unreadable) throw new DOMException("Cannot read", "NotReadableError");
           return files.get(name)!;
         },
         async createWritable() {
@@ -79,6 +80,7 @@ function folder() {
     directory, files, aborted,
     setPermission(value: PermissionState) { permission = value; },
     fail(value: typeof failure) { failure = value; },
+    denyReading(name: string) { unreadable = name; },
     onWrite(callback: () => void) { onWrite = callback; },
   };
 }
@@ -174,7 +176,7 @@ test("a wrong library identity or invalid ZIP cannot create a completed backup",
   expect([...destination.files.keys()].some((name) => name.endsWith(".complete.json"))).toBe(false);
 });
 
-test("an archive with valid ownership metadata but invalid library contents never gets a completion record", async () => {
+test("an archive with valid ownership metadata but invalid library contents is removed and never gets a completion record", async () => {
   const destination = folder();
   const identity = { libraryId, snapshotId: crypto.randomUUID() };
   const writer = new ZipWriter(new Uint8ArrayWriter());
@@ -186,8 +188,29 @@ test("an archive with valid ownership metadata but invalid library contents neve
   const invalid = new NodeBlob([new Uint8Array(await writer.close())]) as unknown as Blob;
   await expect(writeAutomaticBackup(destination.directory, invalid, identity))
     .rejects.toMatchObject({ code: "verification-failed" });
+  expect(destination.files.size).toBe(0);
+});
+
+test.each(["corrupt", "read"] as const)("an archive that fails its own check after a %s failure is removed, and nothing else is", async (failure) => {
+  const destination = folder();
+  const first = await archive();
+  await writeAutomaticBackup(destination.directory, first.blob, first.identity);
+  destination.files.set("family.txt", new NodeBlob(["Personal file"]) as unknown as Blob);
+  const before = new Map(destination.files);
+  const next = await archive(456);
+  destination.fail(failure);
+
+  await expect(writeAutomaticBackup(destination.directory, next.blob, next.identity)).rejects.toMatchObject({ code: "verification-failed" });
+  expect(destination.files).toEqual(before);
+});
+
+test("a failed check is still reported when its archive cannot be removed", async () => {
+  const destination = folder();
+  const { blob, identity } = await archive();
+  destination.fail("corrupt");
+  destination.directory.removeEntry = async () => { throw new DOMException("Permission lost", "NotAllowedError"); };
+  await expect(writeAutomaticBackup(destination.directory, blob, identity)).rejects.toMatchObject({ code: "verification-failed" });
   expect(destination.files.size).toBe(1);
-  expect([...destination.files.keys()].some((name) => name.endsWith(".complete.json"))).toBe(false);
 });
 
 async function completedBackups(destination: ReturnType<typeof folder>) {
@@ -274,4 +297,63 @@ test("retention stops before deleting files when the connection has been disable
   expect(result.cleanupError).toBeNull();
   expect(result.backups).toEqual(backups);
   expect(destination.files).toEqual(before);
+});
+
+const fileNames = (backups: CompletedAutomaticBackup[]) => backups.map((backup) => backup.fileName);
+const zipNames = (destination: ReturnType<typeof folder>) => [...destination.files.keys()].filter((name) => name.endsWith(".keepall.zip")).sort();
+
+test("a backup deleted by hand is forgotten and cleanup keeps the newest three that exist", async () => {
+  const destination = folder();
+  const backups = await completedBackups(destination);
+  destination.files.delete(backups[0].fileName);
+
+  const result = await pruneAutomaticBackups(destination.directory, libraryId, backups);
+
+  expect(result.cleanupError).toBeNull();
+  expect(fileNames(result.backups)).toEqual(fileNames(backups.slice(2)));
+  expect(zipNames(destination)).toEqual(fileNames(backups.slice(2)).sort());
+});
+
+test("a missing recent backup does not count toward the three kept", async () => {
+  const destination = folder();
+  const backups = await completedBackups(destination);
+  destination.files.delete(backups[3].fileName);
+  destination.files.delete(`${backups[3].fileName}.complete.json`);
+
+  const result = await pruneAutomaticBackups(destination.directory, libraryId, backups);
+
+  const kept = [backups[1], backups[2], backups[4]];
+  expect(result.cleanupError).toBeNull();
+  expect(fileNames(result.backups)).toEqual(fileNames(kept));
+  expect(zipNames(destination)).toEqual(fileNames(kept).sort());
+});
+
+test("nothing is deleted when missing backups leave three or fewer", async () => {
+  const destination = folder();
+  const backups = await completedBackups(destination);
+  destination.files.delete(backups[0].fileName);
+  destination.files.delete(backups[4].fileName);
+  const before = new Map(destination.files);
+
+  const result = await pruneAutomaticBackups(destination.directory, libraryId, backups);
+
+  expect(result.cleanupError).toBeNull();
+  expect(fileNames(result.backups)).toEqual(fileNames(backups.slice(1, 4)));
+  expect(destination.files).toEqual(before);
+});
+
+test.each(["unreadable archive", "changed archive", "lost permission"] as const)("a missing backup does not let cleanup delete past an %s", async (failure) => {
+  const destination = folder();
+  const backups = await completedBackups(destination);
+  destination.files.delete(backups[0].fileName);
+  if (failure === "unreadable archive") destination.denyReading(backups[1].fileName);
+  if (failure === "changed archive") destination.files.set(backups[1].fileName, new NodeBlob(["Changed"]) as unknown as Blob);
+  if (failure === "lost permission") destination.setPermission("denied");
+  const before = new Map(destination.files);
+
+  const result = await pruneAutomaticBackups(destination.directory, libraryId, backups);
+
+  expect(result.cleanupError).toBeTruthy();
+  expect(destination.files).toEqual(before);
+  expect(fileNames(result.backups)).toEqual(expect.arrayContaining(fileNames(backups.slice(1))));
 });
