@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
 import { expect, test, vi } from "vitest";
-import { fetchPublicArticlePage, resolveArticleAddress } from "./article-http";
+import { AddressLookupError, fetchPublicArticlePage, resolveArticleAddress } from "./article-http";
+import { PreviewUrlBlockedError } from "./preview-ssrf";
 
 const { resolveDns, httpRequest, httpsRequest } = vi.hoisted(() => ({ resolveDns: vi.fn(), httpRequest: vi.fn(), httpsRequest: vi.fn() }));
 vi.mock("node:dns/promises", () => ({ lookup: resolveDns, default: { lookup: resolveDns } }));
@@ -22,6 +23,18 @@ test("rejects mixed public/private DNS answers", async () => {
   const dns = vi.fn().mockResolvedValue([{ address: "93.184.216.34", family: 4 }, { address: "127.0.0.1", family: 4 }]);
   await expect(resolveArticleAddress("https://rebind.example", dns)).rejects.toThrow(/blocked/);
   expect(dns).toHaveBeenCalledWith("rebind.example", { all: true });
+});
+
+test("rejects hosts that resolve to blocked addresses and allows public ones", async () => {
+  const dns = vi.fn().mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]).mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }]);
+  await expect(resolveArticleAddress("https://evil.example", dns)).rejects.toBeInstanceOf(PreviewUrlBlockedError);
+  const { url, address } = await resolveArticleAddress("https://example.com/page", dns);
+  expect(url.hostname).toBe("example.com");
+  expect(address.address).toBe("93.184.216.34");
+});
+
+test("tells a failed lookup apart from a blocked address", async () => {
+  await expect(resolveArticleAddress("https://gone.example", vi.fn().mockRejectedValue(new Error("ENOTFOUND")))).rejects.toBeInstanceOf(AddressLookupError);
 });
 
 test("pins request lookup to the approved address, disables family autoselection and removes DNS abort listener", async () => {

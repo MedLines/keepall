@@ -18,6 +18,69 @@ describe("parseOpenGraphHtml", () => {
   });
 });
 
+describe("parseOpenGraphHtml attribute forms", () => {
+  const read = (html: string) => parseOpenGraphHtml(html, "https://example.com/page");
+
+  test("accepts either attribute order, either quote, any case and no quotes", () => {
+    expect(read(`<META content='Title' data-x="1" PROPERTY='og:title'><meta name="description" content="Text"><meta property=og:image content=/a.png>`))
+      .toEqual({ title: "Title", description: "Text", imageUrl: "https://example.com/a.png" });
+  });
+
+  test("prefers og:, then twitter:, then the page's own title and description", () => {
+    const own = '<title lang="en"> Own &lt;title&gt; </title><meta name="description" content="Own text">';
+    const twitter = '<meta name="twitter:title" content="T"><meta name="twitter:description" content="TD"><meta name="twitter:image" content="/t.png">';
+    const og = '<meta property="og:title" content="O"><meta property="og:description" content="OD"><meta property="og:image" content="/o.png">';
+    expect(read(own)).toEqual({ title: "Own <title>", description: "Own text", imageUrl: "" });
+    expect(read(own + twitter)).toEqual({ title: "T", description: "TD", imageUrl: "https://example.com/t.png" });
+    expect(read(own + twitter + og)).toEqual({ title: "O", description: "OD", imageUrl: "https://example.com/o.png" });
+  });
+
+  test("skips an empty value and keeps the first filled one", () => {
+    expect(read('<meta property="og:title" content=""><meta property="og:title" content="First"><meta property="og:title" content="Second">').title).toBe("First");
+  });
+
+  test("keeps the other kind of quote and a > inside a quoted value", () => {
+    expect(read(`<meta property="og:title" content="It's 5 > 4"><meta name='description' content='Say "hi"'>`))
+      .toMatchObject({ title: "It's 5 > 4", description: 'Say "hi"' });
+  });
+
+  test("reads the rest of the page after a quote that is never closed", () => {
+    expect(read(`<meta name='x content=1><meta property="og:title" content="After"><title>Own</title>`).title).toBe("After");
+  });
+
+  test("ignores tags and attributes that only start with the same letters", () => {
+    expect(read('<metadata property="og:title" content="A"></metadata><titlebar>B</titlebar><meta data-property="og:title" content="C"><title>D</title>').title).toBe("D");
+  });
+
+  test.each([
+    ["unclosed meta tags", "<meta "],
+    ["unclosed meta tags with a property", '<meta property="og:title" '],
+    ["unclosed meta tags with content", '<meta content="x" '],
+    ["closed meta tags without content", '<meta property="og:title">'],
+    ["meta tags with an open double quote", '<meta content="'],
+    ["meta tags with mixed open quotes", `<meta a="<meta b='`],
+    ["unclosed title tags", "<title"],
+    ["title tags never ended", "<title>"],
+    ["title tags with other tags inside", "<title>a<b>"],
+    ["spaces before an equals sign", "<meta a          "],
+    ["equals signs", "<meta ===="],
+    ["bare angle brackets", "<"],
+    ["slashes", "<meta/"],
+    ["attributes", " a=b"],
+  ])("reads 5 MB of %s in under 200 ms", (_name, unit) => {
+    const html = "<meta " + unit.repeat(Math.ceil((5 * 1024 * 1024) / unit.length));
+    // CPU time and the best of five runs, because the machine running this may be busy.
+    let best = Infinity;
+    for (let run = 0; run < 5 && best >= 200; run += 1) {
+      const started = process.cpuUsage();
+      parseOpenGraphHtml(html, "https://example.com/page");
+      const { user, system } = process.cpuUsage(started);
+      best = Math.min(best, (user + system) / 1000);
+    }
+    expect(best).toBeLessThan(200);
+  });
+});
+
 describe("fetchLinkPreview", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -108,6 +171,22 @@ describe("fetchLinkPreview", () => {
       assertUrl, fetchImpl: vi.fn().mockResolvedValue(new Response(body)),
     })).resolves.toMatchObject({ title: "Café", imageUrl: "https://example.com/cover.jpg" });
   });
+
+  test("finds </head> split across chunks and stops there", async () => {
+    const cancel = vi.fn();
+    const parts = [`<head>${metadata}</he`, "ad", "><body>"];
+    const body = new ReadableStream({
+      pull(controller) {
+        const part = parts.shift();
+        if (part !== undefined) controller.enqueue(new TextEncoder().encode(part));
+      },
+      cancel,
+    });
+    await expect(fetchLinkPreview("https://example.com", {
+      assertUrl, fetchImpl: vi.fn().mockResolvedValue(new Response(body)),
+    })).resolves.toMatchObject({ title: "Swipe file" });
+    expect(cancel).toHaveBeenCalledOnce();
+  }, 1000);
 
   test("follows one redirect and parses HTML", async () => {
     const assertUrl = vi.fn(async (raw: string) => new URL(raw));
