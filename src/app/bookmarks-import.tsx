@@ -9,6 +9,7 @@ import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
 import { trackEvent } from "./product-analytics";
 import { openSaveSourceWindow } from "./save-source-hints";
+import { useReloadWarning } from "./use-unsaved-changes-guard";
 import { Button, type ButtonSize } from "@/components/ui/primitives/button";
 import { RadioCard } from "@/components/ui/primitives/radio-card";
 
@@ -48,6 +49,7 @@ export function BookmarksImport({ buttonSize, buttonClassName, label, descriptio
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busy = operation !== null;
+  useReloadWarning(operation === "import-bookmarks");
   useEffect(() => {
     onBusyChange(busy || pendingBookmarksHtml !== null);
   }, [busy, pendingBookmarksHtml, onBusyChange]);

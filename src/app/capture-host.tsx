@@ -74,6 +74,7 @@ import type { CaptureOrgDrafts } from "@/domain/capture-org";
 import { SideDrawer } from "@/components/ui/composed/side-drawer";
 import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { useDirtyDismissal } from "./use-dirty-dismissal";
+import { useReloadWarning } from "./use-unsaved-changes-guard";
 import { NoteContent } from "./note-content";
 import { NoteEditorControls } from "./note-editor-controls";
 import { CheckIcon, CloseIcon, UploadIcon, NoteIcon } from "@/components/ui/primitives/icons";
@@ -216,8 +217,8 @@ export function CaptureHost() {
   const [noteFormat, setNoteFormat] = useState<"plain" | "markdown">("plain");
   const [previewKind, setPreviewKind] = useState<"link" | "note" | "image" | "video" | null>(null);
   const [linkNoteDraft, setLinkNoteDraft] = useState("");
-  /** Images were attached to a link that had a note, so the note keeps its field, even while it is emptied to retype it. */
-  const [imageKeepsLinkNote, setImageKeepsLinkNote] = useState(false);
+  /** A note typed for a link keeps its field when the link is replaced or gets images, even while it is emptied to retype it. */
+  const [linkNoteOpen, setLinkNoteOpen] = useState(false);
   const [videoNoteDraft, setVideoNoteDraft] = useState("");
   const [baseline, setBaseline] = useState<{ input: string; images: string[]; collection: string | null } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -241,17 +242,20 @@ export function CaptureHost() {
   const classified = classifyCapture(state.input).type;
   const kind = documentDraft ? "note" : state.override ?? classified;
   const savingImage = imageDrafts.length > 0;
-  const imageLinkNoteShown = savingImage && imageKeepsLinkNote && (!imageLayoutRequired || imageLayout === "gallery");
-  // The image's own controls appear with its caption, and set the format of the note under it too.
+  const linkNoteShown = !videoDraft && !hasFileBatch &&
+    (savingImage ? linkNoteOpen && (!imageLayoutRequired || imageLayout === "gallery") : kind === "link" || linkNoteOpen);
   const imageControlsShown = savingImage && (imageLayoutRequired || documentDraft !== null || textFieldsFromAccompanyingText(state.input).caption !== "");
-  const linkNotePreviewed = previewKind === (imageControlsShown ? "image" : "link");
+  // The controls above a caption or note set the format and preview of the link's note under it too.
+  const linkNoteControls = imageControlsShown ? "image" : !savingImage && kind === "note" ? "note" : "link";
+  const linkNotePreviewed = previewKind === linkNoteControls;
   const bulkImportLocked =
     state.status === "saving" ||
     savedItemId !== null ||
     imageUpload !== null || videoPreparing || documentReading || folderImportBusy || bookmarksImportBusy || fileResults.length > 0;
   const composeLocked = state.status === "reading" || bulkImportLocked;
   const saved = state.status === "saved";
-  const orgLocked = state.status === "saving" || state.status === "reading" || documentReading || folderImportBusy || bookmarksImportBusy || fileResults.some((result) => result.status === "saved");
+  const batchSavedSome = fileResults.some((result) => result.status === "saved");
+  const orgLocked = state.status === "saving" || state.status === "reading" || documentReading || folderImportBusy || bookmarksImportBusy || batchSavedSome;
   const dismissLocked = shouldBlockDialogDismiss(state.status) || folderImportBusy || bookmarksImportBusy || bulkImagesPreparing;
 
   function dismiss() {
@@ -267,6 +271,8 @@ export function CaptureHost() {
     JSON.stringify(imageDrafts.map((draft) => draft.previewUrl)) !== JSON.stringify(baseline.images)
   );
   const dismissal = useDirtyDismissal(dirty && state.status !== "saved", dismiss, dismissLocked);
+  // Clipboard content nobody changed isn't dirty, but a reload would still cut its save short.
+  useReloadWarning(state.status === "saving");
 
   function establishBaseline(input: string, images: string[] = []) {
     setBaseline({ input, images, collection: defaultCollectionNameRef.current });
@@ -489,10 +495,31 @@ export function CaptureHost() {
     setNoteFormat("plain");
     setPreviewKind(null);
     setLinkNoteDraft("");
+    setLinkNoteOpen(false);
     setVideoNoteDraft("");
     clearImageDrafts();
     setVideoDraft(null);
     setVideoPreparing(false);
+  }
+
+  /** The main field's text, unless it is clipboard text nobody used. Typing a note for a clipboard link uses it. */
+  function typedInput() {
+    return clipboardTextUntouchedRef.current && !linkNoteDraft.trim() ? "" : state.input;
+  }
+
+  function changeInput(text: string) {
+    clipboardTextUntouchedRef.current = false;
+    if (!linkNoteDraft.trim()) setLinkNoteOpen(false);
+    dispatch({ type: "input", text });
+  }
+
+  /** What the text saves as. A note typed for a link that is no longer one is part of the note, or all of it. */
+  function resolveText(): ReturnType<typeof resolveCapture> {
+    const linkNote = linkNoteDraft.trim();
+    if (!state.input.trim() && linkNote) return { ok: true, classification: { type: "note", content: linkNote } };
+    const resolved = resolveCapture(state.input, state.override);
+    if (!resolved.ok || resolved.classification.type === "link" || !linkNote) return resolved;
+    return { ok: true, classification: { type: "note", content: `${resolved.classification.content}\n\n${linkNote}` } };
   }
 
   function dispatchDraftText(
@@ -550,7 +577,7 @@ export function CaptureHost() {
         return;
       }
       setImageDrafts((previous) => [...previous, ...drafts]);
-      setImageKeepsLinkNote(linkNoteDraft.trim() !== "");
+      setLinkNoteOpen(linkNoteDraft.trim() !== "");
       if (status === "reading") {
         const fields = textFieldsFromAccompanyingText(accompanyingText);
         establishBaseline(fields.sourceUrl || fields.caption || accompanyingText, drafts.map((draft) => draft.previewUrl));
@@ -654,7 +681,7 @@ export function CaptureHost() {
       setNoteFormat(noteFormat === "markdown" || format === "markdown" ? "markdown" : "plain");
       setPreviewKind(null);
       setLinkNoteDraft("");
-      setImageKeepsLinkNote(false);
+      setLinkNoteOpen(false);
       dispatch({ type: "input", text: combined });
     } catch (error) {
       if (generation === documentReadGenerationRef.current) {
@@ -675,11 +702,12 @@ export function CaptureHost() {
     try {
       const poster = await prepareLocalVideo(file);
       if (generation !== videoPreparationGenerationRef.current) return;
-      const input = clipboardTextUntouchedRef.current ? "" : state.input;
+      const input = typedInput();
       const note = joinTexts(input, linkNoteDraft);
       setVideoDraft({ file, poster, movedText: { note, input, override: state.override, linkNote: linkNoteDraft } });
       setVideoNoteDraft(note);
       setLinkNoteDraft("");
+      setLinkNoteOpen(false);
       dispatch({ type: "input", text: "" });
     } catch (error) {
       if (generation !== videoPreparationGenerationRef.current) return;
@@ -701,6 +729,7 @@ export function CaptureHost() {
     if (unchanged) {
       dispatch({ type: "override", kind: movedText.override });
       setLinkNoteDraft(movedText.linkNote);
+      setLinkNoteOpen(movedText.linkNote.trim() !== "");
     }
     setVideoNoteDraft("");
     setVideoDraft(null);
@@ -772,7 +801,7 @@ export function CaptureHost() {
         dispatch({ type: "batchSaved" });
       } else if (failed) dispatch({ type: "failed", message: t("savedFailedSummary", { saved, failed }) });
       else {
-        const keepDraft = Boolean(imageDrafts.length && hasFileBatch || videoDraft || documentDraft || linkNoteDraft.trim() || state.input.trim() && !clipboardTextUntouchedRef.current);
+        const keepDraft = Boolean(imageDrafts.length && hasFileBatch || videoDraft || documentDraft || linkNoteDraft.trim() || typedInput().trim());
         setFileDrafts(null);
         setFileResults([]);
         setFileQuotaWarning(null);
@@ -786,6 +815,21 @@ export function CaptureHost() {
       setFileResults(files.map((file, index) => completed[index] ?? { fileName: file.name, status: "failed", error: t("importStoppedFile") }));
       dispatch({ type: "failed", message: t("importStopped") });
     } finally { closeSourceWindow(); saveInFlightRef.current = false; importAbortRef.current = null; setImportCancelling(false); setFileProgress(null); }
+  }
+
+  /** Closes the drawer after a batch that saved some files, unless there is typed text to go back to. */
+  function finishBatch() {
+    if (!typedInput().trim() && !linkNoteDraft.trim() && !videoNoteDraft.trim()) { dismiss(); return; }
+    if (!hasFileBatch) clearImageDrafts();
+    setFileDrafts(null);
+    setFileResults([]);
+    setFileQuotaWarning(null);
+    setImportNotice(null);
+    setImportSavedCount(fileResults.filter((result) => result.status === "saved").length);
+    // Clears the batch's error. An input change also resets the chosen type, so it is chosen again.
+    dispatch({ type: "input", text: state.input });
+    dispatch({ type: "override", kind: state.override });
+    requestAnimationFrame(() => inputRef.current?.focus());
   }
 
   function cancelCaptureImport() {
@@ -893,7 +937,7 @@ export function CaptureHost() {
           }
         }
       } else if (!savedItemIdRef.current && imageDrafts.length === 0 && !videoDraft && !documentDraft) {
-        const resolved = resolveCapture(state.input, state.override);
+        const resolved = resolveText();
         if (!resolved.ok) {
           dispatch({ type: "failed", message: resolved.error });
           return;
@@ -962,13 +1006,13 @@ export function CaptureHost() {
           } else {
             const { image, created } = await createOrReuseImage(input);
             itemId = image.id;
-            // An image saved before keeps what it has, and gains the note typed for it here.
-            if (!created && linkNoteDraft.trim()) {
+            // An image saved before keeps what it has, and gains the text typed for it here.
+            if (!created && (typedInput().trim() || linkNoteDraft.trim())) {
               const otherSource = image.sourceUrl && image.sourceUrl !== fields.sourceUrl ? fields.sourceUrl : "";
               await updateImage(image.id, {
                 sourceUrl: image.sourceUrl || fields.sourceUrl,
                 caption: joinTexts(image.caption, otherSource, fields.caption, linkNoteDraft),
-                ...(image.caption ? {} : { captionFormat: noteFormat }),
+                ...(image.caption || !caption ? {} : { captionFormat: noteFormat }),
               });
             }
           }
@@ -978,7 +1022,7 @@ export function CaptureHost() {
           const bytes = state.input === documentDraft.text ? documentDraft.bytes : new TextEncoder().encode(state.input);
           itemId = (await createDocument({ fileName, bytes })).id;
         } else {
-          const resolved = resolveCapture(state.input, state.override);
+          const resolved = resolveText();
           if (!resolved.ok) {
             dispatch({ type: "failed", message: resolved.error });
             return;
@@ -1002,11 +1046,8 @@ export function CaptureHost() {
               void enrichLinkPreview(link.id, link.url);
             }
           } else {
-            const content = state.override === "note" && classified === "link" && linkNoteDraft.trim()
-              ? `${resolved.classification.content}\n\n${linkNoteDraft.trim()}`
-              : resolved.classification.content;
             const note = await createNote({
-              content,
+              content: resolved.classification.content,
               ...(noteFormat === "markdown" ? { format: "markdown" as const } : {}),
             });
             itemId = note.id;
@@ -1208,7 +1249,7 @@ export function CaptureHost() {
           value={state.input} format={noteFormat} preview={previewKind === "image"} inputRef={inputRef}
           label={documentDraft ? t("textBeneathImages") : t("sourceOrCaption")}
           onModeChange={(mode) => { setImageLayout(mode); setPreviewKind(null); }}
-          onChange={(text) => { clipboardTextUntouchedRef.current = false; dispatch({ type: "input", text }); }}
+          onChange={changeInput}
           onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "image" : null)} /> : null}
         {kind === "note" && !savingImage && !videoDraft && !hasFileBatch ? (
           <NoteEditorControls format={noteFormat} preview={previewKind === "note"} disabled={composeLocked} onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "note" : null)} />
@@ -1237,10 +1278,7 @@ export function CaptureHost() {
                   : kind === "link" ? "https://example.com/page" : t("pasteAnything")
               }
               value={state.input}
-              onChange={(event) => {
-                clipboardTextUntouchedRef.current = false;
-                dispatch({ type: "input", text: event.target.value });
-              }}
+              onChange={(event) => changeInput(event.target.value)}
               disabled={composeLocked}
             />
           </div>
@@ -1263,7 +1301,7 @@ export function CaptureHost() {
             {previewKind === "video" ? <ScrollArea role="region" aria-label={t("videoNotePreview")} className={CAPTURE_PREVIEW_CLASS} viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain p-4"><NoteContent content={videoNoteDraft} format={noteFormat} /></ScrollArea> : null}
           </div>
         ) : null}
-        {(savingImage ? imageLinkNoteShown : kind === "link") && !videoDraft && !hasFileBatch ? (
+        {linkNoteShown ? (
           <div className={captureStyles["note-editor"]}>
             <div className={captureStyles["note-head"]}>
               {linkNotePreviewed ? (
@@ -1271,7 +1309,7 @@ export function CaptureHost() {
               ) : (
                 <label className={captureStyles["field-label"]} htmlFor="capture-link-note">{t("yourNoteOptional")}</label>
               )}
-              {imageControlsShown ? null : <NoteEditorControls format={noteFormat} preview={linkNotePreviewed} disabled={composeLocked} onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "link" : null)} />}
+              {linkNoteControls !== "link" ? null : <NoteEditorControls format={noteFormat} preview={linkNotePreviewed} disabled={composeLocked} onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "link" : null)} />}
             </div>
             {linkNotePreviewed ? (
               <ScrollArea role="region" aria-label={t("personalNotePreview")} className={`${CAPTURE_PREVIEW_CLASS} h-28`} viewportClassName="scroll-fade min-h-0 flex-1 overscroll-contain p-4">
@@ -1280,6 +1318,7 @@ export function CaptureHost() {
             ) : (
               <ScrollTextarea id="capture-link-note" className={captureStyles["note-input"]} placeholder={t("linkNotePlaceholder")} value={linkNoteDraft} disabled={composeLocked} onChange={(event) => {
                 setLinkNoteDraft(event.target.value);
+                setLinkNoteOpen(true);
                 if (!event.target.value.trim()) setPreviewKind(null);
               }} />
             )}
@@ -1311,7 +1350,7 @@ export function CaptureHost() {
             <Button size="sm" disabled={composeLocked} onClick={removeVideo}>{t("removeVideo")}</Button>
           ) : null}
           {!savingImage && !videoDraft && !documentDraft && !hasFileBatch ? (
-            state.input.trim() ? <div className="ms-auto flex items-center gap-2">
+            state.input.trim() || linkNoteDraft.trim() ? <div className="ms-auto flex items-center gap-2">
               <p className="text-xs text-text-secondary">{t(`savingAs.${kind}`)}</p>
               {classified === "link" ? <CaptureTypeMenu value={kind} disabled={composeLocked}
                 onChange={(next) => dispatch({ type: "override", kind: next === "link" ? null : "note" })} /> : null}
@@ -1375,12 +1414,14 @@ export function CaptureHost() {
               </Button>
               <Button
                 disabled={dismissLocked}
-                onClick={() => {
-                  resetSession();
-                  dispatch({ type: "dismiss" });
+                onClick={(event) => {
+                  // Done can turn into Cancel under the pointer, so a double-click must not discard the text it kept.
+                  if (event.detail > 1) return;
+                  if (batchSavedSome) finishBatch();
+                  else dismiss();
                 }}
               >
-                {fileResults.some((result) => result.status === "saved") ? t("done") : t("cancel")}
+                {batchSavedSome ? t("done") : t("cancel")}
               </Button>
               <Button
                 variant="primary"

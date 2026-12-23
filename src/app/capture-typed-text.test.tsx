@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { ImageItem } from "@/domain/image";
+import type { NoteItem } from "@/domain/note";
 import type { VideoItem } from "@/domain/video";
 import { createImage, listItems } from "@/persistence/items";
+import { BookmarksImport } from "./bookmarks-import";
 import { CaptureHost } from "./capture-host";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { readClipboardImageAndText } from "./read-clipboard-capture";
@@ -163,4 +165,170 @@ test.each(["typed", "pasted"])("saving images separately keeps a note beside a %
   expect(drawer.getByLabelText("Link, note, or image")).toHaveValue(URL_TEXT);
   expect(drawer.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
   expect(await listItems()).toHaveLength(2);
+});
+
+const badImage = () => new File([], "bad.png", { type: "image/png" });
+const textFile = () => new File(["File text"], "good.txt", { type: "text/plain" });
+const drawer = () => screen.queryByRole("dialog", { name: "Save to Keepall" });
+
+async function openWithClipboard(text: string) {
+  vi.mocked(readClipboardImageAndText).mockResolvedValue({ image: null, text });
+  await openDrawer();
+  await waitFor(() => expect(screen.getByLabelText("Link, note, or image")).toHaveValue(text));
+}
+
+async function alreadySaved(input: { caption?: string; sourceUrl?: string } = {}) {
+  const file = image("one.png", 1);
+  await createImage({ assets: [{ bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type }], ...input });
+  return file;
+}
+
+async function attachOne(file: File) {
+  attach(file);
+  await screen.findByLabelText("1 image attached");
+}
+
+test("a clipboard link counts as used once it has a note, so a video keeps both", async () => {
+  await openWithClipboard(URL_TEXT);
+  type("Your note (optional)", "Why I kept this");
+  attach(video());
+  expect(await screen.findByLabelText("Notes (optional)")).toHaveValue(`${URL_TEXT}\n\nWhy I kept this`);
+  fireEvent.click(screen.getByRole("button", { name: "Remove video" }));
+  expect(screen.getByLabelText("Link, note, or image")).toHaveValue(URL_TEXT);
+  expect(screen.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
+});
+
+test.each([
+  ["a caption", "My caption", {}, { caption: "My caption", sourceUrl: "" }],
+  ["a caption beside an older one", "My caption", { caption: "Older" }, { caption: "Older\n\nMy caption", sourceUrl: "" }],
+  ["the same caption again", "One\n\nTwo", { caption: "One\n\nTwo" }, { caption: "One\n\nTwo", sourceUrl: "" }],
+  ["a source link", URL_TEXT, {}, { caption: "", sourceUrl: URL_TEXT }],
+  ["a second source link", URL_TEXT, { sourceUrl: "https://example.com/first" }, { caption: URL_TEXT, sourceUrl: "https://example.com/first" }],
+])("an image already saved gains %s typed for it", async (_name, typed, stored, expected) => {
+  const file = await alreadySaved(stored);
+  await openDrawer();
+  type("Link, note, or image", typed);
+  await attachOne(file);
+  expect(await saveOne<ImageItem>()).toMatchObject(expected);
+});
+
+test.each(["Clipboard text", URL_TEXT])("an image already saved doesn't gain clipboard text nobody typed (%s)", async (text) => {
+  const file = await alreadySaved({ caption: "Older" });
+  await openWithClipboard(text);
+  await attachOne(file);
+  expect(await saveOne<ImageItem>()).toMatchObject({ caption: "Older", sourceUrl: "" });
+});
+
+test("a link's note stays in sight and is saved when the link becomes plain text", async () => {
+  await openLinkWithNote();
+  type("Link, note, or image", "Plain text now");
+  expect(screen.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
+  expect(screen.getAllByRole("button", { name: "Markdown" })).toHaveLength(1);
+  type("Your note (optional)", "");
+  type("Your note (optional)", "Line one\n  indented");
+  expect(await saveOne<NoteItem>()).toMatchObject({ type: "note", content: "Plain text now\n\nLine one\n  indented" });
+});
+
+test("a link's note is saved after its image is captioned and removed", async () => {
+  await openLinkWithNote();
+  await attachOne(image("one.png", 1));
+  type("Optional source URL or caption", "A caption");
+  fireEvent.click(screen.getByRole("button", { name: "Remove all images" }));
+  expect(screen.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
+  expect((await saveOne<NoteItem>()).content).toBe("A caption\n\nWhy I kept this");
+});
+
+test("a link's note left on its own after separate images is shown and saved as a note", async () => {
+  await openLinkWithNote();
+  type("Link, note, or image", "");
+  attach(image("one.png", 1), image("two.png", 2));
+  fireEvent.click(await screen.findByRole("radio", { name: /Separate image items/ }));
+  await save();
+  expect(await screen.findByText("2 files saved. Your draft is still here.")).toBeVisible();
+  expect(screen.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
+  expect(screen.getByText("Saving as note")).toBeVisible();
+  await save();
+  await screen.findByText("Saved to your library.");
+  const notes = (await listItems()).filter((item) => item.type === "note");
+  expect(notes.map((note) => note.content)).toEqual(["Why I kept this"]);
+});
+
+test("a link without a note shows no note field once it is plain text", async () => {
+  await openLinkWithNote();
+  type("Your note (optional)", "");
+  type("Link, note, or image", "Plain text now");
+  expect(screen.queryByLabelText("Your note (optional)")).toBeNull();
+});
+
+test("Done after a partly failed batch brings typed text back, with the batch's tags and collection", async () => {
+  await openLinkWithNote();
+  fireEvent.change(screen.getByRole("textbox", { name: "Tags" }), { target: { value: "Reference" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Collection" }), { target: { value: "Reading" } });
+  attach(badImage(), textFile());
+  await screen.findByRole("region", { name: "Selected files" });
+  await save();
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  expect(await screen.findByText("1 file saved. Your draft is still here.")).toBeVisible();
+  expect(screen.getByLabelText("Link, note, or image")).toHaveValue(URL_TEXT);
+  expect(screen.getByLabelText("Your note (optional)")).toHaveValue("Why I kept this");
+  expect(screen.queryByRole("region", { name: "Selected files" })).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Tags" })).toHaveValue("Reference");
+  expect(screen.getByRole("textbox", { name: "Collection" })).toHaveValue("Reading");
+  expect(screen.getByRole("textbox", { name: "Collection" })).toBeEnabled();
+  // The second click of a double-click on Done lands on Cancel, which discards at once.
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 2 });
+  expect(screen.getByLabelText("Link, note, or image")).toHaveValue(URL_TEXT);
+});
+
+test("Done after separate images clears them and keeps the caption that was typed", async () => {
+  await openDrawer();
+  type("Link, note, or image", "A caption");
+  attach(image("one.png", 1), image("two.png", 2));
+  fireEvent.click(await screen.findByRole("radio", { name: /Separate image items/ }));
+  const add = IDBObjectStore.prototype.add;
+  let failed = false;
+  vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(function (this: IDBObjectStore, value, key) {
+    if (this.name === "items" && !failed) { failed = true; throw new DOMException("Full", "QuotaExceededError"); }
+    return add.call(this, value, key);
+  });
+  await save();
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  expect(await screen.findByLabelText("Link, note, or image")).toHaveValue("A caption");
+  expect(screen.queryByLabelText(/images? attached/)).toBeNull();
+  vi.mocked(IDBObjectStore.prototype.add).mockRestore();
+});
+
+test.each(["", "Clipboard text"])("Done after a partly failed batch closes the drawer when nothing was typed (clipboard '%s')", async (text) => {
+  await openWithClipboard(text);
+  attach(badImage(), textFile());
+  await screen.findByRole("region", { name: "Selected files" });
+  await save();
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  await waitFor(() => expect(drawer()).toBeNull());
+});
+
+const reloadAsks = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
+test("a reload asks while untouched clipboard text is being saved, and not before or after", async () => {
+  await openWithClipboard("Clipboard text");
+  expect(reloadAsks()).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByRole("button", { name: "Saving…" });
+  expect(reloadAsks()).toBe(true);
+  await screen.findByText("Saved to your library.");
+  expect(reloadAsks()).toBe(false);
+});
+
+test("a reload asks while bookmarks are being imported, and not while their options are open or once they are in", async () => {
+  render(<BookmarksImport onBusyChange={() => {}} />);
+  const bookmarks = new File([`<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p><DT><A HREF="${URL_TEXT}">An article</A></DL>`], "bookmarks.html", { type: "text/html" });
+  fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [bookmarks] } });
+  const options = await screen.findByRole("dialog");
+  expect(reloadAsks()).toBe(false);
+  fireEvent.click(within(options).getByRole("button", { name: "Import bookmarks" }));
+  expect(reloadAsks()).toBe(true);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(await listItems()).toHaveLength(1);
+  expect(reloadAsks()).toBe(false);
 });
