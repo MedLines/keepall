@@ -247,6 +247,78 @@ describe("the note editor", () => {
     expect(field()).toHaveValue("My draft\n\n---\n\nNewer text");
   });
 
+  test("names an image removed elsewhere, and saves once it is removed from the draft", async () => {
+    const { note } = await openNote("Text");
+    const withImages = await saveNoteWithImages(note.id, { content: "Text\n\n![Image](keepall-image:one)\n\n![Image](keepall-image:two)" }, [
+      { id: "one", bytes: new Uint8Array([1]), mimeType: "image/png" }, { id: "two", bytes: new Uint8Array([2]), mimeType: "image/png" },
+    ]);
+    const [kept, removed] = noteImageAssetIds(withImages.content);
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("button", { name: "Edit note" }));
+    fireEvent.change(field(), { target: { value: `My draft\n\n![Image](keepall-image:${kept})\n\n![Image](keepall-image:${removed})` } });
+    const newer = `Newer text\n\n![Image](keepall-image:${kept})`;
+    await updateNote(note.id, { content: newer });
+    expect(await getAsset(removed)).toBeUndefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add newer text below" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Image 2 in this note was removed somewhere else, so your changes aren't saved yet. Remove it from the list of images, then save.");
+    expect(await storedContent(note.id)).toBe(newer);
+    expect((field() as HTMLTextAreaElement).value).toContain(removed);
+
+    // The message goes with the image, so it never points at the one that moves up to its number.
+    fireEvent.click(screen.getByRole("button", { name: "Remove image 2" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await storedContent(note.id)).toBe(`My draft\n\n![Image](keepall-image:${kept})\n\n---\n\n${newer}`);
+    expect(await getAsset(kept)).toBeDefined();
+  });
+
+  test("shows the conflict over an earlier image error, and still reports a later one", async () => {
+    const { note } = await openEditor("Original", "My draft");
+    const chooseBadFile = () => fireEvent.change(screen.getByLabelText("Choose note images"), { target: { files: [new File(["x"], "notes.txt", { type: "text/plain" })] } });
+    chooseBadFile();
+    const imageError = (await screen.findByRole("alert")).textContent!;
+    await updateNote(note.id, { content: "Newer text" });
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    await screen.findByRole("button", { name: "Add newer text below" });
+    expect(screen.getByRole("alert")).toHaveTextContent("This note changed somewhere else");
+    chooseBadFile();
+    expect(await screen.findByText(imageError)).toBeVisible();
+    expect(screen.getByText(/This note changed somewhere else/)).toBeVisible();
+  });
+
+  test.each([
+    ["plain", "markdown"], ["markdown", "plain"], ["markdown", "markdown"], ["plain", "plain"],
+  ] as const)("a %s draft with newer %s text added is saved as Markdown when either is", async (mine, newer) => {
+    const { note } = await openNote("Original", mine);
+    fireEvent.click(screen.getByRole("button", { name: "Edit note" }));
+    fireEvent.change(field(), { target: { value: "My draft" } });
+    await updateNote(note.id, { content: "- [ ] Milk", format: newer });
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add newer text below" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    const markdown = mine === "markdown" || newer === "markdown";
+    expect(await getItem(note.id)).toMatchObject({ content: "My draft\n\n---\n\n- [ ] Milk" });
+    expect((await getItem(note.id) as { format?: string }).format).toBe(markdown ? "markdown" : undefined);
+    expect(screen.queryAllByRole("checkbox", { name: "Milk" })).toHaveLength(markdown ? 1 : 0);
+  });
+
+  test("keeps focus in the dialog when the newer text is added from Preview", async () => {
+    const { note } = await openEditor("Original", "My draft");
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    await updateNote(note.id, { content: "Newer text" });
+    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+    const add = await screen.findByRole("button", { name: "Add newer text below" });
+    add.focus();
+    fireEvent.click(add);
+    expect(screen.getByRole("button", { name: "Save note" })).toHaveFocus();
+  });
+
   test("saves over a tag added elsewhere without a conflict and keeps the tag", async () => {
     const { note } = await openEditor("Original", "My draft");
     const tag = await createTag({ name: "later" });

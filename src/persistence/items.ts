@@ -31,6 +31,7 @@ import {
   applyNoteEdit,
   buildNote,
   NoteConflictError,
+  NoteImageMissingError,
   noteImageAssetIds,
   replaceNoteImageAssetIds,
   sameNoteText,
@@ -482,7 +483,7 @@ export async function saveNoteWithImages(
     }
     const content = replaceNoteImageAssetIds(input.content, replacements);
     for (const assetId of noteImageAssetIds(content)) {
-      if (!await db.assets.get(assetId)) throw new Error("Note image is missing");
+      if (!await db.assets.get(assetId)) throw new NoteImageMissingError(assetId);
     }
     const next = { ...applyNoteEdit(previous, { ...input, content }), updatedAt: Math.max(Date.now(), previous.updatedAt + 1) };
     await putActiveItem(next);

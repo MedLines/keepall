@@ -12,6 +12,7 @@ import { resolveItemCollections, resolveItemTags, type Item } from "@/domain/ite
 import { TagValidationError, type Tag } from "@/domain/tag";
 import {
   NoteConflictError,
+  NoteImageMissingError,
   NoteValidationError,
   reapplyNoteTaskToggle,
   type NoteItem,
@@ -79,6 +80,7 @@ export function NoteItemPage({
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [editConflict, setEditConflict] = useState<NoteItem | null>(null);
+  const [missingImageId, setMissingImageId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -173,6 +175,7 @@ export function NoteItemPage({
   function beginEdit() {
     setEditError(null);
     setEditConflict(null);
+    setMissingImageId(null);
     setEditing(true);
   }
 
@@ -181,6 +184,7 @@ export function NoteItemPage({
     setSaving(true);
     setEditError(null);
     setEditConflict(null);
+    setMissingImageId(null);
     try {
       // The draft already includes ticks made just before the editor opened.
       await taskSaves.current;
@@ -190,6 +194,10 @@ export function NoteItemPage({
     } catch (error) {
       if (error instanceof NoteConflictError) {
         setEditConflict(error.stored);
+        return;
+      }
+      if (error instanceof NoteImageMissingError) {
+        setMissingImageId(error.assetId);
         return;
       }
       setEditError(
@@ -402,7 +410,7 @@ export function NoteItemPage({
       </ScrollPanel>
 
       {editing ? <NoteItemEditDialog
-        key={itemId} item={note} open busy={saving} error={editError} conflict={editConflict}
+        key={itemId} item={note} open busy={saving} error={editError} conflict={editConflict} missingImageId={missingImageId}
         onSave={(draft) => void save(draft)}
         onOpenChange={(open) => { if (!open) setEditing(false); }}
       /> : null}

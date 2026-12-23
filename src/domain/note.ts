@@ -156,6 +156,14 @@ export class NoteConflictError extends Error {
   }
 }
 
+/** A save used an image that is no longer stored, such as one removed from the note elsewhere; nothing was written. */
+export class NoteImageMissingError extends Error {
+  constructor(readonly assetId: string) {
+    super("Note image is missing");
+    this.name = "NoteImageMissingError";
+  }
+}
+
 export class NoteValidationError extends Error {
   constructor(message: string) {
     super(message);

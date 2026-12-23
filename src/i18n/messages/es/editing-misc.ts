@@ -79,6 +79,7 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     noteChangedElsewhere: "Esta nota cambió en otro lugar, así que sus cambios aún no se han guardado. Añada el texto más reciente debajo del suyo, conserve lo que necesite y luego guarde.",
     addNewerText: "Añadir debajo el texto más reciente",
     newerTextAdded: "El texto más reciente está debajo de la línea. Conserve lo que necesite y luego guarde.",
+    noteImageMissing: "La imagen {number, number} de esta nota se quitó en otro lugar, así que sus cambios aún no se han guardado. Quítela de la lista de imágenes y luego guarde.",
   },
   ItemLibraryDetails: {
     saved: "Guardado",

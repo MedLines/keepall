@@ -3,7 +3,7 @@ import { buildVideo } from "@/domain/video";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildImage, ImageValidationError } from "@/domain/image";
 import { buildLink, LinkValidationError, type LinkItem } from "@/domain/link";
-import { buildNote, NoteConflictError, noteImageAssetIds, NoteValidationError } from "@/domain/note";
+import { buildNote, NoteConflictError, NoteImageMissingError, noteImageAssetIds, NoteValidationError } from "@/domain/note";
 import { deleteKeepallDatabase, getDb } from "./db";
 import { getAsset } from "./assets";
 import { createTag } from "./tags";
@@ -166,8 +166,9 @@ describe("items persistence", () => {
 
   test("rejects missing inline images without changing the saved note", async () => {
     const note = await createNote({ content: "Before" });
-    await expect(updateNote(note.id, { content: "![Image](keepall-image:missing)" }))
-      .rejects.toThrow(/image/i);
+    const save = updateNote(note.id, { content: "![Image](keepall-image:missing)" });
+    await expect(save).rejects.toBeInstanceOf(NoteImageMissingError);
+    await expect(save).rejects.toMatchObject({ message: expect.stringMatching(/image/i), assetId: "missing" });
     expect((await listNotes())[0]).toEqual(note);
   });
 
