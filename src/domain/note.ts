@@ -19,6 +19,9 @@ export type CreateNoteInput = {
   format?: "plain" | "markdown";
 };
 
+/** A note's text as it was read: what an edit starts from. */
+export type NoteText = { content: string; format?: "plain" | "markdown" };
+
 const NOTE_IMAGE_LINE = /^!\[([^\]\n]*)\]\(keepall-image:([A-Za-z0-9_-]+)\)$/;
 
 export function parseNoteImageLine(line: string): { alt: string; assetId: string } | null {
@@ -50,6 +53,38 @@ export function toggleNoteTaskAt(content: string, offset: number): string {
   if (!match) return content;
   const box = match.index + match[0].length - 2;
   return `${content.slice(0, box)}${match[1] === " " ? "x" : " "}${content.slice(box + 1)}`;
+}
+
+const TASK_BOX = /^\[[ xX]\]$/;
+
+/**
+ * Repeats one task tick, given as the text before and after it, on newer text. Returns null unless the task's
+ * line appears exactly once in both texts, box aside, so a tick never lands on another task.
+ */
+export function reapplyNoteTaskToggle(before: string, after: string, latest: string): string | null {
+  let box = 0;
+  while (box < before.length && before[box] === after[box]) box += 1;
+  if (before.slice(box + 1) !== after.slice(box + 1) || !TASK_BOX.test(before.slice(box - 1, box + 2)) || !TASK_BOX.test(after.slice(box - 1, box + 2))) return null;
+
+  const column = box - (before.lastIndexOf("\n", box) + 1);
+  const lineStart = before.slice(box - column, box);
+  const lineEnd = before.slice(box + 1).split(/\r?\n/, 1)[0];
+  // Where this task's box sits in a text: every line that matches apart from the box itself.
+  const boxesIn = (text: string) => {
+    const boxes: number[] = [];
+    let offset = 0;
+    for (const raw of text.split("\n")) {
+      const line = raw.replace(/\r$/, "");
+      if (line.slice(0, column) === lineStart && line.slice(column + 1) === lineEnd && /[ xX]/.test(line.charAt(column))) boxes.push(offset + column);
+      offset += raw.length + 1;
+    }
+    return boxes;
+  };
+  const matches = boxesIn(latest);
+  if (matches.length !== 1 || boxesIn(before).length !== 1) return null;
+  const at = matches[0];
+  if ((latest[at] === " ") === (after[box] === " ")) return latest;
+  return `${latest.slice(0, at)}${after[box]}${latest.slice(at + 1)}`;
 }
 
 export function removeNoteImageMarkerAt(content: string, markerIndex: number): string {
@@ -100,6 +135,33 @@ function titleLineIndex(note: NoteItem): number {
   return note.content.split(/\r?\n/).findIndex((line) =>
     Boolean(line.trim()) && !NOTE_IMAGE_LINE.test(line.trim()),
   );
+}
+
+/** Whether two readings of a note hold the same text. Saving turns Windows line breaks into plain ones, so those don't count. */
+export function sameNoteText(a: NoteText, b: NoteText): boolean {
+  return (a.format === "markdown") === (b.format === "markdown") &&
+    a.content.replaceAll("\r\n", "\n") === b.content.replaceAll("\r\n", "\n");
+}
+
+/** One text that holds both versions whole, with a line between them. */
+export function joinNoteVersions(mine: string, newer: string): string {
+  return `${mine.trimEnd()}\n\n---\n\n${newer}`;
+}
+
+/** A save was based on text that is no longer the stored text; nothing was written. */
+export class NoteConflictError extends Error {
+  constructor(readonly stored: NoteItem) {
+    super("This note changed since it was read");
+    this.name = "NoteConflictError";
+  }
+}
+
+/** A save used an image that is no longer stored, such as one removed from the note elsewhere; nothing was written. */
+export class NoteImageMissingError extends Error {
+  constructor(readonly assetId: string) {
+    super("Note image is missing");
+    this.name = "NoteImageMissingError";
+  }
 }
 
 export class NoteValidationError extends Error {

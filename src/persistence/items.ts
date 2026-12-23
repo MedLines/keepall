@@ -30,10 +30,14 @@ import {
 import {
   applyNoteEdit,
   buildNote,
+  NoteConflictError,
+  NoteImageMissingError,
   noteImageAssetIds,
   replaceNoteImageAssetIds,
+  sameNoteText,
   type CreateNoteInput,
   type NoteItem,
+  type NoteText,
 } from "@/domain/note";
 import { assignCollectionId } from "@/domain/collection";
 import { assignTagId, removeTagId } from "@/domain/tag";
@@ -447,10 +451,15 @@ export async function updateNote(
   return saveNoteWithImages(id, input, []);
 }
 
+/**
+ * Replaces a note's whole text. Pass `expected`, the text the edit started from, so newer text saved in between
+ * is never overwritten: the save then writes nothing and throws a NoteConflictError with the stored note.
+ */
 export async function saveNoteWithImages(
   id: string,
   input: { content: string; format?: "plain" | "markdown" },
   uploads: { id: string; bytes: Uint8Array; mimeType: string }[],
+  expected?: NoteText,
 ): Promise<NoteItem> {
   // Web Crypto is asynchronous; finish hashing before entering Dexie's transaction.
   const prepared = await Promise.all(uploads.map(async (upload) => ({
@@ -464,6 +473,7 @@ export async function saveNoteWithImages(
     const existing = await db.items.get(id);
     if (!existing || existing.deletedAt !== undefined || existing.type !== "note") throw new Error("Note not found");
     const previous = normalizeItem(existing);
+    if (expected && !sameNoteText(previous, expected)) throw new NoteConflictError(previous);
     const wanted = new Set(noteImageAssetIds(input.content));
     const replacements = new Map<string, string>();
     for (const upload of prepared) {
@@ -473,7 +483,7 @@ export async function saveNoteWithImages(
     }
     const content = replaceNoteImageAssetIds(input.content, replacements);
     for (const assetId of noteImageAssetIds(content)) {
-      if (!await db.assets.get(assetId)) throw new Error("Note image is missing");
+      if (!await db.assets.get(assetId)) throw new NoteImageMissingError(assetId);
     }
     const next = { ...applyNoteEdit(previous, { ...input, content }), updatedAt: Math.max(Date.now(), previous.updatedAt + 1) };
     await putActiveItem(next);

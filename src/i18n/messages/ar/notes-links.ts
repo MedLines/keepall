@@ -10,6 +10,7 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     untitled: "ملاحظة",
     saveFailed: "تعذّر حفظ الملاحظة.",
     checklistFailed: "تعذّر تحديث قائمة التحقق.",
+    checklistChanged: "تغيّرت هذه الملاحظة في مكان آخر، لذلك لم تُحفظ علامتك. ضع العلامة مرة أخرى.",
     addTagFailed: "تعذّر إضافة الوسم.",
     removeTagFailed: "تعذّر إزالة الوسم.",
     moveToUnsortedFailed: "تعذّر النقل إلى «غير مصنّفة».",

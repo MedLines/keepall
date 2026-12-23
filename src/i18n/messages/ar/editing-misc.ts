@@ -76,6 +76,10 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     cancelEdit: "إلغاء التعديل",
     saveNote: "حفظ الملاحظة",
     imageAddFailed: "تعذّر إضافة الصورة.",
+    noteChangedElsewhere: "تغيّرت هذه الملاحظة في مكان آخر، لذلك لم تُحفظ تغييراتك بعد. أضف النص الأحدث أسفل نصك، واحتفظ بما تحتاج إليه، ثم احفظ.",
+    addNewerText: "إضافة النص الأحدث في الأسفل",
+    newerTextAdded: "النص الأحدث موجود أسفل الخط. احتفظ بما تحتاج إليه، ثم احفظ.",
+    noteImageMissing: "أُزيلت الصورة {number, number} من هذه الملاحظة في مكان آخر، لذلك لم تُحفظ تغييراتك بعد. أزلها من قائمة الصور، ثم احفظ.",
   },
   ItemLibraryDetails: {
     saved: "تاريخ الحفظ",

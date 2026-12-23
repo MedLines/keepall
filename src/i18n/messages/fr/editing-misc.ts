@@ -76,6 +76,10 @@ export const editingMiscMessages: CatalogueOf<typeof english> = {
     cancelEdit: "Annuler la modification",
     saveNote: "Enregistrer la note",
     imageAddFailed: "Impossible d’ajouter l’image.",
+    noteChangedElsewhere: "Cette note a été modifiée ailleurs, vos modifications ne sont donc pas encore enregistrées. Ajoutez le texte plus récent sous le vôtre, gardez ce qu’il vous faut, puis enregistrez.",
+    addNewerText: "Ajouter le texte plus récent dessous",
+    newerTextAdded: "Le texte plus récent se trouve sous la ligne. Gardez ce qu’il vous faut, puis enregistrez.",
+    noteImageMissing: "L’image {number, number} de cette note a été retirée ailleurs, vos modifications ne sont donc pas encore enregistrées. Retirez-la de la liste des images, puis enregistrez.",
   },
   ItemLibraryDetails: {
     saved: "Enregistré",

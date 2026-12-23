@@ -87,10 +87,12 @@ describe("NoteItemPage", () => {
       { id: "t2", name: "review", createdAt: 1 },
     ]);
     vi.mocked(createTag).mockResolvedValue({ id: "t2", name: "review", createdAt: 1 });
-    vi.mocked(assignTagToItem).mockResolvedValue({ ...note, tagIds: ["t1", "t2"] });
-    vi.mocked(unassignTagFromItem).mockResolvedValue({ ...note, tagIds: ["t2"] });
+    // The page reads the note again after a change, so the mocked store holds what was saved.
+    const store = <T extends typeof note>(saved: T) => async () => { vi.mocked(getItem).mockResolvedValue(saved); return saved; };
+    vi.mocked(assignTagToItem).mockImplementation(store({ ...note, tagIds: ["t1", "t2"] }));
+    vi.mocked(unassignTagFromItem).mockImplementation(store({ ...note, tagIds: ["t2"] }));
     vi.mocked(createCollection).mockResolvedValue({ id: "c2", name: "Writing", createdAt: 1, pinnedItemIds: [] });
-    vi.mocked(assignCollectionToItem).mockResolvedValue({ ...note, collectionIds: ["c2"], tagIds: ["t2"] });
+    vi.mocked(assignCollectionToItem).mockImplementation(store({ ...note, collectionIds: ["c2"], tagIds: ["t2"] }));
 
     render(<NoteItemPage itemId="n3" returnHref="/" />);
 
@@ -122,7 +124,11 @@ describe("NoteItemPage", () => {
   test("reads the whole Markdown note on a page and saves an edit", async () => {
     const note = buildNote({ content: "# Image card redesign\n\nThe image should lead.\n\n## Details\n\nMore content below.", format: "markdown" }, { id: "n1", now: 1 });
     vi.mocked(getItem).mockResolvedValue(note);
-    vi.mocked(saveNoteWithImages).mockResolvedValue({ ...note, content: "# Revised card\n\nBetter spacing.", updatedAt: 2 });
+    vi.mocked(saveNoteWithImages).mockImplementation(async (_id, input) => {
+      const saved = { ...note, content: input.content, updatedAt: 2 };
+      vi.mocked(getItem).mockResolvedValue(saved);
+      return saved;
+    });
 
     render(<NoteItemPage itemId="n1" returnHref="/?tag=design" />);
 
@@ -140,7 +146,7 @@ describe("NoteItemPage", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Note content" }), { target: { value: "# Revised card\n\nBetter spacing." } });
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
 
-    await waitFor(() => expect(saveNoteWithImages).toHaveBeenCalledWith("n1", { content: "# Revised card\n\nBetter spacing.", format: "markdown" }, []));
+    await waitFor(() => expect(saveNoteWithImages).toHaveBeenCalledWith("n1", { content: "# Revised card\n\nBetter spacing.", format: "markdown" }, [], { content: note.content, format: "markdown" }));
     expect(await screen.findByRole("heading", { level: 2, name: "Revised card" })).toBeVisible();
   });
 
@@ -178,6 +184,7 @@ describe("NoteItemPage", () => {
         "n-image",
         expect.objectContaining({ content: expect.stringContaining("keepall-image:") }),
         [expect.objectContaining({ mimeType: "image/png", bytes: new Uint8Array([1, 2, 3]) })],
+        { content: note.content, format: "plain" },
       ));
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:pending-image");
     } finally {
@@ -203,7 +210,7 @@ describe("NoteItemPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
     await waitFor(() => expect(saveNoteWithImages).toHaveBeenCalledWith(note.id, {
       content: "Heading\n\nBefore\n\nAfter", format: "markdown",
-    }, []));
+    }, [], { content: note.content, format: "markdown" }));
   });
 
   test("deletes only after confirmation and returns to the library", async () => {

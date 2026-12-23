@@ -10,6 +10,7 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     untitled: "Nota",
     saveFailed: "No se pudo guardar la nota.",
     checklistFailed: "No se pudo actualizar la lista de tareas.",
+    checklistChanged: "Esta nota cambió en otro lugar, así que su marca no se guardó. Vuelva a marcar la casilla.",
     addTagFailed: "No se pudo añadir la etiqueta.",
     removeTagFailed: "No se pudo quitar la etiqueta.",
     moveToUnsortedFailed: "No se pudo mover a Sin clasificar.",

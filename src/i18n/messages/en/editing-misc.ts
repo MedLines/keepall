@@ -73,6 +73,10 @@ export const editingMiscMessages = {
     cancelEdit: "Cancel edit",
     saveNote: "Save note",
     imageAddFailed: "Couldn't add image.",
+    noteChangedElsewhere: "This note changed somewhere else, so your changes aren't saved yet. Add the newer text below yours, keep what you need, then save.",
+    addNewerText: "Add newer text below",
+    newerTextAdded: "The newer text is below the line. Keep what you need, then save.",
+    noteImageMissing: "Image {number, number} in this note was removed somewhere else, so your changes aren't saved yet. Remove it from the list of images, then save.",
   },
   ItemLibraryDetails: {
     saved: "Saved",
