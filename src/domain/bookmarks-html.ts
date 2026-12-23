@@ -16,14 +16,20 @@ export class BookmarksHtmlParseError extends Error {
   }
 }
 
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/**
+ * One pass, so each entity is decoded exactly once: `&amp;amp;` becomes `&amp;`. The semicolon is required, because
+ * Chrome and Firefox write addresses unescaped and `?a=1&lt=5` is a plain query.
+ */
 function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&#x27;/gi, "'");
+  return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos));/gi, (entity, decimal?: string, hex?: string, name?: string) => {
+    if (name) return NAMED_ENTITIES[name.toLowerCase()];
+    const code = decimal ? parseInt(decimal, 10) : parseInt(hex!, 16);
+    // Zero, surrogates and numbers past the last code point are not characters: leave them as written.
+    const valid = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+    return valid ? String.fromCodePoint(code) : entity;
+  });
 }
 
 function stripTags(html: string): string {
@@ -35,7 +41,7 @@ function parseTagsAttribute(attrs: string): string[] {
   if (!match?.[1]) {
     return [];
   }
-  return match[1]
+  return decodeHtmlEntities(match[1])
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
@@ -43,7 +49,7 @@ function parseTagsAttribute(attrs: string): string[] {
 
 function parseHref(attrs: string): string | null {
   const match = attrs.match(/\bHREF="([^"]*)"/i);
-  return match?.[1]?.trim() ?? null;
+  return match ? decodeHtmlEntities(match[1]).trim() : null;
 }
 
 function skipDlWrapper(html: string, start: number): number {
