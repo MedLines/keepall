@@ -801,7 +801,7 @@ export function CaptureHost() {
         dispatch({ type: "batchSaved" });
       } else if (failed) dispatch({ type: "failed", message: t("savedFailedSummary", { saved, failed }) });
       else {
-        const keepDraft = Boolean(imageDrafts.length && hasFileBatch || videoDraft || documentDraft || linkNoteDraft.trim() || typedInput().trim());
+        const keepDraft = draftOutlivesBatch();
         setFileDrafts(null);
         setFileResults([]);
         setFileQuotaWarning(null);
@@ -817,9 +817,14 @@ export function CaptureHost() {
     } finally { closeSourceWindow(); saveInFlightRef.current = false; importAbortRef.current = null; setImportCancelling(false); setFileProgress(null); }
   }
 
-  /** Closes the drawer after a batch that saved some files, unless there is typed text to go back to. */
+  /** Whether something is left to save besides the batch. Images are left only when files are the batch. */
+  function draftOutlivesBatch() {
+    return Boolean(imageDrafts.length && hasFileBatch || videoDraft || documentDraft || linkNoteDraft.trim() || typedInput().trim());
+  }
+
+  /** Closes the drawer after a batch that saved some files, unless there is a draft to go back to. */
   function finishBatch() {
-    if (!typedInput().trim() && !linkNoteDraft.trim() && !videoNoteDraft.trim()) { dismiss(); return; }
+    if (!draftOutlivesBatch()) { dismiss(); return; }
     if (!hasFileBatch) clearImageDrafts();
     setFileDrafts(null);
     setFileResults([]);

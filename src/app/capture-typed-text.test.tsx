@@ -310,6 +310,30 @@ test.each(["", "Clipboard text"])("Done after a partly failed batch closes the d
 
 const reloadAsks = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
 
+test.each([
+  ["a video", video, "Remove video", { type: "video" }],
+  ["an image", () => image("one.png", 1), "Remove all images", { type: "image" }],
+  ["a text document", () => new File(["Document text"], "open.txt", { type: "text/plain" }), null, { type: "document", sourceFileName: "open.txt" }],
+  ["a blank text document", () => new File([" \n"], "open.txt", { type: "text/plain" }), null, { type: "document", sourceFileName: "open.txt" }],
+] as const)("Done after a partly failed batch keeps %s attached beside it, ready to save", async (_name, file, removeButton, expected) => {
+  await openDrawer();
+  attach(file());
+  const attached = () => removeButton ? screen.findByRole("button", { name: removeButton }) : screen.findByText("open.txt");
+  await attached();
+  attach(badImage(), textFile());
+  await screen.findByRole("region", { name: "Selected files" });
+  await save();
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  expect(await screen.findByText("1 file saved. Your draft is still here.")).toBeVisible();
+  expect(await attached()).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Selected files" })).toBeNull();
+  await save();
+  await screen.findByText("Saved to your library.");
+  const items = await listItems();
+  expect(items).toHaveLength(2);
+  expect(items).toContainEqual(expect.objectContaining(expected));
+});
+
 test("a reload asks while untouched clipboard text is being saved, and not before or after", async () => {
   await openWithClipboard("Clipboard text");
   expect(reloadAsks()).toBe(false);
