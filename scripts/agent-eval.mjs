@@ -1,5 +1,5 @@
 // Checks that a small model can organize a Keepall library through @keepall/mcp with no help beyond the tools.
-// Seeds a messy library in a fresh browser, pairs it, gives Claude Code one vague request, applies what it
+// Seeds a messy library in a fresh browser, makes a setup for the agent, gives Claude Code one vague request, applies what it
 // suggested (or lets it change directly), then scores the result.
 //
 // Needs the relay and the app running, and Claude Code signed in:
@@ -8,7 +8,7 @@
 //   node scripts/agent-eval.mjs --model haiku --access suggest
 // With --agent external, it prints a CLI command for any agent to use, waits for a "done" file, then scores.
 import { chromium } from "@playwright/test";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { access as exists, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -20,7 +20,6 @@ const { values: options } = parseArgs({
     agent: { type: "string", default: "claude" },
     access: { type: "string", default: "suggest" },
     origin: { type: "string", default: process.env.KEEPALL_APP_ORIGIN ?? "http://localhost:3000" },
-    relay: { type: "string", default: process.env.KEEPALL_RELAY_URL ?? "http://localhost:8787" },
   },
 });
 const ACCESS_LABELS = { read: "Read only", suggest: "Suggest changes", change: "Make changes" };
@@ -49,7 +48,7 @@ const JUNK = [["junk-1", "test", "test"], ["junk-2", "asdf", "asdf asdf"]];
 
 async function seed(page) {
   await page.goto(options.origin);
-  await page.getByRole("button", { name: "Save first item" }).waitFor({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Save your first item" }).waitFor({ timeout: 60_000 });
   await page.evaluate(async ({ links, notes, images, junk }) => {
     const db = await new Promise((resolve, reject) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     async function png(color) {
@@ -76,24 +75,15 @@ async function seed(page) {
   }, { links: LINKS, notes: NOTES, images: IMAGES, junk: JUNK });
 }
 
-async function pair(page, configFile) {
-  const env = { ...process.env, KEEPALL_RELAY_URL: options.relay, KEEPALL_APP_ORIGIN: options.origin, KEEPALL_AGENT_CONFIG: configFile };
-  const child = spawn(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", cli, "pair"], { env });
-  const link = await new Promise((resolve, reject) => {
-    let output = "";
-    child.stdout.on("data", (chunk) => {
-      output += chunk;
-      const match = /http\S+\/connect#\S+/.exec(output);
-      if (match) resolve(match[0]);
-    });
-    child.on("exit", () => reject(new Error(`Pairing failed: ${output}`)));
-  });
-  await page.goto(link);
-  await page.getByRole("radio", { name: new RegExp(ACCESS_LABELS[options.access]) }).check();
-  await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await page.getByRole("heading", { name: /is connected/ }).waitFor();
-  await new Promise((resolve) => child.on("exit", resolve));
-  return env;
+/** Makes a setup in Settings, Agents, as the user does. The agent needs only the code in it. */
+async function connect(page) {
+  await page.goto(`${options.origin}/settings#agents-connect-heading`);
+  const section = page.getByRole("region", { name: "Connect an agent" });
+  await section.getByRole("radio", { name: new RegExp(ACCESS_LABELS[options.access]) }).check();
+  await section.getByRole("button", { name: "Create setup" }).click();
+  const code = /--code (keepall_[A-Za-z0-9_-]+)/.exec(await section.locator("pre").innerText())?.[1];
+  if (!code) throw new Error("Settings showed no setup code.");
+  return code;
 }
 
 function runAgent(env, mcpConfig) {
@@ -147,8 +137,8 @@ const browser = await chromium.launch();
 try {
   const page = await (await browser.newContext({ serviceWorkers: "block" })).newPage();
   await seed(page);
-  const configFile = path.join(temp, "agent.json");
-  const env = await pair(page, configFile);
+  const code = await connect(page);
+  const env = { ...process.env, KEEPALL_CODE: code };
   // This tab now hosts the agent connection.
   await page.goto(options.origin);
   const mcpConfig = path.join(temp, "mcp.json");
@@ -156,7 +146,7 @@ try {
 
   let agent;
   if (options.agent === "external") {
-    const command = `KEEPALL_AGENT_CONFIG=${configFile} KEEPALL_RELAY_URL=${options.relay} KEEPALL_APP_ORIGIN=${options.origin} node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ${cli}`;
+    const command = `KEEPALL_CODE=${code} node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ${cli}`;
     const done = path.join(temp, "done");
     console.log(`READY\nTask: ${TASK}\nCLI: ${command} tools\nWhen the agent is finished, write its final reply to ${done}`);
     for (;;) {

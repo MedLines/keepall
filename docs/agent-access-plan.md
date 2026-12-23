@@ -32,12 +32,12 @@ The browser side reuses the existing extension bridge. `extension/offscreen.js` 
 
 A small Node package that the agent launches as a stdio MCP server. It lives only as long as the agent session. It connects to the relay when the agent makes a call and disconnects after about a minute with no calls. It encrypts every request and decrypts every result, so plaintext exists only on the user's machine and in the user's browser.
 
-The package keeps one piece of local state, the pairing key, in a single file readable only by the user (`~/.config/keepall/agent.json` or the platform equivalent). Setting `KEEPALL_AGENT_KEY` in the MCP config replaces the file.
+The package writes nothing to disk. Its key comes from the setup code in the agent's MCP config, passed with `--code` or `KEEPALL_CODE`. Agents connected through a link by version 1.1.1 or earlier keep their pairing key in a file readable only by the user (`~/.config/keepall/agent.json` or the platform equivalent). The package still reads that file, and `unpair` deletes it.
 
 Setup is one entry in the agent's MCP config, pinned to a major version:
 
 ```json
-{ "keepall": { "command": "npx", "args": ["-y", "@keepall/mcp@1"] } }
+{ "keepall": { "command": "npx", "args": ["-y", "@keepall/mcp@1", "--code", "keepall_…"] } }
 ```
 
 ### Relay
@@ -54,13 +54,22 @@ A permanent connection does not fit the free plan. Chrome keeps an extension's b
 
 ## Pairing and encryption
 
-1. On first use, `@keepall/mcp` creates an X25519 key pair and a random 128-bit pairing secret. It prints a link such as `https://www.keepall.app/connect#v=1&k=<public key>&s=<secret>&c=<pairing id>`.
-2. The user opens the link in the Chrome profile that holds their library. Browsers never send the part after `#` to a server, so neither Vercel nor the relay sees the key or the secret.
-3. The connect page shows which agent is asking and the requested permission level. On approval it creates or loads the library's key pair and sends its public key through the relay under the pairing ID.
-4. Both sides derive the session key with HKDF over the X25519 shared secret and the pairing secret. The relay never sees the pairing secret, so it can't substitute its own key in the middle.
+1. The user creates a setup in Settings → Agents (see [Connecting from Keepall](#connecting-from-keepall)). Keepall makes a random channel ID and a random 256-bit secret, and puts both in the setup code.
+2. The browser derives the pairing key from the secret with HKDF, bound to the channel ID, and stores it with the chosen access level.
+3. The user pastes the setup into their agent. `@keepall/mcp` derives the same key from the same code.
+4. For each connection, both sides send a fresh nonce through the relay and derive that session's keys from the pairing key and the nonces. The relay knows the channel ID but never the secret, so it can't answer for either side.
 5. Frames use AES-256-GCM with a per-direction counter. Each side rejects replayed, reordered, or forged frames. A compromised relay can drop traffic but can't read it or issue commands.
 
 Settings lists paired agents with their permission level and last use. Revoking one deletes its key in the browser and its token at the relay.
+
+### Retired: connect links
+
+Up to `@keepall/mcp` 1.1.1, an agent without a setup printed a `/connect#…` link for the user to approve. Connecting now has one path, the setup made in Keepall, where the user picks the agent and its access before anything can reach the library:
+
+- **`/connect` only explains.** It drops the fragment unread, opens no connection, stores nothing, and leads to Settings → Agents. Versions up to 1.1.1 still print links, so the page stays.
+- **Agents already connected through a link stay connected.** Their key is stored on both sides, and sessions work the same for both kinds of pairing.
+- **Frame kinds 3 and 4** belonged to the link handshake and stay reserved.
+- **Needs a release.** Agents get the new instruction once a version after 1.1.1 is published.
 
 ## Tools
 
@@ -104,7 +113,7 @@ The code never passes through a server, but it works like an API key, and the pa
 
 The relay address comes from `NEXT_PUBLIC_KEEPALL_RELAY_URL` at build time; on localhost it defaults to the dev relay on 8787. `NEXT_PUBLIC_KEEPALL_MCP_COMMAND` points development builds at a local checkout instead of the npm package.
 
-The agent-initiated link flow (`/connect`) stays for agents started before a setup exists.
+This is the only way to connect. An agent started without a setup gets a plain instruction from every tool: open Settings → Agents at the full address, create a setup, and paste it. `keepall-mcp pair` prints the same instruction. See [Retired: connect links](#retired-connect-links).
 
 ### Noticing suggestions
 
@@ -112,7 +121,7 @@ While an agent's suggestions wait, the extension shows the number of items on it
 
 ### Access, review, and undo
 
-The user picks an access level when pairing and can change it in **Settings → Agents**:
+The user picks an access level when creating the setup and can change it in **Settings → Agents**:
 
 - **Read only.** Every write tool returns an error that says how to allow changes. Pairings made before writes existed are read only.
 - **Suggest changes**, the default. Every write joins that agent's one open proposal, so twenty small tool calls become one review at `/review`.
@@ -154,11 +163,11 @@ Proposals record each target item's version when suggested. If the user edits an
 - **A next step in every result.** Each write result ends with `what_to_do_next`, a plain instruction. For example: "Tell the user exactly this: I've suggested 7 changes to your Keepall library. Review them here: <link>. After they say they've reviewed them, call check_changes."
 - **Errors say how to fix the call.** For example, "No collection is named X. Use list_collections to see the names."
 - **A CLI for agents without MCP.** `keepall-mcp tools` lists the same tools, and `keepall-mcp call <tool> '<json>'` runs one.
-- **An eval.** `scripts/agent-eval.mjs` seeds a messy library (design and cooking links, notes, two images, two junk entries), pairs it, gives an agent one vague request ("tidy up my library…"), applies what it suggested, and scores the result. On November 21, 2026, Claude Haiku passed all 7 checks through the CLI in 7 tool calls and 37 seconds. It grouped design and cooking separately, tagged both images, summarized both notes, and trashed only the junk. It also handed the user the review link from `what_to_do_next`. Running the eval with `--agent claude` drives Claude Code over MCP, but that needs a signed-in `claude` CLI.
+- **An eval.** `scripts/agent-eval.mjs` seeds a messy library (design and cooking links, notes, two images, two junk entries), makes a setup for it in Settings, gives an agent one vague request ("tidy up my library…"), applies what it suggested, and scores the result. On November 21, 2026, Claude Haiku passed all 7 checks through the CLI in 7 tool calls and 37 seconds. It grouped design and cooking separately, tagged both images, summarized both notes, and trashed only the junk. It also handed the user the review link from `what_to_do_next`. Running the eval with `--agent claude` drives Claude Code over MCP, but that needs a signed-in `claude` CLI.
 
 Saved pages are untrusted text. Results mark library content as data, and context packs keep their existing filter that drops agent instruction files such as `CLAUDE.md`.
 
-Each Chrome profile and site origin has its own library, so the library is chosen at pairing. The extension's configured library address is the default.
+Each Chrome profile and site origin has its own library, so the library is the one the setup was made in. The extension's configured library address is the default.
 
 ## When the browser is offline
 
@@ -224,16 +233,16 @@ Built on `spike/agent-relay`. Everything runs locally: the relay under `wrangler
 
 | Piece | Where |
 | --- | --- |
-| Shared protocol: pairing link, X25519 + HKDF pair key, per-connection AES-GCM sessions, library endpoint | `src/domain/agent-protocol.ts` |
+| Shared protocol: setup code, HKDF pair key, per-connection AES-GCM sessions, library endpoint | `src/domain/agent-protocol.ts` |
 | Read tools and picture resizing | `src/domain/agent-tools.ts`, `src/persistence/agent-tools.ts`, `src/persistence/agent-images.ts`, `packages/mcp/src/tools.ts` |
 | Pairings, stored only on this device and never in backups | `src/persistence/agent-pairings.ts` (database version 13) |
 | Library host, elected through a Web Lock, in the hidden bridge or an open tab | `src/app/extension-bridge/agent-host.ts`, `src/app/agent-host-runner.tsx` |
-| Approval page | `src/app/(app)/connect/` |
+| Page old connect links lead to; it only explains where connecting starts | `src/app/(app)/connect/` |
 | Relay Worker and Durable Object | `packages/relay/` |
-| Stdio MCP server and `pair`, `unpair`, `search` commands | `packages/mcp/` |
+| Stdio MCP server and `unpair`, `search` commands | `packages/mcp/` |
 | Extension: start the bridge on Chrome startup and after pairing | `extension/worker.js`, `extension/offscreen.js`, `externally_connectable` in the manifest |
 
-Tests: protocol and tool unit tests in Vitest, five relay tests against `wrangler dev`, two MCP tests that drive the stdio server through a real relay, and `e2e/agent-access.spec.ts`, which pairs through `/connect` in Chromium with the extension loaded, closes the tab, and gets search results from the extension's hidden bridge.
+Tests: protocol and tool unit tests in Vitest, five relay tests against `wrangler dev`, MCP tests that drive the stdio server through a real relay, and `e2e/agent-access.spec.ts`, which connects with a setup from Settings in Chromium with the extension loaded, closes the tab, and gets search results from the extension's hidden bridge.
 
 What the spike showed:
 
@@ -241,9 +250,9 @@ What the spike showed:
 - **The agent has to speak first.** The relay only routes library frames to an agent connection it has seen, so the agent announces itself when the library appears, during pairing and after.
 - **WebCrypto X25519 works** in Node 24 and in the Chromium build Playwright ships. The minimum Chrome version for X25519 is still unchecked against the extension's `minimum_chrome_version` of 116.
 - **No new extension permissions.** The change adds `externally_connectable`, `runtime.onStartup`, and `runtime.onMessageExternal`. Confirm in the Chrome Web Store dashboard that it doesn't trigger a warning.
-- **The pairing link reaches browser history.** The page drops the fragment from the address bar after reading it, but the history entry is already written and may sync. The secret only matters until pairing completes. A short code shown by both the agent and the page would close that window.
-- **The extension isn't always there.** In the first hands-on test, pairing worked but the extension in Chrome wasn't loading the bridge, so searches never reached the library. Two changes came out of it. First, an open Keepall tab now answers agents too: the bridge and every tab ask for the same Web Lock, so one context per browser profile holds the relay connections, and the next one takes over when it closes. Second, `/connect` says when Keepall Capture didn't respond, and the agent's errors name the missing piece (relay, no connected browser, handshake, or slow answer) and the library address to check.
-- **Parallel calls before pairing now share one link**, and a retry on a connection that already knows the library is gone fails in about 3 seconds instead of waiting out the 30-second timeout.
+- **The pairing link reached browser history**, where it could sync. Links are retired now; see [Retired: connect links](#retired-connect-links).
+- **The extension isn't always there.** In the first hands-on test, pairing worked but the extension in Chrome wasn't loading the bridge, so searches never reached the library. Two changes came out of it. First, an open Keepall tab now answers agents too: the bridge and every tab ask for the same Web Lock, so one context per browser profile holds the relay connections, and the next one takes over when it closes. Second, the agent's errors name the missing piece (relay, no connected browser, handshake, or slow answer) and the library address to check.
+- **A retry on a connection that already knows the library is gone** fails in about 3 seconds instead of waiting out the 30-second timeout.
 - **Retried requests could run twice.** When the library reconnects mid-request, the agent re-sends under the new session. Write tools now carry request IDs the library remembers, so a re-sent write applies once.
 
 Not done in the spike: deploying the relay (needs a Cloudflare login), measuring real usage, publishing `@keepall/mcp` (it imports `src/domain` directly, so publishing needs a bundling step, and running from source prints a Node module-type warning), checking Codex and OpenCode, revoking pairings in Settings, and push.
@@ -258,13 +267,13 @@ pnpm --filter @keepall/relay dev
 pnpm dev
 ```
 
-Load `extension/` unpacked and set its library address to `http://localhost:3000`. Then add the server to Claude Code:
+Load `extension/` unpacked and set its library address to `http://localhost:3000`. In the same Chrome profile, open `http://localhost:3000/settings#agents-connect-heading`, choose Claude Code and what it can do, then **Create setup**. To run your checkout instead of the npm package, keep the code and swap the command:
 
 ```bash
-claude mcp add keepall -- node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON /absolute/path/to/keepall/packages/mcp/src/cli.ts
+claude mcp add keepall -- node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON /absolute/path/to/keepall/packages/mcp/src/cli.ts --code keepall_…
 ```
 
-Ask Claude Code to search Keepall. The first call returns a pairing link. Open it in the same Chrome profile, choose what it can do, then **Connect**, and ask again.
+Setting `NEXT_PUBLIC_KEEPALL_MCP_COMMAND` to that `node … cli.ts` command makes Settings show it for you. Start a new session and ask Claude Code to search Keepall.
 
 ## Launch
 
@@ -272,7 +281,7 @@ Launched November 22, 2026:
 
 - **Relay.** `keepall-relay` runs at `https://keepall-relay.keepall.workers.dev` with `ALLOWED_ORIGINS=https://www.keepall.app` (set by `pnpm --filter @keepall/relay run deploy`). Browser upgrades from other origins get 403 before any Durable Object runs, so other sites can't spend the daily quota. Agents send no Origin and are unaffected. Local `wrangler dev` allows every origin.
 - **App.** Vercel Production has `NEXT_PUBLIC_KEEPALL_RELAY_URL`, read at build time. Without it, Settings says agent access isn't available. Preview deployments can't use the production relay.
-- **`@keepall/mcp` 1.0.0** is on npm. `packages/mcp/build.mjs` bundles the CLI into one file with the relay from `KEEPALL_PUBLIC_RELAY_URL` and the package version. 1.0.0 was published by hand, because npm needs a package to exist before trusted publishing can be set up. Later releases: bump the version and push a `mcp-v<version>` tag; `.github/workflows/publish-mcp.yml` tests and publishes with provenance through npm trusted publishing, reading the repository variable `KEEPALL_PUBLIC_RELAY_URL`. The package is listed in the official MCP Registry as `io.github.MedLines/keepall` (`packages/mcp/server.json`, `mcpName` in its package.json). After approving a staged npm release, set the same version in `server.json` and run the "Publish to the MCP Registry" workflow (`.github/workflows/publish-mcp-registry.yml`) by hand; it checks the npm version is live, then publishes with GitHub OIDC.
+- **`@keepall/mcp` 1.0.0** is on npm. `packages/mcp/build.mjs` bundles the CLI into one file with the package version and the Keepall address. The relay's address comes from each setup code. 1.0.0 was published by hand, because npm needs a package to exist before trusted publishing can be set up. Later releases: bump the version and push a `mcp-v<version>` tag; `.github/workflows/publish-mcp.yml` tests and publishes with provenance through npm trusted publishing. The package is listed in the official MCP Registry as `io.github.MedLines/keepall` (`packages/mcp/server.json`, `mcpName` in its package.json). After approving a staged npm release, set the same version in `server.json` and run the "Publish to the MCP Registry" workflow (`.github/workflows/publish-mcp-registry.yml`) by hand; it checks the npm version is live, then publishes with GitHub OIDC.
 - **Checked end to end** on launch day: the published package searched the production library through the relay.
 - **Extension 0.6.0** was submitted for review on November 22. It adds `externally_connectable` and the review badge, with no new permissions. Until it is approved, agents reach the library only while a keepall.app tab is open. Store copy and privacy answers are in `docs/chrome-web-store.md`.
 - **Privacy.** `/privacy#agents` says what the relay sees, that what an agent reads goes to its AI provider, and how to revoke. `/extension-privacy` covers the bridge staying loaded and the review count.

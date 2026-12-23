@@ -27,10 +27,6 @@ export async function listAgentPairings(): Promise<AgentPairing[]> {
   return getDb().agentPairings.orderBy("id").toArray();
 }
 
-export async function saveAgentPairing(pairing: AgentPairing): Promise<void> {
-  await getDb().agentPairings.put(pairing);
-}
-
 export async function deleteAgentPairing(id: string): Promise<void> {
   await getDb().agentPairings.delete(id);
 }

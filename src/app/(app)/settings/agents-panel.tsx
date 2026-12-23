@@ -48,7 +48,7 @@ export type AgentsPanelProps = {
 
 const ACCESS_LEVELS: readonly AgentAccess[] = ["read", "suggest", "change"];
 
-/** The three access levels with their labels in the interface language, for Settings and the connect page. */
+/** The three access levels with their labels in the interface language, for connected agents and new setups. */
 export function useAccessChoices(): Array<{ value: AgentAccess; label: string; description: string }> {
   const t = useTranslations("AgentAccess");
   return ACCESS_LEVELS.map((value) => ({ value, label: t(`${value}.label`), description: t(`${value}.description`) }));

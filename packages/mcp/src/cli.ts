@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import { appOrigin, commandArgs, configPath, deletePairing, loadPairing, relayUrl, savePairing } from "./config.ts";
+import { commandArgs, deletePairing, loadPairing, connectInstructions } from "./config.ts";
 import { LibraryClient } from "./library-client.ts";
 import { prepareToolArgs } from "./files.ts";
-import { startPairing } from "./pair.ts";
 import { runServer } from "./server.ts";
 import { INSTRUCTIONS, toolContent, TOOLS } from "./tools.ts";
 
@@ -14,10 +13,8 @@ async function main() {
     return;
   }
   if (command === "pair") {
-    const attempt = await startPairing({ relayUrl: relayUrl(), appOrigin: appOrigin(), agentName: "Keepall CLI" });
-    console.log(`Open this link in the Chrome profile that has your Keepall library:\n\n${attempt.link}\n`);
-    await savePairing(await attempt.done);
-    console.log(`Paired. Saved to ${configPath()}`);
+    // Printed a link to approve up to version 1.1.1.
+    console.log(connectInstructions());
     return;
   }
   if (command === "unpair") {
@@ -42,7 +39,7 @@ async function main() {
       throw new Error(`The arguments must be JSON, for example '{"query": "typography"}'.`);
     }
     const pairing = await loadPairing();
-    if (!pairing) throw new Error("Not paired. Run `keepall-mcp pair` first.");
+    if (!pairing) throw new Error(`${connectInstructions()} To use this command line, add --code with that setup code, or set KEEPALL_CODE.`);
     const client = new LibraryClient(pairing);
     try {
       const content = toolContent(await client.call(tool, await prepareToolArgs(tool, args)));
