@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
+import { holdPageOnBack } from "./use-unsaved-changes-guard";
 import { useTranslations } from "@/i18n/use-translations";
 import { wrapTab } from "@/components/ui/primitives/dialog";
 
@@ -13,6 +14,7 @@ export function ItemNavigationHistory() {
   useLayoutEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onPopState = (event: PopStateEvent) => {
+      if (holdPageOnBack(event)) return;
       if (timer !== null) clearTimeout(timer);
       if (window.location.pathname !== "/" || !document.querySelector("[data-item-route-viewer]")) return;
       event.stopImmediatePropagation();
