@@ -42,8 +42,6 @@ type CallerValues = {
   "item-timestamps": Index;
   "item-collection-added-at": Index;
   "item-title": Index;
-  "item-missing-tag": IndexId;
-  "item-missing-collection": IndexId;
   "item-type": Index;
   "item-deleted-at": object;
   "note-content": Index;
@@ -70,6 +68,7 @@ type CallerValues = {
   "document-original-invalid": object;
   "document-original-missing": object;
   "export-document-missing": object;
+  "export-manifest-size": object;
   "archive-entries": object;
   "archive-manifest-size": object;
   "archive-manifest-json": object;
@@ -81,10 +80,8 @@ type CallerValues = {
   "archive-thumbnail-metadata": object;
   "archive-files-mismatch": object;
   "archive-video-item": object;
-  "archive-unreferenced-video": object;
   "archive-pdf-unsupported": object;
   "archive-unreferenced-document": object;
-  "archive-video-references": object;
   "archive-asset-missing": Id;
   "archive-asset-damaged": Id;
   "archive-video-missing": Id;
@@ -166,8 +163,6 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "item-timestamps": ({ index, field, otherField }) => `Item at index ${index} needs numeric ${field} and ${otherField}`,
   "item-collection-added-at": ({ index, field }) => `Item at index ${index} needs a numeric ${field}`,
   "item-title": ({ index }) => `Item at index ${index} needs a string title`,
-  "item-missing-tag": ({ index, id }) => `Item at index ${index} references missing tag id: ${id}`,
-  "item-missing-collection": ({ index, id }) => `Item at index ${index} references missing collection id: ${id}`,
   "item-type": ({ index }) => `Item at index ${index} has an unsupported type`,
   "item-deleted-at": ({ field }) => `Item has an invalid ${field} timestamp`,
   "note-content": ({ index }) => `Note at index ${index} needs non-empty content`,
@@ -191,6 +186,7 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "document-original-invalid": (_, cause) => causeMessage(cause, "Document original is invalid."),
   "document-original-missing": () => "Document original is missing or damaged.",
   "export-document-missing": () => "A document original is missing. Existing backups were kept.",
+  "export-manifest-size": () => "Your library has too much text for one backup file, so no backup was made. Remove some saved articles or long notes, then try again.",
   "archive-entries": () => "Archive has missing or duplicate entries",
   "archive-manifest-size": () => "Archive manifest is too large",
   "archive-manifest-json": () => "Archive manifest is invalid JSON",
@@ -202,10 +198,8 @@ const ENGLISH: { [C in BackupValidationCode]: (values: BackupValidationValues[C]
   "archive-thumbnail-metadata": () => "Archive has invalid thumbnail metadata",
   "archive-files-mismatch": () => "Archive files do not match its manifest",
   "archive-video-item": () => "Archive has an invalid video item",
-  "archive-unreferenced-video": () => "Archive has an unreferenced video",
   "archive-pdf-unsupported": () => "This archive version does not support PDFs.",
   "archive-unreferenced-document": () => "Archive has an unreferenced document original.",
-  "archive-video-references": () => "Archive video references missing organization or duplicate item id",
   "archive-asset-missing": ({ id }) => `Archive asset is missing or damaged: ${id}`,
   "archive-asset-damaged": ({ id }) => `Archive asset is damaged: ${id}`,
   "archive-video-missing": ({ id }) => `Archive video is missing or damaged: ${id}`,

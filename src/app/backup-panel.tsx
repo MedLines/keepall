@@ -9,7 +9,7 @@ import { BackupFolderControls } from "./(app)/settings/backup-folder-controls";
 import { SettingsLink } from "./(app)/settings/settings-link";
 import { useRouter } from "next/navigation";
 import { BackupValidationError, type BackupCounts, type BackupImportProgress } from "@/domain/backup";
-import { exportKeepallArchive, prepareBackupFile, type PreparedBackup } from "@/persistence/backup-archive";
+import { exportKeepallArchive, prepareBackupFile, validateKeepallArchive, type PreparedBackup } from "@/persistence/backup-archive";
 import { countCurrentLibrary } from "@/persistence/backup";
 import { dispatchPreviewWelcome, ITEMS_CHANGED_EVENT } from "./items-events";
 import { abortable } from "@/lib/abortable";
@@ -123,6 +123,15 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
     if (mounted.current) setImportProgress(progress);
   }
 
+  function exportFailure(caught: unknown): string {
+    if (!(caught instanceof BackupValidationError)) return t("exportError");
+    const reason = validationReason(caught);
+    // These say what to do on their own. Any other reason comes from checking the finished file.
+    return caught.code === "export-manifest-size" || caught.code === "export-document-missing"
+      ? reason
+      : t("exportInvalid", { reason });
+  }
+
   async function onExport() {
     if (!start("export")) return;
     setError(null);
@@ -130,6 +139,8 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
 
     try {
       const blob = await exportKeepallArchive();
+      // The export stays busy until the file is known to restore.
+      await validateKeepallArchive(blob);
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -138,9 +149,9 @@ export function BackupPanel({ variant = "page", onClose }: Props) {
       URL.revokeObjectURL(url);
       trackEvent("backup_exported");
       setStatus(t("downloaded"));
-    } catch {
+    } catch (caught) {
       trackEvent("backup_failed", { kind: "export" });
-      setError(t("exportError"));
+      setError(exportFailure(caught));
     } finally {
       finish();
     }

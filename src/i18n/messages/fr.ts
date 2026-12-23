@@ -1082,6 +1082,7 @@ export const fr: Messages = {
     cancelling: "Annulation…",
     downloaded: "Sauvegarde téléchargée.",
     exportError: "Impossible d’exporter la sauvegarde.",
+    exportInvalid: "La sauvegarde n’a pas passé la vérification. Aucun fichier n’a été téléchargé. Réessayez. Si le problème persiste, contactez l’assistance Keepall en indiquant cette raison : {reason}",
     readCancelled: "Lecture de la sauvegarde annulée. Votre bibliothèque n’a pas été modifiée.",
     invalidBackup: "{reason}. Choisissez une autre sauvegarde Keepall.",
     readError: "Impossible de lire le fichier de sauvegarde. Réessayez ou choisissez un autre fichier.",

@@ -1,6 +1,7 @@
 import { validateShortcuts, type KeyboardShortcuts } from "./keyboard-shortcuts";
 import { articleAssetIds, parseSavedArticle } from "./article";
 import { documentFormat, type DocumentFormat } from "./document";
+import { inertAssetMime } from "./asset";
 import { isHttpUrl } from "./classify";
 import type { Collection } from "./collection";
 import { coerceExclusiveCollectionIds } from "./collection";
@@ -362,7 +363,7 @@ function parseAsset(raw: unknown, index: number): BackupAssetRecord {
 
   return {
     id: asset.id,
-    mimeType: asset.mimeType.trim(),
+    mimeType: inertAssetMime(asset.mimeType),
     byteLength: asset.byteLength,
     dataBase64: asset.dataBase64,
     contentHash:
@@ -408,22 +409,11 @@ function parseItem(
     throw new BackupValidationError("item-title", { index });
   }
 
-  const itemTagIds = parseStringIdArray(item.tagIds, "tagIds", index);
+  // Older exports could name deleted tags and collections. Losing that link must not block the restore.
+  const itemTagIds = parseStringIdArray(item.tagIds, "tagIds", index).filter((id) => tagIds.has(id));
   const itemCollectionIds = coerceExclusiveCollectionIds(
     parseStringIdArray(item.collectionIds, "collectionIds", index),
-  );
-
-  for (const tagId of itemTagIds) {
-    if (!tagIds.has(tagId)) {
-      throw new BackupValidationError("item-missing-tag", { index, id: tagId });
-    }
-  }
-
-  for (const collectionId of itemCollectionIds) {
-    if (!collectionIds.has(collectionId)) {
-      throw new BackupValidationError("item-missing-collection", { index, id: collectionId });
-    }
-  }
+  ).filter((id) => collectionIds.has(id));
 
   if (item.type === "note") {
     if (typeof item.content !== "string" || !item.content.trim()) {

@@ -1081,6 +1081,7 @@ export const es: Messages = {
     cancelling: "Cancelando…",
     downloaded: "Copia de seguridad descargada.",
     exportError: "No se pudo exportar la copia de seguridad.",
+    exportInvalid: "La copia de seguridad no superó la comprobación, así que no se descargó ningún archivo. Vuelva a intentarlo. Si vuelve a ocurrir, póngase en contacto con el soporte de Keepall e indique este motivo: {reason}",
     readCancelled: "Lectura de la copia de seguridad cancelada. Su biblioteca no cambió.",
     invalidBackup: "{reason}. Elija otra copia de seguridad de Keepall.",
     readError: "No se pudo leer el archivo de la copia de seguridad. Vuelva a intentarlo o elija otro archivo.",
