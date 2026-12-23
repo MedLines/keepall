@@ -905,6 +905,8 @@ if (!globalThis.__keepallPageUi) {
     let titleDirty = draft?.title !== undefined;
     let noteDirty = draft?.noteContent !== undefined;
     let markdownDirty = draft?.markdown !== undefined;
+    // Text typed before the library answered with a note that holds images, which can't be edited here.
+    let typedNoteNotAdded;
     let initialSelection = {};
     let discarded = false;
     let saved = false;
@@ -915,6 +917,45 @@ if (!globalThis.__keepallPageUi) {
     if (titleDirty) titleInput.value = draft.title;
     if (noteDirty) noteEditor.update({ content: draft.noteContent });
     if (markdownDirty) noteEditor.update({ format: draft.markdown ? "markdown" : "plain" });
+    const noteLimit = noteInput.maxLength;
+    const noteTooLong = () => noteDirty && !noteInput.readOnly && noteInput.value.length > noteLimit;
+    const noteTooLongText = () => msg("pageUiNoteTooLong", noteLimit.toLocaleString(uiLocale));
+    const typedNoteText = () => typedNoteNotAdded === undefined ? "" : msg("pageUiTypedNoteNotAdded", typedNoteNotAdded);
+    // Past the limit, the browser's own length check would block Save without a word while Preview hides the field.
+    const liftNoteLimit = () => { if (noteTooLong()) noteInput.removeAttribute("maxlength"); };
+    liftNoteLimit();
+    // The line is the last field, so it can sit below the fold: bring its start into view.
+    function showNoteMessage(text) {
+      errorLine.textContent = text;
+      const line = errorLine.getBoundingClientRect();
+      const view = fields.getBoundingClientRect();
+      if (line.bottom > view.bottom) fields.scrollTop += line.top - view.top;
+    }
+    // Returns what to tell the user about a saved note that arrived after they typed.
+    function joinUnseenNote(saved, format, hasImages) {
+      const typed = typedNoteNotAdded ?? noteInput.value;
+      const differs = noteDirty && !!typed.trim() && typed.trim() !== saved.trim();
+      if (hasImages) {
+        typedNoteNotAdded = differs ? typed : undefined;
+        noteDirty = markdownDirty = differs;
+        noteEditor.update({ content: saved, format });
+        return typedNoteText();
+      }
+      typedNoteNotAdded = undefined;
+      const joinedFormat = noteEditor.value().format === "markdown" ? "markdown" : format;
+      noteDirty = differs;
+      markdownDirty = differs || joinedFormat !== format;
+      if (!differs) {
+        noteEditor.update({ content: saved, format: joinedFormat });
+        return "";
+      }
+      const { selectionStart, selectionEnd, selectionDirection } = noteInput;
+      noteEditor.update({ content: `${saved.trimEnd()}\n\n${typed}`, format: joinedFormat });
+      const shift = noteInput.value.length - typed.length;
+      noteInput.setSelectionRange(selectionStart + shift, selectionEnd + shift, selectionDirection);
+      liftNoteLimit();
+      return noteTooLong() ? noteTooLongText() : msg("pageUiSavedNoteAdded");
+    }
     rememberDraft = () => {
       if (saved || discarded) return;
       const selection = picker.loaded ? picker.selection() : draft?.selection;
@@ -926,11 +967,12 @@ if (!globalThis.__keepallPageUi) {
       }
       drafts.set(draftKey, {
         ...(titleDirty ? { title: titleInput.value } : {}),
-        ...(noteDirty ? { noteContent: noteInput.value } : {}),
+        ...(noteDirty ? { noteContent: typedNoteNotAdded ?? noteInput.value } : {}),
         ...(markdownDirty ? { markdown: noteEditor.value().format === "markdown" } : {}),
         ...(organizationDirty ? { selection } : {}),
-        existingLink,
-        snapshotLoaded: snapshotLoaded && !refreshingAfterConflict,
+        // Text that could not join the saved note meets it afresh when the drawer reopens.
+        existingLink: typedNoteNotAdded === undefined ? existingLink : undefined,
+        snapshotLoaded: snapshotLoaded && !refreshingAfterConflict && typedNoteNotAdded === undefined,
         ...(fileDraft ? { files: fileDraft } : {}),
       });
     };
@@ -943,6 +985,9 @@ if (!globalThis.__keepallPageUi) {
         deferredOrganizations = message;
         return;
       }
+      // A conflict retry keeps the link it had, so only a first answer counts as unseen.
+      const noteUnseen = (!snapshotLoaded && !existingLink) || typedNoteNotAdded !== undefined;
+      let noteText = "";
       // Retain a restored draft's original snapshot for the save conflict check.
       if (message.type === "organizations" && !snapshotLoaded) {
         existingLink = message.existingLink;
@@ -951,13 +996,17 @@ if (!globalThis.__keepallPageUi) {
       if (message.type === "organizations" && message.existingLink) {
         if (!fileCapture?.hasFiles) heading.textContent = msg("pageUiEditHeading");
         if (!titleDirty) titleInput.value = message.existingLink.title;
-        if (!noteDirty || message.existingNoteHasImages) noteEditor.update({ content: message.existingLink.noteContent });
+        const { noteContent, noteFormat = "plain" } = message.existingLink;
+        const savedNote = noteContent.replace(/\r\n?/g, "\n");
+        if (message.existingNoteHasImages || (noteDirty && noteUnseen && savedNote.trim())) {
+          noteText = joinUnseenNote(savedNote, noteFormat, message.existingNoteHasImages);
+        } else if (!noteDirty) noteEditor.update({ content: noteContent });
         if (message.existingNoteHasImages) {
           noteInput.readOnly = true;
           noteInput.setAttribute("aria-describedby", noteHelp.id);
           noteHelp.hidden = false;
         }
-        if (!markdownDirty) noteEditor.update({ format: message.existingLink.noteFormat ?? "plain" });
+        if (!markdownDirty) noteEditor.update({ format: noteFormat });
         noteEditor.update();
       }
       if (refreshingAfterConflict && message.type === "organizations") {
@@ -969,6 +1018,7 @@ if (!globalThis.__keepallPageUi) {
         }
       }
       picker.load(message);
+      if (noteText) showNoteMessage(noteText);
       initialSelection = picker.selection();
       if (refreshingAfterConflict && keptSelection && picker.loaded) picker.restore(keptSelection);
       else if (draft?.selection && picker.loaded) picker.restore(draft.selection);
@@ -984,7 +1034,8 @@ if (!globalThis.__keepallPageUi) {
       saveButton.textContent = msg(fileCapture?.hasFiles ? "pageUiSaveFiles" : existingLink ? "pageUiSaveChanges" : "pageUiSave");
     };
     errorLine = document.createElement("p");
-    errorLine.className = drawerClass("error");
+    // The line can quote the user's own note: keep its line breaks.
+    errorLine.className = `${drawerClass("error")} whitespace-pre-wrap wrap-anywhere`;
     errorLine.setAttribute("role", "alert");
     fields.append(titleLabel, noteLabel, picker.element, errorLine);
     if (draft) {
@@ -1102,6 +1153,7 @@ if (!globalThis.__keepallPageUi) {
       event.preventDefault();
       if (saveButton.disabled) return;
       if (fileCapture?.hasFiles) { void fileCapture.save(); return; }
+      if (noteTooLong()) { showNoteMessage(noteTooLongText()); return; }
       const focusBeforeSave = document.activeElement;
       saveButton.disabled = true;
       saveButton.textContent = msg("pageUiSaving");
@@ -1167,7 +1219,7 @@ if (!globalThis.__keepallPageUi) {
         noteEditor.setDisabled(false);
         fileCapture.setDisabled(false);
         bulk.disabled = false;
-        errorLine.textContent = message.message;
+        errorLine.textContent = [message.message, typedNoteText()].filter(Boolean).join("\n");
         // Libraries deployed before reason codes send only the English text.
         if (message.reason === "link-changed" || (!message.reason && String(message.message).includes("changed in Keepall"))) {
           keptSelection = picker.loaded ? picker.selection() : keptSelection;

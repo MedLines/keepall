@@ -968,6 +968,20 @@
     "message": "Esta nota incluye imágenes locales. Edite su contenido en Keepall.",
     "description": "Help under the capture drawer's note field when the saved note holds images, so it cannot be edited here."
   },
+  "pageUiSavedNoteAdded": {
+    "message": "Su nota guardada se añadió encima de lo que escribió. Revise la nota y guarde.",
+    "description": "Capture drawer message when the link already had a note and the user typed before it loaded. The note field now holds both."
+  },
+  "pageUiNoteTooLong": {
+    "message": "Con su nota guardada añadida encima, esta nota supera los $LIMIT$ caracteres. Acórtela para guardarla o edítela en Keepall.",
+    "description": "Capture drawer message when the saved note and the text typed before it loaded are too long together. Saving is refused until the note is shorter.",
+    "placeholders": { "limit": { "content": "$1", "example": "10,000" } }
+  },
+  "pageUiTypedNoteNotAdded": {
+    "message": "Esta nota incluye imágenes, por lo que no se añadió lo que escribió. Cópielo desde aquí para añadirlo en Keepall:\n$TEXT$",
+    "description": "Capture drawer message when the saved note holds images, so the text typed before it loaded could not join it. The text is what the user typed.",
+    "placeholders": { "text": { "content": "$1", "example": "Read for layout ideas" } }
+  },
   "pageUiConflictLoaded": {
     "message": "Se cargó la versión más reciente desde Keepall. Revise sus cambios y vuelva a guardar.",
     "description": "Capture drawer message after the link changed in Keepall during the save and its latest version was loaded."
