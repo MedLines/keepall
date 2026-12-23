@@ -1,6 +1,7 @@
 import { Blob as NodeBlob } from "node:buffer";
 import { TextReader, Uint8ArrayWriter, ZipWriter } from "@zip.js/zip.js";
 import { expect, test } from "vitest";
+import { automaticBackupFileName } from "@/domain/automatic-backup";
 import { buildNote } from "@/domain/note";
 import { getDb } from "./db";
 import { exportKeepallArchive, importKeepallArchiveReplace } from "./backup-archive";
@@ -136,15 +137,17 @@ test.each(["write", "close", "read", "corrupt", "marker"] as const)("%s failure 
   if (failure === "write" || failure === "close" || failure === "marker") expect(destination.aborted).toHaveLength(1);
 });
 
-test("aborting an in-flight write leaves no completion record", async () => {
+test("aborting an in-flight write leaves no files", async () => {
   const destination = folder();
   const controller = new AbortController();
   destination.onWrite(() => controller.abort());
   const { blob, identity } = await archive();
 
-  await expect(writeAutomaticBackup(destination.directory, blob, identity, controller.signal)).rejects.toThrow();
+  const failure = await writeAutomaticBackup(destination.directory, blob, identity, controller.signal).catch((error: unknown) => error);
+  expect(controller.signal.aborted).toBe(true);
+  expect(failure).toBe(controller.signal.reason);
   expect(destination.aborted).toHaveLength(1);
-  expect([...destination.files.keys()].some((name) => name.endsWith(".complete.json"))).toBe(false);
+  expect(destination.files.size).toBe(0);
 });
 
 test("permission lost during writing reports that the folder needs reconnecting", async () => {
@@ -227,10 +230,9 @@ test("retains the newest three and protects unrelated, manual, incomplete, and o
   const backups = await completedBackups(destination);
   const other = await archive(99, otherLibraryId);
   const otherBackup = await writeAutomaticBackup(destination.directory, other.blob, other.identity);
+  // What an interrupted run left behind before runs cleaned up after themselves.
   const incomplete = await archive(100);
-  destination.fail("write");
-  await expect(writeAutomaticBackup(destination.directory, incomplete.blob, incomplete.identity)).rejects.toThrow();
-  destination.fail(null);
+  destination.files.set(automaticBackupFileName(incomplete.identity, 100), incomplete.blob);
   destination.files.set("manual.keepall.zip", await readableBlob(await exportKeepallArchive()));
   destination.files.set("family.txt", new NodeBlob(["Personal file"]) as unknown as Blob);
   const before = new Map(destination.files);
@@ -356,4 +358,57 @@ test.each(["unreadable archive", "changed archive", "lost permission"] as const)
   expect(result.cleanupError).toBeTruthy();
   expect(destination.files).toEqual(before);
   expect(fileNames(result.backups)).toEqual(expect.arrayContaining(fileNames(backups.slice(1))));
+});
+
+test("the newest three written are kept even when the clock was ahead for the older ones", async () => {
+  const destination = folder();
+  const backups: CompletedAutomaticBackup[] = [];
+  for (const exportedAt of [9_001, 9_002, 9_003, 9_004, 5]) {
+    const { blob, identity } = await archive(exportedAt);
+    backups.push(await writeAutomaticBackup(destination.directory, blob, identity));
+  }
+
+  const result = await pruneAutomaticBackups(destination.directory, libraryId, backups);
+
+  expect(result.cleanupError).toBeNull();
+  expect(fileNames(result.backups)).toEqual(fileNames(backups.slice(2)));
+  expect(zipNames(destination)).toEqual(fileNames(backups.slice(2)).sort());
+});
+
+/** A folder with one finished backup and a personal file, and the next archive to write. */
+async function folderWithHistory() {
+  const destination = folder();
+  const first = await archive();
+  await writeAutomaticBackup(destination.directory, first.blob, first.identity);
+  destination.files.set("family.txt", new NodeBlob(["Personal file"]) as unknown as Blob);
+  return { destination, before: new Map(destination.files), next: await archive(456) };
+}
+
+test.each(["write", "close", "marker"] as const)("a %s failure removes only the files that run created", async (failure) => {
+  const { destination, before, next } = await folderWithHistory();
+  destination.fail(failure);
+  await expect(writeAutomaticBackup(destination.directory, next.blob, next.identity)).rejects.toMatchObject({ code: "write-failed" });
+  expect(destination.files).toEqual(before);
+});
+
+test.each([["archive", 1], ["completion record", 2]])("aborting while the %s is written removes only the files that run created", async (_name, write) => {
+  const { destination, before, next } = await folderWithHistory();
+  const controller = new AbortController();
+  let writes = 0;
+  destination.onWrite(() => { writes += 1; if (writes === write) controller.abort(); });
+  const failure = await writeAutomaticBackup(destination.directory, next.blob, next.identity, controller.signal).catch((error: unknown) => error);
+  expect(controller.signal.aborted).toBe(true);
+  expect(failure).toBe(controller.signal.reason);
+  expect(writes).toBe(write);
+  expect(destination.files).toEqual(before);
+});
+
+test("an abort is still reported as the abort when its files cannot be removed", async () => {
+  const { destination, before, next } = await folderWithHistory();
+  const controller = new AbortController();
+  destination.onWrite(() => { controller.abort(); destination.fail("remove"); });
+  const failure = await writeAutomaticBackup(destination.directory, next.blob, next.identity, controller.signal).catch((error: unknown) => error);
+  expect(controller.signal.aborted).toBe(true);
+  expect(failure).toBe(controller.signal.reason);
+  for (const [name, file] of before) expect(destination.files.get(name)).toBe(file);
 });

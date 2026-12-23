@@ -1,6 +1,6 @@
 import { hashAssetBytes } from "@/domain/asset";
 import { BackupValidationError } from "@/domain/backup";
-import { decodeTextDocument, documentFormat, MAX_PDF_DOCUMENT_BYTES, type DocumentAsset, type DocumentItem } from "@/domain/document";
+import { assertPdfBytes, decodeTextDocument, documentFormat, MAX_PDF_DOCUMENT_BYTES, type DocumentAsset, type DocumentItem } from "@/domain/document";
 import { readPdfText } from "./pdf-document";
 
 export type ArchiveDocument = Omit<DocumentAsset, "bytes"> & { path: string };
@@ -25,7 +25,8 @@ export function parseArchiveDocuments(raw: unknown, supported: boolean): Archive
   });
 }
 
-export async function readArchiveDocuments(records: ArchiveDocument[], readBytes: (path: string, size: number) => Promise<Uint8Array>, items: readonly DocumentItem[]): Promise<DocumentAsset[]> {
+/** Checks each original. `readText: false` skips PDF text, which is slow and needs the PDF reader to load. */
+export async function readArchiveDocuments(records: ArchiveDocument[], readBytes: (path: string, size: number) => Promise<Uint8Array>, items: readonly DocumentItem[], readText = true): Promise<DocumentAsset[]> {
   const pdfIds = new Set(items.filter(item => item.format === "pdf").map(item => item.assetId));
   const textIds = new Set(items.filter(item => item.format !== "pdf").map(item => item.assetId));
   const originals: DocumentAsset[] = [];
@@ -36,7 +37,10 @@ export async function readArchiveDocuments(records: ArchiveDocument[], readBytes
     }
     let pdfText: string | undefined;
     try {
-      if (pdfIds.has(record.id)) pdfText = await readPdfText(bytes);
+      if (pdfIds.has(record.id)) {
+        assertPdfBytes(bytes);
+        if (readText) pdfText = await readPdfText(bytes);
+      }
       if (textIds.has(record.id) || !pdfIds.has(record.id)) {
         documentFormat("original.txt", bytes.byteLength);
         decodeTextDocument(bytes);

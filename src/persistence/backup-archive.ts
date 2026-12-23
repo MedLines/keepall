@@ -20,9 +20,20 @@ const ARCHIVE_VERSION = 10;
  * The largest manifest an archive can have, in bytes. The manifest holds every item's text, and saved
  * articles store theirs twice, so 250 MiB fits about 7,000 articles of 18 KB. Reading parses it as one
  * string: UTF-8 never has fewer bytes than the string has characters, so this stays below the shortest
- * limit in use (2^28 - 16 characters, 32-bit Chrome) and still stops a hostile file from filling memory.
+ * limit in use (2^28 - 16 characters, 32-bit Chrome). It does not limit the memory that parsing takes.
  */
 export const MAX_ARCHIVE_MANIFEST_BYTES = 250 * 1024 * 1024;
+
+/**
+ * Keepall has always stored manifests uncompressed. A compressed one comes from another tool, and a small
+ * file can expand to a manifest that fills memory, so it gets the lower limit that every manifest used to have.
+ */
+const MANIFEST_LIMITS = { stored: MAX_ARCHIVE_MANIFEST_BYTES, compressed: 50 * 1024 * 1024 };
+const STORED = 0;
+
+function manifestFits(entry: { compressionMethod: number; uncompressedSize: number }, limits = MANIFEST_LIMITS): boolean {
+  return entry.uncompressedSize <= (entry.compressionMethod === STORED ? limits.stored : limits.compressed);
+}
 const UUID = "[0-9a-f-]{36}";
 const assetPath = new RegExp(`^assets/(${UUID})\\.bin$`, "i");
 const videoPath = new RegExp(`^videos/(${UUID})\\.bin$`, "i");
@@ -104,8 +115,11 @@ export async function exportKeepallArchive(
   }
 }
 
-/** Checks every file in the archive. `keepMedia: false` releases each one after its check, for callers that only validate. */
-async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true): Promise<{
+/**
+ * Checks every file in the archive. For callers that only validate, `keepMedia: false` releases each file
+ * after its check and doesn't read the text of PDFs.
+ */
+async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true, manifestLimits = MANIFEST_LIMITS): Promise<{
   backup: KeepallBackup;
   binaryAssets: Map<string, Uint8Array>;
   videoAssets: VideoAsset[];
@@ -121,7 +135,7 @@ async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true): 
     if (byName.size !== entries.length || !manifestEntry || manifestEntry.directory) {
       throw new BackupValidationError("archive-entries");
     }
-    if (manifestEntry.uncompressedSize > MAX_ARCHIVE_MANIFEST_BYTES) {
+    if (!manifestFits(manifestEntry, manifestLimits)) {
       throw new BackupValidationError("archive-manifest-size");
     }
     const manifestText = await manifestEntry.getData(new TextWriter(), { signal });
@@ -249,7 +263,7 @@ async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true): 
         const entry = byName.get(path);
         if (!entry || entry.directory || entry.uncompressedSize !== size) throw new BackupValidationError("document-original-missing");
         return entry.getData(new Uint8ArrayWriter(), { signal });
-      }, documentItems);
+      }, documentItems, keepMedia);
       if (keepMedia) documentAssets.push(...originals);
     }
     const videoAssets: VideoAsset[] = [];
@@ -286,8 +300,8 @@ async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true): 
   }
 }
 
-export async function validateKeepallArchive(file: Blob) {
-  const { backup, automaticBackup } = await readArchive(file, undefined, false);
+export async function validateKeepallArchive(file: Blob, manifestLimits = MANIFEST_LIMITS) {
+  const { backup, automaticBackup } = await readArchive(file, undefined, false, manifestLimits);
   return { exportedAt: backup.exportedAt, automaticBackup };
 }
 
@@ -298,7 +312,7 @@ export async function readAutomaticBackupMetadata(file: Blob) {
     const entries = await reader.getEntries();
     const manifests = entries.filter((entry) => entry.filename === "manifest.json");
     const manifest = manifests[0];
-    if (manifests.length !== 1 || !manifest || manifest.directory || manifest.uncompressedSize > MAX_ARCHIVE_MANIFEST_BYTES) {
+    if (manifests.length !== 1 || !manifest || manifest.directory || !manifestFits(manifest)) {
       throw new BackupValidationError("automatic-manifest");
     }
     const raw: unknown = JSON.parse(await manifest.getData(new TextWriter()));

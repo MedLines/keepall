@@ -278,3 +278,17 @@ test("each fix the message names makes the library export again", async () => {
   await emptyTrash(["document"]);
   await validateKeepallArchive(await exportKeepallArchive(123));
 });
+
+test("a compressed manifest over its limit is refused, and a stored one is read up to the full limit", async () => {
+  await getDb().items.add(buildNote({ content: "Long text. ".repeat(500) }));
+  const stored = await exportKeepallArchive(123);
+  // rewriteArchive compresses every file; an export stores them.
+  const compressed = await rewriteArchive(stored, () => {});
+  const limits = { compressed: 1000, stored: 100_000 };
+
+  await expect(validateKeepallArchive(stored, limits)).resolves.toMatchObject({ exportedAt: 123 });
+  await expect(validateKeepallArchive(compressed, limits)).rejects.toMatchObject({ code: "archive-manifest-size" });
+  await expect(validateKeepallArchive(stored, { ...limits, stored: 1000 })).rejects.toMatchObject({ code: "archive-manifest-size" });
+  // Below the first limit a compressed manifest still reads, for a backup someone zipped again.
+  await expect(validateKeepallArchive(compressed)).resolves.toMatchObject({ exportedAt: 123 });
+});
