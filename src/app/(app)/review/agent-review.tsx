@@ -29,7 +29,7 @@ type Loaded =
   | { status: "loading" }
   | { status: "empty" }
   | {
-    status: "ready"; proposalId: string; agentName: string; createdAt: number; groups: ReviewGroup[]; items: Record<string, Item>;
+    status: "ready"; proposalId: string; requests: string[]; agentName: string; createdAt: number; groups: ReviewGroup[]; items: Record<string, Item>;
     conflicts: StepIssue[]; others: Array<{ id: string; agentName: string }>; backupFolder: boolean; collections: Collection[]; tags: Tag[];
   };
 
@@ -69,6 +69,7 @@ async function load(): Promise<Loaded> {
   return {
     status: "ready",
     proposalId: proposal.id,
+    requests: preview.steps.map((step) => step.id),
     agentName: agentDisplayName(proposal.agentName),
     createdAt: proposal.createdAt,
     groups: groupEffects(preview.steps),
@@ -195,6 +196,7 @@ export function AgentReview() {
           collections={ready.collections}
           tags={ready.tags}
           startItemId={reviewing.itemId ?? undefined}
+          proposalId={ready.proposalId}
           onClose={() => {
             setReviewing(null);
             void settle();
@@ -223,7 +225,7 @@ export function AgentReview() {
         return next;
       })}
       onApply={() => void decide(async () => {
-        const result = await applyAgentProposal(ready.proposalId, [...excluded]);
+        const result = await applyAgentProposal(ready.proposalId, [...excluded], ready.requests);
         trackEvent("agent_review_decided", { decision: "apply_all", applied: result.effects ?? result.applied.length, excluded: excluded.size });
         return {
           proposalId: ready.proposalId,

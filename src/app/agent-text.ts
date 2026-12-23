@@ -85,7 +85,8 @@ function names(t: Digest, common: Common, { names: values, more }: NameList) {
   return more ? t("namesAndMore", { names: shown, more }) : shown;
 }
 
-function fileReason(t: Errors, failure: FileSaveFailure) {
+function fileReason(t: Errors, failure: FileSaveFailure): string {
+  if (failure.inTrash) return t("fileStillInTrash", { reason: fileReason(t, { ...failure, inTrash: undefined }) });
   if (failure.code === "not-waiting") return t("fileNotWaiting");
   if (failure.code === "unknown") return t("fileUnknown");
   // A save error from Add files' create functions, as they word it.
@@ -153,6 +154,8 @@ export function useAgentText() {
           case "collectionRenamed": return undo("collectionRenamed", { name: note.name });
           case "nameTaken": return undo("nameTaken", { name: note.name, previous: note.previous });
           case "tagInUse": return undo("tagInUse", { name: note.name });
+          case "collectionGone": return undo("collectionGone", { title: title(steps, note.title) });
+          case "tagsGone": return undo("tagsGone", { title: title(steps, note.title), count: note.count });
         }
       },
       groupTitle,
