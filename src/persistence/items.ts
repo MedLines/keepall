@@ -1,3 +1,4 @@
+import { cmp } from "dexie";
 import { resolveItemCollectionIds } from "./collections";
 import { deleteUnreferencedDocuments } from "./documents";
 import { normalizeItem, type Item } from "@/domain/item";
@@ -362,6 +363,19 @@ export async function listTrashedItems(): Promise<Item[]> {
   const items = await getDb().items.filter((item) => item.deletedAt !== undefined).toArray();
   return items.map((item) => normalizeItem(item))
     .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
+}
+
+/** Active items and Trash from one read of the table, each in the order listItems and listTrashedItems give. */
+export async function listItemsWithTrash(): Promise<{ active: Item[]; trashed: Item[] }> {
+  const rows = await getDb().items.toArray();
+  const active = rows
+    // listItems reads through the createdAt index, which leaves out rows without a usable time.
+    .filter((item) => item.deletedAt === undefined && cmp(item.createdAt, item.createdAt) === 0)
+    .sort((a, b) => cmp(b.createdAt, a.createdAt) || cmp(b.id, a.id));
+  const trashed = rows
+    .filter((item) => item.deletedAt !== undefined)
+    .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
+  return { active: active.map((item) => normalizeItem(item)), trashed: trashed.map((item) => normalizeItem(item)) };
 }
 
 export async function restoreItem(id: string): Promise<void> {
