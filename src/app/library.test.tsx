@@ -14,7 +14,7 @@ import {
   restoreItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import {
   createCollection,
@@ -41,7 +41,7 @@ describe("Library", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(enrichLinkPreview).mockReset();
     vi.mocked(requestManualPreviewEnrich).mockReset();
@@ -534,7 +534,7 @@ describe("Library", () => {
       target: { value: "changed" },
     });
 
-    expect(updateNote).not.toHaveBeenCalled();
+    expect(saveNoteWithImages).not.toHaveBeenCalled();
   });
 
   test("cancel edit restores the original content", async () => {
@@ -547,7 +547,7 @@ describe("Library", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Cancel edit" }));
 
-    expect(updateNote).not.toHaveBeenCalled();
+    expect(saveNoteWithImages).not.toHaveBeenCalled();
     expect(screen.getByRole("listitem", { name: "A persisted note" })).toBeInTheDocument();
   });
 
@@ -556,7 +556,7 @@ describe("Library", () => {
     vi.mocked(listItems)
       .mockResolvedValueOnce([note])
       .mockResolvedValue([updated]);
-    vi.mocked(updateNote).mockResolvedValue(updated);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(updated);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -566,7 +566,7 @@ describe("Library", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
 
     await waitFor(() => {
-      expect(updateNote).toHaveBeenCalledWith("n1", { content: "changed", format: "plain" });
+      expect(saveNoteWithImages).toHaveBeenCalledWith("n1", { content: "changed", format: "plain" }, [], { content: note.content, format: "plain" });
     });
     expect(await screen.findByRole("listitem", { name: "changed" })).toBeInTheDocument();
   });
@@ -577,7 +577,7 @@ describe("Library", () => {
       { id: "n-md", now: 1 },
     );
     vi.mocked(listItems).mockResolvedValue([markdown]);
-    vi.mocked(updateNote).mockResolvedValue(markdown);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(markdown);
     render(<Library />);
 
     expect(await screen.findByRole("link", { name: /Card study/ })).toHaveAttribute("href", "/items/n-md?from=%2F");
@@ -589,7 +589,7 @@ describe("Library", () => {
     vi.mocked(listItems)
       .mockResolvedValueOnce([note])
       .mockResolvedValue([updated]);
-    vi.mocked(updateNote).mockResolvedValue(updated);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(updated);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -598,16 +598,16 @@ describe("Library", () => {
     fireEvent.keyDown(field, { key: "Enter", ctrlKey: true });
 
     await waitFor(() => {
-      expect(updateNote).toHaveBeenCalledWith("n1", {
+      expect(saveNoteWithImages).toHaveBeenCalledWith("n1", {
         content: "from shortcut",
         format: "plain",
-      });
+      }, [], { content: note.content, format: "plain" });
     });
   });
 
   test("empty note edit shows a validation alert", async () => {
     vi.mocked(listItems).mockResolvedValue([note]);
-    vi.mocked(updateNote).mockRejectedValue(
+    vi.mocked(saveNoteWithImages).mockRejectedValue(
       new NoteValidationError("Note content is required"),
     );
     render(<Library />);

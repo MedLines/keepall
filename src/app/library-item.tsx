@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Item } from "@/domain/item";
+import type { NoteItem } from "@/domain/note";
 import type { LibraryLayout } from "@/domain/library-view";
 import type { SearchExcerpt } from "@/domain/search";
 import {
@@ -92,6 +93,10 @@ export type LibraryItemProps = {
   mutationBusy: boolean;
   pendingMutation: PendingMutation | null;
   editError: string | null;
+  /** The stored note, when the last save found text newer than the draft started from. */
+  editConflict?: NoteItem | null;
+  /** The note's image the last save couldn't find in the library. */
+  editMissingImageId?: string | null;
   onSaveNote: (draft: NoteDetailsDraft) => void;
   onSaveLink: (draft?: LinkDetailsDraft) => void;
   onSaveImage: (draft?: ImageDetailsDraft) => void;
@@ -141,6 +146,8 @@ export function LibraryItem({
   mutationBusy,
   pendingMutation,
   editError,
+  editConflict = null,
+  editMissingImageId = null,
   onSaveNote,
   onSaveLink,
   onSaveImage,
@@ -476,6 +483,8 @@ export function LibraryItem({
           open
           busy={pendingMutation?.op === "save-note" && pendingMutation.id === item.id}
           error={editError}
+          conflict={editConflict}
+          missingImageId={editMissingImageId}
           onSave={onSaveNote}
           onOpenChange={(open) => { if (!open) onCancelEdit(); }}
         />

@@ -10,7 +10,7 @@ import {
   listItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import {
   createCollection,
@@ -86,7 +86,7 @@ describe("Library collections", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -250,7 +250,7 @@ describe("Library search", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);

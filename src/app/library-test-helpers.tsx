@@ -41,7 +41,7 @@ vi.mock("@/persistence/items", () => ({
   permanentlyDeleteItem: vi.fn(),
   emptyTrash: vi.fn(),
   deleteItem: vi.fn(),
-  updateNote: vi.fn(),
+  saveNoteWithImages: vi.fn(),
   updateLink: vi.fn(),
   updateImage: vi.fn(),
   appendImageAssetsToItem: vi.fn(),

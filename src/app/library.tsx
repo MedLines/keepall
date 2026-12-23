@@ -42,7 +42,7 @@ import {
 } from "@/domain/library-view";
 import { LinkValidationError } from "@/domain/link";
 import { assertLocalImageFile } from "@/domain/image";
-import { NoteValidationError } from "@/domain/note";
+import { NoteConflictError, NoteImageMissingError, NoteValidationError, type NoteItem, type NoteText } from "@/domain/note";
 import { normalizeSearchQuery } from "@/domain/search";
 import { SEARCH_SCOPE_MARKER } from "./card-heights";
 import { TagValidationError, normalizeTagName, type Tag } from "@/domain/tag";
@@ -72,7 +72,6 @@ import {
   unassignTagFromItem,
   updateImage,
   updateLink,
-  updateNote,
   saveNoteWithImages,
 } from "@/persistence/items";
 import { createTag, deleteTag, deleteTags, listTags } from "@/persistence/tags";
@@ -215,6 +214,9 @@ export function Library() {
   const pendingEnrichPatchIdsRef = useRef<Set<string>>(new Set());
   const flushEnrichPatchesRef = useRef<((ids: string[]) => void) | null>(null);
   const flushSoftReloadRef = useRef<(() => void) | null>(null);
+  /** An open editor lives in its card, so a reload that moves or drops the card would lose the draft. */
+  const editorOpenRef = useRef(false);
+  const heldReloadRef = useRef(false);
 
   useEffect(() => {
     if (pathname.startsWith("/items/")) return;
@@ -289,6 +291,9 @@ export function Library() {
   const [editTitleDraft, setEditTitleDraft] = useState("");
   const [editImageTitleDraft, setEditImageTitleDraft] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
+  const [noteBaseDraft, setNoteBaseDraft] = useState<NoteText>({ content: "" });
+  const [editConflict, setEditConflict] = useState<NoteItem | null>(null);
+  const [editMissingImageId, setEditMissingImageId] = useState<string | null>(null);
   const [tagErrorItemId, setTagErrorItemId] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
   const [collectionErrorItemId, setCollectionErrorItemId] = useState<
@@ -377,7 +382,9 @@ export function Library() {
           getDocumentRevision(),
         ]);
         await loadPreviewLayouts([...nextItems, ...nextTrash]).catch(() => {});
-        if (!cancelled && generation === requestGeneration) {
+        if (!cancelled && generation === requestGeneration && soft && editorOpenRef.current) {
+          heldReloadRef.current = true;
+        } else if (!cancelled && generation === requestGeneration) {
           // Cards whose media never loaded would otherwise grow on first decode and shift their column.
           void backfillPreviewLayouts(nextItems, () => cancelled || generation !== requestGeneration).catch(() => {});
           hasLoaded = true;
@@ -417,7 +424,8 @@ export function Library() {
       }
       softReloadTimer = window.setTimeout(() => {
         softReloadTimer = null;
-        void reload({ soft: true });
+        if (editorOpenRef.current) heldReloadRef.current = true;
+        else void reload({ soft: true });
       }, 150);
     }
     flushSoftReloadRef.current = scheduleSoftReload;
@@ -474,6 +482,10 @@ export function Library() {
     };
 
     function scheduleEnrichItemPatch(itemId: string) {
+      if (editorOpenRef.current) {
+        heldReloadRef.current = true;
+        return;
+      }
       if (isPreviewEnrichPaused() || browseIdleTimerRef.current !== null) {
         pendingEnrichPatchIdsRef.current.add(itemId);
         return;
@@ -693,6 +705,13 @@ export function Library() {
       ),
     [browseItems, tags, resultView, collectionsById, browseIndexes, browseIndexEpoch, documentSearch.matches],
   );
+  const editorOpen = editingId !== null && !view.collections && !view.tags && visibleItems.some((item) => item.id === editingId);
+  useLayoutEffect(() => {
+    editorOpenRef.current = editorOpen;
+    if (editorOpen || !heldReloadRef.current) return;
+    heldReloadRef.current = false;
+    flushSoftReloadRef.current?.();
+  }, [editorOpen]);
   const browseScopeKey = `${Boolean(view.tags)}|${Boolean(view.collections)}|${Boolean(view.trash)}|${browseCollectionId ?? ""}|${browseUnsorted}|${browseType ?? ""}|${browseTagId ?? ""}`;
   const selectionEntries = view.collections || view.tags
     ? visibleOverviewEntries.map(entry => entry.organization)
@@ -966,7 +985,13 @@ export function Library() {
     setNoteFormatDraft("plain");
     setEditTitleDraft("");
     setEditImageTitleDraft("");
+    clearEditErrors();
+  }
+
+  function clearEditErrors() {
     setEditError(null);
+    setEditConflict(null);
+    setEditMissingImageId(null);
   }
 
   function closeInspect() {
@@ -1060,24 +1085,24 @@ export function Library() {
     }
   }
 
-  async function saveNoteEdit(id: string, draft?: NoteDetailsDraft) {
+  async function saveNoteEdit(id: string, draft: NoteDetailsDraft) {
     if (pendingMutation) {
       return;
     }
 
     setPendingMutation({ op: "save-note", id });
-    setEditError(null);
+    clearEditErrors();
 
     try {
-      if (draft?.images?.length) {
-        await saveNoteWithImages(id, { content: draft.content, format: draft.format }, draft.images);
-      } else {
-        await updateNote(id, { content: draft?.content ?? editDraft, format: draft?.format ?? noteFormatDraft });
-      }
+      await saveNoteWithImages(id, { content: draft.content, format: draft.format }, draft.images ?? [], draft.base);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
-      if (caught instanceof NoteValidationError) {
+      if (caught instanceof NoteConflictError) {
+        setEditConflict(caught.stored);
+      } else if (caught instanceof NoteImageMissingError) {
+        setEditMissingImageId(caught.assetId);
+      } else if (caught instanceof NoteValidationError) {
         setEditError(caught.message);
       } else {
         setEditError(tView("saveNoteFailed"));
@@ -1782,6 +1807,8 @@ export function Library() {
         mutationBusy={mutationBusy}
         pendingMutation={pendingMutation}
         editError={editError}
+        editConflict={editConflict}
+        editMissingImageId={editMissingImageId}
         onSaveNote={(draft) => void saveNoteEdit(item.id, draft)}
         onSaveLink={(draft) => void saveLinkEdit(item.id, draft)}
         onSaveImage={(draft) => void saveImageEdit(item.id, draft)}
@@ -1794,7 +1821,7 @@ export function Library() {
         }
         onStartEdit={() => {
           setDeleteError(null);
-          setEditError(null);
+          clearEditErrors();
           setTagError(null);
           setTagErrorItemId(null);
           setCollectionError(null);
@@ -2190,7 +2217,7 @@ export function Library() {
                 linkNoteDraft={linkNoteDraft}
                 editTitleDraft={editTitleDraft}
                 editImageTitleDraft={editImageTitleDraft}
-                editError={editError}
+                editError={editError ?? (editConflict || editMissingImageId ? tView("saveNoteFailed") : null)}
                 setFirstEditField={(node) => {
                   firstEditFieldRef.current = node;
                 }}
@@ -2214,7 +2241,7 @@ export function Library() {
                 onEditSaveShortcut={onEditSaveShortcut}
                 onSaveNote={() => {
                   if (inspectedItem) {
-                    void saveNoteEdit(inspectedItem.id);
+                    void saveNoteEdit(inspectedItem.id, { content: editDraft, format: noteFormatDraft, base: noteBaseDraft });
                   }
                 }}
                 onSaveLink={() => {
@@ -2252,7 +2279,7 @@ export function Library() {
                   }
                   const target = inspectedItem;
                   setDeleteError(null);
-                  setEditError(null);
+                  clearEditErrors();
                   setTagError(null);
                   setTagErrorItemId(null);
                   setCollectionError(null);
@@ -2260,6 +2287,7 @@ export function Library() {
                   setEditingId(target.id);
                   if (target.type === "note") {
                     setEditDraft(target.content);
+                    setNoteBaseDraft({ content: target.content, format: target.format });
                     setNoteFormatDraft(target.format === "markdown" ? "markdown" : "plain");
                     setEditTitleDraft("");
                   } else if (target.type === "image") {

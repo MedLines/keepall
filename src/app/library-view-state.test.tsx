@@ -15,7 +15,7 @@ import {
   restoreItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import {
   createCollection,
@@ -35,7 +35,7 @@ describe("Library view state", () => {
     vi.mocked(getLibraryPreferences).mockResolvedValue({ id: "library", pinnedCollectionIds: [] });
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -532,7 +532,7 @@ describe("Library inspect", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);

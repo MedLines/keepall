@@ -9,7 +9,7 @@ import {
   listItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import { createCollection, listCollections } from "@/persistence/collections";
 import { createTag, listTags } from "@/persistence/tags";
@@ -21,7 +21,7 @@ describe("Library pending mutations", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -37,7 +37,7 @@ describe("Library pending mutations", () => {
   test("does not start a second note save while one is pending", async () => {
     const hold = deferred<typeof note>();
     vi.mocked(listItems).mockResolvedValue([note]);
-    vi.mocked(updateNote).mockReturnValue(hold.promise);
+    vi.mocked(saveNoteWithImages).mockReturnValue(hold.promise);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -47,14 +47,14 @@ describe("Library pending mutations", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
     fireEvent.click(await screen.findByRole("button", { name: "Saving…" }));
 
-    expect(updateNote).toHaveBeenCalledTimes(1);
+    expect(saveNoteWithImages).toHaveBeenCalledTimes(1);
     hold.resolve({ ...note, content: "changed", updatedAt: 2 });
   });
 
   test("keeps the draft and shows an error when a pending save fails", async () => {
     const hold = deferred<typeof note>();
     vi.mocked(listItems).mockResolvedValue([note]);
-    vi.mocked(updateNote).mockReturnValue(hold.promise);
+    vi.mocked(saveNoteWithImages).mockReturnValue(hold.promise);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -76,7 +76,7 @@ describe("Library pending mutations", () => {
     const other = buildNote({ content: "other note" }, { id: "n2", now: 2 });
     const hold = deferred<typeof note>();
     vi.mocked(listItems).mockResolvedValue([note, other]);
-    vi.mocked(updateNote).mockReturnValue(hold.promise);
+    vi.mocked(saveNoteWithImages).mockReturnValue(hold.promise);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -93,7 +93,7 @@ describe("Library pending mutations", () => {
   test("cancel cannot run during a pending save", async () => {
     const hold = deferred<typeof note>();
     vi.mocked(listItems).mockResolvedValue([note]);
-    vi.mocked(updateNote).mockReturnValue(hold.promise);
+    vi.mocked(saveNoteWithImages).mockReturnValue(hold.promise);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -113,7 +113,7 @@ describe("Library focus management", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -151,7 +151,7 @@ describe("Library tags", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
