@@ -112,9 +112,20 @@ describe("planChanges", () => {
     expect(address("https://www.studio.example:8443/app/#/projects/2")).toBe("https://www.studio.example:8443/app/#/projects/2");
     expect(address(" www.studio.example/work/ ")).toBe("https://www.studio.example/work/");
     expect(address("http://studio.example/work")).toBe("http://studio.example/work");
+    expect(address("nas.example:8443/photos")).toBe("https://nas.example:8443/photos");
+    expect(address("localhost:3000")).toBe("https://localhost:3000/");
     const twice = plan([{ kind: "save_link", url: "https://www.studio.example/work/#top", tags: [] }, { kind: "save_link", url: "studio.example/work", tags: ["again"] }]);
     expect(twice.created.items).toHaveLength(1);
     expect(twice.steps[1].text).toContain("is already saved");
+  });
+
+  it("skips an address that isn't a web page and still plans the requests around it", () => {
+    for (const url of ["ftp://nope", "tel:911", "mailto:me@example.com", "javascript:alert(1)", "example.com:99999", "https://"]) {
+      const result = plan([{ kind: "save_link", url, tags: ["never"] }, { kind: "save_note", text: "Kept", tags: [] }]);
+      expect(result.steps.map((step) => step.status), url).toEqual(["skipped", "planned"]);
+      expect(result.steps[0].issues, url).toEqual([{ kind: "notWebAddress" }]);
+      expect(result.created.tags).toEqual([]);
+    }
   });
 
   it("skips items that changed after a suggestion was made", () => {

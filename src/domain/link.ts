@@ -144,24 +144,24 @@ const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
  */
 const HOST_AND_PORT = /^(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+):\d+(?:[/?#]|$)/i;
 
+/** The trimmed address, with `https://` in front when it has no scheme. */
+export function withScheme(raw: string): string {
+  const address = raw.trim();
+  return !SCHEME.test(address) || HOST_AND_PORT.test(address) ? `https://${address}` : address;
+}
+
 /**
  * Compare key for “same page?”. Not what we store on first save.
  * Lowercases host, strips www., trailing slash, hash, and the scheme's default port; defaults https.
  * The `linkUrlKeys` table stores these keys: when this rule changes, raise LINK_URL_KEY_VERSION.
  */
 export function normalizeLinkUrl(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) {
+  if (!raw.trim()) {
     return null;
   }
 
-  let candidate = trimmed;
-  if (!SCHEME.test(candidate) || HOST_AND_PORT.test(candidate)) {
-    candidate = `https://${candidate}`;
-  }
-
   try {
-    const url = new URL(candidate);
+    const url = new URL(withScheme(raw));
     if (url.protocol !== "http:" && url.protocol !== "https:") {
       return null;
     }

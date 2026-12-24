@@ -1,10 +1,11 @@
 // Rules for changes agents make to a library: forgiving input parsing, planning against the current library,
 // and undo. Pure: persistence applies the planned records in one transaction with their before-copies.
 import { AgentToolError } from "./agent-tools";
+import { isHttpUrl } from "./classify";
 import { fileGroups, PENDING_ASSET_PREFIX, type AgentFile } from "./agent-files";
 import { buildCollection, normalizeCollectionName, type Collection } from "./collection";
 import { itemListTitle, type Item } from "./item";
-import { buildLink, normalizeLinkUrl } from "./link";
+import { buildLink, normalizeLinkUrl, withScheme } from "./link";
 import { buildNote } from "./note";
 import { buildTag, normalizeTagName, type Tag } from "./tag";
 
@@ -438,10 +439,13 @@ function isItem(value: Item | StepIssue): value is Item {
   return "type" in value;
 }
 
-/** The address to save, as the agent gave it. `normalizeLinkUrl` only tells whether two addresses are the same page. */
-function linkAddress(given: string): string {
-  const address = given.trim();
-  return new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(address) ? address : `https://${address}`).href;
+/**
+ * The address to save, as the agent gave it, or null when `buildLink` would refuse it. `normalizeLinkUrl` only tells
+ * whether two addresses are the same page.
+ */
+function linkAddress(given: string): string | null {
+  const address = withScheme(given);
+  return isHttpUrl(address) ? new URL(address).href : null;
 }
 
 /** Applies requests to a working copy of the library, recording each touched row's original and planned state. */
@@ -714,7 +718,8 @@ class ChangePlanner {
 
   private saveLink(step: PlannedStep, request: Extract<ChangeRequest, { kind: "save_link" }>, settled: readonly string[]) {
     const key = normalizeLinkUrl(request.url);
-    if (!key || !/^https?:/i.test(key)) {
+    const url = linkAddress(request.url);
+    if (!key || !url) {
       describe(step, { kind: "save", target: { kind: "link", title: short(request.url) }, organized: { tags: [] } });
       step.status = "skipped";
       addIssues(step, [{ kind: "notWebAddress" }]);
@@ -734,7 +739,6 @@ class ChangePlanner {
       this.updateSavedLink(step, existing, request);
       return;
     }
-    const url = linkAddress(request.url);
     const target: SaveTarget = { kind: "link", title: short(request.title || url) };
     describe(step, { kind: "save", target, organized: { tags: [] } });
     if (this.unticked(effectKeys.create(step.id))) {

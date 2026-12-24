@@ -7,7 +7,7 @@ import type { AgentPairing } from "./agent-pairings";
 import { exportKeepallArchive, validateKeepallArchive } from "./backup-archive";
 import { createCollection, deleteCollection, listCollections } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { assignCollectionToItem, assignTagToItem, createNote, getItem, listItems, updateNote } from "./items";
+import { assignCollectionToItem, assignTagToItem, createLink, createNote, deleteItem, getItem, listItems, updateNote } from "./items";
 import { createTag, deleteTag, listTags } from "./tags";
 
 const pairing = (access: AgentPairing["access"]): AgentPairing => ({ id: `pairing-${access}`, relayUrl: "http://localhost:8787", agentName: "Claude Code", pairKey: new Uint8Array(32), createdAt: 1, access });
@@ -212,5 +212,22 @@ describe("links agents save", () => {
     const again = await submitAgentChange(pairing("change"), "l2", "save_link", { url: "https://example.com:8443/app?tab=1", tags: "seen" });
     expect(again).toMatchObject({ status: "applied" });
     expect(await listItems()).toMatchObject([{ url, tagIds: [(await listTags())[0].id] }]);
+  });
+
+  test("an address with a port and no scheme is saved, and never blocks the other suggestions", async () => {
+    const agent = pairing("suggest");
+    const saved = await createLink({ url: "https://nas.example:8443/" });
+    const [note] = await notes(1);
+    // The page is in the library when the agent asks, and gone by the time the user reviews.
+    await submitAgentChange(agent, "l1", "save_link", { url: "nas.example:8443", tags: "home" });
+    await submitAgentChange(agent, "l2", "tag_items", { item_id: note.id, tags: "seen" });
+    await deleteItem(saved.id);
+
+    const [proposal] = await listOpenProposals();
+    expect((await previewAgentProposal(proposal.id))!.steps.map((step) => step.status)).toEqual(["planned", "planned"]);
+    const one = await applyAgentItemDecision(proposal.id, note.id, { collection: null, tags: ["seen"], note: null, trash: false });
+    expect(one.remaining).toBe(1);
+    expect((await applyAgentProposal(proposal.id)).skipped).toEqual([]);
+    expect((await listItems()).filter((item) => item.type === "link")).toMatchObject([{ url: "https://nas.example:8443/" }]);
   });
 });
