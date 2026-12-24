@@ -214,3 +214,17 @@ test("a drawer opened again right after a save starts empty", async () => {
   expect(screen.getByRole("textbox", { name: "Tags" })).toHaveValue("");
   expect(screen.getByRole("button", { name: "Markdown" })).toHaveAttribute("aria-pressed", "false");
 });
+
+test("the field has focus before the next frame, and closing still returns it to where it was", async () => {
+  render(<><button type="button">Opener</button><CaptureHost /></>);
+  const opener = screen.getByRole("button", { name: "Opener" });
+  opener.focus();
+  const frames = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(0);
+  fireEvent.keyDown(opener, { key: "k", code: "KeyK", altKey: true });
+  await act(async () => {});
+  expect(field()).toHaveFocus();
+  frames.mockRestore();
+  fireEvent.keyDown(field(), { key: "Escape" });
+  await waitFor(() => expect(drawer()).toBeNull());
+  await waitFor(() => expect(opener).toHaveFocus());
+});

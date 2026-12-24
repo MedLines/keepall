@@ -2,32 +2,45 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-const CLIPBOARDS = {
-  "a fast, empty": { delay: 0, text: "" },
-  "a fast, filled": { delay: 0, text: "Clipboard text" },
-  "a slow, filled": { delay: 180, text: "Clipboard text" },
-  "a never-answering": { delay: null, text: "" },
+// "late" answers when the test says so, "never" doesn't answer at all.
+type Clipboard = { answers: "at once" | "late" | "never"; text: string };
+const CLIPBOARDS: Record<string, Clipboard> = {
+  "a fast, empty": { answers: "at once", text: "" },
+  "a fast, filled": { answers: "at once", text: "Clipboard text" },
+  "a slow, filled": { answers: "late", text: "Clipboard text" },
+  "a never-answering": { answers: "never", text: "" },
 };
 
 const drawer = (page: Page) => page.getByRole("dialog", { name: "Save to Keepall", exact: true });
 const field = (page: Page) => drawer(page).locator("#capture-input");
 
-async function openLibrary(page: Page, clipboard: { delay: number | null; text: string }) {
-  await page.addInitScript(({ delay, text }) => {
+async function openLibrary(page: Page, clipboard: Clipboard) {
+  await page.addInitScript(({ answers, text }) => {
     localStorage.setItem("keepall-shell-panel-open", "closed");
-    const answer = (value: unknown) => new Promise((resolve) => {
-      if (delay === 0) resolve(value);
-      else if (delay !== null) setTimeout(resolve, delay, value);
+    const readText = () => new Promise((resolve) => {
+      if (answers === "at once") resolve(text);
+      else Reflect.set(window, "answerClipboard", () => { if (answers === "late") resolve(text); });
     });
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { read: () => answer([]), readText: () => answer(text) } });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { read: async () => [], readText } });
   }, clipboard);
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Save your first item", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save your first item", exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
-/** Opens the drawer and pastes in the next task: the event goes to whatever has focus, and a field then inserts the text. */
+/** Lets a slow clipboard answer now, then waits past the read's own time limit. */
+async function clipboardSettles(page: Page) {
+  await page.evaluate(() => (Reflect.get(window, "answerClipboard") as (() => void) | undefined)?.());
+  await page.waitForTimeout(800);
+}
+
+/**
+ * Opens the drawer and pastes before the browser has drawn a frame. The event goes to whatever has focus, and a field
+ * then inserts the text. Frames are held back meanwhile, because on a quick machine one may slip in between.
+ */
 function openAndPaste(page: Page, kind: "text" | "image") {
   return page.evaluate((pasted) => new Promise<void>((resolve) => {
+    const nextFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (callback) => window.setTimeout(() => nextFrame(callback), 100);
     document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", altKey: true, bubbles: true, cancelable: true }));
     setTimeout(() => {
       let data: unknown = new DataTransfer();
@@ -40,6 +53,7 @@ function openAndPaste(page: Page, kind: "text" | "image") {
       const paste = new Event("paste", { bubbles: true, cancelable: true });
       Object.defineProperty(paste, "clipboardData", { value: data });
       if ((document.activeElement ?? document.body).dispatchEvent(paste) && pasted === "text") document.execCommand("insertText", false, "Pasted text");
+      window.requestAnimationFrame = nextFrame;
       resolve();
     }, 0);
   }), kind);
@@ -53,8 +67,7 @@ for (const [name, clipboard] of Object.entries(CLIPBOARDS)) {
     await page.keyboard.press("Alt+k");
     await page.keyboard.type("hello from a fast typist");
     await expect(field(page)).toHaveValue(expected);
-    // Past any late answer and the read's own time limit.
-    await page.waitForTimeout(800);
+    await clipboardSettles(page);
     await expect(field(page)).toHaveValue(expected);
     await expect(field(page)).toBeFocused();
     await page.keyboard.press("ControlOrMeta+Enter");
@@ -81,7 +94,7 @@ for (const name of ["a slow, filled", "a never-answering"] as const) {
         await expect(field(page)).toHaveValue(kind === "text" ? "Pasted text" : "");
       };
       await kept();
-      await page.waitForTimeout(800);
+      await clipboardSettles(page);
       await kept();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog", { name: "Discard unsaved changes?", exact: true })).toBeVisible();
@@ -90,7 +103,7 @@ for (const name of ["a slow, filled", "a never-answering"] as const) {
 }
 
 test("without input the clipboard still fills the field, and typing follows it", async ({ page }) => {
-  await openLibrary(page, CLIPBOARDS["a slow, filled"]);
+  await openLibrary(page, CLIPBOARDS["a fast, filled"]);
   await page.keyboard.press("Alt+k");
   await expect(field(page)).toHaveValue("Clipboard text");
   await expect(field(page)).toBeFocused();

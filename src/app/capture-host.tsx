@@ -1150,7 +1150,11 @@ export function CaptureHost() {
     <SideDrawer
       open={isActive}
       side={captureSide}
-      initialFocus={inputRef}
+      initialFocus={() => {
+        // The drawer itself moves focus a frame later, and a key pressed before that would be lost.
+        inputRef.current?.focus();
+        return inputRef.current;
+      }}
       title={t("title")}
       description={t("description")}
       widthClassName="w-[min(30rem,100vw)]"
