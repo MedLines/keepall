@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ItemPageLoading } from "./library-loading-content";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ItemConflictError, type ItemText, type NewerItemText } from "@/domain/item-text";
 import type { VideoItem } from "@/domain/video";
 import type { Tag } from "@/domain/tag";
 import type { Collection } from "@/domain/collection";
@@ -67,6 +68,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   const [retry, setRetry] = useState(0);
   const [editing, setEditing] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [editConflict, setEditConflict] = useState<NewerItemText | null>(null);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -78,14 +80,16 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
   const currentMedia = media.key === mediaKey ? media : { key: mediaKey, status: "loading" as const };
   const poster = useThumbnailObjectUrl(videoAssetId);
 
+  // Reads the video when the page opens and when an edit ends, since it may have changed elsewhere meanwhile.
   useEffect(() => {
+    if (editing) return;
     let active = true;
     void Promise.all([getItem(itemId), listTags(), listCollections()]).then(([item, tags, collections]) => {
       if (!active) return;
       setState(item?.type === "video" ? { itemId, status: "ready", item, tags, collections } : { itemId, status: "missing" });
     }).catch(() => { if (active) setState({ itemId, status: "error" }); });
     return () => { active = false; };
-  }, [itemId]);
+  }, [itemId, editing]);
 
   useEffect(() => {
     if (!videoAssetId) return;
@@ -123,13 +127,14 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
     } : current);
     window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
   };
-  const saveDetails = async (draft: VideoDetailsDraft) => {
-    setBusy(true); setEditError(null);
+  const saveDetails = async (draft: VideoDetailsDraft, base: ItemText) => {
+    setBusy(true); setEditError(null); setEditConflict(null);
     try {
-      applyUpdate(await updateVideoDetails(itemId, draft));
+      applyUpdate(await updateVideoDetails(itemId, draft, base));
       setEditing(false);
-    } catch {
-      setEditError(t("saveFailed"));
+    } catch (error) {
+      if (error instanceof ItemConflictError) setEditConflict(error.newer);
+      else setEditError(t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -161,9 +166,8 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
           sourceFileName={item.sourceFileName}
           className={`${ITEM_DETAILS_POSITION} lg:min-h-(--item-viewer-height)`}
           disabled={busy}
-          editDisabled={editing}
           deleteLabel={t("moveToTrash")}
-          onEdit={() => { setEditError(null); setEditing(true); }}
+          onEdit={() => { setEditError(null); setEditConflict(null); setEditing(true); }}
           onOrganize={() => { setActionError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }}
           onDelete={() => { setActionError(null); setDeleteOpen(true); }}
           controls={currentMedia.status === "ready" || currentMedia.status === "unsupported"
@@ -172,7 +176,7 @@ export function VideoItemPage({ itemId, returnHref, initialSnapshot }: { itemId:
         />
       </div>
     </ScrollPanel>
-    {editing ? <VideoItemEditDialog item={item} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
+    {editing ? <VideoItemEditDialog item={item} open busy={busy} error={editError} conflict={editConflict} onSave={(draft, base) => void saveDetails(draft, base)} onOpenChange={setEditing} /> : null}
     <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side={organizerSide} itemTitle={titles.actionLabel(item)}
       tags={tags} collections={collections} tagSuggestions={currentState.tags.map((tag) => ({ id: tag.id, name: tag.name }))}
       collectionSuggestions={currentState.collections.map((collection) => ({ id: collection.id, name: collection.name }))}

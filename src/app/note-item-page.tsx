@@ -64,10 +64,13 @@ export function NoteItemPage({
   itemId,
   returnHref,
   initialSnapshot,
+  onEditorOpenChange,
 }: {
   itemId: string;
   returnHref: string;
   initialSnapshot?: ItemNavigationSnapshot;
+  /** Called as the editor opens and closes, so the page around it doesn't swap views under a draft. */
+  onEditorOpenChange?: (open: boolean) => void;
 }) {
   const titles = useItemTitles();
   const t = useTranslations("NoteItemPage");
@@ -99,6 +102,12 @@ export function NoteItemPage({
   const latestRead = useRef(0);
   const trashedHere = useRef(false);
   const [reloadRequest, setReloadRequest] = useState(0);
+
+  useEffect(() => {
+    if (!editing) return;
+    onEditorOpenChange?.(true);
+    return () => onEditorOpenChange?.(false);
+  }, [editing, onEditorOpenChange]);
 
   // Reads the note when the page opens, when it may have changed elsewhere, and when an edit ends. While the
   // editor is open the page underneath stays as it is, so the draft is never reset or taken off screen.
@@ -389,7 +398,6 @@ export function NoteItemPage({
             updatedAt={note.updatedAt}
             className={ITEM_DETAILS_POSITION}
             disabled={saving || deleting || organizeBusy}
-            editDisabled={editing}
             editLabel={t("edit")}
             deleteLabel={t("moveToTrash")}
             onEdit={beginEdit}
@@ -401,7 +409,7 @@ export function NoteItemPage({
             }}
             onDelete={() => setDeleteOpen(true)}
             mediaAction={
-              <Button className="min-w-0" disabled={editing || saving || deleting || organizeBusy} onClick={beginEdit}>
+              <Button className="min-w-0" disabled={saving || deleting || organizeBusy} onClick={beginEdit}>
                 <PlusIcon />{t("addImage")}
               </Button>
             }

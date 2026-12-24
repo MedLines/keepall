@@ -13,6 +13,7 @@ import { ItemOpenLink } from "./item-open-link";
 import { itemOpensInPlace } from "./item-open-in-place";
 import { useRouter } from "next/navigation";
 import type { Item } from "@/domain/item";
+import type { ItemText, NewerItemText } from "@/domain/item-text";
 import type { NoteItem } from "@/domain/note";
 import type { LibraryLayout } from "@/domain/library-view";
 import type { SearchExcerpt } from "@/domain/search";
@@ -92,15 +93,17 @@ export type LibraryItemProps = {
   mutationBusy: boolean;
   pendingMutation: PendingMutation | null;
   editError: string | null;
+  /** The stored text the last save of an item other than a note would have replaced. */
+  editNewerText?: NewerItemText | null;
   /** The stored note, when the last save found text newer than the draft started from. */
   editConflict?: NoteItem | null;
   /** The note's image the last save couldn't find in the library. */
   editMissingImageId?: string | null;
   onSaveNote: (draft: NoteDetailsDraft) => void;
-  onSaveLink: (draft: LinkDetailsDraft) => void;
-  onSaveImage: (draft: ImageDetailsDraft) => void;
-  onSaveVideo: (draft: VideoDetailsDraft) => void;
-  onSaveDocument: (draft: DocumentDetailsDraft) => void;
+  onSaveLink: (draft: LinkDetailsDraft, base: ItemText) => void;
+  onSaveImage: (draft: ImageDetailsDraft, base: ItemText) => void;
+  onSaveVideo: (draft: VideoDetailsDraft, base: ItemText) => void;
+  onSaveDocument: (draft: DocumentDetailsDraft, base: ItemText) => void;
   onCancelEdit: () => void;
   /** Told while this card's editor is mounted. */
   trackEditor?: (itemId: string) => () => void;
@@ -146,6 +149,7 @@ export function LibraryItem({
   mutationBusy,
   pendingMutation,
   editError,
+  editNewerText,
   editConflict = null,
   editMissingImageId = null,
   onSaveNote,
@@ -435,6 +439,7 @@ export function LibraryItem({
             pendingMutation.id === item.id
           }
           error={editError}
+          conflict={editNewerText}
           onSave={onSaveImage}
           onOpenChange={(open) => {
             if (!open) onCancelEdit();
@@ -447,12 +452,13 @@ export function LibraryItem({
           open
           busy={pendingMutation?.op === "save-video" && pendingMutation.id === item.id}
           error={editError}
+          conflict={editNewerText}
           onSave={onSaveVideo}
           onOpenChange={(open) => { if (!open) onCancelEdit(); }}
         />
       ) : null}
       {item.type === "document" && editing ? (
-        <DocumentItemEditDialog item={item} open error={editError}
+        <DocumentItemEditDialog item={item} open error={editError} conflict={editNewerText}
           busy={pendingMutation?.op === "save-document" && pendingMutation.id === item.id}
           onSave={onSaveDocument} onOpenChange={(open) => { if (!open) onCancelEdit(); }}
         />
@@ -463,6 +469,7 @@ export function LibraryItem({
           open
           busy={pendingMutation?.op === "save-link" && pendingMutation.id === item.id}
           error={editError}
+          conflict={editNewerText}
           onSave={onSaveLink}
           onOpenChange={(open) => { if (!open) onCancelEdit(); }}
         />

@@ -888,7 +888,9 @@ export type UndoKept =
   /** The item is back, but its old collection was deleted since, so it's in Unsorted. */
   | { kind: "collectionGone"; title: QuotedTitle; itemId: string }
   /** The item is back without `count` old tags that were deleted since. */
-  | { kind: "tagsGone"; title: QuotedTitle; count: number; itemId: string };
+  | { kind: "tagsGone"; title: QuotedTitle; count: number; itemId: string }
+  /** The note is back with links in place of `count` pictures that were deleted since. */
+  | { kind: "picturesGone"; title: QuotedTitle; count: number; itemId: string };
 
 /** What Undo left as it is, in US English for agents. */
 export function keptText(kept: UndoKept): string {
@@ -900,13 +902,14 @@ export function keptText(kept: UndoKept): string {
     case "tagInUse": return `Kept the new tag ${quote(kept.name)} because items use it`;
     case "collectionGone": return `${quoteTitle(kept.title)} was put back in Unsorted because its old collection no longer exists`;
     case "tagsGone": return `${quoteTitle(kept.title)} was put back without ${kept.count} ${kept.count === 1 ? "tag that no longer exists" : "tags that no longer exist"}`;
+    case "picturesGone": return `${quoteTitle(kept.title)} was put back without ${kept.count} ${kept.count === 1 ? "picture that no longer exists" : "pictures that no longer exist"}`;
   }
 }
 
 /** `kept` is the US English of `keptNotes`, for agents. */
 export type UndoPlan = { records: RecordChange[]; restored: number; kept: string[]; keptNotes: UndoKept[] };
 
-type UndoState = { items: Map<string, Item>; collections: Map<string, Collection>; tags: Map<string, Tag>; records: RecordChange[]; kept: UndoKept[]; now: number };
+type UndoState = { items: Map<string, Item>; collections: Map<string, Collection>; tags: Map<string, Tag>; pictureIds?: ReadonlySet<string>; records: RecordChange[]; kept: UndoKept[]; now: number };
 
 /**
  * Puts back the collections and tags the change deleted, unless their name is taken again. Runs before the items,
@@ -937,6 +940,16 @@ function withoutMissing(item: Item, state: UndoState): Item {
   return next;
 }
 
+/** Turns the pictures in a note that no longer exist into links, and reports them. One left in place stops every backup. */
+function withoutMissingPictures(item: Item, state: UndoState): Item {
+  const { pictureIds } = state;
+  if (item.type !== "note" || !pictureIds) return item;
+  const missing = noteImageAssetIds(item.content).filter((id) => !pictureIds.has(id));
+  if (!missing.length) return item;
+  if (item.deletedAt === undefined) state.kept.push({ kind: "picturesGone", title: titleOf(item), count: missing.length, itemId: item.id });
+  return { ...item, content: unlinkMissingNoteImages(item.content, (id) => !pictureIds.has(id)) };
+}
+
 function undoItem(change: Extract<RecordChange, { table: "items" }>, state: UndoState) {
   const current = state.items.get(change.id);
   if (!current) return;
@@ -960,7 +973,7 @@ function undoItem(change: Extract<RecordChange, { table: "items" }>, state: Undo
   }
   // Only saving a trashed file again changes a title. A title the user changed since stays.
   if (change.before.title !== change.after.title && current.title === change.after.title) next.title = change.before.title;
-  const restored = withoutMissing(next as Item, state);
+  const restored = withoutMissingPictures(withoutMissing(next as Item, state), state);
   state.items.set(change.id, restored);
   state.records.push({ table: "items", id: change.id, before: current, after: restored });
 }
@@ -1010,7 +1023,7 @@ export function planUndo(changes: readonly RecordChange[], library: LibraryState
     items: new Map(library.items.map((item) => [item.id, item])),
     collections: new Map(library.collections.map((collection) => [collection.id, collection])),
     tags: new Map(library.tags.map((tag) => [tag.id, tag])),
-    records: [], kept: [], now,
+    pictureIds: library.pictureIds, records: [], kept: [], now,
   };
   for (const change of changes) if (change.table !== "items") undoDeletion(change, state);
   // Then items, so new collections and tags are only removed once nothing uses them.

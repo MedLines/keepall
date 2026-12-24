@@ -32,7 +32,7 @@ export type DocumentAsset = {
 export type DocumentValidationCode =
   | "invalid-filename" | "unsupported-type" | "pdf-too-large" | "text-too-large" | "incomplete-pdf"
   | "unsupported-encoding" | "binary-data" | "unsupported-import" | "unavailable" | "pdf-unchanged"
-  | "original-missing" | "changed-while-editing" | "pdf-too-many-pages" | "pdf-too-much-text"
+  | "original-missing" | "pdf-too-many-pages" | "pdf-too-much-text"
   | "pdf-password" | "pdf-unreadable";
 
 /** `code` is what the interface translates; the English `message` is for logs and agents. */

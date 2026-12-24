@@ -137,7 +137,7 @@ describe("LinkItemPage", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "My note (optional)" }), { target: { value: "My own note" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-    await waitFor(() => expect(updateLink).toHaveBeenCalledWith("l2", { url: "https://example.com/article", title: "", noteContent: "My own note", noteFormat: "plain" }));
+    await waitFor(() => expect(updateLink).toHaveBeenCalledWith("l2", { url: "https://example.com/article", title: "", noteContent: "My own note", noteFormat: "plain" }, { url: "https://example.com/article", title: "", notes: { content: "", format: "plain" } }));
     expect(await screen.findByText("My own note")).toBeVisible();
     expect(screen.getByText("Website summary")).toBeVisible();
   });

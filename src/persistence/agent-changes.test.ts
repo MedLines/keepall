@@ -8,7 +8,10 @@ import { putAsset } from "./assets";
 import { exportKeepallArchive, validateKeepallArchive } from "./backup-archive";
 import { createCollection, deleteCollection, listCollections } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { assignCollectionToItem, assignTagToItem, createImage, createLink, createNote, deleteItem, getItem, listItems, updateNote } from "./items";
+import {
+  assignCollectionToItem, assignTagToItem, createImage, createLink, createNote, deleteItem, emptyTrash, getItem, listItems, permanentlyDeleteItem, removeImageAssetAtIndex,
+  replaceImageAssetAtIndex, saveNoteWithImages, updateNote,
+} from "./items";
 import { createTag, deleteTag, listTags } from "./tags";
 
 const pairing = (access: AgentPairing["access"]): AgentPairing => ({ id: `pairing-${access}`, relayUrl: "http://localhost:8787", agentName: "Claude Code", pairKey: new Uint8Array(32), createdAt: 1, access });
@@ -281,5 +284,108 @@ describe("pictures in the text agents write", () => {
     await getDb().items.update(note.id, { content: line("lost") } as never);
     await submitAgentChange(pairing("change"), "k1", "add_note", { item_id: note.id, text: `Intro\n${line("lost")}\n${line("gone")}`, replace: true });
     expect(await getItem(note.id)).toMatchObject({ content: `Intro\n${line("lost")}\n${gone}` });
+  });
+});
+
+describe("undo after a picture was deleted", () => {
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+
+  const png = { bytes: new Uint8Array([1, 2, 3]), mimeType: "image/png" };
+  const other = { bytes: new Uint8Array([9]), mimeType: "image/png" };
+  const replaceText = async (id: string, requestId = "r1") => {
+    const result = await submitAgentChange(pairing("change"), requestId, "add_note", { item_id: id, text: "Agent text", replace: true });
+    if (result.status !== "applied") throw new Error("expected applied");
+    return result.changeId;
+  };
+  /** A note with a picture that an image item shares, since the same bytes are stored once. */
+  async function sharedPicture(images = [png]) {
+    const image = await createImage({ assets: images });
+    const note = await createNote({ content: "Look" });
+    const { content } = await saveNoteWithImages(note.id, { content: "Look\n\n![Chart](keepall-image:upload)" }, [{ id: "upload", ...png }]);
+    return { image, note, content, pictureId: image.assetIds[0] };
+  }
+
+  test.each<[string, typeof png[], (id: string) => Promise<unknown>]>([
+    ["deleted permanently", [png], async (id) => { await deleteItem(id); await permanentlyDeleteItem(id); }],
+    ["emptied from Trash", [png], async (id) => { await deleteItem(id); await emptyTrash([id]); }],
+    ["removed from its gallery", [png, other], (id) => removeImageAssetAtIndex(id, 0)],
+    ["replaced in its gallery", [png, other], (id) => replaceImageAssetAtIndex(id, 0, { bytes: new Uint8Array([7]), mimeType: "image/png" })],
+  ])("the picture an agent's change took out of a note stays for Undo when its last item is %s", async (_name, images, remove) => {
+    const { image, note, content } = await sharedPicture(images);
+    const changeId = await replaceText(note.id);
+    await remove(image.id);
+
+    expect(await undoAgentChange(changeId)).toMatchObject({ restored: 1, kept: [] });
+    expect(await getItem(note.id)).toMatchObject({ content });
+    await expect(validateKeepallArchive(await exportKeepallArchive())).resolves.toBeDefined();
+  });
+
+  test("a picture that is gone already comes back as words, Undo says so, and backups still work", async () => {
+    const { note, pictureId } = await sharedPicture();
+    const changeId = await replaceText(note.id);
+    await getDb().assets.delete(pictureId);
+    await getDb().items.where("type").equals("image").delete();
+
+    const undo = await undoAgentChange(changeId);
+    expect(await getItem(note.id)).toMatchObject({ content: `Look\n\n[Chart](keepall-image:${pictureId})` });
+    await expect(validateKeepallArchive(await exportKeepallArchive())).resolves.toBeDefined();
+    expect(undo.keptNotes).toEqual([{ kind: "picturesGone", title: "Look", count: 1, itemId: note.id }]);
+    expect(undo.kept).toEqual(['"Look" was put back without 1 picture that no longer exists']);
+  });
+
+  test("deleting the note itself permanently still deletes its picture", async () => {
+    const { image, note } = await sharedPicture();
+    await replaceText(note.id);
+    for (const id of [image.id, note.id]) { await deleteItem(id); await permanentlyDeleteItem(id); }
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
+  test("a picture the user takes out of a note goes, though an agent had tagged that note", async () => {
+    const { image, note } = await sharedPicture();
+    await deleteItem(image.id);
+    await permanentlyDeleteItem(image.id);
+    await submitAgentChange(pairing("change"), "tag", "tag_items", { item_id: note.id, tags: "ideas" });
+    expect(await getDb().assets.count()).toBe(1);
+    await updateNote(note.id, { content: "No picture" });
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
+  test("a picture only the agent's text showed goes when that text is undone", async () => {
+    const { image, note, pictureId } = await sharedPicture();
+    const target = await createNote({ content: "Plan" });
+    const added = await submitAgentChange(pairing("change"), "own", "add_note", { item_id: target.id, text: `![Chart](keepall-image:${pictureId})` });
+    if (added.status !== "applied") throw new Error("expected applied");
+    for (const id of [image.id, note.id]) { await deleteItem(id); await permanentlyDeleteItem(id); }
+    expect(await getDb().assets.count()).toBe(1);
+    await undoAgentChange(added.changeId);
+    expect(await getItem(target.id)).toMatchObject({ content: "Plan" });
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
+  test("a picture kept only for Undo goes once Undo leaves the note as it is", async () => {
+    const { image, note } = await sharedPicture();
+    const changeId = await replaceText(note.id);
+    await deleteItem(image.id);
+    await permanentlyDeleteItem(image.id);
+    expect(await getDb().assets.count()).toBe(1);
+    await updateNote(note.id, { content: "My later text" });
+    await undoAgentChange(changeId);
+    expect(await getItem(note.id)).toMatchObject({ content: "My later text" });
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
+  test("a picture kept only for Undo goes when the change leaves the list of changes", async () => {
+    const { image, note } = await sharedPicture();
+    const changeId = await replaceText(note.id);
+    await deleteItem(image.id);
+    await permanentlyDeleteItem(image.id);
+    const entry = (await getDb().agentChanges.get(changeId))!;
+    await getDb().agentChanges.bulkAdd(Array.from({ length: 199 }, (_, index) => ({ ...entry, id: `later-${index}`, requestId: `later-${index}`, createdAt: entry.createdAt + 1 + index, records: [] })));
+    expect(await getDb().assets.count()).toBe(1);
+    await submitAgentChange(pairing("change"), "last", "save_note", { text: "One more" });
+    expect(await getDb().agentChanges.get(changeId)).toBeUndefined();
+    expect(await getDb().assets.count()).toBe(0);
   });
 });

@@ -68,6 +68,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
     tagInUse: "La nouvelle étiquette « {name} » a été conservée, car des éléments l’utilisent",
     collectionGone: "« {title} » a été remis dans « Non classés », car son ancienne collection n’existe plus",
     tagsGone: "« {title} » a été rétabli sans {count, plural, one {# étiquette qui n’existe plus} other {# étiquettes qui n’existent plus}}",
+    picturesGone: "« {title} » a été rétabli sans {count, plural, one {# image qui n’existe plus} other {# images qui n’existent plus}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {

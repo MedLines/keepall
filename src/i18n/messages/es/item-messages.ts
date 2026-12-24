@@ -26,7 +26,6 @@ export const itemDomainMessages: CatalogueOf<typeof english> = {
       unavailable: "Este documento ya no está disponible.",
       "pdf-unchanged": "El archivo PDF no cambia. Edite su título o su nota personal.",
       "original-missing": "Falta el archivo guardado. Restáurelo desde una copia de seguridad antes de editarlo.",
-      "changed-while-editing": "Este archivo cambió mientras lo editaba. Vuelva a abrirlo antes de guardar.",
       "pdf-too-many-pages": "Los PDF deben tener {max, number} páginas o menos.",
       "pdf-too-much-text": "Este PDF tiene demasiado texto para importarlo. Divídalo en archivos más pequeños.",
       "pdf-password": "Este PDF necesita una contraseña. Añada una copia desbloqueada.",

@@ -20,7 +20,6 @@ type Props = {
   onOrganize: () => void;
   onDelete: () => void;
   disabled?: boolean;
-  editDisabled?: boolean;
   editLabel?: string;
   deleteLabel?: string;
 };
@@ -41,7 +40,7 @@ function DateRow({ label, value }: { label: string; value: number }) {
 export function ItemLibraryDetails({
   label, summary, collections, tags, createdAt, updatedAt, sourceFileName,
   controls, mediaAction, children, onEdit, onOrganize, onDelete,
-  disabled = false, editDisabled = false, editLabel,
+  disabled = false, editLabel,
   deleteLabel, className = "",
 }: Props) {
   const t = useTranslations("ItemLibraryDetails");
@@ -82,7 +81,7 @@ export function ItemLibraryDetails({
         {controls}
         <div className={`grid gap-2 ${mediaAction ? "grid-cols-2" : ""}`} role="group" aria-label={mediaAction ? t("imageActions") : t("itemActions")}>
           {mediaAction}
-          <Button className="min-w-0" aria-label={editLabel ?? t("editDetails")} disabled={disabled || editDisabled} onClick={onEdit}>
+          <Button className="min-w-0" aria-label={editLabel ?? t("editDetails")} disabled={disabled} onClick={onEdit}>
             <EditIcon />{t("editDetails")}
           </Button>
         </div>

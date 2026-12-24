@@ -156,6 +156,7 @@ export function useAgentText() {
           case "tagInUse": return undo("tagInUse", { name: note.name });
           case "collectionGone": return undo("collectionGone", { title: title(steps, note.title) });
           case "tagsGone": return undo("tagsGone", { title: title(steps, note.title), count: note.count });
+          case "picturesGone": return undo("picturesGone", { title: title(steps, note.title), count: note.count });
         }
       },
       groupTitle,

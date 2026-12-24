@@ -41,6 +41,7 @@ import {
   type LibraryViewState,
 } from "@/domain/library-view";
 import { LinkValidationError } from "@/domain/link";
+import { ItemConflictError, type ItemText, type NewerItemText } from "@/domain/item-text";
 import { NoteConflictError, NoteImageMissingError, NoteValidationError, type NoteItem } from "@/domain/note";
 import { normalizeSearchQuery } from "@/domain/search";
 import { SEARCH_SCOPE_MARKER } from "./card-heights";
@@ -300,6 +301,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
   const [editConflict, setEditConflict] = useState<NoteItem | null>(null);
+  const [editNewerText, setEditNewerText] = useState<NewerItemText | null>(null);
   const [editMissingImageId, setEditMissingImageId] = useState<string | null>(null);
   const [tagErrorItemId, setTagErrorItemId] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
@@ -992,6 +994,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
   function clearEditErrors() {
     setEditError(null);
     setEditConflict(null);
+    setEditNewerText(null);
     setEditMissingImageId(null);
   }
 
@@ -1086,26 +1089,28 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
     }
   }
 
-  async function saveLinkEdit(id: string, draft: LinkDetailsDraft) {
+  async function saveLinkEdit(id: string, draft: LinkDetailsDraft, base: ItemText) {
     if (pendingMutation) {
       return;
     }
 
     setPendingMutation({ op: "save-link", id });
-    setEditError(null);
+    clearEditErrors();
 
     try {
       const previous = items.find((item) => item.id === id);
       const previousUrl =
         previous?.type === "link" ? previous.url : undefined;
-      const updated = await updateLink(id, draft);
+      const updated = await updateLink(id, draft, base);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       if (updated.type === "link" && previousUrl !== undefined && previousUrl !== updated.url) {
         void enrichLinkPreview(updated.id, updated.url);
       }
     } catch (caught) {
-      if (caught instanceof LinkValidationError) {
+      if (caught instanceof ItemConflictError) {
+        setEditNewerText(caught.newer);
+      } else if (caught instanceof LinkValidationError) {
         setEditError(caught.message);
       } else {
         setEditError(tView("saveLinkFailed"));
@@ -1115,20 +1120,22 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
     }
   }
 
-  async function saveImageEdit(id: string, draft: ImageDetailsDraft) {
+  async function saveImageEdit(id: string, draft: ImageDetailsDraft, base: ItemText) {
     if (pendingMutation) {
       return;
     }
 
     setPendingMutation({ op: "save-image", id });
-    setEditError(null);
+    clearEditErrors();
 
     try {
-      await updateImage(id, draft);
+      await updateImage(id, draft, base);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
-      if (caught instanceof ImageValidationError) {
+      if (caught instanceof ItemConflictError) {
+        setEditNewerText(caught.newer);
+      } else if (caught instanceof ImageValidationError) {
         setEditError(itemError(caught));
       } else {
         setEditError(tView("saveImageFailed"));
@@ -1138,30 +1145,34 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
     }
   }
 
-  async function saveVideoEdit(id: string, draft: VideoDetailsDraft) {
+  async function saveVideoEdit(id: string, draft: VideoDetailsDraft, base: ItemText) {
     if (pendingMutation) return;
     setPendingMutation({ op: "save-video", id });
-    setEditError(null);
+    clearEditErrors();
     try {
-      await updateVideoDetails(id, draft);
+      await updateVideoDetails(id, draft, base);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch {
-      setEditError(tView("saveVideoFailed"));
+    } catch (caught) {
+      if (caught instanceof ItemConflictError) setEditNewerText(caught.newer);
+      else setEditError(tView("saveVideoFailed"));
     } finally {
       setPendingMutation(null);
     }
   }
 
-  async function saveDocumentEdit(id: string, draft: DocumentDetailsDraft) {
+  async function saveDocumentEdit(id: string, draft: DocumentDetailsDraft, base: ItemText) {
     if (pendingMutation) return;
     setPendingMutation({ op: "save-document", id });
-    setEditError(null);
+    clearEditErrors();
     try {
-      await updateDocument(id, draft);
+      await updateDocument(id, draft, base);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch (caught) { setEditError(caught instanceof DocumentValidationError ? itemError(caught) : tView("saveDocumentFailed")); }
+    } catch (caught) {
+      if (caught instanceof ItemConflictError) setEditNewerText(caught.newer);
+      else setEditError(caught instanceof DocumentValidationError ? itemError(caught) : tView("saveDocumentFailed"));
+    }
     finally { setPendingMutation(null); }
   }
 
@@ -1702,12 +1713,13 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
         pendingMutation={pendingMutation}
         editError={editError}
         editConflict={editConflict}
+        editNewerText={editNewerText}
         editMissingImageId={editMissingImageId}
         onSaveNote={(draft) => void saveNoteEdit(item.id, draft)}
-        onSaveLink={(draft) => void saveLinkEdit(item.id, draft)}
-        onSaveImage={(draft) => void saveImageEdit(item.id, draft)}
-        onSaveVideo={(draft) => void saveVideoEdit(item.id, draft)}
-        onSaveDocument={(draft) => void saveDocumentEdit(item.id, draft)}
+        onSaveLink={(draft, base) => void saveLinkEdit(item.id, draft, base)}
+        onSaveImage={(draft, base) => void saveImageEdit(item.id, draft, base)}
+        onSaveVideo={(draft, base) => void saveVideoEdit(item.id, draft, base)}
+        onSaveDocument={(draft, base) => void saveDocumentEdit(item.id, draft, base)}
         onCancelEdit={() => clearEdit({ restoreFocus: true })}
         onAddTag={(name: string) => void addTagToItem(item.id, name)}
         onAddCollection={(name: string) =>

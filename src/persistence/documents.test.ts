@@ -3,6 +3,7 @@ import Dexie from "dexie";
 import { buildNote } from "@/domain/note";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
 import { getDb } from "./db";
+import { itemText } from "@/domain/item-text";
 import { deleteItem, restoreItem, permanentlyDeleteItem, emptyTrash } from "./items";
 import { pdfFixture } from "../../test-support/pdf-fixture";
 
@@ -62,15 +63,16 @@ test("quota failure rolls back the item, original and revision", async () => {
 test("editing a file replaces only its saved copy and retains shared originals and unchanged bytes", async () => {
   const first = await createDocument({ fileName: "first.md", bytes });
   const shared = await createDocument({ fileName: "shared.md", bytes });
-  const unchanged = await updateDocument(first.id, { title: "Renamed", noteContent: "Personal note", content: "# Original\r\nUnicode مرحبا\n", expectedAssetId: first.assetId });
+  const unchanged = await updateDocument(first.id, { title: "Renamed", noteContent: "Personal note", content: "# Original\r\nUnicode مرحبا\n" });
   expect(unchanged.assetId).toBe(first.assetId);
   expect((await getDocumentOriginal(first.id))?.bytes).toEqual(bytes);
-  const changed = await updateDocument(first.id, { title: "Edited", noteContent: "Personal note", content: "# Updated body\nمرحبا", expectedAssetId: first.assetId });
+  const changed = await updateDocument(first.id, { title: "Edited", noteContent: "Personal note", content: "# Updated body\nمرحبا" }, itemText(unchanged, "# Original\r\nUnicode مرحبا\n"));
   expect(changed.assetId).not.toBe(first.assetId);
   expect(new TextDecoder().decode((await getDocumentOriginal(first.id))?.bytes)).toBe("# Updated body\nمرحبا");
   expect((await getDocumentOriginal(shared.id))?.bytes).toEqual(bytes);
   expect(await getDb().documentAssets.count()).toBe(2);
-  await expect(updateDocument(first.id, { title: "Stale", noteContent: "", content: "Older edit", expectedAssetId: first.assetId })).rejects.toThrow("changed while");
+  await expect(updateDocument(first.id, { title: "Stale", noteContent: "", content: "Older edit" }, itemText(unchanged, "# Original\r\nUnicode مرحبا\n")))
+    .rejects.toMatchObject({ newer: { title: "Edited", content: "# Updated body\nمرحبا" } });
 });
 
 test("a failed edit preserves the original file and leaves no replacement asset", async () => {

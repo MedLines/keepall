@@ -609,7 +609,7 @@ describe("Library", () => {
       title: "",
       noteContent: "",
       noteFormat: "plain",
-    });
+    }, { url: link.url, title: link.title, notes: { content: "", format: "plain" } });
   });
 
   test("save link edit persists a new https URL", async () => {
@@ -632,7 +632,7 @@ describe("Library", () => {
         title: "",
         noteContent: "",
         noteFormat: "plain",
-      });
+      }, { url: link.url, title: link.title, notes: { content: "", format: "plain" } });
     });
     expect(enrichLinkPreview).toHaveBeenCalledWith(
       "l1",
@@ -661,7 +661,7 @@ describe("Library", () => {
       title: link.title,
       noteContent: "## Why I saved this",
       noteFormat: "markdown",
-    }));
+    }, { url: link.url, title: link.title, notes: { content: "", format: "plain" } }));
   });
 
   test("offers a saved personal link note without replacing website description", async () => {
