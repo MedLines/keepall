@@ -131,6 +131,17 @@ export function replaceNoteImageAssetIds(
   }).join("\n");
 }
 
+/**
+ * Turns the image lines whose picture `isMissing` into links, `[Chart](keepall-image:…)`: the words stay, and the note
+ * no longer needs the picture. A note that needs one that isn't stored stops every backup.
+ */
+export function unlinkMissingNoteImages(content: string, isMissing: (assetId: string) => boolean): string {
+  return content.split("\n").map((line) => {
+    const image = parseNoteImageLine(line);
+    return image && isMissing(image.assetId) ? line.replace("![", "[") : line;
+  }).join("\n");
+}
+
 function titleLineIndex(note: NoteItem): number {
   return note.content.split(/\r?\n/).findIndex((line) =>
     Boolean(line.trim()) && !NOTE_IMAGE_LINE.test(line.trim()),

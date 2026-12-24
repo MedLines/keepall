@@ -6,7 +6,7 @@ import { fileGroups, PENDING_ASSET_PREFIX, type AgentFile } from "./agent-files"
 import { buildCollection, normalizeCollectionName, type Collection } from "./collection";
 import { itemListTitle, type Item } from "./item";
 import { buildLink, normalizeLinkUrl, withScheme } from "./link";
-import { buildNote } from "./note";
+import { buildNote, noteImageAssetIds, unlinkMissingNoteImages } from "./note";
 import { buildTag, normalizeTagName, type Tag } from "./tag";
 
 /** What a paired agent may do. Suggestions wait for review in Keepall; changes apply at once and can be undone. */
@@ -61,7 +61,11 @@ function resolvedFormat(format: NoteFormat | undefined, text: string): NoteForma
   return format ?? (looksLikeMarkdown(text) ? "markdown" : "plain");
 }
 
-export type LibraryState = { items: readonly Item[]; collections: readonly Collection[]; tags: readonly Tag[] };
+export type LibraryState = {
+  items: readonly Item[]; collections: readonly Collection[]; tags: readonly Tag[];
+  /** IDs of the stored pictures, the only ones an agent's text can show. Left out, there are none. */
+  pictureIds?: ReadonlySet<string>;
+};
 
 export type RecordChange =
   | { table: "items"; id: string; before: Item | null; after: Item }
@@ -456,6 +460,7 @@ class ChangePlanner {
   private readonly collections: Map<string, Collection>;
   private readonly tags: Map<string, Tag>;
   private readonly records = new Map<string, RecordChange>();
+  private readonly pictureIds: ReadonlySet<string>;
   private skippedByReviewer = 0;
   readonly created = { items: [] as string[], collections: [] as string[], tags: [] as string[] };
   private readonly files: PlannedFileItem[] = [];
@@ -466,6 +471,7 @@ class ChangePlanner {
     this.items = new Map(this.originalItems);
     this.collections = new Map(this.originalCollections);
     this.tags = new Map(state.tags.map((tag) => [tag.id, tag]));
+    this.pictureIds = state.pictureIds ?? new Set();
   }
 
   plan(inputs: readonly PlanInput[]): ChangePlan {
@@ -487,15 +493,25 @@ class ChangePlanner {
     return true;
   }
 
+  /** An agent's text as it is saved: a picture that isn't stored, and that the note doesn't show already, becomes a link. */
+  private written(text: string, current = "") {
+    const shown = noteImageAssetIds(current);
+    return unlinkMissingNoteImages(text, (id) => !this.pictureIds.has(id) && !shown.includes(id));
+  }
+
+  private withWrittenNote<T extends { note?: string }>(request: T): T {
+    return request.note ? { ...request, note: this.written(request.note) } : request;
+  }
+
   private apply(step: PlannedStep, request: ChangeRequest, seen: SeenItems | undefined, settled: readonly string[] = []) {
     switch (request.kind) {
       case "move": return this.move(step, request, seen);
       case "tag": return this.tag(step, request, seen);
       case "note": return this.note(step, request, seen);
       case "rename_collection": return this.rename(step, request);
-      case "save_link": return this.saveLink(step, request, settled);
-      case "save_note": return this.saveNote(step, request);
-      case "save_file": return this.saveFile(step, request);
+      case "save_link": return this.saveLink(step, this.withWrittenNote(request), settled);
+      case "save_note": return this.saveNote(step, { ...request, text: this.written(request.text) });
+      case "save_file": return this.saveFile(step, this.withWrittenNote(request));
       case "trash": return this.trash(step, request, seen);
     }
   }
@@ -656,13 +672,14 @@ class ChangePlanner {
     }
     const before = itemNote(item);
     const current = before.trim();
-    const next = request.replace || !current ? request.text : `${current}\n\n${request.text}`;
-    describe(step, { kind: "note", title: titleOf(item), text: short(request.text), replace: request.replace && !!current });
+    const text = this.written(request.text, before);
+    const next = request.replace || !current ? text : `${current}\n\n${text}`;
+    describe(step, { kind: "note", title: titleOf(item), text: short(text), replace: request.replace && !!current });
     const changed = next !== before && !this.unticked(effectKeys.note(item.id, step.id));
     if (changed) {
       // A new or replaced note takes the format of its text. Added text keeps the note's format, unless the agent
       // said it's Markdown, since plain text reads the same as Markdown but not the other way round.
-      const format = request.replace || !current ? resolvedFormat(request.format, request.text) : request.format === "markdown" ? "markdown" : undefined;
+      const format = request.replace || !current ? resolvedFormat(request.format, text) : request.format === "markdown" ? "markdown" : undefined;
       this.putItem(this.bump(withNoteFormat({ ...item, [NOTE_FIELD[item.type]]: next } as Item, format)));
       step.effects.push({ kind: "note", key: effectKeys.note(item.id, step.id), itemId: item.id, before, after: next });
     }

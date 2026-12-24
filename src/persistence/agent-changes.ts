@@ -67,7 +67,7 @@ function announce(detail: Record<string, unknown>) {
 
 function agentTables() {
   const db = getDb();
-  return [db.items, db.collections, db.tags, db.agentChanges, db.agentProposals, db.agentFiles];
+  return [db.items, db.collections, db.tags, db.agentChanges, db.agentProposals, db.agentFiles, db.assets];
 }
 
 async function readProposal(proposalId: string): Promise<AgentProposal | undefined> {
@@ -113,8 +113,8 @@ async function saveFilesInto(changeId: string | undefined, files: ChangePlan["fi
 
 async function readState(): Promise<LibraryState> {
   const db = getDb();
-  const [items, collections, tags] = await Promise.all([db.items.toArray(), db.collections.toArray(), db.tags.toArray()]);
-  return { items: items.map((item) => normalizeItem(item)), collections: collections.map((collection) => normalizeCollection(collection)), tags };
+  const [items, collections, tags, pictureIds] = await Promise.all([db.items.toArray(), db.collections.toArray(), db.tags.toArray(), db.assets.toCollection().primaryKeys()]);
+  return { items: items.map((item) => normalizeItem(item)), collections: collections.map((collection) => normalizeCollection(collection)), tags, pictureIds: new Set(pictureIds) };
 }
 
 async function writeRecords(records: readonly RecordChange[]) {

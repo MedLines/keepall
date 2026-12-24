@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildNote, noteListTitle, noteReadingBody, applyNoteEdit, NoteValidationError, noteImageAssetIds, noteImageMarkers, insertNoteImageMarker, removeNoteImageMarkerAt, replaceNoteImageAssetIds, toggleNoteTaskAt, reapplyNoteTaskToggle, sameNoteText, joinNoteVersions } from "./note";
+import { buildNote, noteListTitle, noteReadingBody, applyNoteEdit, NoteValidationError, noteImageAssetIds, noteImageMarkers, insertNoteImageMarker, removeNoteImageMarkerAt, replaceNoteImageAssetIds, toggleNoteTaskAt, reapplyNoteTaskToggle, sameNoteText, joinNoteVersions, unlinkMissingNoteImages } from "./note";
 
 describe("buildNote", () => {
   test("creates a note with trimmed content and an empty title", () => {
@@ -135,6 +135,13 @@ describe("inline note images", () => {
   test("remaps temporary image references without changing other text", () => {
     expect(replaceNoteImageAssetIds("Before\n\n![Image](keepall-image:temp)\n\nAfter", new Map([["temp", "saved"]])))
       .toBe("Before\n\n![Image](keepall-image:saved)\n\nAfter");
+  });
+
+  test("turns only the image lines whose picture is missing into links, and keeps every other character", () => {
+    const text = "One\r\n  ![A chart](keepall-image:gone)\r\n![B](keepall-image:here)\nSee ![C](keepall-image:gone) inline";
+    const result = unlinkMissingNoteImages(text, (id) => id === "gone");
+    expect(result).toBe(text.replace("  ![A chart]", "  [A chart]"));
+    expect(noteImageAssetIds(result)).toEqual(["here"]);
   });
 
   test("removes an inline image without merging the surrounding paragraphs", () => {

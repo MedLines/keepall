@@ -4,10 +4,11 @@ import {
   reopenAgentItem, submitAgentChange, undoAgentChange,
 } from "./agent-changes";
 import type { AgentPairing } from "./agent-pairings";
+import { putAsset } from "./assets";
 import { exportKeepallArchive, validateKeepallArchive } from "./backup-archive";
 import { createCollection, deleteCollection, listCollections } from "./collections";
 import { deleteKeepallDatabase, getDb } from "./db";
-import { assignCollectionToItem, assignTagToItem, createLink, createNote, deleteItem, getItem, listItems, updateNote } from "./items";
+import { assignCollectionToItem, assignTagToItem, createImage, createLink, createNote, deleteItem, getItem, listItems, updateNote } from "./items";
 import { createTag, deleteTag, listTags } from "./tags";
 
 const pairing = (access: AgentPairing["access"]): AgentPairing => ({ id: `pairing-${access}`, relayUrl: "http://localhost:8787", agentName: "Claude Code", pairKey: new Uint8Array(32), createdAt: 1, access });
@@ -229,5 +230,56 @@ describe("links agents save", () => {
     expect(one.remaining).toBe(1);
     expect((await applyAgentProposal(proposal.id)).skipped).toEqual([]);
     expect((await listItems()).filter((item) => item.type === "link")).toMatchObject([{ url: "https://nas.example:8443/" }]);
+  });
+});
+
+describe("pictures in the text agents write", () => {
+  beforeEach(async () => {
+    await deleteKeepallDatabase();
+  });
+
+  const line = (id: string) => `![Chart](keepall-image:${id})`;
+  const gone = "[Chart](keepall-image:gone)";
+  const picture = () => putAsset({ bytes: new Uint8Array([1, 2, 3]), mimeType: "image/png" });
+
+  test("one that isn't stored stays as words in every kind of note, and backups still work", async () => {
+    const stored = await picture();
+    const text = `Before\n${line("gone")}\n${line(stored.id)}\nAfter`;
+    const written = `Before\n${gone}\n${line(stored.id)}\nAfter`;
+    const [note] = await notes(1);
+    const link = await createLink({ url: "https://example.com/" });
+    const image = await createImage({ assets: [{ bytes: new Uint8Array([4]), mimeType: "image/png" }], caption: "" });
+    const agent = pairing("change");
+    await submitAgentChange(agent, "p1", "save_note", { text, title: "Saved" });
+    await submitAgentChange(agent, "p2", "add_note", { item_id: note.id, text });
+    await submitAgentChange(agent, "p3", "add_note", { item_id: link.id, text });
+    await submitAgentChange(agent, "p4", "add_note", { item_id: image.id, text });
+    await submitAgentChange(agent, "p5", "save_link", { url: "https://example.com/new", note: text });
+    await submitAgentChange(agent, "p6", "save_link", { url: "https://example.com/", note: text });
+
+    const items = await listItems();
+    expect(items.find((item) => item.title === "Saved")).toMatchObject({ content: written });
+    expect(await getItem(note.id)).toMatchObject({ content: `Body 0\n\n${written}` });
+    expect(await getItem(link.id)).toMatchObject({ noteContent: `${written}\n\n${written}` });
+    expect(await getItem(image.id)).toMatchObject({ caption: written });
+    expect(items.find((item) => item.type === "link" && item.id !== link.id)).toMatchObject({ noteContent: written });
+    await expect(validateKeepallArchive(await exportKeepallArchive())).resolves.toBeDefined();
+  });
+
+  test("a suggestion checks the pictures again when it applies", async () => {
+    const stored = await picture();
+    await submitAgentChange(pairing("suggest"), "q1", "save_note", { text: line(stored.id) });
+    await getDb().assets.delete(stored.id);
+    const [proposal] = await listOpenProposals();
+    await applyAgentProposal(proposal.id);
+    expect(await listItems()).toMatchObject([{ content: `[Chart](keepall-image:${stored.id})` }]);
+    await expect(exportKeepallArchive()).resolves.toBeDefined();
+  });
+
+  test("one the note already had stays as it is", async () => {
+    const [note] = await notes(1);
+    await getDb().items.update(note.id, { content: line("lost") } as never);
+    await submitAgentChange(pairing("change"), "k1", "add_note", { item_id: note.id, text: `Intro\n${line("lost")}\n${line("gone")}`, replace: true });
+    expect(await getItem(note.id)).toMatchObject({ content: `Intro\n${line("lost")}\n${gone}` });
   });
 });
