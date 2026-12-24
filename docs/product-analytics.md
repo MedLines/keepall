@@ -60,12 +60,16 @@ Do it on each browser and profile you use, and again in each incognito session y
 | `backup_folder_turned_off` | Folder backups are turned off | none |
 | `backup_exported` | A backup file is downloaded | none |
 | `backup_failed` | A backup fails | `kind`: `export`, `automatic`, `choose`, `reconnect` or `save`; `reason` for folder backups |
-| `agent_connected` | An AI agent is allowed on /connect | `access`: `read`, `suggest` or `change` |
+| `agent_connected` | A setup for an AI agent is created in Settings, Agents: once per setup, before the agent's first request. Not sent when creation fails or when access is changed later. See [the change in December 2026](#agent_connected-changed-in-december-2026) | `access`: `read`, `suggest` or `change`, as chosen for the setup |
 | `agent_review_decided` | Suggested changes are applied or declined | `decision`: `apply_all`, `decline_all`, `item_applied`, `item_declined`, `apply_rest` or `decline_rest` |
 | `app_installed` | The browser reports the app was installed | none |
 | `library_summary` | Once a day per browser, on the first app load | `library_size`, `organised_items`, `organised_share` (percent with a collection or tag), `collections`, `tags`, `backup_folder_on`, `agents_connected` |
 
 Every event also carries `keepall_env` (`development` or `production`), `ui_language`, `theme` (`light` or `dark`), `theme_choice` (`system` or `chosen`) and `display_mode` (`browser` or `installed_app`).
+
+### `agent_connected` changed in December 2026
+
+Before the release that retired connect links, this event fired when the user approved a link on `/connect` and the agent finished connecting. Setups made in Settings weren't counted. It now fires when a setup is created in Settings, whether or not the agent ever connects. The two periods count different things, so don't compare them directly.
 
 ### How saves are found
 

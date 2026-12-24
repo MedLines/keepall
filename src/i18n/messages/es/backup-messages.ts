@@ -43,8 +43,6 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "item-timestamps": "El elemento en la posición {index, number, ::group-off} necesita {field} y {otherField} numéricos",
       "item-collection-added-at": "El elemento en la posición {index, number, ::group-off} necesita un {field} numérico",
       "item-title": "El elemento en la posición {index, number, ::group-off} necesita un título de texto",
-      "item-missing-tag": "El elemento en la posición {index, number, ::group-off} hace referencia a un id de etiqueta que no existe: {id}",
-      "item-missing-collection": "El elemento en la posición {index, number, ::group-off} hace referencia a un id de colección que no existe: {id}",
       "item-type": "El elemento en la posición {index, number, ::group-off} tiene un tipo no compatible",
       "item-deleted-at": "El elemento tiene una marca de tiempo {field} no válida",
       "note-content": "La nota en la posición {index, number, ::group-off} necesita contenido no vacío",
@@ -67,7 +65,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "document-original-damaged": "El original del documento está dañado.",
       "document-original-invalid": "El original del documento no es válido.",
       "document-original-missing": "Falta el original del documento o está dañado.",
-      "export-document-missing": "Falta el original de un documento. Se conservaron las copias de seguridad existentes.",
+      "export-original-missing": "{count, plural, one {No se creó ninguna copia de seguridad porque falta un archivo original de este elemento: {items}.} other {No se creó ninguna copia de seguridad porque faltan archivos originales de # elementos: {items}.}}{note, select, yes { Si es una nota, edítela, quite la imagen que falta y guarde.} other {}}{image, select, yes { Si es una imagen, ábrala y reemplace la imagen que falta, o quítela si el elemento tiene otras.} other {}}{article, select, yes { Si es un artículo guardado, abra el enlace y elija Actualizar el artículo guardado.} other {}} {removal, select, fromTrash {Para volver a hacer copias, abra la papelera y {count, plural, one {elimínelo} other {elimínelos}} definitivamente.} required {Para volver a hacer copias, {count, plural, one {muévalo} other {muévalos}} a la papelera y {count, plural, one {elimínelo} other {elimínelos}} allí definitivamente.} other {Si no puede arreglar un elemento, muévalo a la papelera y elimínelo allí definitivamente.}}",
+      "export-manifest-size": "Su biblioteca tiene demasiado texto para un solo archivo de copia de seguridad, así que no se creó ninguna copia. Elimine definitivamente algunos artículos guardados o notas largas y vuelva a intentarlo.",
       "archive-entries": "Al archivo comprimido le faltan entradas o tiene entradas duplicadas",
       "archive-manifest-size": "El manifiesto del archivo comprimido es demasiado grande",
       "archive-manifest-json": "El manifiesto del archivo comprimido no es un JSON válido",
@@ -79,10 +78,8 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "archive-thumbnail-metadata": "El archivo comprimido tiene metadatos de miniatura no válidos",
       "archive-files-mismatch": "Los archivos del archivo comprimido no coinciden con su manifiesto",
       "archive-video-item": "El archivo comprimido tiene un elemento de video no válido",
-      "archive-unreferenced-video": "El archivo comprimido tiene un video sin referencias",
       "archive-pdf-unsupported": "Esta versión del archivo comprimido no admite PDF.",
       "archive-unreferenced-document": "El archivo comprimido tiene un original de documento sin referencias.",
-      "archive-video-references": "Un video del archivo comprimido hace referencia a una organización que no existe o a un id de elemento duplicado",
       "archive-asset-missing": "Falta un recurso del archivo comprimido o está dañado: {id}",
       "archive-asset-damaged": "Un recurso del archivo comprimido está dañado: {id}",
       "archive-video-missing": "Falta un video del archivo comprimido o está dañado: {id}",
@@ -95,6 +92,13 @@ export const backupMessages: CatalogueOf<typeof english> = {
       "not-json-or-zip": "El archivo de copia de seguridad no es un JSON ni un ZIP válido",
       "backup-asset-invalid": "Un recurso de la copia de seguridad no es válido: {id}",
       "backup-asset-damaged": "Un recurso de la copia de seguridad está dañado: {id}",
+    },
+    /** How "export-original-missing" names each item in its list. {title} is the item's own title, up to 64 characters. */
+    missingOriginals: {
+      item: "“{title}”",
+      itemInTrash: "“{title}” (en la papelera)",
+      /** The last entry of the list when there are more items than it names. */
+      more: "{count, plural, one {# elemento más} other {# elementos más}}",
     },
   },
   /** Why a folder backup failed, by BackupFolderError reason. Shown under Folder backups in Settings. */

@@ -7,6 +7,7 @@ export const notesLinksMessages = {
     untitled: "Note",
     saveFailed: "Couldn't save note.",
     checklistFailed: "Couldn't update checklist.",
+    checklistChanged: "This note changed somewhere else, so your tick wasn't saved. Tick it again.",
     addTagFailed: "Couldn't add tag.",
     removeTagFailed: "Couldn't remove tag.",
     moveToUnsortedFailed: "Couldn't move to Unsorted.",
@@ -109,11 +110,6 @@ export const notesLinksMessages = {
     checklistItem: "Checklist item",
     image: "Image: {alt}",
     imageUndescribed: "Image: no description",
-  },
-  ItemTagChips: {
-    tags: "Tags",
-    confirmRemove: "Confirm remove tag {name}",
-    remove: "Remove tag {name}",
   },
   ItemPageHeader: {
     backToLibrary: "Back to library",

@@ -25,11 +25,3 @@ export function previewBudgetDayKey(now = Date.now()): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-
-/** True when inspect may offer a user-initiated preview fetch. */
-export function linkCanManualPreviewFetch(link: LinkItem): boolean {
-  if (linkNeedsPreviewEnrich(link)) {
-    return true;
-  }
-  return link.previewStatus === "failed" && link.previewRetry === "network";
-}

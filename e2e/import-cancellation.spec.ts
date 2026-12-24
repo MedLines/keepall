@@ -2,13 +2,21 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-async function holdWrites(page: Page) {
-  await page.addInitScript(() => {
+/**
+ * Holds every write that covers `store` open while `holdImportWrites` is set, after letting `writesBeforeHold` pass.
+ * A test that holds "items" calls `linkKeyCheckDone` first: the link key check, 500 ms after the database opens
+ * (backfillLinkUrlKeysAfterOpen), also covers "items". It would use up a write that may pass, and canceling the import
+ * would never release it.
+ */
+async function holdWrites(page: Page, store: "items" | "preferences" = "items") {
+  await page.addInitScript((store) => {
     const original = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = function (...args: Parameters<typeof original>) {
       const tx = original.apply(this, args);
-      const gate = window as typeof window & { holdImportWrites?: boolean; writesBeforeHold?: number };
-      if (gate.holdImportWrites && tx.mode === "readwrite" && tx.objectStoreNames.contains("items")) {
+      const gate = window as typeof window & { holdImportWrites?: boolean; writesBeforeHold?: number; linkKeysChecked?: boolean };
+      // Before an import starts, the check is the only write that covers the keys.
+      if (tx.mode === "readwrite" && tx.objectStoreNames.contains("linkUrlKeys")) tx.addEventListener("complete", () => { gate.linkKeysChecked = true; });
+      if (gate.holdImportWrites && tx.mode === "readwrite" && tx.objectStoreNames.contains(store)) {
         if ((gate.writesBeforeHold ?? 0) > 0) gate.writesBeforeHold! -= 1;
         else {
           const keepAlive = () => {
@@ -21,8 +29,11 @@ async function holdWrites(page: Page) {
       }
       return tx;
     };
-  });
+  }, store);
 }
+
+const linkKeyCheckDone = (page: Page) =>
+  page.waitForFunction(() => (window as typeof window & { linkKeysChecked?: boolean }).linkKeysChecked);
 
 async function snapshot(page: Page) {
   return page.evaluate(async () => {
@@ -47,7 +58,7 @@ for (const mode of ["merge", "replace"] as const) {
   test(`canceling ${mode} while committing rolls back the whole backup`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await holdWrites(page);
+    await holdWrites(page, "preferences");
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
     await page.evaluate(async () => {
@@ -103,6 +114,7 @@ test("canceling a file write preserves completed files and Continue skips them",
     ["first", "second", "third"].map(name => ({ name: `${name}.txt`, mimeType: "text/plain", buffer: Buffer.from(name) })),
   );
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
+  await linkKeyCheckDone(page);
   await page.evaluate(() => Object.assign(window, { holdImportWrites: true, writesBeforeHold: 1 }));
   await drawer.getByRole("button", { name: "Save", exact: true }).click();
   const progress = page.getByRole("dialog", { name: "Importing files", exact: true });
@@ -136,6 +148,7 @@ test("canceling a gallery rolls back media and leaves its draft available", asyn
   await page.getByRole("dialog", { name: "Bulk import", exact: true }).locator('input[data-bulk-files]').setInputFiles(["public/icons/icon-192.png", "public/icons/icon-512.png"]);
   const drawer = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await drawer.getByRole("radio", { name: /One image item/ }).check();
+  await linkKeyCheckDone(page);
   await page.evaluate(() => Object.assign(window, { holdImportWrites: true }));
   await drawer.getByRole("button", { name: "Save", exact: true }).click();
   const progress = page.getByRole("dialog", { name: "Importing files", exact: true });
@@ -190,6 +203,7 @@ test("canceling browser bookmarks finishes the current bookmark and stops remain
   const html = `<DL>${[0, 1, 2].map(index => `<DT><A HREF="https://cancel-${index}.example/" TAGS="Cancellation">Bookmark ${index}</A>`).join("")}</DL>`;
   await bulk.locator('input[accept*="text/html"]').setInputFiles({ name: "bookmarks.html", mimeType: "text/html", buffer: Buffer.from(html) });
   const review = page.getByRole("dialog", { name: "Import browser bookmarks", exact: true });
+  await linkKeyCheckDone(page);
   await page.evaluate(() => Object.assign(window, { holdImportWrites: true, writesBeforeHold: 3 }));
   await review.getByRole("button", { name: "Import bookmarks", exact: true }).click();
   await expect(review).toContainText("1 of 3 bookmarks processed");

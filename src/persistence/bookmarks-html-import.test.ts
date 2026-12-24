@@ -65,6 +65,41 @@ describe("importBookmarksHtmlMerge", () => {
     expect(mixed.skippedRows[0]?.reason).toContain("Invalid");
   });
 
+  test("keeps two local servers on different ports apart", async () => {
+    const html = `<DL><p>
+      <DT><A HREF="http://localhost:3000/">App</A>
+      <DT><A HREF="http://localhost:8080/">Admin</A>
+    </DL><p>`;
+    expect(await importBookmarksHtmlMerge(html, { collectionPolicy: "keep" })).toMatchObject({ added: 2, merged: 0, skipped: 0 });
+    expect((await listItems()).map((item) => item.type === "link" ? item.url : "").sort()).toEqual(["http://localhost:3000/", "http://localhost:8080/"]);
+    expect(await importBookmarksHtmlMerge(html, { collectionPolicy: "keep" })).toMatchObject({ added: 0, merged: 2, skipped: 0 });
+  });
+
+  test("saves an escaped query as the real address and finds it again", async () => {
+    const saved = await createLink({ url: "https://s.com/?x=1&y=2", title: "Saved from the page" });
+    const html = `<DL><p>
+      <DT><A HREF="https://s.com/?a=1&amp;b=2">Escaped</A>
+      <DT><A HREF="https://s.com/?x=1&amp;y=2">Already saved</A>
+    </DL><p>`;
+    const first = await importBookmarksHtmlMerge(html, { collectionPolicy: "keep" });
+    expect(first).toMatchObject({ added: 1, merged: 1, skipped: 0 });
+    expect(first.addedLinkIds).not.toContain(saved.id);
+    expect((await listItems()).map((item) => item.type === "link" ? item.url : "").sort()).toEqual(["https://s.com/?a=1&b=2", "https://s.com/?x=1&y=2"]);
+    // The same bookmarks written without escaping, as Chrome does.
+    expect(await importBookmarksHtmlMerge(html.replaceAll("&amp;", "&"), { collectionPolicy: "keep" })).toMatchObject({ added: 0, merged: 2, skipped: 0 });
+  });
+
+  test("refuses a script address hidden behind entities", async () => {
+    const html = `<DL><p>
+      <DT><A HREF="javascript&#58;alert(1)">A</A>
+      <DT><A HREF="&#x6A;avascript:alert(1)">B</A>
+      <DT><A HREF="java&#10;script:alert(1)">C</A>
+      <DT><A HREF="data&#58;text/html,hi">D</A>
+    </DL><p>`;
+    expect(await importBookmarksHtmlMerge(html, { collectionPolicy: "keep" })).toMatchObject({ added: 0, merged: 0, skipped: 4 });
+    expect(await listItems()).toEqual([]);
+  });
+
   test("keep policy does not move an already filed link", async () => {
     const { assignCollectionToItem } = await import("./items");
     const { createCollection } = await import("./collections");

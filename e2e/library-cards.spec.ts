@@ -1835,7 +1835,10 @@ for (const button of ["left", "right"] as const) {
 
 for (const layout of ["Grid", "List"]) {
   test(`${layout.toLowerCase()} context menu searches, creates, and removes tags in place`, async ({ page }) => {
-    await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+    const view = page.getByRole("button", { name: `${layout} view`, exact: true });
+    await view.click();
+    // The new layout replaces every card a moment after the click, and a menu opened on an old card closes with it.
+    await expect(view).toHaveAttribute("aria-pressed", "true");
     const item = page.locator('[data-item-id="note"]');
     await item.click({ button: "right", position: { x: 30, y: 35 } });
     await page.getByRole("menuitem", { name: "Tags", exact: true }).hover();
@@ -1857,6 +1860,8 @@ for (const layout of ["Grid", "List"]) {
     await page.reload();
     await item.click({ button: "right", position: { x: 30, y: 35 } });
     await page.getByRole("menuitem", { name: "Tags", exact: true }).click();
+    // The search field takes focus once the menu has opened. Filling it sooner lets that focus pull ArrowDown's back.
+    await expect(search).toBeFocused();
     await search.fill("reference");
     await search.press("ArrowDown");
     const created = page.getByRole("menuitemcheckbox", { name: "Reference notes", exact: true });
@@ -2027,6 +2032,8 @@ test("search excerpts survive virtualized layout changes and clipped titles", as
   const search = page.getByRole("searchbox", { name: "Search", exact: true });
   for (const width of [975, 2196, 390, 975]) {
     await page.setViewportSize({ width, height: 900 });
+    // The page learns its new width when the browser draws its next frame, up to 5 s later on a busy machine.
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect(page.locator('.library-sidebar-desktop')).toHaveCount(width < 768 ? 0 : 1);
     const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
     if (await closeNavigation.isVisible()) await closeNavigation.click();

@@ -268,7 +268,9 @@ async function readUnsortedOrganization(page: Page) {
       request.onerror = () => reject(request.error);
     })));
     db.close();
-    return { items: rows[0], tags: rows[1], collections: rows[2] };
+    // The list of earlier texts is for merging backups; the app never shows it.
+    const items = rows[0].map(item => Object.fromEntries(Object.entries(item).filter(([key]) => key !== "earlierTexts")));
+    return { items, tags: rows[1], collections: rows[2] };
   });
 }
 

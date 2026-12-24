@@ -19,6 +19,7 @@ import { createSetupPairing } from "@/persistence/agent-pairings";
 import { wakeExtensionBridge } from "../../extension-wake";
 import { useTranslations } from "@/i18n/use-translations";
 import { useAgentText } from "../../agent-text";
+import { trackEvent } from "../../product-analytics";
 
 type Data = Pick<AgentsPanelProps, "proposals" | "activities" | "pairings">;
 const EMPTY: Data = { proposals: [], activities: [], pairings: [] };
@@ -126,6 +127,7 @@ export function AgentsSettings() {
       announcePairings();
       void wakeExtensionBridge();
       setCreated({ agentName, instructions: setupInstructions(setupAgent, mcpCommand(), pairing.setupCode!) });
+      trackEvent("agent_connected", { access: setupAccess });
     } catch {
       setSetupError(t("setupError"));
     } finally {

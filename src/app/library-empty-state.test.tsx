@@ -74,7 +74,7 @@ describe("LibraryEmptyState", () => {
   });
 });
 
-const baseView: LibraryViewState = { q: "", collection: null, unsorted: false, tag: null, type: null, layout: DEFAULT_LIBRARY_LAYOUT, sort: DEFAULT_LIBRARY_SORT, item: null, slide: 0 };
+const baseView: LibraryViewState = { q: "", collection: null, unsorted: false, tag: null, type: null, layout: DEFAULT_LIBRARY_LAYOUT, sort: DEFAULT_LIBRARY_SORT };
 
 describe("empty state scope", () => {
   test("shows first-save only for an empty active unfiltered library", () => {
@@ -88,7 +88,7 @@ describe("empty state scope", () => {
   });
 
   test.each([{ collection: "work" }, { unsorted: true }, { tag: "tag" }, { type: "image" as const }])("broader search preserves the query and clears item scope %o", scope => {
-    expect(entireLibrarySearch({ ...baseView, ...scope, q: "a plan", item: "old", slide: 2 })).toEqual({ q: "a plan", collection: null, unsorted: false, tag: null, type: null, item: null, slide: 0 });
+    expect(entireLibrarySearch({ ...baseView, ...scope, q: "a plan" })).toEqual({ q: "a plan", collection: null, unsorted: false, tag: null, type: null });
   });
 
   test.each([{ trash: true, collection: "work" }, { collections: true }, { tags: true }, {}])("does not broaden Trash, overview, or whole-library searches %o", scope => {

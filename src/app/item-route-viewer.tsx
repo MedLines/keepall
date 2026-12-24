@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
+import { holdPageOnBack } from "./use-unsaved-changes-guard";
 import { useTranslations } from "@/i18n/use-translations";
 import { wrapTab } from "@/components/ui/primitives/dialog";
 
@@ -13,6 +14,7 @@ export function ItemNavigationHistory() {
   useLayoutEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onPopState = (event: PopStateEvent) => {
+      if (holdPageOnBack(event)) return;
       if (timer !== null) clearTimeout(timer);
       if (window.location.pathname !== "/" || !document.querySelector("[data-item-route-viewer]")) return;
       event.stopImmediatePropagation();
@@ -29,10 +31,22 @@ export function ItemNavigationHistory() {
   return null;
 }
 
+/** The item page an old item address is being replaced with, until the viewer opens on it. */
+let redirect: { href: string; returnHref: string } | null = null;
+
+/**
+ * Call before replacing an old item address with the item's page. Whatever came before that address may not be the
+ * library, so on this one history entry Escape opens `returnHref` instead of going back.
+ */
+export function returnToLibraryOnEscape(href: string, returnHref: string) {
+  redirect = { href, returnHref };
+}
+
 /**
  * The full item over the library, opened by the intercepted /items/[id] route; the URL is its open state, so Escape
- * and Back both go back in history. Built by hand rather than on Dialog: it must render in the route commit so shared
- * images exist when React captures the new view, and Dialog.Portal only mounts its popup in a later commit.
+ * and Back both go back in history, except after an old item address (see returnToLibraryOnEscape). Built by hand
+ * rather than on Dialog: it must render in the route commit so shared images exist when React captures the new view,
+ * and Dialog.Portal only mounts its popup in a later commit.
  */
 export function ItemRouteViewer({ itemId, children }: { itemId: string; children: ReactNode }) {
   const t = useTranslations("ItemRouteViewer");
@@ -45,13 +59,19 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
     const background = document.getElementById("route-content");
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const wasInert = background?.inert ?? false;
-    const previousOverflow = document.body.style.overflow;
     if (background) background.inert = true;
-    document.body.style.overflow = "hidden";
+    // An attribute, not a saved and restored style: a drawer that closes meanwhile restores its own. Base UI watches
+    // body's attributes too, so a dialog that outlives the viewer takes the lock over.
+    document.body.toggleAttribute("data-item-viewer-open", true);
     viewerRef.current?.focus({ preventScroll: true });
+    // Kept on the history entry, so it still holds when Back returns to the viewer.
+    if (redirect?.href === window.location.pathname + window.location.search) {
+      window.history.replaceState({ ...window.history.state, libraryHref: redirect.returnHref }, "");
+    }
+    redirect = null;
     return () => {
       if (background) background.inert = wasInert;
-      document.body.style.overflow = previousOverflow;
+      document.body.toggleAttribute("data-item-viewer-open", false);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, [router]);
@@ -64,7 +84,13 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
         // A dialog opened from the item handles its own keys; its events still bubble here through the portal.
         if ((event.target as HTMLElement).closest('[role="dialog"]') !== event.currentTarget) return;
         if (event.defaultPrevented) return;
-        if (event.key === "Escape") { event.preventDefault(); router.back(); return; }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          const libraryHref: string | undefined = window.history.state?.libraryHref;
+          if (libraryHref) router.push(libraryHref);
+          else router.back();
+          return;
+        }
         wrapTab(event);
       }}>
       {children}

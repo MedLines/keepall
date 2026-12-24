@@ -6,28 +6,17 @@ export const AGENT_PROTOCOL_VERSION = 1;
 /** Peer-to-peer frame kinds, carried in the first byte. The relay never reads past the connection prefix. */
 export const FRAME_HELLO = 1;
 export const FRAME_SEALED = 2;
-export const FRAME_PAIR_ACCEPT = 3;
-export const FRAME_PAIR_CONFIRM = 4;
+// 3 and 4 carried the retired connect links' handshake. Agents on @keepall/mcp 1.1.1 and earlier still send and read
+// them, so don't give those numbers a new meaning.
 
 /** The relay prefixes frames to and from the library with the agent connection they belong to. */
 export const CONNECTION_ID_BYTES = 8;
 const KEY_BYTES = 32;
-const SECRET_BYTES = 16;
 const NONCE_BYTES = 16;
-const PROOF_BYTES = 32;
 const COUNTER_BYTES = 8;
-const MAX_AGENT_NAME = 60;
 
 export type Bytes = Uint8Array<ArrayBuffer>;
 export type AgentRole = "agent" | "library";
-
-export type PairingLink = {
-  relayUrl: string;
-  channelId: string;
-  agentPublicKey: Bytes;
-  secret: Bytes;
-  agentName: string;
-};
 
 /** Text control frames the relay sends. Agents hear about the library; the library hears about agents leaving. */
 export type RelayControl = { type: "peer"; present: boolean } | { type: "agent-left"; connectionId: string };
@@ -93,10 +82,6 @@ export function isChannelId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 }
 
-export function newPairingSecret(): Bytes {
-  return randomBytes(SECRET_BYTES);
-}
-
 /** WebSocket address of one side of a channel. */
 export function channelSocketUrl(relayUrl: string, channelId: string, role: AgentRole): string {
   const url = new URL(`/v1/channels/${channelId}`, relayUrl);
@@ -113,38 +98,6 @@ function isRelayUrl(value: string) {
       ((url.protocol === "http:" || url.protocol === "ws:") && (url.hostname === "localhost" || url.hostname === "127.0.0.1"));
   } catch {
     return false;
-  }
-}
-
-/** The key and secret ride in the fragment, which browsers never send to a server. */
-export function createPairingLink(appOrigin: string, link: PairingLink): string {
-  const params = new URLSearchParams({
-    v: String(AGENT_PROTOCOL_VERSION),
-    relay: link.relayUrl,
-    c: link.channelId,
-    k: toBase64Url(link.agentPublicKey),
-    s: toBase64Url(link.secret),
-    n: link.agentName.slice(0, MAX_AGENT_NAME),
-  });
-  return `${new URL("/connect", appOrigin).href}#${params}`;
-}
-
-export function parsePairingFragment(hash: string): PairingLink | null {
-  try {
-    const params = new URLSearchParams(hash.replace(/^#/, ""));
-    const relayUrl = params.get("relay") ?? "";
-    const channelId = params.get("c");
-    if (params.get("v") !== String(AGENT_PROTOCOL_VERSION) || !isRelayUrl(relayUrl) || !isChannelId(channelId)) return null;
-    const agentName = (params.get("n") ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, MAX_AGENT_NAME) || "An agent";
-    return {
-      relayUrl,
-      channelId,
-      agentPublicKey: fromBase64Url(params.get("k") ?? "", KEY_BYTES),
-      secret: fromBase64Url(params.get("s") ?? "", SECRET_BYTES),
-      agentName,
-    };
-  } catch {
-    return null;
   }
 }
 
@@ -183,59 +136,10 @@ export async function setupCodePairKey(code: SetupCode): Promise<Bytes> {
   return hkdf(code.secret, fromBase64Url(code.channelId, KEY_BYTES), "keepall-agent-setup-code-v1", KEY_BYTES);
 }
 
-export async function generateAgentKeyPair(): Promise<{ privateKey: CryptoKey; publicKey: Bytes }> {
-  const pair = await crypto.subtle.generateKey({ name: "X25519" }, false, ["deriveBits"]) as CryptoKeyPair;
-  return { privateKey: pair.privateKey, publicKey: new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)) };
-}
-
 async function hkdf(ikm: Bytes, salt: Bytes, info: string, length: number): Promise<Bytes> {
   const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info: encoder.encode(info) }, base, length * 8);
   return new Uint8Array(bits);
-}
-
-async function hmac(key: Bytes, label: string): Promise<Bytes> {
-  const hmacKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, encoder.encode(label)));
-}
-
-function sameBytes(left: Uint8Array, right: Uint8Array) {
-  if (left.byteLength !== right.byteLength) return false;
-  let difference = 0;
-  for (let index = 0; index < left.byteLength; index += 1) difference |= left[index] ^ right[index];
-  return difference === 0;
-}
-
-/**
- * The long-term key for one pairing. Both public keys are bound into it, and the pairing secret
- * is mixed in, so a relay that swaps in its own public key can't produce matching proofs.
- */
-export async function derivePairKey(privateKey: CryptoKey, peerPublicKey: Bytes, secret: Bytes, agentPublicKey: Bytes, libraryPublicKey: Bytes): Promise<Bytes> {
-  const peer = await crypto.subtle.importKey("raw", peerPublicKey, { name: "X25519" }, false, []);
-  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "X25519", public: peer }, privateKey, 256));
-  return hkdf(shared, secret, `keepall-agent-pair-v1:${toBase64Url(agentPublicKey)}:${toBase64Url(libraryPublicKey)}`, KEY_BYTES);
-}
-
-export async function pairAcceptFrame(pairKey: Bytes, libraryPublicKey: Bytes): Promise<Bytes> {
-  return concatBytes(Uint8Array.of(FRAME_PAIR_ACCEPT), libraryPublicKey, await hmac(pairKey, "keepall-pair-accept"));
-}
-
-export function readPairAccept(frame: Uint8Array): { libraryPublicKey: Bytes; proof: Bytes } | null {
-  if (frame[0] !== FRAME_PAIR_ACCEPT || frame.byteLength !== 1 + KEY_BYTES + PROOF_BYTES) return null;
-  return { libraryPublicKey: frame.slice(1, 1 + KEY_BYTES), proof: frame.slice(1 + KEY_BYTES) };
-}
-
-export async function verifyPairAccept(pairKey: Bytes, proof: Uint8Array): Promise<boolean> {
-  return sameBytes(proof, await hmac(pairKey, "keepall-pair-accept"));
-}
-
-export async function pairConfirmFrame(pairKey: Bytes): Promise<Bytes> {
-  return concatBytes(Uint8Array.of(FRAME_PAIR_CONFIRM), await hmac(pairKey, "keepall-pair-confirm"));
-}
-
-export async function verifyPairConfirm(pairKey: Bytes, frame: Uint8Array): Promise<boolean> {
-  return frame[0] === FRAME_PAIR_CONFIRM && frame.byteLength === 1 + PROOF_BYTES &&
-    sameBytes(frame.slice(1), await hmac(pairKey, "keepall-pair-confirm"));
 }
 
 export function helloFrame(nonce: Bytes): Bytes {
@@ -301,13 +205,6 @@ export async function createSession(pairKey: Bytes, role: AgentRole, agentNonce:
       return JSON.parse(decoder.decode(plaintext));
     },
   };
-}
-
-/** The library's half of pairing: a fresh key pair, the shared pair key, and the frame that proves it. */
-export async function acceptPairing(link: PairingLink): Promise<{ pairKey: Bytes; acceptFrame: Bytes }> {
-  const library = await generateAgentKeyPair();
-  const pairKey = await derivePairKey(library.privateKey, link.agentPublicKey, link.secret, link.agentPublicKey, library.publicKey);
-  return { pairKey, acceptFrame: await pairAcceptFrame(pairKey, library.publicKey) };
 }
 
 /** `requestId` is the agent's ID for this call. It stays the same when the agent re-sends after a reconnect. */

@@ -10,6 +10,7 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     untitled: "ملاحظة",
     saveFailed: "تعذّر حفظ الملاحظة.",
     checklistFailed: "تعذّر تحديث قائمة التحقق.",
+    checklistChanged: "تغيّرت هذه الملاحظة في مكان آخر، لذلك لم تُحفظ علامتك. ضع العلامة مرة أخرى.",
     addTagFailed: "تعذّر إضافة الوسم.",
     removeTagFailed: "تعذّر إزالة الوسم.",
     moveToUnsortedFailed: "تعذّر النقل إلى «غير مصنّفة».",
@@ -112,11 +113,6 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     checklistItem: "بند في قائمة التحقق",
     image: "صورة: {alt}",
     imageUndescribed: "صورة: بلا وصف",
-  },
-  ItemTagChips: {
-    tags: "الوسوم",
-    confirmRemove: "تأكيد إزالة الوسم {name}",
-    remove: "إزالة الوسم {name}",
   },
   ItemPageHeader: {
     backToLibrary: "العودة إلى المكتبة",

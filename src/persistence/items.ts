@@ -1,5 +1,7 @@
-import { resolveItemCollectionIds } from "./collections";
-import { deleteUnreferencedDocuments } from "./documents";
+import { cmp } from "dexie";
+import { listCollections, resolveItemCollectionIds } from "./collections";
+import { deleteUnreferencedDocuments, getDocumentRevision } from "./documents";
+import { getLibraryPreferences } from "./library-preferences";
 import { normalizeItem, type Item } from "@/domain/item";
 import { articleAssetIds } from "@/domain/article";
 import { addLinkScreenshot, linkScreenshotAssetIds, removeLinkScreenshot, setLinkCover } from "@/domain/link-screenshot";
@@ -30,10 +32,14 @@ import {
 import {
   applyNoteEdit,
   buildNote,
+  NoteConflictError,
+  NoteImageMissingError,
   noteImageAssetIds,
   replaceNoteImageAssetIds,
+  sameNoteText,
   type CreateNoteInput,
   type NoteItem,
+  type NoteText,
 } from "@/domain/note";
 import { assignCollectionId } from "@/domain/collection";
 import { assignTagId, removeTagId } from "@/domain/tag";
@@ -47,7 +53,7 @@ import {
 import { getDb } from "./db";
 import { putActiveItem } from "./active-item";
 import { imageThumbnail, putThumbnail } from "./thumbnails";
-import { createTag, resolveItemTagIds } from "./tags";
+import { createTag, listTags, resolveItemTagIds } from "./tags";
 import { abortable } from "@/lib/abortable";
 import { cancellableWrite } from "./cancellable-write";
 import { findActiveLinkByUrlKey } from "./link-url-key";
@@ -198,7 +204,7 @@ export async function createImage(input: {
         if (existing.type !== "image" || existing.deletedAt !== undefined || existing.sourceFileName !== input.sourceFileName || existing.assetIds.length !== preparedAssets.length) throw new Error("This file ID belongs to another item or an item in Trash.");
         const originals = await db.assets.bulkGet(existing.assetIds);
         if (originals.some((asset, index) => asset?.contentHash !== preparedAssets[index].contentHash)) throw new Error("This file ID belongs to different image content.");
-        return existing;
+        return normalizeItem(existing) as ImageItem;
       }
     }
     const collectionIds = await resolveItemCollectionIds(input.collectionIds, input.collectionName);
@@ -360,6 +366,35 @@ export async function listTrashedItems(): Promise<Item[]> {
     .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
 }
 
+/** Active items and Trash from one read of the table, each in the order listItems and listTrashedItems give. */
+export async function listItemsWithTrash(): Promise<{ active: Item[]; trashed: Item[] }> {
+  const rows = await getDb().items.toArray();
+  const active = rows
+    // listItems reads through the createdAt index, which leaves out rows without a usable time.
+    .filter((item) => item.deletedAt === undefined && cmp(item.createdAt, item.createdAt) === 0)
+    .sort((a, b) => cmp(b.createdAt, a.createdAt) || cmp(b.id, a.id));
+  const trashed = rows
+    .filter((item) => item.deletedAt !== undefined)
+    .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
+  return { active: active.map((item) => normalizeItem(item)), trashed: trashed.map((item) => normalizeItem(item)) };
+}
+
+/** Changes with every write to a table the library shows; undefined in a database that has never recorded one. */
+export async function getLibraryRevision(): Promise<string | undefined> {
+  return (await getDb().backupState.get("library"))?.revision;
+}
+
+/** Everything the library shows, with the revision it was read at: one transaction, so the two always belong together. */
+export async function loadLibrary() {
+  const db = getDb();
+  return db.transaction("r", [db.items, db.tags, db.collections, db.preferences, db.backupState], async () => {
+    const [{ active, trashed }, tags, collections, preferences, documentRevision, revision] = await Promise.all([
+      listItemsWithTrash(), listTags(), listCollections(), getLibraryPreferences(), getDocumentRevision(), getLibraryRevision(),
+    ]);
+    return { items: active, trashed, tags, collections, preferences, documentRevision, revision };
+  });
+}
+
 export async function restoreItem(id: string): Promise<void> {
   await restoreItems([id]);
 }
@@ -419,7 +454,7 @@ export async function emptyTrash(ids: string[]): Promise<void> {
   });
 }
 
-function itemAssetIds(item: Item): string[] {
+export function itemAssetIds(item: Item): string[] {
   if (item.type === "image") return item.assetIds;
   if (item.type === "link") return [...(item.previewAssetId ? [item.previewAssetId] : []), ...articleAssetIds(item.article), ...linkScreenshotAssetIds(item)];
   if (item.type === "note") return noteImageAssetIds(item.content);
@@ -447,10 +482,15 @@ export async function updateNote(
   return saveNoteWithImages(id, input, []);
 }
 
+/**
+ * Replaces a note's whole text. Pass `expected`, the text the edit started from, so newer text saved in between
+ * is never overwritten: the save then writes nothing and throws a NoteConflictError with the stored note.
+ */
 export async function saveNoteWithImages(
   id: string,
   input: { content: string; format?: "plain" | "markdown" },
   uploads: { id: string; bytes: Uint8Array; mimeType: string }[],
+  expected?: NoteText,
 ): Promise<NoteItem> {
   // Web Crypto is asynchronous; finish hashing before entering Dexie's transaction.
   const prepared = await Promise.all(uploads.map(async (upload) => ({
@@ -464,6 +504,7 @@ export async function saveNoteWithImages(
     const existing = await db.items.get(id);
     if (!existing || existing.deletedAt !== undefined || existing.type !== "note") throw new Error("Note not found");
     const previous = normalizeItem(existing);
+    if (expected && !sameNoteText(previous, expected)) throw new NoteConflictError(previous);
     const wanted = new Set(noteImageAssetIds(input.content));
     const replacements = new Map<string, string>();
     for (const upload of prepared) {
@@ -473,7 +514,7 @@ export async function saveNoteWithImages(
     }
     const content = replaceNoteImageAssetIds(input.content, replacements);
     for (const assetId of noteImageAssetIds(content)) {
-      if (!await db.assets.get(assetId)) throw new Error("Note image is missing");
+      if (!await db.assets.get(assetId)) throw new NoteImageMissingError(assetId);
     }
     const next = { ...applyNoteEdit(previous, { ...input, content }), updatedAt: Math.max(Date.now(), previous.updatedAt + 1) };
     await putActiveItem(next);

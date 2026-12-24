@@ -1,66 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  channelSocketUrl, concatBytes, createLibraryEndpoint, createPairingLink, createResponseAssembler, formatSetupCode, newSetupCode, parseSetupCode,
-  responseMessages, setupCodePairKey, createSession, derivePairKey, generateAgentKeyPair, helloFrame, newChannelId,
-  newPairingSecret, newSessionNonce, pairAcceptFrame, pairConfirmFrame, parsePairingFragment, readHello, readPairAccept,
-  verifyPairAccept, verifyPairConfirm, createRequestAssembler, requestMessages,
+  channelSocketUrl, concatBytes, createLibraryEndpoint, createResponseAssembler, formatSetupCode, newSetupCode, parseSetupCode,
+  responseMessages, setupCodePairKey, createSession, helloFrame, newChannelId, newSessionNonce, randomBytes, readHello,
+  createRequestAssembler, requestMessages,
 } from "./agent-protocol";
 
+/** The key each side works out for itself from one setup code. */
 async function pair() {
-  const agent = await generateAgentKeyPair();
-  const library = await generateAgentKeyPair();
-  const secret = newPairingSecret();
-  const agentKey = await derivePairKey(agent.privateKey, library.publicKey, secret, agent.publicKey, library.publicKey);
-  const libraryKey = await derivePairKey(library.privateKey, agent.publicKey, secret, agent.publicKey, library.publicKey);
-  return { agent, library, secret, agentKey, libraryKey };
+  const code = newSetupCode("https://relay.example", "https://www.keepall.app");
+  return { agentKey: await setupCodePairKey(parseSetupCode(formatSetupCode(code))!), libraryKey: await setupCodePairKey(code) };
 }
 
-describe("pairing link", () => {
-  it("round-trips through the fragment", async () => {
-    const { agent, secret } = await pair();
-    const channelId = newChannelId();
-    const link = createPairingLink("https://www.keepall.app", { relayUrl: "https://relay.example", channelId, agentPublicKey: agent.publicKey, secret, agentName: "Claude Code" });
-    const url = new URL(link);
-    expect(url.pathname).toBe("/connect");
-    expect(url.search).toBe("");
-    expect(parsePairingFragment(url.hash)).toEqual({ relayUrl: "https://relay.example", channelId, agentPublicKey: agent.publicKey, secret, agentName: "Claude Code" });
-  });
-
-  it("rejects plain-http relays outside localhost and malformed keys", async () => {
-    const { agent, secret } = await pair();
-    const base = { channelId: newChannelId(), agentPublicKey: agent.publicKey, secret, agentName: "x" };
-    expect(parsePairingFragment(new URL(createPairingLink("http://localhost:3000", { ...base, relayUrl: "http://evil.example" })).hash)).toBeNull();
-    expect(parsePairingFragment(new URL(createPairingLink("http://localhost:3000", { ...base, relayUrl: "http://localhost:8787" })).hash)).not.toBeNull();
-    expect(parsePairingFragment("#v=1&relay=https%3A%2F%2Fr.example&c=short&k=a&s=b")).toBeNull();
-  });
-
+describe("channel address", () => {
   it("builds WebSocket addresses for each side", () => {
     const id = newChannelId();
     expect(channelSocketUrl("https://relay.example", id, "agent")).toBe(`wss://relay.example/v1/channels/${id}?role=agent`);
     expect(channelSocketUrl("http://localhost:8787", id, "library")).toBe(`ws://localhost:8787/v1/channels/${id}?role=library`);
-  });
-});
-
-describe("pair key", () => {
-  it("matches on both sides and proves itself in both directions", async () => {
-    const { library, agentKey, libraryKey } = await pair();
-    expect(agentKey).toEqual(libraryKey);
-    const accept = readPairAccept(await pairAcceptFrame(libraryKey, library.publicKey));
-    expect(accept?.libraryPublicKey).toEqual(library.publicKey);
-    expect(await verifyPairAccept(agentKey, accept!.proof)).toBe(true);
-    expect(await verifyPairConfirm(libraryKey, await pairConfirmFrame(agentKey))).toBe(true);
-  });
-
-  it("fails when a relay swaps in its own public key without the pairing secret", async () => {
-    const { agent, library, secret, libraryKey } = await pair();
-    const relay = await generateAgentKeyPair();
-    // The relay sees the agent's public key but never the fragment's secret.
-    const relayKey = await derivePairKey(relay.privateKey, agent.publicKey, newPairingSecret(), agent.publicKey, relay.publicKey);
-    const forged = readPairAccept(await pairAcceptFrame(relayKey, relay.publicKey))!;
-    const agentView = await derivePairKey(agent.privateKey, forged.libraryPublicKey, secret, agent.publicKey, forged.libraryPublicKey);
-    expect(await verifyPairAccept(agentView, forged.proof)).toBe(false);
-    expect(await verifyPairConfirm(libraryKey, await pairConfirmFrame(relayKey))).toBe(false);
-    expect(library.publicKey).not.toEqual(relay.publicKey);
   });
 });
 
@@ -190,6 +145,14 @@ describe("setup codes", () => {
     expect(parseSetupCode("sk-something")).toBeNull();
     const bad = newSetupCode("http://evil.example", "https://www.keepall.app");
     expect(parseSetupCode(formatSetupCode(bad))).toBeNull();
+  });
+
+  it("gives a relay that knows the channel but not the secret a different key", async () => {
+    const code = newSetupCode("https://relay.example", "https://www.keepall.app");
+    const key = await setupCodePairKey(code);
+    expect(await setupCodePairKey({ ...code, secret: randomBytes(32) })).not.toEqual(key);
+    // The key belongs to its channel too, so a code's secret is no use on another one.
+    expect(await setupCodePairKey({ ...code, channelId: newChannelId() })).not.toEqual(key);
   });
 });
 

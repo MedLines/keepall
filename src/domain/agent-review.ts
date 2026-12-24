@@ -1,7 +1,7 @@
 // Shapes a planned proposal for people: changes grouped by what they do, with each item's effects, so a review
 // shows "Add tag dark ui to these 21 images" once, however many agent calls suggested it. Everything here is data;
 // the review puts it in words in the interface language.
-import type { ChangeRequest, PlannedStep, RecordChange, StepEffect, UndoKept } from "./agent-changes";
+import { itemFingerprint, type ChangeRequest, type PlannedStep, type RecordChange, type StepEffect, type UndoKept } from "./agent-changes";
 import type { Item } from "./item";
 
 /** What a review group does, for its heading. */
@@ -131,7 +131,7 @@ export type ItemDecision = {
 };
 
 /** The agent's suggestion for one item, as a starting decision. */
-export function suggestedDecision(item: Item, effects: readonly StepEffect[], names: { collections: ReadonlyMap<string, string>; tags: ReadonlyMap<string, string> }): ItemDecision {
+export function suggestedDecision(item: Item, effects: readonly StepEffect[], names: ItemNames): ItemDecision {
   let collection = item.collectionIds[0] ? names.collections.get(item.collectionIds[0]) ?? null : null;
   const tags = item.tagIds.flatMap((id) => names.tags.get(id) ?? []);
   let note: string | null = null;
@@ -144,6 +144,31 @@ export function suggestedDecision(item: Item, effects: readonly StepEffect[], na
     if (effect.kind === "trash") trash = true;
   }
   return { collection, tags, note, trash };
+}
+
+type ItemNames = { collections: ReadonlyMap<string, string>; tags: ReadonlyMap<string, string> };
+
+/**
+ * An item as the review shows it, for telling whether its note, collection or tags changed before a decision applies,
+ * or another tab saved its file meanwhile.
+ */
+export function shownItem(item: Item, names: ItemNames): string {
+  const files = "assetIds" in item ? item.assetIds : "assetId" in item ? item.assetId : null;
+  return JSON.stringify([itemFingerprint(item), files, item.collectionIds.map((id) => names.collections.get(id)), item.tagIds.map((id) => names.tags.get(id))]);
+}
+
+/**
+ * What the reviewer changed in one suggestion, `before`, made again in the one that replaced it, `now`: an item edited
+ * elsewhere keeps those edits, and the reviewer keeps theirs.
+ */
+export function adjustedDecision(before: ItemDecision, decided: ItemDecision, now: ItemDecision): ItemDecision {
+  return {
+    collection: decided.collection === before.collection ? now.collection : decided.collection,
+    tags: [...now.tags.filter((tag) => !before.tags.includes(tag) || decided.tags.includes(tag)), ...decided.tags.filter((tag) => !before.tags.includes(tag) && !now.tags.includes(tag))],
+    // The review only takes the agent's note or leaves it out.
+    note: before.note !== null && decided.note === null ? null : now.note,
+    trash: decided.trash === before.trash ? now.trash : decided.trash,
+  };
 }
 
 /** The requests that take one item from where it is to the reviewer's decision. Planned like any agent change. */

@@ -1,12 +1,14 @@
-import sharp from "sharp";
 import { articleImages, MAX_ARTICLE_IMAGE_BYTES, MAX_ARTICLE_IMAGES, MAX_ARTICLE_IMAGES_BYTES, type ArticleNode, type CapturedArticleImage } from "@/domain/article";
 import { fetchPublicArticlePage } from "./article-http";
 import { parsePreviewCandidateUrl } from "./preview-ssrf";
+import { abortable, encodeRasterAsWebp } from "./raster-image";
 
 const IMAGE_ACCEPT = "image/avif,image/webp,image/png,image/jpeg,image/gif";
 const IMAGE_TYPES = new Set(IMAGE_ACCEPT.split(","));
+/** Lower than for previews: one article may have many images to decode. */
+const MAX_SOURCE_PIXELS = 16_000_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
-const MAX_INPUT_PIXELS = 16_000_000;
+const ENCODE_ATTEMPTS = [{ size: 1600, quality: 82 }, { size: 1200, quality: 72 }, { size: 960, quality: 65 }];
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
 type CaptureOptions = {
@@ -15,15 +17,6 @@ type CaptureOptions = {
   fetchImpl?: typeof fetch;
   assertUrl?: (url: string) => Promise<URL>;
 };
-
-async function abortable<T>(pending: Promise<T>, signal: AbortSignal, onAbort?: () => void): Promise<T> {
-  let abort: (() => void) | undefined;
-  return Promise.race([pending, new Promise<never>((_, reject) => {
-    abort = () => { onAbort?.(); reject(signal.reason); };
-    if (signal.aborted) abort();
-    else signal.addEventListener("abort", abort, { once: true });
-  })]).finally(() => { if (abort) signal.removeEventListener("abort", abort); });
-}
 
 async function readImage(response: Response, signal: AbortSignal): Promise<Buffer> {
   if (!response.body) throw new Error("Empty article image.");
@@ -72,30 +65,6 @@ async function fetchImage(source: string, options: CaptureOptions): Promise<Buff
   throw new Error("Article image redirected too many times.");
 }
 
-function isRaster(bytes: Buffer) {
-  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return true;
-  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return true;
-  if (["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6))) return true;
-  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return true;
-  const brands = bytes.toString("ascii", 8, 64);
-  return bytes.toString("ascii", 4, 8) === "ftyp" && /avif|avis/.test(brands);
-}
-
-async function encodeImage(source: Buffer, options: CaptureOptions, maxBytes: number): Promise<Buffer | null> {
-  if (!isRaster(source)) throw new Error("Article image is not a supported raster.");
-  for (const [size, quality] of [[1600, 82], [1200, 72], [960, 65]]) {
-    options.signal.throwIfAborted();
-    const seconds = Math.max(1, Math.ceil((options.deadline - Date.now()) / 1000));
-    const pipeline = sharp(source, { limitInputPixels: MAX_INPUT_PIXELS, animated: false, failOn: "error" })
-      .rotate().resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
-      .webp({ quality }).timeout({ seconds });
-    const result = await abortable(pipeline.toBuffer(), options.signal, () => { pipeline.destroy(); });
-    options.signal.throwIfAborted();
-    if (result.byteLength <= maxBytes) return result;
-  }
-  return null;
-}
-
 /** Failed images retain their semantic placeholders; article text is always kept. */
 export async function captureArticleImages(content: ArticleNode[] | undefined, options: CaptureOptions): Promise<CapturedArticleImage[]> {
   const sources = [...new Set(articleImages(content).flatMap(image => image.src ? [image.src] : []))].slice(0, MAX_ARTICLE_IMAGES);
@@ -105,7 +74,9 @@ export async function captureArticleImages(content: ArticleNode[] | undefined, o
     if (options.signal.aborted || Date.now() >= options.deadline || storedBytes >= MAX_ARTICLE_IMAGES_BYTES) break;
     try {
       const source = await fetchImage(sourceUrl, options);
-      const image = await encodeImage(source, options, Math.min(MAX_OUTPUT_BYTES, MAX_ARTICLE_IMAGES_BYTES - storedBytes));
+      const image = await encodeRasterAsWebp(source, {
+        attempts: ENCODE_ATTEMPTS, maxPixels: MAX_SOURCE_PIXELS, maxBytes: Math.min(MAX_OUTPUT_BYTES, MAX_ARTICLE_IMAGES_BYTES - storedBytes), signal: options.signal, deadline: options.deadline,
+      });
       if (!image) continue;
       storedBytes += image.byteLength;
       images.push({ sourceUrl, mimeType: "image/webp", dataBase64: image.toString("base64") });

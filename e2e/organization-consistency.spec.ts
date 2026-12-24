@@ -109,11 +109,12 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("legacy detail and its nested pickers use the shared organizer and preserve parent focus", async ({ page }) => {
+test("the item page and its nested pickers use the shared organizer and preserve parent focus", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await closeNavigation(page);
   await page.goto("/?item=link");
-  const detail = page.getByRole("dialog", { name: "Legacy link", exact: true });
+  await expect(page).toHaveURL(/\/items\/link\?from=%2F$/);
+  const detail = page.getByRole("complementary", { name: "Link details", exact: true });
   const organize = detail.getByRole("button", { name: "Organize", exact: true });
   await organize.click();
   const drawer = page.getByRole("dialog", { name: "Organize Legacy link", exact: true });
@@ -127,4 +128,113 @@ test("legacy detail and its nested pickers use the shared organizer and preserve
   await expect(drawer).toBeHidden();
   await expect(detail).toBeVisible();
   await expect(organize).toBeFocused();
+});
+
+test.describe("addresses from before item pages", () => {
+  const itemHeading = (page: Page) => page.getByTestId("item-page-scroll").getByRole("heading", { name: "Legacy link", exact: true });
+
+  /** Every address the page went through, and whether library cards were ever on screen before the item. */
+  async function watch(page: Page) {
+    const addresses: string[] = [];
+    page.on("framenavigated", (frame) => {
+      if (frame !== page.mainFrame()) return;
+      const { pathname, search } = new URL(frame.url());
+      // Next rewrites the history entry with the same address when it starts; that is not a move.
+      if (addresses.at(-1) !== pathname + search) addresses.push(pathname + search);
+    });
+    await page.addInitScript(() => {
+      const seen = { library: false };
+      Object.assign(window, { seen });
+      new MutationObserver(() => {
+        if (!document.querySelector("[data-item-route-viewer]") && document.querySelector("[data-item-id], .library-loading-card")) seen.library = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    return addresses;
+  }
+
+  test("a hard load with filters goes to the item once, and its way back keeps the filters", async ({ page }) => {
+    const addresses = await watch(page);
+    await page.goto("/help");
+    await page.goto("/?q=legacy&collection=reading&layout=list&item=link");
+    await expect(itemHeading(page)).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { seen: { library: boolean } }).seen.library)).toBe(false);
+    const way = `/items/link?from=${encodeURIComponent("/?q=legacy&collection=reading&layout=list")}`;
+    await page.waitForTimeout(500);
+    // Late rewrites of the pages before it can still arrive, so the count starts at the old address.
+    const old = "/?q=legacy&collection=reading&layout=list&item=link";
+    expect(addresses.slice(addresses.indexOf(old))).toEqual([old, way]);
+    await page.getByRole("link", { name: /^Back to/ }).click();
+    await expect(page).toHaveURL("/?q=legacy&collection=reading&layout=list");
+    await expect(page.locator('[data-item-id="link"]')).toBeVisible();
+  });
+
+  test("Back and Forward pass the item without returning to the old address", async ({ page }) => {
+    await page.goto("/help");
+    await page.goto("/?item=link");
+    await expect(page).toHaveURL(/\/items\/link/);
+    await expect(itemHeading(page)).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL("/help");
+    await page.goForward();
+    await expect(page).toHaveURL(/\/items\/link/);
+    await expect(itemHeading(page)).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL("/help");
+  });
+
+  for (const way of ["/", "/?q=legacy&layout=list"]) {
+    test(`Escape goes to the library view in the address: ${way}`, async ({ page }) => {
+      const viewer = page.locator("[data-item-route-viewer]");
+      await page.goto("/help");
+      await page.goto(`${way}${way === "/" ? "?" : "&"}item=link`);
+      // The second time, Back returned to the item from the library.
+      for (let visit = 0; visit < 2; visit += 1) {
+        await expect(viewer).toBeVisible();
+        await expect(itemHeading(page)).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page).toHaveURL(way);
+        await expect(viewer).toHaveCount(0);
+        await expect(page.locator('[data-item-id="link"]')).toBeVisible();
+        if (visit === 0) await page.goBack();
+      }
+    });
+  }
+
+  test("Escape still goes back from an item opened from its card after an old address", async ({ page }) => {
+    await page.goto("/help");
+    await page.goto("/?item=link");
+    await expect(itemHeading(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    const entries = await page.evaluate(() => history.length);
+    await page.locator('[data-item-id="link"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(itemHeading(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    // Going back leaves the item ahead: Forward opens it again.
+    expect(await page.evaluate(() => history.length)).toBe(entries + 1);
+    await page.goForward();
+    await expect(itemHeading(page)).toBeVisible();
+  });
+
+  test("missing and trashed items say so, and odd IDs never leave the page looping", async ({ page }) => {
+    await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
+      const transaction = db.transaction("items", "readwrite");
+      transaction.objectStore("items").put({ type: "note", id: "gone", title: "Gone", content: "Text", createdAt: 1, updatedAt: 1, deletedAt: 2, collectionIds: [], tagIds: [] });
+      await new Promise<void>((resolve) => { transaction.oncomplete = () => resolve(); });
+      db.close();
+    });
+    for (const id of ["never-saved", "gone", "a/../b", "100%", "<b>x</b>"]) {
+      await page.goto(`/?item=${encodeURIComponent(id)}&slide=2`);
+      await expect(page).toHaveURL(`/items/${encodeURIComponent(id)}?from=%2F`);
+      await expect(page.getByRole("link", { name: "Open Trash", exact: true })).toBeVisible();
+    }
+    for (const id of [".", ".."]) {
+      await page.goto(`/?item=${id}`);
+      await expect(page).toHaveURL("/");
+      await expect(page.locator('[data-item-id="link"]')).toBeVisible();
+    }
+  });
 });

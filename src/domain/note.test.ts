@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildNote, noteListTitle, noteReadingBody, applyNoteEdit, NoteValidationError, noteImageAssetIds, noteImageMarkers, insertNoteImageMarker, removeNoteImageMarkerAt, replaceNoteImageAssetIds, toggleNoteTaskAt } from "./note";
+import { buildNote, noteListTitle, noteReadingBody, applyNoteEdit, NoteValidationError, noteImageAssetIds, noteImageMarkers, insertNoteImageMarker, removeNoteImageMarkerAt, replaceNoteImageAssetIds, toggleNoteTaskAt, reapplyNoteTaskToggle, sameNoteText, joinNoteVersions, unlinkMissingNoteImages } from "./note";
 
 describe("buildNote", () => {
   test("creates a note with trimmed content and an empty title", () => {
@@ -137,6 +137,13 @@ describe("inline note images", () => {
       .toBe("Before\n\n![Image](keepall-image:saved)\n\nAfter");
   });
 
+  test("turns only the image lines whose picture is missing into links, and keeps every other character", () => {
+    const text = "One\r\n  ![A chart](keepall-image:gone)\r\n![B](keepall-image:here)\nSee ![C](keepall-image:gone) inline";
+    const result = unlinkMissingNoteImages(text, (id) => id === "gone");
+    expect(result).toBe(text.replace("  ![A chart]", "  [A chart]"));
+    expect(noteImageAssetIds(result)).toEqual(["here"]);
+  });
+
   test("removes an inline image without merging the surrounding paragraphs", () => {
     expect(removeNoteImageMarkerAt("Before\n\n![Image](keepall-image:a1)\n\nAfter", 0))
       .toBe("Before\n\nAfter");
@@ -191,4 +198,43 @@ describe("toggleNoteTaskAt", () => {
     expect(toggleNoteTaskAt(content, content.length)).toBe(content);
     expect(toggleNoteTaskAt(content, 0.5)).toBe(content);
   });
+});
+
+describe("reapplyNoteTaskToggle", () => {
+  const before = "- [ ] Milk\n- [x] Bread";
+  const milkDone = "- [x] Milk\n- [x] Bread";
+
+  test("moves the tick to the same task in newer text and keeps the rest of it", () => {
+    expect(reapplyNoteTaskToggle(before, milkDone, "# Shop\r\n\r\n- [ ] Bread\r\n- [ ] Milk\r\n\r\nNew")).toBe("# Shop\r\n\r\n- [ ] Bread\r\n- [x] Milk\r\n\r\nNew");
+    expect(reapplyNoteTaskToggle(before, "- [ ] Milk\n- [ ] Bread", `${before}\nNew`)).toBe("- [ ] Milk\n- [ ] Bread\nNew");
+  });
+
+  test("leaves newer text alone when the task already has the wanted state", () => {
+    const latest = "New\n\n- [X] Milk";
+    expect(reapplyNoteTaskToggle(before, milkDone, latest)).toBe(latest);
+  });
+
+  test("gives up when the task is gone, reworded, no longer a box or appears twice", () => {
+    for (const latest of ["- [x] Bread", "- [ ] Oat milk", "- [?] Milk", "- [ ] Milk\n- [x] Milk", ""]) {
+      expect(reapplyNoteTaskToggle(before, milkDone, latest)).toBeNull();
+    }
+    expect(reapplyNoteTaskToggle("- [ ] Milk\n\n- [ ] Milk", "- [x] Milk\n\n- [ ] Milk", "- [ ] Milk")).toBeNull();
+  });
+
+  test("gives up when the two texts differ by more than one box", () => {
+    expect(reapplyNoteTaskToggle(before, before, before)).toBeNull();
+    expect(reapplyNoteTaskToggle(before, `${before}!`, before)).toBeNull();
+    expect(reapplyNoteTaskToggle(before, "- [x] Milk\n- [ ] Bread", before)).toBeNull();
+    expect(reapplyNoteTaskToggle("- [ ] Milk", "- [ ] Silk", "- [ ] Milk")).toBeNull();
+  });
+});
+
+test("sameNoteText compares text and format, not line break style", () => {
+  expect(sameNoteText({ content: "a\r\nb" }, { content: "a\nb", format: "plain" })).toBe(true);
+  expect(sameNoteText({ content: "a" }, { content: "a " })).toBe(false);
+  expect(sameNoteText({ content: "a" }, { content: "a", format: "markdown" })).toBe(false);
+});
+
+test("joinNoteVersions keeps both texts whole, with a line between them", () => {
+  expect(joinNoteVersions("Mine\n", "Newer\n\n- [ ] Milk")).toBe("Mine\n\n---\n\nNewer\n\n- [ ] Milk");
 });

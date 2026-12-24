@@ -1,14 +1,20 @@
 # Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`. A newer push to a pull request cancels its older run.
+| Workflow | Runs | Blocks a merge |
+| --- | --- | --- |
+| `ci.yml` | Every pull request and every push to `main` | Yes |
+| `e2e-extension-backup.yml` | Pull requests that touch the extension, its bridge, the backup screens, `packages`, `src/persistence`, `src/domain`, the app's config and dependencies, or the specs that cover them | No |
+| `e2e-nightly.yml` | Every night at 02:23 UTC, on `main`, and when you start it | No |
+
+A newer push to a pull request cancels its older run. The jobs in `ci.yml`:
 
 | Job | Required on `main` | Runs | Typical time |
 | --- | --- | --- | --- |
 | CI checks | Yes | `pnpm lint`, `pnpm check:extension`, `pnpm typecheck`, `pnpm test`, and typecheck and tests for `@keepall/relay` and `@keepall/mcp` | about 5 min |
 | Button spec | Yes | After CI checks: `pnpm build`, `pnpm build-storybook`, then `pnpm test:buttons` (rendered button sizes and ink across every story and the main routes) | about 3.5 min |
-| E2E smoke | No | Alongside CI checks: `pnpm build`, then `pnpm test:e2e:smoke` | about 6.5 min (4 min of it is `playwright install-deps`; the tests take about 1 min) |
+| E2E smoke | Yes | Alongside CI checks: `pnpm build`, then `pnpm test:e2e:smoke` | about 6.5 min (4 min of it is `playwright install-deps`; the tests take about 1 min) |
 
-Branch protection also requires the Vercel deployment. It names the jobs "CI checks" and "Button spec", so renaming either one blocks every merge until the protection rule is updated too.
+Branch protection also requires the Vercel deployment. It names the jobs "CI checks", "Button spec" and "E2E smoke", so renaming any of them blocks every merge until the protection rule is updated too.
 
 ## CI checks
 
@@ -31,6 +37,7 @@ The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@sm
 | Library search | `library-cards` (grid search highlights matches in notes and preview fields; Back from the item keeps the search) |
 | Item pages | `library-cards` (note page, link with a personal note), `pdf-documents` (PDF import, search, render, download) |
 | Trash and Undo | `trash` (card deletion with Undo and restore; detail deletion and a stale item URL) |
+| Backup | `backup-panel` (a note and an image, exported from one browser and restored in another, empty one) |
 | Settings | `settings` (tab content; recovery and bulk import links) |
 | Tab titles | `page-titles` (library views, item pages, Settings tabs, Review, a translated title) |
 | Website | `website-preparation` (titles and share images, content links, Contact validation, information links) |
@@ -38,7 +45,7 @@ The smoke set is every Playwright test tagged `@smoke` (`test("…", { tag: "@sm
 
 On CI a failed test is retried once. When the job fails it uploads `e2e-smoke-report`: the HTML report and the trace of the first failed attempt.
 
-The full suite (`pnpm test:e2e`) does not run in CI. Run it before changes that touch many screens.
+The smoke set is a small part of the suite. The two workflows below run the rest.
 
 ### Run the smoke set locally
 
@@ -52,3 +59,51 @@ It serves the build with `next start` on port 3180; set `KEEPALL_E2E_PORT` to us
 ### Adding a test to the smoke set
 
 Tag a test only when it covers a critical path the set misses, passes repeatedly under `CI=1`, and takes a few seconds. Leave out tests that time animation or painting (for example "large grids stay painted when card menus open"). Those belong in the full suite.
+
+## Extension and backup E2E
+
+`e2e-extension-backup.yml` runs every `extension-*` spec, `agent-access` (the agent connection through the extension bridge) and the backup specs, in Chromium with two retries. When it fails it uploads `e2e-extension-backup-report`.
+
+The path filter at the top of the workflow decides which pull requests get it. Don't make this check required: GitHub leaves a required check pending when a path filter skips its workflow, so every other pull request would be blocked.
+
+To run the same tests locally:
+
+```sh
+pnpm build
+pnpm exec playwright test --project=chromium 'e2e/extension-' e2e/agent-access 'backup.*\.spec\.ts'
+```
+
+## Nightly full suite
+
+`e2e-nightly.yml` runs everything `pnpm test:e2e` runs, Chromium and Firefox, split into four shards. Each shard makes its own build, uses four workers and retries a failed test twice. A shard that fails uploads `e2e-nightly-report-1` to `-4`, kept for 7 days. A test that passes on a retry is listed as flaky in the log and doesn't fail the run.
+
+`pwa-update` and `button-spec` have their own configs and are not part of it.
+
+To start it by hand, open Actions → Nightly E2E → Run workflow and pick a branch, or:
+
+```sh
+gh workflow run e2e-nightly.yml --ref main
+```
+
+GitHub offers the button and the command only once the workflow file is on `main`.
+
+To run one shard locally as CI does:
+
+```sh
+pnpm build
+CI=1 pnpm exec playwright test --shard=1/4
+```
+
+### Known flakes
+
+Rerun these alone before you treat a failure as real. The list comes from local runs on a busy machine, before the workflow had ever run on GitHub:
+
+- "media keeps its grid clipping after switching through list view" (`library-cards`)
+- "List: search highlights hidden notes and preview fields" (`library-cards`). The Grid version is stable and in the smoke set.
+- "gallery videos autoplay, restart on selection, advance, and respect manual pause" (`about`): on a slow page the video can stay on "Play" while it is in view. `recorded-demo.tsx` reads the first entry of an IntersectionObserver batch, and when the page scrolls before that batch arrives, the first entry still says "out of view". Remove this line when the component reads the last entry.
+- "extension uses actual app controls and styles" (`extension-design-parity`), which can reach its 90 s limit.
+- "blog articles are linked, show actual screenshots, and link to valid Help anchors" (`website-preparation`), which opens every link in the blog and can reach its 30 s limit.
+
+### Known failures
+
+None. When a test keeps failing on a quiet machine and can't be fixed yet, list it here with its cause, and remove the line with the fix.

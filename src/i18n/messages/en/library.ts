@@ -37,9 +37,6 @@ export const libraryMessages = {
     saveVideoFailed: "Couldn't save video details. Check the title and try again.",
     saveDocumentFailed: "Couldn't save document. Try again.",
     /** {reason} is an image validation message such as "That file is too large." */
-    addImagesInvalid: "{reason} No images were added.",
-    addImagesFailed: "Couldn't add images. No images were added.",
-    replaceImageFailed: "Couldn't replace image.",
     addTagFailed: "Couldn't add tag.",
     removeTagFailed: "Couldn't remove tag.",
     addToCollectionFailed: "Couldn't add to collection.",

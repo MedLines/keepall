@@ -107,6 +107,27 @@ describe("planChanges", () => {
     expect(result.steps[3].status).toBe("skipped");
   });
 
+  it("saves the address the agent gave, adding https:// when it has no scheme, and matches pages by their key", () => {
+    const address = (url: string) => after(plan([{ kind: "save_link", url, tags: [], itemId: "new" }]).records, "new")?.url;
+    expect(address("https://www.studio.example:8443/app/#/projects/2")).toBe("https://www.studio.example:8443/app/#/projects/2");
+    expect(address(" www.studio.example/work/ ")).toBe("https://www.studio.example/work/");
+    expect(address("http://studio.example/work")).toBe("http://studio.example/work");
+    expect(address("nas.example:8443/photos")).toBe("https://nas.example:8443/photos");
+    expect(address("localhost:3000")).toBe("https://localhost:3000/");
+    const twice = plan([{ kind: "save_link", url: "https://www.studio.example/work/#top", tags: [] }, { kind: "save_link", url: "studio.example/work", tags: ["again"] }]);
+    expect(twice.created.items).toHaveLength(1);
+    expect(twice.steps[1].text).toContain("is already saved");
+  });
+
+  it("skips an address that isn't a web page and still plans the requests around it", () => {
+    for (const url of ["ftp://nope", "tel:911", "mailto:me@example.com", "javascript:alert(1)", "example.com:99999", "https://"]) {
+      const result = plan([{ kind: "save_link", url, tags: ["never"] }, { kind: "save_note", text: "Kept", tags: [] }]);
+      expect(result.steps.map((step) => step.status), url).toEqual(["skipped", "planned"]);
+      expect(result.steps[0].issues, url).toEqual([{ kind: "notWebAddress" }]);
+      expect(result.created.tags).toEqual([]);
+    }
+  });
+
   it("skips items that changed after a suggestion was made", () => {
     const result = planChanges(library(), [{ id: "r", request: { kind: "trash", itemIds: ["a", "b"] }, seen: { a: 1, b: 0 } }], options());
     expect(result.steps[0]).toMatchObject({ itemIds: ["a"], notes: ['"Grid systems" changed in Keepall after this was suggested'] });
@@ -138,6 +159,48 @@ describe("planUndo", () => {
     expect(restored.items.find((item) => item.id === "a")?.collectionIds).toEqual(["c1"]);
     expect(restored.items.find((item) => item.id === "b")?.collectionIds).toHaveLength(1);
     expect(undo.kept).toEqual(['"Grid systems" was changed again after the agent\'s edit, so it was left as it is', 'Kept the new collection "Moved" because items are in it']);
+  });
+
+  it("leaves out a collection and tags deleted since, puts the rest back, and says so", () => {
+    const base = library();
+    const start = { ...base, tags: [...base.tags, { id: "t2", name: "Web", createdAt: 1 }], items: base.items.map((item) => (item.id === "a" ? { ...item, tagIds: ["t1", "t2"], collectionAddedAt: 7, noteContent: "Mine" } as Item : item)) };
+    const change = plan([{ kind: "move", itemIds: ["a"], collection: "Archive" }, { kind: "tag", itemIds: ["a"], add: [], remove: ["Layout", "Web"] }, { kind: "note", itemId: "a", text: "Agent's", replace: true }], start);
+    const changed = apply(start, change.records);
+    const undo = planUndo(change.records, { ...changed, collections: changed.collections.filter((row) => row.id !== "c1"), tags: changed.tags.filter((row) => row.id !== "t1") }, 200);
+    const restored = apply(changed, undo.records).items.find((item) => item.id === "a")!;
+    expect(restored).toMatchObject({ collectionIds: [], tagIds: ["t2"], noteContent: "Mine" });
+    expect(restored).not.toHaveProperty("collectionAddedAt");
+    expect(undo.kept).toEqual([
+      '"Masonry layouts" was put back in Unsorted because its old collection no longer exists',
+      '"Masonry layouts" was put back without 1 tag that no longer exists',
+    ]);
+    // With both still there, everything goes back, and nothing is reported.
+    const whole = planUndo(change.records, changed, 200);
+    expect(apply(changed, whole.records).items.find((item) => item.id === "a")).toMatchObject({ collectionIds: ["c1"], collectionAddedAt: 7, tagIds: ["t1", "t2"] });
+    expect(whole.kept).toEqual([]);
+  });
+
+  it("puts back a collection and a tag the change itself deleted, before the items in them", () => {
+    const start = library();
+    const item = start.items[0];
+    const bare = { ...item, collectionIds: [], tagIds: [], updatedAt: 100 } as Item;
+    const records: RecordChange[] = [
+      { table: "items", id: "a", before: item, after: bare },
+      { table: "collections", id: "c1", before: start.collections[0], after: null },
+      { table: "tags", id: "t1", before: start.tags[0], after: null },
+    ];
+    const changed = apply(start, records);
+    const undo = planUndo(records, changed, 200);
+    const restored = apply(changed, undo.records);
+    expect(undo.kept).toEqual([]);
+    expect(restored.items.find((entry) => entry.id === "a")).toMatchObject({ collectionIds: ["c1"], tagIds: ["t1"] });
+    expect(restored.collections.map((row) => row.name).sort()).toEqual(["Archive", "Research"]);
+    expect(restored.tags).toEqual(start.tags);
+    // A name the user took since stays theirs, and the item goes to Unsorted.
+    const taken = { ...changed, collections: [...changed.collections, { id: "mine", name: "research", createdAt: 150, pinnedItemIds: [] }] };
+    const partly = planUndo(records, taken, 200);
+    expect(apply(taken, partly.records).items.find((entry) => entry.id === "a")).toMatchObject({ collectionIds: [], tagIds: ["t1"] });
+    expect(partly.keptNotes).toEqual([{ kind: "collectionGone", title: "Masonry layouts", itemId: "a" }]);
   });
 
   it("ignores unrelated later updates, like a fetched preview", () => {
@@ -198,5 +261,21 @@ describe("note formats", () => {
     expect(changed.items.find((item) => item.id === "n")).toMatchObject({ format: "markdown" });
     const restored = apply(changed, planUndo(change.records, changed, 300).records);
     expect((restored.items.find((item) => item.id === "n") as Record<string, unknown>).format).toBeUndefined();
+  });
+
+  it("undo restores a caption with its format, both ways", () => {
+    const start = library();
+    const markdown = { ...start, items: start.items.map((item) => (item.id === "i" ? { ...item, captionFormat: "markdown" } as Item : item)) };
+    for (const [state, text, format] of [[start, "# Heading", undefined], [markdown, "Plain words", "markdown"]] as const) {
+      const change = plan([{ kind: "note", itemId: "i", text, replace: true }], state);
+      const changed = apply(state, change.records);
+      const restored = apply(changed, planUndo(change.records, changed, 300).records).items.find((item) => item.id === "i") as Record<string, unknown>;
+      expect([restored.caption, restored.captionFormat]).toEqual(["Hero shot", format]);
+    }
+  });
+
+  it("a caption's format doesn't change its fingerprint, so older suggestions still match", () => {
+    const image = library().items[3];
+    expect(itemFingerprint({ ...image, captionFormat: "markdown" } as Item)).toBe(itemFingerprint(image));
   });
 });

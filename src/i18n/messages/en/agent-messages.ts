@@ -67,6 +67,8 @@ export const agentMessages = {
     collectionRenamed: "Collection \"{name}\" was renamed again, so it was left as it is",
     nameTaken: "Couldn't rename \"{name}\" back to \"{previous}\" because that name is taken",
     tagInUse: "Kept the new tag \"{name}\" because items use it",
+    collectionGone: "\"{title}\" was put back in Unsorted because its old collection no longer exists",
+    tagsGone: "\"{title}\" was put back without {count, plural, one {# tag that no longer exists} other {# tags that no longer exist}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -137,6 +139,7 @@ export const agentMessages = {
   AgentChangeErrors: {
     "already-reviewed": "These suggestions were already reviewed.",
     "item-gone": "This item is no longer in your library.",
+    "item-changed": "This item changed while you were reviewing it, so nothing was applied. Check it again, then apply.",
     "files-not-saved": "Couldn't save {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "No change has the ID {changeId}. Call check_changes for recent change IDs.",
@@ -144,5 +147,7 @@ export const agentMessages = {
     failureSeparator: "; ",
     fileNotWaiting: "The file is no longer waiting in this browser. Ask the agent to save it again.",
     fileUnknown: "Couldn't save this file.",
+    /** A save that failed for a file whose earlier copy was undone. `reason` is one of the reasons here, or a file error. */
+    fileStillInTrash: "The earlier copy is still in Trash. {reason}",
   },
 } as const;

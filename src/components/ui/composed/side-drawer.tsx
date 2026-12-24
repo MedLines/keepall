@@ -60,7 +60,8 @@ export function SideDrawer({
       <Drawer.Portal container={container}>
         <Drawer.Backdrop className="ui-backdrop ui-drawer-backdrop fixed inset-0 z-[70]" />
         <Drawer.Viewport
-          className={`fixed inset-0 z-[70] flex overflow-hidden ${
+          // Clip, not hidden: focusing or typing in a field while the drawer slides in would scroll a hidden frame to it.
+          className={`fixed inset-0 z-[70] flex overflow-clip ${
             // `side` is physical, but flex alignment follows the direction: end is the left in right to left.
             fromRight ? "justify-end rtl:justify-start" : "justify-start rtl:justify-end"
           }`}

@@ -235,6 +235,64 @@ describe("normalizeLinkUrl", () => {
   test("rejects non-http schemes", () => {
     expect(normalizeLinkUrl("javascript:alert(1)")).toBeNull();
   });
+
+  test.each([
+    // A port that is not the scheme's default is part of the address.
+    ["http://localhost:3000/", "http://localhost:3000/"],
+    ["http://localhost:8080/", "http://localhost:8080/"],
+    ["https://WWW.Example.com:8443/Path/?q=1#frag", "https://example.com:8443/Path?q=1"],
+    ["http://example.com:443/", "http://example.com:443/"],
+    ["https://example.com:80/", "https://example.com:80/"],
+    ["http://127.0.0.1:5173/app/", "http://127.0.0.1:5173/app"],
+    ["http://[::1]:3000/a/", "http://[::1]:3000/a"],
+    // Default ports are not.
+    ["http://example.com:80/a", "http://example.com/a"],
+    ["https://example.com:443/a", "https://example.com/a"],
+    ["http://[::1]:80/", "http://[::1]/"],
+  ])("compares ports: %s", (url, key) => {
+    expect(normalizeLinkUrl(url)).toBe(key);
+  });
+
+  // Stored keys depend on these: a changed byte would make a saved link look new.
+  test.each([
+    ["https://example.com", "https://example.com/"],
+    ["https://example.com/", "https://example.com/"],
+    ["http://www.example.com/a/b/", "http://example.com/a/b"],
+    ["https://example.com/a//", "https://example.com/a/"],
+    ["https://example.com/?a=1&b=2", "https://example.com/?a=1&b=2"],
+    ["https://example.com/a/?q=x:80", "https://example.com/a?q=x:80"],
+    ["https://example.com/a:8080/b", "https://example.com/a:8080/b"],
+    ["https://user:pass@example.com/a", "https://example.com/a"],
+    ["https://b\u00fccher.de/\u00e9", "https://xn--bcher-kva.de/%C3%A9"],
+    ["https://[2001:DB8::1]/a", "https://[2001:db8::1]/a"],
+    ["www.example.com/a b", "https://example.com/a%20b"],
+    ["localhost/a", "https://localhost/a"],
+    ["  https://example.com/a  ", "https://example.com/a"],
+  ])("keeps the key of an address without a port: %s", (url, key) => {
+    expect(normalizeLinkUrl(url)).toBe(key);
+  });
+
+  test.each([
+    ["example.com:8443/x", "https://example.com:8443/x"],
+    ["www.example.com:8443/x/#top", "https://example.com:8443/x"],
+    ["Example.com:8443", "https://example.com:8443/"],
+    ["example.com:8443?q=1", "https://example.com:8443/?q=1"],
+    ["example.com:443/x", "https://example.com/x"],
+    ["localhost:3000", "https://localhost:3000/"],
+    ["localhost:3000/a", "https://localhost:3000/a"],
+    ["127.0.0.1:3000/a", "https://127.0.0.1:3000/a"],
+    ["[::1]:3000/a", "https://[::1]:3000/a"],
+  ])("reads a host and port typed without a scheme: %s", (url, key) => {
+    expect(normalizeLinkUrl(url)).toBe(key);
+  });
+
+  test.each([
+    "javascript:alert(1)", "JavaScript:1", "javascript:1/2", "data:text/html,hi", "data:1", "mailto:me@example.com",
+    "mailto:123", "tel:+15551234", "tel:911", "tel:5551234", "sms:12345", "file:///etc/hosts", "file:80", "ftp://example.com:21/",
+    "chrome://settings", "about:blank", "example.com:99999/x", "example.com:80@evil.example/x", "example.com:abc/x",
+  ])("refuses an address that is not a web page: %s", (url) => {
+    expect(normalizeLinkUrl(url)).toBeNull();
+  });
 });
 
 describe("captureCollectionConflict", () => {

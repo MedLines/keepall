@@ -105,7 +105,7 @@ test("shows update banner after a second deploy and reload applies it", async ({
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(
-    page.getByLabel("Library").getByText("Update flow note."),
+    page.getByLabel("Library").getByText("Update flow note.", { exact: true }),
   ).toBeVisible();
 
   stopServer();
@@ -124,6 +124,6 @@ test("shows update banner after a second deploy and reload applies it", async ({
     timeout: 30_000,
   });
   await expect(
-    page.getByLabel("Library").getByText("Update flow note."),
+    page.getByLabel("Library").getByText("Update flow note.", { exact: true }),
   ).toBeVisible();
 });

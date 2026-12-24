@@ -968,6 +968,29 @@
     "message": "This note includes local images. Edit its contents in Keepall.",
     "description": "Help under the capture drawer's note field when the saved note holds images, so it cannot be edited here."
   },
+  "pageUiSavedNoteAdded": {
+    "message": "Your saved note was added above what you typed. Check the note, then save.",
+    "description": "Capture drawer message when the link already had a note and the user typed before it loaded. The note field now holds both."
+  },
+  "pageUiNoteTooLong": {
+    "message": "With your saved note added above, this note is over $LIMIT$ characters. Shorten it to save, or edit it in Keepall.",
+    "description": "Capture drawer message when the saved note and the text typed before it loaded are too long together. Saving is refused until the note is shorter.",
+    "placeholders": { "limit": { "content": "$1", "example": "10,000" } }
+  },
+  "pageUiNewerNoteAdded": {
+    "message": "This link changed in Keepall. Its latest note was added above yours. Check the note, then save.",
+    "description": "Capture drawer message when the link's note changed in Keepall while the user edited it here. The note field now holds the latest note, then the user's text."
+  },
+  "pageUiSavedNoteTooLong": {
+    "message": "The saved note is over $LIMIT$ characters, so this link can't be edited here. Edit it in Keepall.",
+    "description": "Capture drawer message when the link's saved note is too long on its own for the drawer to save any change to the link.",
+    "placeholders": { "limit": { "content": "$1", "example": "10,000" } }
+  },
+  "pageUiTypedNoteNotAdded": {
+    "message": "This note has images, so what you typed was not added. Copy it from here to add it in Keepall:\n$TEXT$",
+    "description": "Capture drawer message when the saved note holds images, so the text typed before it loaded could not join it. The text is what the user typed.",
+    "placeholders": { "text": { "content": "$1", "example": "Read for layout ideas" } }
+  },
   "pageUiConflictLoaded": {
     "message": "Loaded the latest version from Keepall. Review your changes, then save again.",
     "description": "Capture drawer message after the link changed in Keepall during the save and its latest version was loaded."

@@ -3,6 +3,7 @@ import { deleteKeepallDatabase, getDb } from "./db";
 import { saveExtensionImage, saveExtensionLink } from "./extension-capture";
 import { getCaptureCollections, moveCaptureToCollection, updateCaptureTag } from "./extension-collections";
 import { undoExtensionCapture } from "./extension-capture-undo";
+import { getItem } from "./items";
 import { createVideo } from "./videos";
 
 beforeEach(async () => {
@@ -19,7 +20,7 @@ test("organizes links and images without changing their content, and can return 
     const before = await getDb().items.get(capture.itemId);
     expect(await getCaptureCollections(capture.itemId)).toEqual({ collections: [{ id: "reading", name: "Reading" }], collectionIds: [], tags: [], tagIds: [], recentCollectionIds: [], recentTagIds: [] });
     await expect(moveCaptureToCollection(capture.itemId, "reading", [])).resolves.toEqual({ collectionName: "Reading", changed: true });
-    expect(await getDb().items.get(capture.itemId)).toEqual({ ...before, collectionIds: ["reading"], updatedAt: expect.any(Number) });
+    expect(await getItem(capture.itemId)).toEqual({ ...before, collectionIds: ["reading"], updatedAt: expect.any(Number) });
     await expect(undoExtensionCapture(capture.undoToken!)).rejects.toThrow("changed");
     await expect(moveCaptureToCollection(capture.itemId, "reading", ["reading"])).resolves.toMatchObject({ changed: false });
     await expect(moveCaptureToCollection(capture.itemId, null, ["reading"])).resolves.toEqual({ collectionName: "Unsorted", changed: true });
@@ -65,7 +66,7 @@ test("creates, adds, and removes tags while preserving item content and other ta
   const before = await getDb().items.get(saved.itemId);
   const result = await updateCaptureTag(saved.itemId, { tagName: "  New   topic ", assigned: true, expectedTagIds: ["existing"] });
   expect(result).toMatchObject({ tag: { name: "New topic" }, assigned: true, changed: true });
-  expect(await getDb().items.get(saved.itemId)).toEqual({ ...before, tagIds: ["existing", result.tag.id], updatedAt: expect.any(Number) });
+  expect(await getItem(saved.itemId)).toEqual({ ...before, tagIds: ["existing", result.tag.id], updatedAt: expect.any(Number) });
   await expect(updateCaptureTag(saved.itemId, { tagName: "NEW TOPIC", assigned: true, expectedTagIds: result.tagIds })).resolves.toMatchObject({ changed: false, tag: result.tag });
   expect(await getDb().tags.count()).toBe(2);
   const removed = await updateCaptureTag(saved.itemId, { tagId: result.tag.id, assigned: false, expectedTagIds: result.tagIds });
@@ -77,7 +78,7 @@ test("tag changes invalidate Undo and work for captured images", async () => {
   const saved = await saveExtensionImage({ captureId: crypto.randomUUID(), sourcePageUrl: "https://example.com", mimeType: "image/png", bytes: new Uint8Array([137, 80, 78, 71, 1]) });
   const before = await getDb().items.get(saved.itemId);
   const result = await updateCaptureTag(saved.itemId, { tagName: "Inspiration", assigned: true, expectedTagIds: [] });
-  expect(await getDb().items.get(saved.itemId)).toEqual({ ...before, tagIds: [result.tag.id], updatedAt: expect.any(Number) });
+  expect(await getItem(saved.itemId)).toEqual({ ...before, tagIds: [result.tag.id], updatedAt: expect.any(Number) });
   await expect(undoExtensionCapture(saved.undoToken!)).rejects.toThrow("changed");
   expect(await getDb().assets.count()).toBe(1);
 });

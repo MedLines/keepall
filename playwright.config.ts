@@ -10,6 +10,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // GitHub runners have 4 cores; the default (half) would leave a shard at two workers.
+  workers: process.env.CI ? 4 : undefined,
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: origin,
     trace: "on-first-retry",

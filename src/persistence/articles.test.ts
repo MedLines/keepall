@@ -7,6 +7,7 @@ import { getDb } from "./db";
 import { exportKeepallBackup, importKeepallBackupReplace, importKeepallBackupMerge } from "./backup";
 import { exportKeepallArchive, importKeepallArchiveReplace } from "./backup-archive";
 import { getAsset, putAsset } from "./assets";
+import { normalizeItem } from "@/domain/item";
 import { articleAssetIds } from "@/domain/article";
 import { parseKeepallBackup } from "@/domain/backup";
 import { bytesToBase64 } from "@/domain/backup-encoding";
@@ -68,7 +69,7 @@ test("inline images persist as local assets and survive ZIP restore alongside ca
   expect(saved.article).not.toHaveProperty("images");
   expect(saved.article?.text).toContain("Query throughput chart");
   const backup = await exportKeepallBackup();
-  expect(parseKeepallBackup(backup).items[0]).toEqual(saved);
+  expect(normalizeItem(parseKeepallBackup(backup).items[0])).toEqual(saved);
   const incomplete = { ...backup, assets: [] };
   expect(() => parseKeepallBackup(incomplete)).toThrow(/missing article image/);
   const exported = await exportKeepallArchive();

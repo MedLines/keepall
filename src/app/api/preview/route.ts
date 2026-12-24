@@ -1,33 +1,16 @@
-import {
-  fetchLinkPreview,
-  PreviewFetchError,
-  PreviewUrlBlockedError,
-} from "@/server/preview-fetch";
+import { fetchTargetRefusal, readFetchTarget } from "@/server/fetch-target";
+import { fetchLinkPreview, PreviewUrlBlockedError } from "@/server/preview-fetch";
+import { createRateLimiter, PREVIEW_RATE_LIMIT } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
-
-type PreviewBody = {
-  url?: unknown;
-};
-
-function jsonError(message: string, status: number) {
-  return Response.json({ error: message }, { status });
-}
+const limiter = createRateLimiter(PREVIEW_RATE_LIMIT);
 
 export async function POST(request: Request) {
-  let body: PreviewBody;
-  try {
-    body = (await request.json()) as PreviewBody;
-  } catch {
-    return jsonError("Expected JSON body", 400);
-  }
-
-  if (typeof body.url !== "string" || !body.url.trim()) {
-    return jsonError("url is required", 400);
-  }
+  const target = await readFetchTarget(request, limiter);
+  if ("refused" in target) return fetchTargetRefusal(target);
 
   try {
-    const preview = await fetchLinkPreview(body.url);
+    const preview = await fetchLinkPreview(target.url);
     return Response.json({
       title: preview.title,
       description: preview.description,
@@ -35,11 +18,8 @@ export async function POST(request: Request) {
     });
   } catch (caught) {
     if (caught instanceof PreviewUrlBlockedError) {
-      return jsonError("URL is not allowed", 400);
+      return Response.json({ error: "URL is not allowed" }, { status: 400 });
     }
-    if (caught instanceof PreviewFetchError) {
-      return jsonError("Could not fetch preview", 502);
-    }
-    return jsonError("Could not fetch preview", 502);
+    return Response.json({ error: "Could not fetch preview" }, { status: 502 });
   }
 }

@@ -10,6 +10,7 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     untitled: "Nota",
     saveFailed: "No se pudo guardar la nota.",
     checklistFailed: "No se pudo actualizar la lista de tareas.",
+    checklistChanged: "Esta nota cambió en otro lugar, así que su marca no se guardó. Vuelva a marcar la casilla.",
     addTagFailed: "No se pudo añadir la etiqueta.",
     removeTagFailed: "No se pudo quitar la etiqueta.",
     moveToUnsortedFailed: "No se pudo mover a Sin clasificar.",
@@ -112,11 +113,6 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     checklistItem: "Tarea de la lista",
     image: "Imagen: {alt}",
     imageUndescribed: "Imagen: sin descripción",
-  },
-  ItemTagChips: {
-    tags: "Etiquetas",
-    confirmRemove: "Confirmar que se quita la etiqueta {name}",
-    remove: "Quitar la etiqueta {name}",
   },
   ItemPageHeader: {
     backToLibrary: "Volver a la biblioteca",

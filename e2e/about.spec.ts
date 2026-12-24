@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("feature previews can be changed by keyboard and keep their layout on a phone", async ({ page }) => {
   await page.goto("/about");
@@ -72,7 +72,8 @@ test("gallery videos autoplay, restart on selection, advance, and respect manual
   const videos = gallery.locator("video");
   expect(await videos.evaluateAll(elements => elements.every(video => (video as HTMLVideoElement).paused))).toBe(true);
   await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery.getByRole("button", { name: "Pause Your library demo" })).toBeVisible();
+  // The first video starts once the page's code and the recording have loaded: up to 4.9 s measured at a load average of about 50.
+  await expect(gallery.getByRole("button", { name: "Pause Your library demo" })).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => videos.first().evaluate(video => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(.1);
   await videos.first().evaluate(video => { (video as HTMLVideoElement).currentTime = 4; });
   await gallery.getByRole("button", { name: "Collections", exact: true }).click();
@@ -86,6 +87,10 @@ test("gallery videos autoplay, restart on selection, advance, and respect manual
   await videos.first().evaluate(element => { const video = element as HTMLVideoElement; video.currentTime = video.duration - .1; });
   await expect(gallery.getByRole("button", { name: "Collections", exact: true })).toHaveAttribute("aria-pressed", "true");
   const selectedVideo = gallery.locator('.ka-gallery-content[aria-hidden="false"] video');
+  // The video pauses while it is out of view, so scroll the button into view first and wait for it to play again.
+  // Otherwise the click's own scrolling can turn the button into "Resume" under the pointer.
+  await gallery.getByRole("button", { name: /Collections demo$/ }).scrollIntoViewIfNeeded();
+  await expect.poll(() => selectedVideo.evaluate(video => (video as HTMLVideoElement).paused)).toBe(false);
   await gallery.getByRole("button", { name: "Pause Collections demo" }).click();
   expect(await selectedVideo.evaluate(video => (video as HTMLVideoElement).paused)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -193,13 +198,30 @@ test(`${demo.name} slides follow the selected tab's direction while crossfading`
 });
 }
 
+/** The footer lets go this long after the last wheel event. */
+const FOOTER_HOLD_MS = 90;
+
+/**
+ * The hold is shorter than one slow round trip to a busy browser, so the footer tests stop the page's clock once the
+ * page has settled at its bottom: the footer then stays pulled until they run the clock on. Needs `clock.install()`
+ * before the page opens. CSS transitions and animations ignore this clock and keep running.
+ */
+async function stopClockAtFooter(page: Page) {
+  await expect.poll(() => page.locator(".ka-hero-library").evaluate(element => element.getAnimations().length)).toBe(0);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight)).toBeLessThan(3);
+  // Pausing needs a time still ahead when the call arrives, so leave a slow machine room.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10_000));
+}
+
 test("footer needs extra scrolling and drops icons to the floor with CSS motion", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/about");
   const content = page.locator(".ka-footer-wordmark-cover");
   const offset = () => content.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42);
   await page.mouse.wheel(0, 100);
   expect(await offset()).toBe(0);
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await stopClockAtFooter(page);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const wordmark = page.locator(".ka-footer-wordmark");
   await expect(wordmark).toHaveCSS("color", "oklch(1 0 0)");
@@ -209,16 +231,26 @@ test("footer needs extra scrolling and drops icons to the floor with CSS motion"
   expect(await offset()).toBe(0);
   await expect(wordmark).toHaveCSS("transform", "none");
   await page.mouse.wheel(0, 80);
-  await expect.poll(offset, { intervals: [16] }).toBeLessThan(-50);
+  await expect.poll(offset).toBeLessThan(-50);
   await expect(wordmark).toHaveCSS("transform", "none");
   for (let pulse = 0; pulse < 20; pulse += 1) {
     await page.mouse.wheel(0, 40);
   }
+  await expect.poll(offset).toBeLessThan(-170);
   const icons = page.locator(".ka-footer-icon");
+  // The drop itself takes about 300 ms: hold it at its start to look at it, then let it play.
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(".ka-footer-icon { animation-play-state: paused !important; }");
+    document.adoptedStyleSheets = [sheet];
+  });
+  await page.clock.runFor(FOOTER_HOLD_MS);
   await expect(page.locator(".ka-footer-elastic")).toHaveAttribute("data-footer-launched", "");
+  expect(await icons.evaluateAll(elements => elements.map(element => element.getAnimations().filter(animation => animation instanceof CSSAnimation).length))).toEqual([1, 1, 1, 1]);
   expect(await page.locator(".ka-footer-elastic").evaluate(element => element.getAnimations({ subtree: true }).every(animation => animation instanceof CSSAnimation || animation instanceof CSSTransition))).toBe(true);
   const delays = await icons.evaluateAll(elements => elements.map(element => Number.parseFloat(getComputedStyle(element).animationDelay)));
   expect(delays[3] - delays[0]).toBeGreaterThanOrEqual(.05);
+  await page.evaluate(() => { document.adoptedStyleSheets = []; });
   await expect(page.locator(".ka-footer-elastic")).not.toHaveAttribute("data-footer-launched", "");
   const floors = await icons.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom));
   expect(Math.max(...floors) - Math.min(...floors)).toBeLessThan(8);
@@ -236,53 +268,67 @@ test("footer needs extra scrolling and drops icons to the floor with CSS motion"
 });
 
 test("CSS footer return can be interrupted and triggered again", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/about");
-  await expect.poll(() => page.locator(".ka-hero-library").evaluate(element => element.getAnimations().length)).toBe(0);
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight)).toBeLessThan(3);
+  await stopClockAtFooter(page);
   const frame = page.locator(".ka-footer-elastic");
-  const offset = () => page.locator(".ka-footer-wordmark-cover").evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42);
+  const cover = page.locator(".ka-footer-wordmark-cover");
+  const offset = () => cover.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42);
   await page.mouse.wheel(0, 80);
-  await expect.poll(offset, { intervals: [16] }).toBeLessThan(-50);
+  await expect.poll(offset).toBeLessThan(-100);
+  // Stop the return 40 ms in, so that the next wheel event catches the footer part of the way back.
+  await page.clock.runFor(FOOTER_HOLD_MS - 1);
+  await expect(frame).toHaveAttribute("data-footer-pulled", "");
+  await cover.evaluate(element => element.addEventListener("transitionrun", event => {
+    if (event.target !== element) return;
+    const [transition] = element.getAnimations();
+    transition.pause();
+    transition.currentTime = 40;
+  }, { once: true }));
+  await page.clock.runFor(1);
   await expect(frame).not.toHaveAttribute("data-footer-pulled", "");
-  await page.waitForTimeout(40);
-  const continuity = page.evaluate(() => new Promise<number>(resolve => {
+  await expect.poll(offset).toBeGreaterThan(-90);
+  const caught = page.evaluate(() => new Promise<{ before: number; after: number }>(resolve => {
     const cover = document.querySelector(".ka-footer-wordmark-cover")!;
     const read = () => new DOMMatrixReadOnly(getComputedStyle(cover).transform).m42;
     let before = 0;
     window.addEventListener("wheel", () => { before = read(); }, { once: true, capture: true });
-    window.addEventListener("wheel", () => resolve(Math.abs(read() - before)), { once: true });
+    window.addEventListener("wheel", () => resolve({ before, after: read() }), { once: true });
   }));
   await page.mouse.wheel(0, 40);
-  expect(await continuity).toBeLessThan(3);
+  const { before, after } = await caught;
+  expect(before).toBeLessThan(-10);
+  expect(Math.abs(after - before)).toBeLessThan(3);
   await expect(frame).toHaveAttribute("data-footer-pulled", "");
+  await page.clock.runFor(FOOTER_HOLD_MS);
   await expect.poll(offset).toBe(0);
   await expect(frame).not.toHaveAttribute("data-footer-revealed", "");
   await page.mouse.wheel(0, 80);
   await expect(frame).toHaveAttribute("data-footer-revealed", "");
-  await expect.poll(() => page.locator(".ka-footer-icon").first().evaluate(element => Number(getComputedStyle(element).opacity)), { intervals: [16] }).toBeGreaterThan(.8);
+  await expect.poll(() => page.locator(".ka-footer-icon").first().evaluate(element => Number(getComputedStyle(element).opacity))).toBeGreaterThan(.8);
 });
 
 test("footer returns promptly after a large extra scroll", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/about");
-  await expect.poll(() => page.locator(".ka-hero-library").evaluate(element => element.getAnimations().length)).toBe(0);
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight)).toBeLessThan(3);
-  const returnTime = page.evaluate(async () => {
-    const cover = document.querySelector(".ka-footer-wordmark-cover")!;
-    const started = performance.now();
-    let revealed = false;
-    while (performance.now() - started < 1500) {
-      await new Promise(requestAnimationFrame);
-      const y = new DOMMatrixReadOnly(getComputedStyle(cover).transform).m42;
-      revealed ||= y < -20;
-      if (revealed && Math.abs(y) < .5) return performance.now() - started;
-    }
-    return Infinity;
-  });
+  await stopClockAtFooter(page);
+  const frame = page.locator(".ka-footer-elastic");
+  const cover = page.locator(".ka-footer-wordmark-cover");
+  const offset = () => cover.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42);
   await page.mouse.wheel(0, 1200);
-  expect(await returnTime).toBeLessThan(750);
-  await expect(page.locator(".ka-footer-elastic")).not.toHaveAttribute("data-footer-revealed", "");
+  await expect.poll(offset).toBeLessThan(-100);
+  // The time it stays pulled plus the length of its return, read from the page rather than timed on this machine.
+  const returning = cover.evaluate(element => new Promise<number>(resolve => element.addEventListener("transitionrun", event => {
+    if (event.target === element) resolve(Number(element.getAnimations()[0].effect!.getComputedTiming().endTime));
+  })));
+  let held = 0;
+  while (await frame.getAttribute("data-footer-pulled") !== null && held < 750) {
+    await page.clock.runFor(10);
+    held += 10;
+  }
+  expect(held + await returning).toBeLessThan(750);
+  await expect.poll(offset).toBe(0);
+  await expect(frame).not.toHaveAttribute("data-footer-revealed", "");
 });
 
 test("reduced motion keeps both galleries still until playback is requested", async ({ page }) => {

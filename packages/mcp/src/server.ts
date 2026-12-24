@@ -1,8 +1,7 @@
 import { createInterface } from "node:readline";
-import { appOrigin, loadPairing, relayUrl, savePairing, type Pairing } from "./config.ts";
+import { loadPairing, connectInstructions, type Pairing } from "./config.ts";
 import { LibraryClient } from "./library-client.ts";
 import { prepareToolArgs } from "./files.ts";
-import { startPairing, type PairingAttempt } from "./pair.ts";
 import { INSTRUCTIONS, toolContent, TOOLS } from "./tools.ts";
 
 // The published build fills in the package version (see build.mjs).
@@ -17,25 +16,9 @@ function text(value: string, isError = false) {
 export function runServer() {
   let pairing: Pairing | null | undefined;
   let client: LibraryClient | undefined;
-  // One pairing at a time. Parallel calls share it, so the user never sees competing links.
-  let attempt: Promise<PairingAttempt> | undefined;
-  let agentName = "An agent";
 
   function send(message: Record<string, unknown>) {
     process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
-  }
-
-  function pairingAttempt() {
-    if (attempt) return attempt;
-    const current = startPairing({ relayUrl: relayUrl(), appOrigin: appOrigin(), agentName });
-    attempt = current;
-    current.then((started) => started.done).then(async (result) => {
-      await savePairing(result);
-      pairing = result;
-    }).catch((error: unknown) => process.stderr.write(`keepall: ${error instanceof Error ? error.message : error}\n`)).finally(() => {
-      if (attempt === current) attempt = undefined;
-    });
-    return current;
   }
 
   async function callTool(name: string, args: Record<string, unknown>) {
@@ -45,10 +28,7 @@ export function runServer() {
     } catch (error) {
       return text(error instanceof Error ? error.message : String(error), true);
     }
-    if (!pairing) {
-      const { link } = await pairingAttempt();
-      return text(`Keepall isn't paired with this agent yet. Ask the user to open this link in the Chrome profile that has their Keepall library and choose Allow, then call ${name} again. Every call returns this same link until pairing finishes or the link expires after 10 minutes.\n\n${link}`, true);
-    }
+    if (!pairing) return text(connectInstructions(), true);
     client ??= new LibraryClient(pairing);
     try {
       // save_file reads its files here, then sends their bytes.
@@ -64,8 +44,6 @@ export function runServer() {
     switch (method) {
       case "initialize": {
         const requested = typeof params.protocolVersion === "string" ? params.protocolVersion : "";
-        const clientInfo = params.clientInfo as { name?: unknown } | undefined;
-        if (typeof clientInfo?.name === "string" && clientInfo.name.trim()) agentName = clientInfo.name.trim().slice(0, 60);
         send({ id, result: {
           protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
           capabilities: { tools: {} },
@@ -106,7 +84,6 @@ export function runServer() {
   });
   lines.on("close", () => {
     client?.close();
-    void attempt?.then((started) => started.cancel(), () => {});
     process.exit(0);
   });
 }

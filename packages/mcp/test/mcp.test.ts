@@ -2,16 +2,24 @@
 // browser library that uses the same protocol code as the app.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { acceptPairing, channelSocketUrl, concatBytes, createLibraryEndpoint, parsePairingFragment, splitConnectionFrame, verifyPairConfirm, type Bytes } from "../../../src/domain/agent-protocol.ts";
+import { promisify } from "node:util";
+import {
+  channelSocketUrl, concatBytes, createLibraryEndpoint, createSession, formatSetupCode, helloFrame, newChannelId, newSessionNonce, newSetupCode,
+  randomBytes, readHello, setupCodePairKey, splitConnectionFrame, toBase64Url, type Bytes,
+} from "../../../src/domain/agent-protocol.ts";
 import { startDevRelay } from "../../relay/test/dev-relay.ts";
 
 // Larger than one relay frame, so the answer has to travel in chunks.
 const BIG_IMAGE = Buffer.alloc(1_500_000, 7).toString("base64");
+const APP_ORIGIN = "http://localhost:3000";
+const AGENTS_SETTINGS = `${APP_ORIGIN}/settings#agents-connect-heading`;
+const CLI = ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", path.resolve(import.meta.dirname, "../src/cli.ts")];
 let relay: Awaited<ReturnType<typeof startDevRelay>>;
 let home: string;
 
@@ -28,10 +36,17 @@ after(async () => {
   await rm(home, { recursive: true, force: true });
 });
 
-function startServer() {
-  const child = spawn(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", path.resolve(import.meta.dirname, "../src/cli.ts")], {
-    env: { ...process.env, KEEPALL_RELAY_URL: relay.url, KEEPALL_APP_ORIGIN: "http://localhost:3000", KEEPALL_AGENT_CONFIG: path.join(home, "agent.json") },
-  }) as ChildProcessWithoutNullStreams;
+function environment(extra: Record<string, string> = {}) {
+  return { ...process.env, KEEPALL_APP_ORIGIN: APP_ORIGIN, KEEPALL_AGENT_CONFIG: path.join(home, "agent.json"), ...extra };
+}
+
+/** Runs one CLI command to the end. */
+async function run(args: string[], extra: Record<string, string> = {}) {
+  return (await promisify(execFile)(process.execPath, [...CLI, ...args], { env: environment(extra), timeout: 20_000 })).stdout;
+}
+
+function startServer(extra: Record<string, string> = {}, args: string[] = []) {
+  const child = spawn(process.execPath, [...CLI, ...args], { env: environment(extra) }) as ChildProcessWithoutNullStreams;
   servers.push(child);
   const waiting = new Map<number, (message: unknown) => void>();
   createInterface({ input: child.stdout }).on("line", (line) => {
@@ -60,25 +75,19 @@ async function open(url: string) {
   return socket;
 }
 
-/** What the /connect page does: accept, wait for the agent's confirmation, then hang up. */
-async function approve(link: string) {
-  const pairing = parsePairingFragment(new URL(link).hash)!;
-  const { pairKey, acceptFrame } = await acceptPairing(pairing);
-  const socket = await open(channelSocketUrl(pairing.relayUrl, pairing.channelId, "library"));
-  const confirmed = new Promise<boolean>((resolve) => {
-    let agent: Bytes | undefined;
-    socket.addEventListener("message", (event) => {
-      if (typeof event.data === "string") return;
-      const { prefix, frame } = splitConnectionFrame(new Uint8Array(event.data as ArrayBuffer))!;
-      if (!agent) {
-        agent = prefix;
-        socket.send(concatBytes(prefix, acceptFrame));
-      } else void verifyPairConfirm(pairKey, frame).then(resolve);
-    });
-  });
-  assert.equal(await confirmed, true);
-  socket.close();
-  return { pairKey, channelId: pairing.channelId };
+/** What Settings, Agents makes: the code to paste, and the pairing the library keeps. */
+async function createSetup() {
+  const code = newSetupCode(relay.url, APP_ORIGIN);
+  return { code: formatSetupCode(code), channelId: code.channelId, pairKey: await setupCodePairKey(code) };
+}
+
+/** The pairing file versions up to 1.1.1 wrote after the user accepted a connect link. */
+async function storeLinkPairing() {
+  const pairing = { channelId: newChannelId(), pairKey: randomBytes(32) };
+  await writeFile(path.join(home, "agent.json"), `${JSON.stringify({
+    version: 1, relayUrl: relay.url, appOrigin: APP_ORIGIN, channelId: pairing.channelId, pairKey: toBase64Url(pairing.pairKey),
+  }, null, 2)}\n`, { mode: 0o600 });
+  return pairing;
 }
 
 /** What the extension bridge does once paired. */
@@ -98,8 +107,9 @@ async function host(pairKey: Bytes, channelId: string, calls: Array<{ tool: stri
   return socket;
 }
 
-test("pairs through a link, then searches the library end to end", async () => {
-  const server = startServer();
+test("connects with a setup code, then searches the library end to end", async () => {
+  const { code, pairKey, channelId } = await createSetup();
+  const server = startServer({}, ["--code", code]);
   const init = await server.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
   assert.equal(init.result.protocolVersion, "2025-06-18");
   const tools = await server.request("tools/list");
@@ -107,22 +117,6 @@ test("pairs through a link, then searches the library end to end", async () => {
     "search_items", "get_item", "view_images", "move_to_collection", "tag_items", "add_note", "rename_collection", "save_link", "save_note", "save_file",
     "move_to_trash", "check_changes", "undo_change", "list_collections", "list_tags",
   ]);
-
-  // Parallel calls before pairing all get the same link.
-  const unpaired = await Promise.all(["masonry", "grid", "layout"].map((query) => server.request("tools/call", { name: "search_items", arguments: { query } })));
-  const links = unpaired.map((response) => {
-    assert.equal(response.result.isError, true);
-    return /http:\/\/localhost:3000\/connect#\S+/.exec(response.result.content[0].text)![0];
-  });
-  assert.equal(new Set(links).size, 1);
-  const [link] = links;
-  assert.equal(parsePairingFragment(new URL(link).hash)!.agentName, "Claude Code");
-
-  const { pairKey, channelId } = await approve(link);
-  const file = path.join(home, "agent.json");
-  for (let attempt = 0; attempt < 50 && !(await stat(file).catch(() => null)); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
-  assert.equal((await stat(file)).mode & 0o777, 0o600);
-  assert.equal(JSON.parse(await readFile(file, "utf8")).channelId, channelId);
 
   const calls: Array<{ tool: string; args: unknown }> = [];
   const library = await host(pairKey, channelId, calls);
@@ -166,23 +160,84 @@ test("pairs through a link, then searches the library end to end", async () => {
   assert.match(back.result.content[0].text, /Result for again/);
   again.close();
   server.stop();
+  // The code is all the agent needs: nothing is written to this computer.
+  await assert.rejects(stat(path.join(home, "agent.json")));
 });
 
-test("ignores an accept frame that doesn't prove the pairing secret", async () => {
-  const server = startServer();
+test("a relay that doesn't know the setup code's secret can't answer for the library", async () => {
+  const { code, channelId } = await createSetup();
+  const server = startServer({ KEEPALL_CODE: code });
   await server.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Codex" }, capabilities: {} });
-  await rm(path.join(home, "agent.json"), { force: true });
-  const unpaired = await server.request("tools/call", { name: "search_items", arguments: { query: "x" } });
-  const link = /http:\/\/localhost:3000\/connect#\S+/.exec(unpaired.result.content[0].text)![0];
-  const pairing = parsePairingFragment(new URL(link).hash)!;
-  // A relay knows the channel ID but not the secret.
-  const forged = await acceptPairing({ ...pairing, secret: new Uint8Array(16) });
-  const socket = await open(channelSocketUrl(relay.url, pairing.channelId, "library"));
+  // A relay knows the channel ID but not the secret, so it can only guess the key.
+  const socket = await open(channelSocketUrl(relay.url, channelId, "library"));
   socket.addEventListener("message", (event) => {
-    if (typeof event.data !== "string") socket.send(concatBytes(splitConnectionFrame(new Uint8Array(event.data as ArrayBuffer))!.prefix, forged.acceptFrame));
+    if (typeof event.data === "string") return;
+    const { prefix, frame } = splitConnectionFrame(new Uint8Array(event.data as ArrayBuffer))!;
+    const agentNonce = readHello(frame);
+    if (!agentNonce) return;
+    const libraryNonce = newSessionNonce();
+    void createSession(randomBytes(32), "library", agentNonce, libraryNonce).then(async (session) => {
+      socket.send(concatBytes(prefix, helloFrame(libraryNonce)));
+      socket.send(concatBytes(prefix, await session.seal({ id: "forged", ok: true, result: { items: [] } })));
+    });
   });
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  await assert.rejects(stat(path.join(home, "agent.json")));
+  const answer = await server.request("tools/call", { name: "search_items", arguments: { query: "x" } });
+  assert.equal(answer.result.isError, true);
+  assert.match(answer.result.content[0].text, /connection to Keepall closed/);
   socket.close();
   server.stop();
+});
+
+test("without a setup, every tool says where to make one and nothing connects", async () => {
+  let connections = 0;
+  const listener = createServer((socket) => {
+    connections += 1;
+    socket.destroy();
+  });
+  await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
+  const env = { KEEPALL_RELAY_URL: `http://127.0.0.1:${(listener.address() as AddressInfo).port}` };
+  try {
+    const server = startServer(env);
+    await server.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
+    const answers = await Promise.all(["search_items", "list_tags", "save_note"].map((name) => server.request("tools/call", { name, arguments: { query: "x", text: "x" } })));
+    const texts = answers.map((answer) => {
+      assert.equal(answer.result.isError, true);
+      return answer.result.content[0].text;
+    });
+    assert.equal(new Set(texts).size, 1);
+    assert.ok(texts[0].includes(AGENTS_SETTINGS), texts[0]);
+    assert.match(texts[0], /Create setup/);
+    assert.doesNotMatch(texts[0], /\/connect/);
+    server.stop();
+
+    // The command that used to print a link says the same, and ends instead of waiting.
+    assert.equal((await run(["pair"], env)).trim(), texts[0]);
+    await assert.rejects(run(["search", "x"], env), (error: { stderr: string }) => error.stderr.includes(AGENTS_SETTINGS));
+    assert.equal(connections, 0);
+    await assert.rejects(stat(path.join(home, "agent.json")));
+  } finally {
+    listener.close();
+  }
+});
+
+test("a pairing stored by an earlier version keeps working after a restart, until unpair removes it", async () => {
+  const { pairKey, channelId } = await storeLinkPairing();
+  const calls: Array<{ tool: string; args: unknown }> = [];
+  const library = await host(pairKey, channelId, calls);
+  for (const query of ["before", "after"]) {
+    const server = startServer();
+    await server.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
+    const found = await server.request("tools/call", { name: "search_items", arguments: { query } });
+    assert.equal(found.result.isError, undefined);
+    assert.match(found.result.content[0].text, new RegExp(`Result for ${query}`));
+    server.stop();
+  }
+  assert.match(await run(["search", "from", "the", "terminal"]), /Result for from the terminal/);
+  // Asking to pair again explains the new way and leaves the working pairing alone.
+  assert.ok((await run(["pair"])).includes(AGENTS_SETTINGS));
+  assert.match(await run(["search", "still", "here"]), /Result for still here/);
+
+  assert.match(await run(["unpair"]), /Removed this computer's Keepall pairing/);
+  await assert.rejects(stat(path.join(home, "agent.json")));
+  library.close();
 });

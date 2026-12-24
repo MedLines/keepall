@@ -15,7 +15,7 @@ import {
   restoreItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import {
   createCollection,
@@ -27,6 +27,7 @@ import { getLibraryPreferences } from "@/persistence/library-preferences";
 import { mockNavigation } from "../../vitest.setup";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { Library } from "./library";
+import { UNDO_NOTICE_TIMEOUT_MS } from "./undo-notice";
 import { encodeLibraryDragIds, LIBRARY_ITEM_DRAG_MIME } from "./library-drag";
 
 describe("Library view state", () => {
@@ -35,7 +36,7 @@ describe("Library view state", () => {
     vi.mocked(getLibraryPreferences).mockResolvedValue({ id: "library", pinnedCollectionIds: [] });
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -381,7 +382,7 @@ describe("Library view state", () => {
     expect(vi.mocked(deleteItem).mock.calls.map(([id]) => id)).toEqual(expect.arrayContaining(["n1", "n2"]));
   });
 
-  test("clear selection with Escape when inspect is closed", async () => {
+  test("clear selection with Escape", async () => {
     vi.mocked(listItems).mockResolvedValue([note]);
     render(<Library />);
 
@@ -508,6 +509,59 @@ describe("Library view state", () => {
     });
   });
 
+  describe("a pin that fails from the card menu", () => {
+    async function openCollection() {
+      const items = ["n1", "n2"].map((id) => ({ ...buildNote({ title: id, content: id }, { id, now: 1 }), collectionIds: ["c1"] }));
+      vi.mocked(listItems).mockResolvedValue(items);
+      vi.mocked(listCollections).mockResolvedValue([{ id: "c1", name: "Inspo", createdAt: 1, pinnedItemIds: [] }]);
+      // Cleared, because calls from earlier tests stay on the mock and would answer the wait for this test's call.
+      vi.mocked(pinItemInCollection).mockClear().mockRejectedValue(new Error("Storage is busy"));
+      mockNavigation.push("/?collection=c1");
+      render(<Library />);
+      return screen.findByRole("listitem", { name: "n1" });
+    }
+
+    test("is announced in the top bar and can be dismissed", async () => {
+      await clickItemAction("Pin", await openCollection());
+      const message = await screen.findByText("Couldn't update pin.");
+      expect(message).toHaveAttribute("role", "status");
+      expect(screen.getByRole("banner")).toContainElement(message);
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+      expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+    });
+
+    test("withdraws by itself", async () => {
+      const card = await openCollection();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        await clickItemAction("Pin", card);
+        await screen.findByText("Couldn't update pin.");
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_NOTICE_TIMEOUT_MS + 200));
+        expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test("waits for an Undo offer instead of taking its place", async () => {
+      const card = await openCollection();
+      vi.mocked(deleteItem).mockResolvedValue(undefined);
+      await clickItemAction("Move to Trash", screen.getByRole("listitem", { name: "n2" }));
+      const undo = await screen.findByRole("button", { name: /^Undo/ });
+      // Focus holds the offer open, so its own timer can't end it during the test.
+      fireEvent.focusIn(undo);
+      // The trashed note's menu is still closing on a slow machine, and its own Pin would take the click.
+      await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+      await clickItemAction("Pin", card);
+      await waitFor(() => expect(pinItemInCollection).toHaveBeenCalled());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(undo).toBeInTheDocument();
+      expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss Trash notice" }));
+      expect(screen.getByText("Couldn't update pin.")).toBeInTheDocument();
+    });
+  });
+
   test("sorts visible items oldest first", async () => {
     const older = buildNote({ content: "older note" }, { id: "n1", now: 1 });
     const newer = buildNote({ content: "newer note" }, { id: "n2", now: 2 });
@@ -532,7 +586,7 @@ describe("Library inspect", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(listTags).mockReset();
     vi.mocked(listTags).mockResolvedValue([]);
@@ -543,22 +597,6 @@ describe("Library inspect", () => {
     vi.mocked(listCollections).mockResolvedValue([]);
     vi.mocked(createCollection).mockReset();
     vi.mocked(assignCollectionToItem).mockReset();
-  });
-
-  test("legacy item details open the shared organizer instead of separate add forms", async () => {
-    const link = buildLink({ title: "Reference link", url: "https://example.com" }, { id: "legacy-link", now: 1 });
-    vi.mocked(listItems).mockResolvedValue([link]);
-    mockNavigation.push("/?item=legacy-link");
-    render(<Library />);
-    const detail = await screen.findByRole("dialog", { name: "Reference link" });
-    expect(within(detail).queryByRole("combobox")).not.toBeInTheDocument();
-    fireEvent.click(within(detail).getByRole("button", { name: "Organize" }));
-    const organizer = await screen.findByRole("dialog", { name: "Organize Reference link" });
-    expect(within(organizer).getByRole("textbox", { name: "Add tag" })).toBeVisible();
-    expect(within(organizer).getByRole("textbox", { name: "Move to collection" })).toBeVisible();
-    fireEvent.click(within(organizer).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Organize Reference link" })).not.toBeInTheDocument());
-    expect(detail).toBeVisible();
   });
 
   test("toolbar and item menus share a preview of the current results", async () => {

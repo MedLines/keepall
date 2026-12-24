@@ -1,6 +1,7 @@
 import { hashAssetBytes } from "@/domain/asset";
 import { resolveItemCollectionIds } from "./collections";
 import { decodeTextDocument, documentFormat, DocumentValidationError, type DocumentAsset, type DocumentItem } from "@/domain/document";
+import { normalizeItem } from "@/domain/item";
 import { getDb } from "./db";
 import { resolveItemTagIds } from "./tags";
 import { readPdfText } from "./pdf-document";
@@ -28,7 +29,7 @@ export async function createDocument(input: {
       const existing = await db.items.get(input.id);
       if (existing) {
         if (existing.type !== "document" || existing.deletedAt !== undefined || existing.sourceFileName !== input.fileName || (await db.documentAssets.get(existing.assetId))?.contentHash !== contentHash) throw new Error("This file ID belongs to another item or an item in Trash.");
-        return existing;
+        return normalizeItem(existing);
       }
     }
     const tagIds = await resolveItemTagIds(input.tagIds, input.tagNames);
@@ -78,8 +79,8 @@ export async function updateDocument(id: string, input: { title: string; noteCon
     const item = await db.items.get(id);
     if (item?.type !== "document" || item.deletedAt !== undefined) throw new Error("This document is no longer available.");
     if (expectedAssetId && item.assetId !== expectedAssetId) throw new DocumentValidationError("changed-while-editing", "This file changed while you were editing. Reopen it before saving.");
-    const next: DocumentItem = { ...item, title: input.title.trim() || item.sourceFileName,
-      noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Date.now() };
+    const next: DocumentItem = { ...normalizeItem(item), title: input.title.trim() || item.sourceFileName,
+      noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Math.max(Date.now(), item.updatedAt + 1) };
     if (replacement) {
       let asset = await db.documentAssets.where("contentHash").equals(replacement.contentHash).first();
       if (!asset) {

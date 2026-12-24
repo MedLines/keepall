@@ -4,7 +4,7 @@ import type { KeepallMergeSummary } from "./backup";
 import { getDb } from "./db";
 import { deleteUnreferencedDocuments } from "./documents";
 
-async function restoreOriginal(source: DocumentAsset): Promise<string> {
+export async function restoreOriginal(source: DocumentAsset): Promise<string> {
   const db = getDb();
   const existing = await db.documentAssets.where("contentHash").equals(source.contentHash).first();
   if (existing) return existing.id;

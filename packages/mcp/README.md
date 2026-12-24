@@ -20,6 +20,8 @@ Keep Chrome open with Keepall Capture installed, or a Keepall tab open, so your 
 
 The setup code works like an API key. Don't share it. **Disconnect** in Settings → Agents revokes it.
 
+Connecting always starts in Keepall. Without a setup code, the tools only say where to make one. Earlier versions printed a link to approve instead. Those links no longer connect anything, but agents that already connected through one keep working.
+
 ## What agents can do
 
 - Search, read, and look at saved items, including images.
@@ -37,6 +39,7 @@ Node.js 22 or newer.
 npx -y @keepall/mcp@1 --code <code>           # run as an MCP server over stdio
 npx -y @keepall/mcp@1 tools                   # list the tools
 npx -y @keepall/mcp@1 call search_items '{"query":"typography"}' --code <code>
+npx -y @keepall/mcp@1 unpair                  # forget a connection made through a link by an earlier version
 ```
 
 The code can also come from the `KEEPALL_CODE` environment variable.

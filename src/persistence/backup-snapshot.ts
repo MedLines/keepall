@@ -1,5 +1,5 @@
 import { hashAssetBytes } from "@/domain/asset";
-import { normalizeItem } from "@/domain/item";
+import { normalizeStoredItem } from "@/domain/item";
 import { normalizePinnedCollectionIds } from "@/domain/library-preferences";
 import { coerceAsset } from "./assets";
 import { getDb } from "./db";
@@ -27,7 +27,7 @@ export async function readBackupSnapshot() {
 
   return {
     revision: state?.revision ?? "initial",
-    items: rawItems.map((item) => normalizeItem(item)),
+    items: rawItems.map((item) => normalizeStoredItem(item)),
     tags, collections, assets, videos, thumbnails, documents,
     preferences: {
       ...(preferences?.keyboardShortcuts ? { keyboardShortcuts: preferences.keyboardShortcuts } : {}),
@@ -35,5 +35,29 @@ export async function readBackupSnapshot() {
         preferences?.pinnedCollectionIds, collections.map((collection) => collection.id),
       ),
     },
+  };
+}
+
+export type BackupSnapshot = Awaited<ReturnType<typeof readBackupSnapshot>>;
+
+/**
+ * A copy of the snapshot without links to deleted tags and collections, videos no item uses, and
+ * thumbnails whose original is gone. Items in Trash count as using their media. The library keeps its rows.
+ */
+export function withoutDanglingReferences(snapshot: BackupSnapshot): BackupSnapshot {
+  const tagIds = new Set(snapshot.tags.map((tag) => tag.id));
+  const collectionIds = new Set(snapshot.collections.map((collection) => collection.id));
+  const usedVideoIds = new Set(snapshot.items.flatMap((item) => item.type === "video" ? [item.assetId] : []));
+  const videos = snapshot.videos.filter((video) => usedVideoIds.has(video.id));
+  const originalIds = new Set([...snapshot.assets, ...videos].map((original) => original.id));
+  return {
+    ...snapshot,
+    items: snapshot.items.map((item) => ({
+      ...item,
+      tagIds: item.tagIds.filter((id) => tagIds.has(id)),
+      collectionIds: item.collectionIds.filter((id) => collectionIds.has(id)),
+    })),
+    videos,
+    thumbnails: snapshot.thumbnails.filter((thumbnail) => originalIds.has(thumbnail.assetId)),
   };
 }

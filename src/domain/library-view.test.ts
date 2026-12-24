@@ -4,6 +4,7 @@ import {
   itemMediaLayoutId,
   libraryViewHref,
   libraryViewStateToSearchParams,
+  parseLibraryItemLink,
   parseLibraryLayout,
   parseLibraryType,
   parseLibraryViewState,
@@ -21,8 +22,6 @@ const emptyView = {
   type: null,
   layout: "grid" as const,
   sort: "newest" as const,
-  item: null,
-  slide: 0,
 };
 
 test("list column choices survive reload, filtering and layout changes", () => {
@@ -91,13 +90,13 @@ describe("parseLibraryLayout", () => {
 });
 
 describe("parseLibraryViewState", () => {
-  test("reads q, collection, tag, type, layout, sort, and item with defaults", () => {
+  test("reads q, collection, tag, type, layout, and sort with defaults", () => {
     expect(parseLibraryViewState(new URLSearchParams())).toEqual(emptyView);
 
     expect(
       parseLibraryViewState(
         new URLSearchParams(
-          "q=design&collection=c1&tag=t1&type=link&layout=list&sort=oldest&item=n1",
+          "q=design&collection=c1&tag=t1&type=link&layout=list&sort=oldest",
         ),
       ),
     ).toEqual({
@@ -108,16 +107,6 @@ describe("parseLibraryViewState", () => {
       type: "link",
       layout: "list",
       sort: "oldest",
-      item: "n1",
-      slide: 0,
-    });
-
-    expect(
-      parseLibraryViewState(new URLSearchParams("item=i1&slide=2")),
-    ).toEqual({
-      ...emptyView,
-      item: "i1",
-      slide: 2,
     });
   });
 
@@ -133,23 +122,30 @@ describe("parseLibraryViewState", () => {
     ).toEqual({ ...emptyView, collection: "c1", unsorted: false });
   });
 
-  test("treats blank collection/tag/item as null and unknown sort/type as defaults", () => {
+  test("treats blank collection/tag as null and unknown sort/type as defaults", () => {
     expect(
       parseLibraryViewState(
-        new URLSearchParams("collection=&tag=&item=&sort=nope&type=unknown"),
+        new URLSearchParams("collection=&tag=&sort=nope&type=unknown"),
       ),
     ).toEqual(emptyView);
   });
 
-  test("ignores slide when item is missing", () => {
-    expect(parseLibraryViewState(new URLSearchParams("slide=3"))).toEqual(
-      emptyView,
-    );
+  test("leaves an old item address out of the view", () => {
+    expect(parseLibraryViewState(new URLSearchParams("item=i1&slide=2"))).toEqual(emptyView);
+  });
+});
+
+describe("parseLibraryItemLink", () => {
+  test("reads the item and its slide, and nothing without an item", () => {
+    expect(parseLibraryItemLink(new URLSearchParams("q=design&item=i1&slide=2"))).toEqual({ id: "i1", slide: 2 });
+    expect(parseLibraryItemLink(new URLSearchParams("item=i1&slide=-4"))).toEqual({ id: "i1", slide: 0 });
+    expect(parseLibraryItemLink(new URLSearchParams("item=%20&slide=3"))).toBeNull();
+    expect(parseLibraryItemLink(new URLSearchParams("slide=3"))).toBeNull();
   });
 });
 
 describe("libraryViewStateToSearchParams", () => {
-  test("omits empty q, missing filters, default grid/newest, and slide 0", () => {
+  test("omits empty q, missing filters, and default grid/newest", () => {
     expect(
       libraryViewStateToSearchParams({
         ...emptyView,
@@ -166,20 +162,10 @@ describe("libraryViewStateToSearchParams", () => {
         type: "note",
         layout: "list",
         sort: "oldest",
-        item: "n1",
-        slide: 0,
       }).toString(),
     ).toBe(
-      "q=design&collection=c1&tag=t1&type=note&layout=list&sort=oldest&item=n1",
+      "q=design&collection=c1&tag=t1&type=note&layout=list&sort=oldest",
     );
-
-    expect(
-      libraryViewStateToSearchParams({
-        ...emptyView,
-        item: "i1",
-        slide: 2,
-      }).toString(),
-    ).toBe("item=i1&slide=2");
   });
 
   test("writes unsorted=1 and omits it when a collection is set", () => {

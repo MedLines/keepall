@@ -66,9 +66,22 @@ export function startAgentHost(): () => void {
       }
     }
 
+    function retryAfter(delay: number) {
+      retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+      retryTimer = setTimeout(open, delay);
+    }
+
     function open() {
       if (closed) return;
-      const current = new WebSocket(channelSocketUrl(pairing.relayUrl, pairing.id, "library"));
+      let current: WebSocket;
+      try {
+        current = new WebSocket(channelSocketUrl(pairing.relayUrl, pairing.id, "library"));
+      } catch {
+        // Firefox throws when the content security policy doesn't allow this pairing's relay. Treat it as unreachable,
+        // so the other pairings still connect.
+        retryAfter(retryMs);
+        return;
+      }
       current.binaryType = "arraybuffer";
       socket = current;
       const endpoint = createLibraryEndpoint(pairing.pairKey, handle, (frame) => {
@@ -83,9 +96,7 @@ export function startAgentHost(): () => void {
       current.addEventListener("close", (event) => {
         if (socket !== current || closed) return;
         // 4000: another library connection (another tab or the pairing page) took over this channel.
-        const delay = event.code === 4000 ? RETRY_MAX_MS : retryMs;
-        retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
-        retryTimer = setTimeout(open, delay);
+        retryAfter(event.code === 4000 ? RETRY_MAX_MS : retryMs);
       });
     }
 

@@ -11,8 +11,8 @@ import { assertLocalImageBytes, assertLocalImageFile, ImageValidationError } fro
 import { NoteEditor } from "./note-editor";
 import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
-import type { NoteItem } from "@/domain/note";
-import { insertNoteImageMarker, noteImageAssetIds, noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
+import type { NoteItem, NoteText } from "@/domain/note";
+import { insertNoteImageMarker, joinNoteVersions, noteImageAssetIds, noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
 import type { VideoItem } from "@/domain/video";
 import type { DocumentItem } from "@/domain/document";
 import { NoteContent } from "./note-content";
@@ -56,6 +56,8 @@ type PendingNoteImage = NoteImageUpload & { url: string };
 
 export type NoteDetailsDraft = {
   images?: NoteImageUpload[];
+  /** The stored text this draft started from; a save passes it on so newer text is never overwritten. */
+  base: NoteText;
   content: string;
   format: "plain" | "markdown";
 };
@@ -100,7 +102,7 @@ function MediaItemEditDialog({
   const [sourceUrl, setSourceUrl] = useState(initialSourceUrl);
   const [preview, setPreview] = useState(false);
   const [baseline] = useState({ title: initialTitle, notes: initialNotes, format: initialFormat, sourceUrl: initialSourceUrl });
-  const dismissal = useDirtyDismissal(title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl, () => onOpenChange(false));
+  const dismissal = useDirtyDismissal(open && (title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl), () => onOpenChange(false), busy);
   const submitLabel = media === "link" && !sourceUrl.trim() ? t("saveAsNote") : t("saveChanges");
 
   return (
@@ -241,8 +243,12 @@ export function LinkItemEditDialog({ item, onSave, ...props }: CommonProps & {
   />;
 }
 
-export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChange }: CommonProps & {
+export function NoteItemEditDialog({ item, onSave, open, busy, error, conflict = null, missingImageId = null, onOpenChange }: CommonProps & {
   item: NoteItem;
+  /** The stored note, when the last save found text newer than the draft's base and wrote nothing. */
+  conflict?: NoteItem | null;
+  /** The image the last save couldn't find in the library, so it wrote nothing. */
+  missingImageId?: string | null;
   onSave: (draft: NoteDetailsDraft) => void;
 }) {
   const t = useTranslations("ItemEditDialog");
@@ -255,13 +261,30 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
   const [preparing, setPreparing] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const disabled = busy || preparing;
-  const [baseline] = useState({ content: item.content, format: item.format === "markdown" ? "markdown" : "plain" });
-  const dismissal = useDirtyDismissal(content !== baseline.content || format !== baseline.format || images.some((image) => noteImageAssetIds(content).includes(image.id)), () => onOpenChange(false));
+  const [baseline] = useState<Required<NoteText>>({ content: item.content, format: item.format === "markdown" ? "markdown" : "plain" });
+  // The newer version already copied into the draft, which the next save may therefore replace.
+  const [added, setAdded] = useState<NoteItem | null>(null);
+  const unresolved = conflict !== null && conflict !== added;
+  // Follows the draft, so the message names the right image and goes once that image is removed.
+  const missingImage = noteImageMarkers(content).findIndex((marker) => marker.assetId === missingImageId) + 1;
+  const saveError = unresolved ? t("noteChangedElsewhere") : missingImage ? t("noteImageMissing", { number: missingImage }) : error;
+  const fieldRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const saveRef = useRef<HTMLButtonElement | null>(null);
+  const addNewerRef = useRef<HTMLButtonElement | null>(null);
+  const dismissal = useDirtyDismissal(open && (content !== baseline.content || format !== baseline.format || images.some((image) => noteImageAssetIds(content).includes(image.id))), () => onOpenChange(false), disabled);
 
   useEffect(() => () => {
     generationRef.current += 1;
     for (const image of imagesRef.current) URL.revokeObjectURL(image.url);
   }, []);
+
+  // On a phone these messages, at the end of the editor, sit below the fold of the dialog's scroll area.
+  const imageMissing = missingImage > 0;
+  useEffect(() => {
+    if (unresolved) addNewerRef.current?.scrollIntoView?.({ block: "nearest" });
+    else if (imageMissing) editorRef.current?.scrollIntoView?.({ block: "end" });
+  }, [unresolved, imageMissing]);
 
   async function addImages(files: File[], start: number, end: number) {
     const generation = generationRef.current;
@@ -313,10 +336,21 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
     setImages(imagesRef.current);
   }
 
+  function addNewerText(newer: NoteItem) {
+    setContent((current) => joinNoteVersions(current, newer.content));
+    // A plain draft survives as Markdown, but Markdown saved as plain loses its headings and checklists.
+    if (newer.format === "markdown") setFormat("markdown");
+    setAdded(newer);
+    // Preview has no text field, and the button that had focus is about to go.
+    (fieldRef.current ?? saveRef.current)?.focus();
+  }
+
   function save() {
     if (disabled) return;
+    setImageError(null);
     const referenced = new Set(noteImageAssetIds(content));
-    onSave({ content, format, images: images.filter((image) => referenced.has(image.id)).map(({ id, bytes, mimeType }) => ({ id, bytes, mimeType })) });
+    const base = added ?? baseline;
+    onSave({ content, format, base: { content: base.content, format: base.format }, images: images.filter((image) => referenced.has(image.id)).map(({ id, bytes, mimeType }) => ({ id, bytes, mimeType })) });
   }
 
   return (
@@ -327,20 +361,23 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, onOpenChan
       onSubmit={save}
       footer={<>
         <Button disabled={disabled} onClick={() => onOpenChange(false)}>{t("cancelEdit")}</Button>
-        <Button variant="primary" type="submit" disabled={disabled}>{busy ? t("saving") : t("saveNote")}</Button>
+        <Button ref={saveRef} variant="primary" type="submit" disabled={disabled}>{busy ? t("saving") : t("saveNote")}</Button>
       </>}
     >
-      <NoteEditor
-        content={content} format={format} error={imageError ?? error}
+      <div ref={editorRef} className="scroll-mb-5"><NoteEditor
+        content={content} format={format} error={saveError ?? imageError}
         busy={disabled} saving={busy} showActions={false}
-        setFirstEditField={() => {}} onContentChange={setContent} onFormatChange={setFormat}
+        setFirstEditField={(node) => { fieldRef.current = node; }} onContentChange={setContent} onFormatChange={setFormat}
         onSaveShortcut={(event, action) => {
           if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); action(); }
         }}
         onSave={save} onCancel={() => onOpenChange(false)}
         onAddImages={(files, start, end) => void addImages(files, start, end)}
         onRemoveImage={removeImage} pendingImageUrls={new Map(images.map((image) => [image.id, image.url]))}
-      />
+      /></div>
+      {saveError && imageError ? <p role="alert" className="text-sm text-text-danger">{imageError}</p> : null}
+      {unresolved ? <Button ref={addNewerRef} className="scroll-mb-5 self-start" disabled={disabled} onClick={() => addNewerText(conflict)}>{t("addNewerText")}</Button> : null}
+      {added && !saveError ? <p role="status" className="text-sm text-text-secondary">{t("newerTextAdded")}</p> : null}
       <ConfirmDialog {...dismissal.confirmationProps} />
     </ModalDialog>
   );

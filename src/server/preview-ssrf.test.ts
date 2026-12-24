@@ -1,6 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
-  assertPreviewUrlAllowed,
   isBlockedIpAddress,
   parsePreviewCandidateUrl,
   PreviewUrlBlockedError,
@@ -41,20 +40,5 @@ describe("isBlockedIpAddress", () => {
     expect(isBlockedIpAddress("192.168.1.1")).toBe(true);
     expect(isBlockedIpAddress("169.254.169.254")).toBe(true);
     expect(isBlockedIpAddress("8.8.8.8")).toBe(false);
-  });
-});
-
-describe("assertPreviewUrlAllowed", () => {
-  test("rejects hosts that resolve to blocked addresses", async () => {
-    const resolveDns = vi.fn().mockResolvedValue({ address: "169.254.169.254", family: 4 });
-    await expect(
-      assertPreviewUrlAllowed("https://evil.example", resolveDns),
-    ).rejects.toBeInstanceOf(PreviewUrlBlockedError);
-  });
-
-  test("allows hosts that resolve to public addresses", async () => {
-    const resolveDns = vi.fn().mockResolvedValue({ address: "93.184.216.34", family: 4 });
-    const url = await assertPreviewUrlAllowed("https://example.com/page", resolveDns);
-    expect(url.hostname).toBe("example.com");
   });
 });

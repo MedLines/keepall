@@ -1,6 +1,7 @@
 import { validateShortcuts, type KeyboardShortcuts } from "./keyboard-shortcuts";
 import { articleAssetIds, parseSavedArticle } from "./article";
 import { documentFormat, type DocumentFormat } from "./document";
+import { inertAssetMime } from "./asset";
 import { isHttpUrl } from "./classify";
 import type { Collection } from "./collection";
 import { coerceExclusiveCollectionIds } from "./collection";
@@ -14,6 +15,7 @@ import { coerceLinkScreenshotFields, linkScreenshots } from "./link-screenshot";
 import { noteImageAssetIds, type NoteItem } from "./note";
 import type { Tag } from "./tag";
 import { normalizePinnedCollectionIds } from "./library-preferences";
+import { parseTextHistory, type WithTextHistory } from "./text-history";
 import { BackupValidationError } from "./backup-validation";
 
 export const KEEPALL_BACKUP_FORMAT = "keepall";
@@ -362,7 +364,7 @@ function parseAsset(raw: unknown, index: number): BackupAssetRecord {
 
   return {
     id: asset.id,
-    mimeType: asset.mimeType.trim(),
+    mimeType: inertAssetMime(asset.mimeType),
     byteLength: asset.byteLength,
     dataBase64: asset.dataBase64,
     contentHash:
@@ -378,7 +380,7 @@ function parseItem(
   collectionIds: Set<string>,
   assetIds: Set<string>,
   documentAssetIds: Set<string>,
-): Item {
+): WithTextHistory<Item> {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new BackupValidationError("item-object", { index });
   }
@@ -403,27 +405,17 @@ function parseItem(
   }
   const membership = item.collectionAddedAt === undefined ? {} : { collectionAddedAt: item.collectionAddedAt as number };
   const trash = parseTrashFields(item.deletedAt);
+  const history = parseTextHistory(item.earlierTexts);
 
   if (typeof item.title !== "string") {
     throw new BackupValidationError("item-title", { index });
   }
 
-  const itemTagIds = parseStringIdArray(item.tagIds, "tagIds", index);
+  // Older exports could name deleted tags and collections. Losing that link must not block the restore.
+  const itemTagIds = parseStringIdArray(item.tagIds, "tagIds", index).filter((id) => tagIds.has(id));
   const itemCollectionIds = coerceExclusiveCollectionIds(
     parseStringIdArray(item.collectionIds, "collectionIds", index),
-  );
-
-  for (const tagId of itemTagIds) {
-    if (!tagIds.has(tagId)) {
-      throw new BackupValidationError("item-missing-tag", { index, id: tagId });
-    }
-  }
-
-  for (const collectionId of itemCollectionIds) {
-    if (!collectionIds.has(collectionId)) {
-      throw new BackupValidationError("item-missing-collection", { index, id: collectionId });
-    }
-  }
+  ).filter((id) => collectionIds.has(id));
 
   if (item.type === "note") {
     if (typeof item.content !== "string" || !item.content.trim()) {
@@ -438,7 +430,7 @@ function parseItem(
       }
     }
 
-    const note: NoteItem = {
+    const note: WithTextHistory<NoteItem> = {
       id: item.id,
       type: "note",
       title: item.title,
@@ -450,6 +442,7 @@ function parseItem(
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       ...trash,
+      ...history,
     };
     return note;
   }
@@ -476,7 +469,7 @@ function parseItem(
         : null;
     const screenshots = linkScreenshots(item as Partial<LinkItem>).filter((shot) => assetIds.has(shot.assetId));
 
-    const link: LinkItem = coerceLinkScreenshotFields({
+    const link: WithTextHistory<LinkItem> = coerceLinkScreenshotFields({
       id: item.id,
       type: "link",
       title: item.title,
@@ -494,6 +487,7 @@ function parseItem(
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       ...trash,
+      ...history,
     });
     return link;
   }
@@ -516,7 +510,7 @@ function parseItem(
     let analysis;
     try { analysis = validateImageAnalysis(item.analysis, fields.assetIds); }
     catch (error) { throw new BackupValidationError("image-analysis", {}, { cause: error }); }
-    const image: ImageItem = {
+    const image: WithTextHistory<ImageItem> = {
       id: item.id,
       type: "image",
       title: item.title,
@@ -532,6 +526,7 @@ function parseItem(
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       ...trash,
+      ...history,
     };
     return image;
   }
@@ -550,7 +545,7 @@ function parseItem(
       sourceFileName: item.sourceFileName as string, assetId: item.assetId as string, noteContent: item.noteContent as string,
       ...(item.noteFormat === "markdown" ? { noteFormat: "markdown" as const } : {}),
       tagIds: itemTagIds, collectionIds: itemCollectionIds, createdAt: item.createdAt, updatedAt: item.updatedAt,
-      ...membership, ...trash,
+      ...membership, ...trash, ...history,
     };
   }
 

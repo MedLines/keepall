@@ -718,6 +718,8 @@ export const guides: Guide[] = [
           "Supported backups are .keepall.zip and older Keepall JSON files. Keepall checks the whole file before showing a comparison with the current library.",
           "The comparison includes the backup date, items, Trash, tags, collections, and media.",
           "Merge adds missing items. Matching items can use newer saved details. Tags combine. Replace library removes current data, including Trash, after a separate confirmation.",
+          "When you merge, text you edited on one device replaces the earlier text, including anything you deleted. If you edited the same note on both devices, the note keeps both versions, one under the other, and you can delete the part you don't need. A document whose file changed on both devices becomes two items. Images from both sides stay.",
+          "The first merge after you update Keepall may keep both versions of text you edited before the update.",
           "Replace restores backed-up app shortcuts. Merge keeps current app shortcuts.",
         ],
         steps: [

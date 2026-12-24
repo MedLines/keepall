@@ -1,5 +1,7 @@
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import Dexie from "dexie";
+import { BackupValidationError } from "@/domain/backup";
+import { buildImage } from "@/domain/image";
 import { buildNote } from "@/domain/note";
 import { exportKeepallBackup, importKeepallBackupReplace } from "./backup";
 import { getDb, deleteKeepallDatabase } from "./db";
@@ -144,6 +146,36 @@ test("a failed first backup keeps the connection pending and never claims succes
   await expect(connectBackupFolder(handle())).rejects.toThrow();
   expect(await getBackupFolderSettings()).toMatchObject({ enabled: true, completed: [], lastError: "Couldn't save the backup. Check folder access and disk space, then try again.", lastErrorReason: "unknown" });
   expect(pruneAutomaticBackups).not.toHaveBeenCalled();
+});
+
+test("an item without its original stays named after a reload, until a backup succeeds", async () => {
+  await getDb().items.add({ ...buildImage({ assetId: "33333333-3333-4333-8333-333333333333" }, { id: "image" }), title: "Poster" });
+  await expect(connectBackupFolder(handle())).rejects.toMatchObject({ code: "export-original-missing" });
+  getDb().close();
+  await getDb().open();
+  expect(await getBackupFolderSettings()).toMatchObject({
+    enabled: true, completed: [], lastError: expect.stringContaining("Poster"), lastErrorReason: "export-original-missing",
+    lastErrorValues: { count: 1, items: [{ title: { text: "Poster" }, inTrash: false }], fixes: ["image"], removal: "ifUnfixed" },
+  });
+  expect(writeAutomaticBackup).not.toHaveBeenCalled();
+  expect(pruneAutomaticBackups).not.toHaveBeenCalled();
+
+  writeAutomaticBackup.mockRejectedValueOnce(new Error("Disk full"));
+  await getDb().items.delete("image");
+  await expect(connectBackupFolder(handle())).rejects.toThrow("Disk full");
+  expect(await getBackupFolderSettings()).toMatchObject({ lastErrorReason: "unknown", lastErrorValues: null });
+  await connectBackupFolder(handle());
+  expect(await getBackupFolderSettings()).toMatchObject({ lastError: null, lastErrorReason: null, lastErrorValues: null });
+});
+
+test("a library over the size limit records that as the reason", async () => {
+  const archive = await import("./backup-archive");
+  vi.spyOn(archive, "exportKeepallArchive").mockRejectedValueOnce(new BackupValidationError("export-manifest-size"));
+  await expect(connectBackupFolder(handle())).rejects.toMatchObject({ code: "export-manifest-size" });
+  expect(await getBackupFolderSettings()).toMatchObject({
+    completed: [], lastError: expect.stringMatching(/too much text/), lastErrorReason: "export-manifest-size", lastErrorValues: null,
+  });
+  expect(writeAutomaticBackup).not.toHaveBeenCalled();
 });
 
 test("turning off during a write cannot be undone by the late backup result", async () => {
@@ -303,4 +335,42 @@ test("turning off during archive generation prevents the later file write", asyn
   expect(await pending).toBe("off");
   expect(writeAutomaticBackup).toHaveBeenCalledOnce();
   expect((await getBackupFolderSettings())?.enabled).toBe(false);
+});
+
+test("a last attempt in the future counts as due, and the next attempt waits the usual interval", async () => {
+  const { runScheduledFolderBackup, AUTOMATIC_BACKUP_INTERVAL_MS } = await import("./backup-settings");
+  restoreStoredHandle();
+  await connectBackupFolder(handle());
+  await getDb().items.add(buildNote({ content: "New" }));
+  // The computer's clock was a day ahead for both the attempt and the completed backup.
+  const now = Date.now();
+  const ahead = now + 24 * 60 * 60 * 1000;
+  const saved = (await getBackupFolderSettings())!;
+  const row = { lastAttemptAt: ahead, completed: saved.completed.map((backup) => ({ ...backup, completedAt: ahead })) };
+  await getDb().backupSettings.update("folder", row);
+  writeAutomaticBackup.mockRejectedValueOnce(new Error("Disk full"));
+
+  expect(await runScheduledFolderBackup(now)).toBe("failed");
+  expect(await runScheduledFolderBackup(now + 60_000)).toBe("not-due");
+  expect(await runScheduledFolderBackup(now + AUTOMATIC_BACKUP_INTERVAL_MS)).toBe("saved");
+});
+
+test.each(["aborted", "turned off"] as const)("a finished backup that is not recorded because the run was %s is removed", async (how) => {
+  const files = new Set(["family.txt"]);
+  const directory = Object.assign(Object.create({
+    queryPermission: vi.fn().mockResolvedValue("granted"), isSameEntry: vi.fn().mockResolvedValue(true),
+    removeEntry: vi.fn(async (name: string) => { files.delete(name); }),
+  }), { kind: "directory", name: "Keepall Backups" }) as BackupFolderHandle;
+  const controller = new AbortController();
+  writeAutomaticBackup.mockImplementationOnce(async (_directory, blob, identity) => {
+    files.add("late.keepall.zip").add("late.keepall.zip.complete.json");
+    if (how === "aborted") controller.abort();
+    else await disableBackupFolder();
+    return { ...identity, fileName: "late.keepall.zip", byteLength: blob.size, exportedAt: 123, completedAt: 456 };
+  });
+
+  const failure = await connectBackupFolder(directory, controller.signal).catch((error: unknown) => error);
+  expect(failure).toBe(how === "aborted" ? controller.signal.reason : undefined);
+  expect([...files]).toEqual(["family.txt"]);
+  expect((await getBackupFolderSettings())?.completed).toEqual([]);
 });

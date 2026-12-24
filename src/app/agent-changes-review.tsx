@@ -4,21 +4,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/primitives/button";
 import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import { Tooltip } from "@/components/ui/primitives/tooltip";
-import { itemNoteFormat, type StepEffect } from "@/domain/agent-changes";
-import { agentDisplayName, effectsByItem, groupEffects, suggestedDecision, type ItemDecision, type ReviewGroupTitle } from "@/domain/agent-review";
+import { AgentChangeError, itemNoteFormat, type StepEffect } from "@/domain/agent-changes";
+import { adjustedDecision, agentDisplayName, effectsByItem, groupEffects, shownItem, suggestedDecision, type ItemDecision, type ReviewGroupTitle } from "@/domain/agent-review";
 import { nameIndex } from "@/domain/agent-tools";
 import type { Collection } from "@/domain/collection";
 import { itemListTitle, type Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import {
-  AGENT_CHANGES_CHANNEL, applyAgentItemDecision, applyAgentProposal, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
+  AGENT_CHANGES_CHANNEL, applyAgentItemDecision, applyAgentProposal, filesNotSaved, listOpenProposals, previewAgentProposal, rejectAgentProposal, reopenAgentItem,
 } from "@/persistence/agent-changes";
 import { CaptureOrgPanel } from "./capture-org-panel";
 import { captureStyles } from "./capture-styles";
 import { OrganizationMenu } from "./item-context-menu";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { PendingFileContent, pendingFileIds } from "./pending-file-preview";
-import { registerVideoPosterMaker } from "@/persistence/agent-files";
+import { holdReviewFiles, registerVideoPosterMaker } from "@/persistence/agent-files";
 import { prepareLocalVideo } from "./prepare-local-video";
 import { LibraryQuickPreview } from "./library-quick-preview";
 import { NoteCompareButton } from "./note-diff-view";
@@ -39,11 +39,15 @@ type Props = {
   returnFocus: () => HTMLElement | null;
   /** Start at this item, for reviewing from a tile on the overview page. */
   startItemId?: string;
+  /** Start with this proposal while it's open. Without it, the oldest open one. */
+  proposalId?: string;
 };
 
 type Loaded = {
   proposalId: string;
   agentName: string;
+  /** The requests shown here. Only these apply. */
+  requests: string[];
   queue: string[];
   items: Record<string, Item>;
   effects: Map<string, StepEffect[]>;
@@ -56,10 +60,16 @@ type Loaded = {
   other: ReviewGroupTitle[];
 };
 
-type HistoryEntry = { index: number; itemId: string; changeId?: string };
+/** A decision Undo can take back, in the proposal it was made in: another agent's may be on screen by then. */
+type HistoryEntry = { proposalId: string; itemId: string; changeId?: string; draft?: Draft };
 
-async function load(): Promise<Loaded | null> {
-  const [proposal] = await listOpenProposals();
+/** The reviewer's version of one suggestion, and the suggestion they changed. The suggestion can be another by now. */
+type Draft = { suggested: ItemDecision; decision: ItemDecision };
+
+/** Reads one open proposal: `preferred`, or the oldest once that one is closed. */
+async function load(preferred: string | undefined): Promise<Loaded | null> {
+  const open = await listOpenProposals();
+  const proposal = open.find((entry) => entry.id === preferred) ?? open[0];
   if (!proposal) return null;
   const preview = await previewAgentProposal(proposal.id);
   if (!preview) return null;
@@ -77,6 +87,7 @@ async function load(): Promise<Loaded | null> {
   return {
     proposalId: proposal.id,
     agentName: agentDisplayName(proposal.agentName),
+    requests: preview.steps.map((step) => step.id),
     queue,
     items: preview.items,
     effects,
@@ -85,6 +96,12 @@ async function load(): Promise<Loaded | null> {
     created,
     other: groups.filter((group) => group.kind === "rename").map((group) => group.title),
   };
+}
+
+/** The proposal as it is now, in the order the reviewer started with; new suggestions join the end. */
+function keepOrder(current: Loaded | null | undefined, next: Loaded): Loaded {
+  if (current?.proposalId !== next.proposalId) return next;
+  return { ...next, queue: [...current.queue, ...next.queue.filter((id) => !current.queue.includes(id))] };
 }
 
 type CardsProps = { agentName: string; effects: readonly StepEffect[]; reasons: readonly string[]; decision: ItemDecision; busy: boolean; update(change: Partial<ItemDecision>): void };
@@ -217,29 +234,57 @@ function EndOfReview({ loaded, total, remaining, busy, onApplyRest, onDeclineRes
  * Unsorted review's twin for an agent's suggestions: one item at a time, the same organize panel pre-filled with
  * what the agent suggested, and Apply changes to keep it (as adjusted) and move on.
  */
-export function AgentChangesReview({ collections, tags, onClose, onOpenItem, returnFocus, startItemId }: Props) {
+export function AgentChangesReview({ collections, tags, onClose, onOpenItem, returnFocus, startItemId, proposalId }: Props) {
   const t = useTranslations("Review");
   const text = useAgentText();
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(undefined);
   // Until the reviewer moves, the position follows the item they opened the review on.
   const [chosenIndex, setIndex] = useState<number | null>(null);
-  const [decisions, setDecisions] = useState<Record<string, ItemDecision>>({});
+  const [drafts, setDrafts] = useState<Record<string, Draft | undefined>>({});
   const [decided, setDecided] = useState<ReadonlySet<string>>(new Set());
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [collectionInput, setCollectionInput] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Says that the item on screen isn't the one the reviewer decided about. It shows on the item, where the position is.
+  const [changed, setChanged] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const inFlight = useRef(false);
 
-  const refresh = useCallback(() => load().then((next) => setLoaded((current) => {
-    // Once everything is settled the proposal closes; keep showing the finished review rather than "nothing to review".
-    if (!next) return current ? { ...current, other: [] } : null;
-    // Keep the order the reviewer started with; new suggestions join the end.
-    if (!current || current.proposalId !== next.proposalId) return next;
-    return { ...next, queue: [...current.queue, ...next.queue.filter((id) => !current.queue.includes(id))] };
-  }), () => setLoaded(null)), []);
+  // The proposal on screen, and the newest read of it: an older one that finishes late is dropped.
+  const shown = useRef<string | undefined>(undefined);
+  const reads = useRef(0);
+
+  const show = useCallback((next: Loaded) => {
+    const before = shown.current;
+    shown.current = next.proposalId;
+    setLoaded((current) => keepOrder(current, next));
+    if (before === next.proposalId) {
+      // An item that has suggestions again, new ones or after Undo, is up for review again, starting from those.
+      setDecided((current) => new Set([...current].filter((id) => !next.queue.includes(id))));
+      return;
+    }
+    if (before === undefined) return;
+    // Another proposal starts over: its items and positions aren't the last one's.
+    setDecided(new Set()); setDrafts({}); setIndex(0); setCollectionInput(""); setTagInput("");
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const read = ++reads.current;
+    try {
+      const next = await load(shown.current ?? proposalId);
+      if (read !== reads.current) return;
+      if (next) show(next);
+      // Once everything is settled the proposal closes; keep showing the finished review rather than "nothing to review".
+      else setLoaded((current) => (current ? { ...current, other: [] } : null));
+    } catch {
+      if (read === reads.current) setLoaded(null);
+    }
+  }, [proposalId, show]);
+
+  // Undo works until this closes, so the files it may need stay until then.
+  useEffect(() => holdReviewFiles(), []);
 
   useEffect(() => {
     void refresh();
@@ -257,7 +302,9 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
   const done = !!loaded && index >= queue.length;
   const names = loaded?.names ?? nameIndex(tags, collections);
   const isNew = !!item && !!loaded?.created.has(item.id);
-  const decision = item ? decisions[item.id] ?? suggestedDecision(item, loaded!.effects.get(item.id) ?? [], names) : null;
+  const suggested = item ? suggestedDecision(item, loaded!.effects.get(item.id) ?? [], names) : null;
+  const draft = item ? drafts[item.id] : undefined;
+  const decision = suggested && draft ? adjustedDecision(draft.suggested, draft.decision, suggested) : suggested;
   const remaining = queue.filter((id) => !decided.has(id)).length;
   const notify = () => window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
 
@@ -271,48 +318,66 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
     if (inFlight.current) return;
     const next = neighbor(step);
     if (next === null) return;
-    setIndex(next); setCollectionInput(""); setTagInput(""); setError(null); setNotice("");
+    setIndex(next); setCollectionInput(""); setTagInput(""); setError(null); setChanged(null); setNotice("");
   }
   function update(change: Partial<ItemDecision>) {
-    if (!item || !decision) return;
-    setDecisions((current) => ({ ...current, [item.id]: { ...decision, ...change } }));
+    if (!item || !suggested || !decision) return;
+    setDrafts((current) => ({ ...current, [item.id]: { suggested, decision: { ...decision, ...change } } }));
   }
   async function run(action: () => Promise<void>) {
     if (inFlight.current) return;
-    inFlight.current = true; setBusy(true); setError(null);
+    inFlight.current = true; setBusy(true); setError(null); setChanged(null);
+    // A read that started before this would bring back what it settles.
+    reads.current += 1;
     try {
       await action();
       notify();
     } catch (caught) {
-      setError(text.error(caught, t("updateFailed")));
+      const say = caught instanceof AgentChangeError && caught.code === "item-changed" ? setChanged : setError;
+      say(text.error(caught, t("updateFailed")));
     } finally {
       inFlight.current = false; setBusy(false);
+      // Changes announced meanwhile were left for now.
+      void refresh();
     }
   }
   const applyItem = () => void run(async () => {
     if (!loaded || !item || !decision) return;
-    const result = await applyAgentItemDecision(loaded.proposalId, item.id, decision);
+    const result = await applyAgentItemDecision(loaded.proposalId, item.id, decision, { requests: loaded.requests, item: shownItem(item, loaded.names) });
     trackEvent("agent_review_decided", { decision: decision.trash ? "item_declined" : "item_applied", suggested_save: isNew });
-    setHistory((entries) => [...entries, { index, itemId: item.id, changeId: result.changeId }]);
+    setHistory((entries) => [...entries, { proposalId: loaded.proposalId, itemId: item.id, changeId: result.changeId, draft }]);
     setDecided((current) => new Set([...current, item.id]));
+    // The next suggestion about this item starts from what the agent suggests then.
+    setDrafts((current) => ({ ...current, [item.id]: undefined }));
     setNotice(isNew ? (decision.trash ? t("notSaved") : t("savedToLibrary")) : decision.trash ? t("movedToTrash") : t("changesApplied"));
     setIndex(neighbor(1) ?? queue.length); setCollectionInput(""); setTagInput("");
   });
   const undo = () => void run(async () => {
     const previous = history.at(-1);
-    if (!loaded || !previous) return;
-    await reopenAgentItem(loaded.proposalId, previous.itemId, previous.changeId);
+    if (!previous) return;
+    await reopenAgentItem(previous.proposalId, previous.itemId, previous.changeId);
     setHistory((entries) => entries.slice(0, -1));
+    const next = await load(previous.proposalId);
+    if (!next) return;
+    show(next);
     setDecided((current) => new Set([...current].filter((id) => id !== previous.itemId)));
-    setIndex(previous.index); setCollectionInput(""); setTagInput("");
+    setDrafts((current) => ({ ...current, [previous.itemId]: previous.draft }));
+    setIndex(Math.max(0, keepOrder(loaded, next).queue.indexOf(previous.itemId))); setCollectionInput(""); setTagInput("");
     setNotice(t("undoneSameItem"));
   });
   const applyRest = () => void run(async () => {
     if (!loaded) return;
-    await applyAgentProposal(loaded.proposalId);
+    const { skipped } = await applyAgentProposal(loaded.proposalId, [], loaded.requests);
     trackEvent("agent_review_decided", { decision: "apply_rest" });
-    setDecided(new Set(queue));
+    // Files that couldn't be saved are still up for review.
+    const failures = skipped.flatMap(({ why }) => (why?.kind === "saveFailed" ? [why.failure] : []));
+    setDecided(new Set(queue.filter((id) => !failures.some((failure) => failure.itemId === id))));
     setLoaded({ ...loaded, other: [] });
+    if (failures.length) {
+      setNotice("");
+      setError(text.error(filesNotSaved(failures), t("updateFailed")));
+      return;
+    }
     setNotice(t("appliedRest"));
   });
   const declineRest = () => void run(async () => {
@@ -375,7 +440,7 @@ export function AgentChangesReview({ collections, tags, onClose, onOpenItem, ret
         footer, organization, busy, emptyState, label,
         content: item && isNew && pendingFileIds(item) ? <PendingFileContent item={item} /> : undefined,
         description: t("agentDescription"),
-        progress: <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{done
+        progress: changed ? <p role="alert" className="rounded-control-sm border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs text-balance text-text-danger">{changed}</p> : <p role="status" aria-live="polite" className="rounded-full border border-border-edge bg-transparent px-2.5 py-1 text-center text-xs tabular-nums text-text-secondary">{done
           ? t.rich("reviewedProgress", { done: queue.length - remaining, total: queue.length, sr: srOnly })
           : t.rich("itemProgress", { index: index + 1, total: queue.length, sr: srOnly })}</p>,
       }}

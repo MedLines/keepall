@@ -1,13 +1,18 @@
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { fromBase64Url, isChannelId, parseSetupCode, setupCodePairKey, toBase64Url, type Bytes } from "../../../src/domain/agent-protocol.ts";
+import { fromBase64Url, isChannelId, parseSetupCode, setupCodePairKey, type Bytes } from "../../../src/domain/agent-protocol.ts";
 
 export type Pairing = { relayUrl: string; appOrigin: string; channelId: string; pairKey: Bytes };
 
-// The published build fills in the production defaults (see build.mjs); running from source uses local development.
-export const relayUrl = () => process.env.KEEPALL_RELAY_URL ?? process.env.KEEPALL_DEFAULT_RELAY_URL ?? "http://localhost:8787";
-export const appOrigin = () => process.env.KEEPALL_APP_ORIGIN ?? process.env.KEEPALL_DEFAULT_APP_ORIGIN ?? "http://localhost:3000";
+// The published build fills in the production default (see build.mjs); running from source uses local development.
+const appOrigin = () => process.env.KEEPALL_APP_ORIGIN ?? process.env.KEEPALL_DEFAULT_APP_ORIGIN ?? "http://localhost:3000";
+
+/** What an agent with no setup tells its user. Connecting always starts in Keepall, so there is nothing to approve here. */
+export function connectInstructions() {
+  const settings = new URL("/settings#agents-connect-heading", appOrigin()).href;
+  return `Keepall isn't connected to this agent yet. Ask the user to open ${settings} in the browser that has their Keepall library, choose this agent and what it can do, and select Create setup. Keepall then shows a command or config entry that contains a setup code. The user pastes it where Keepall says, replacing any keepall entry that's already there, and restarts the agent. The setup code is a key to the library, so it shouldn't be shared.`;
+}
 
 export function configPath() {
   if (process.env.KEEPALL_AGENT_CONFIG) return process.env.KEEPALL_AGENT_CONFIG;
@@ -31,6 +36,10 @@ export function commandArgs(argv: readonly string[] = process.argv): string[] {
   return args;
 }
 
+/**
+ * This agent's connection: its setup code, or the pairing file that connect links wrote up to version 1.1.1. The file
+ * is only read now, so agents connected that way stay connected.
+ */
 export async function loadPairing(): Promise<Pairing | null> {
   const codeText = setupCodeText();
   if (codeText) {
@@ -47,27 +56,9 @@ export async function loadPairing(): Promise<Pairing | null> {
   const value = JSON.parse(text) as Record<string, unknown>;
   if (value.version !== 1 || typeof value.relayUrl !== "string" || typeof value.appOrigin !== "string" ||
       !isChannelId(value.channelId) || typeof value.pairKey !== "string") {
-    throw new Error(`Keepall pairing file is damaged: ${configPath()}. Delete it and pair again.`);
+    throw new Error(`Keepall pairing file is damaged: ${configPath()}. Delete it, then create a new setup in Keepall: Settings, Agents.`);
   }
   return { relayUrl: value.relayUrl, appOrigin: value.appOrigin, channelId: value.channelId, pairKey: fromBase64Url(value.pairKey, 32) };
-}
-
-/**
- * The pair key is the only secret on disk. Only the user can read the file.
- * Written beside the target and renamed over it, so another agent process starting up never reads a half-written file.
- */
-export async function savePairing(pairing: Pairing) {
-  const file = configPath();
-  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const body = { version: 1, relayUrl: pairing.relayUrl, appOrigin: pairing.appOrigin, channelId: pairing.channelId, pairKey: toBase64Url(pairing.pairKey) };
-  const temporary = `${file}.${process.pid}.tmp`;
-  try {
-    await writeFile(temporary, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 });
-    await rename(temporary, file);
-  } catch (error) {
-    await rm(temporary, { force: true }).catch(() => {});
-    throw error;
-  }
 }
 
 export async function deletePairing() {

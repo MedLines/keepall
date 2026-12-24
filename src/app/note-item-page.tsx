@@ -8,11 +8,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ImageValidationError } from "@/domain/image";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
-import { resolveItemCollections, resolveItemTags } from "@/domain/item";
+import { resolveItemCollections, resolveItemTags, type Item } from "@/domain/item";
 import { TagValidationError, type Tag } from "@/domain/tag";
 import {
+  NoteConflictError,
+  NoteImageMissingError,
   NoteValidationError,
+  reapplyNoteTaskToggle,
   type NoteItem,
+  type NoteText,
 } from "@/domain/note";
 import { ConfirmDialog } from "@/components/ui/composed/confirm-dialog";
 import { createCollection, listCollections } from "@/persistence/collections";
@@ -47,6 +51,15 @@ type LoadState =
   | { status: "loading" | "missing" | "error" }
   | { status: "ready"; note: NoteItem; tags: Tag[]; collections: Collection[] };
 
+/** The state after reading the note again; the same object when nothing changed, so the page doesn't render again. */
+function afterReload(current: LoadState, item: Item | null, tags: Tag[], collections: Collection[]): LoadState {
+  // Another type means the note became a link again; the item page swaps views.
+  if (item && item.type !== "note" && current.status === "ready") return current;
+  if (item?.type !== "note") return { status: "missing" };
+  const next: LoadState = { status: "ready", note: item, tags, collections };
+  return JSON.stringify(next) === JSON.stringify(current) ? current : next;
+}
+
 export function NoteItemPage({
   itemId,
   returnHref,
@@ -66,6 +79,8 @@ export function NoteItemPage({
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [editConflict, setEditConflict] = useState<NoteItem | null>(null);
+  const [missingImageId, setMissingImageId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -79,26 +94,44 @@ export function NoteItemPage({
   const [collectionError, setCollectionError] = useState<string | null>(null);
   const [taskError, setTaskError] = useState<string | null>(null);
   const taskSaves = useRef(Promise.resolve());
+  const pendingTasks = useRef(0);
+  // Only the answer to the latest read counts; a tick moves this on too, so an older read can't undo it.
+  const latestRead = useRef(0);
+  const trashedHere = useRef(false);
+  const [reloadRequest, setReloadRequest] = useState(0);
 
+  // Reads the note when the page opens, when it may have changed elsewhere, and when an edit ends. While the
+  // editor is open the page underneath stays as it is, so the draft is never reset or taken off screen.
   useEffect(() => {
+    if (editing || saving) return;
     let active = true;
-    void Promise.all([getItem(itemId), listTags(), listCollections()])
-      .then(([item, tags, collections]) => {
-        if (!active) return;
-        setState(
-          item?.type === "note"
-            ? { status: "ready", note: item, tags, collections }
-            : { status: "missing" },
-        );
-      })
-      .catch(() => {
-        if (active) setState({ status: "error" });
-      });
+    trashedHere.current = false;
+    const reload = () => {
+      if (pendingTasks.current > 0 || trashedHere.current) return;
+      const read = ++latestRead.current;
+      const isCurrent = () => active && read === latestRead.current && !trashedHere.current;
+      void Promise.all([getItem(itemId), listTags(), listCollections()])
+        .then(([item, tags, collections]) => {
+          if (isCurrent()) setState((current) => afterReload(current, item, tags, collections));
+        })
+        .catch(() => {
+          if (isCurrent()) setState((current) => current.status === "ready" ? current : { status: "error" });
+        });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    reload();
+    window.addEventListener(ITEMS_CHANGED_EVENT, reload);
+    window.addEventListener("focus", reload);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       active = false;
+      window.removeEventListener(ITEMS_CHANGED_EVENT, reload);
+      window.removeEventListener("focus", reload);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [itemId]);
-
+  }, [itemId, editing, saving, reloadRequest]);
 
   if (state.status === "loading") return <ItemPageLoading returnHref={returnHref} />;
   if (state.status !== "ready") {
@@ -134,13 +167,15 @@ export function NoteItemPage({
 
   function applyNoteUpdate(updated: NoteItem) {
     setState((current) =>
-      current.status === "ready" ? { ...current, note: updated } : current,
+      current.status === "ready" && current.note.id === updated.id ? { ...current, note: updated } : current,
     );
     window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
   }
 
   function beginEdit() {
     setEditError(null);
+    setEditConflict(null);
+    setMissingImageId(null);
     setEditing(true);
   }
 
@@ -148,11 +183,23 @@ export function NoteItemPage({
     if (saving || state.status !== "ready") return;
     setSaving(true);
     setEditError(null);
+    setEditConflict(null);
+    setMissingImageId(null);
     try {
-      const updated = await saveNoteWithImages(itemId, { content: draft.content, format: draft.format }, draft.images ?? []);
+      // The draft already includes ticks made just before the editor opened.
+      await taskSaves.current;
+      const updated = await saveNoteWithImages(itemId, { content: draft.content, format: draft.format }, draft.images ?? [], draft.base);
       applyNoteUpdate(updated);
       setEditing(false);
     } catch (error) {
+      if (error instanceof NoteConflictError) {
+        setEditConflict(error.stored);
+        return;
+      }
+      if (error instanceof NoteImageMissingError) {
+        setMissingImageId(error.assetId);
+        return;
+      }
       setEditError(
         error instanceof ImageValidationError
           ? itemError(error)
@@ -165,20 +212,43 @@ export function NoteItemPage({
     }
   }
 
+  // Saves one tick. When the stored text is newer than the text that was ticked, only the tick moves onto it.
+  async function saveTask(ticked: NoteText, content: string): Promise<NoteItem> {
+    let expected = ticked;
+    let next = content;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await saveNoteWithImages(itemId, { content: next }, [], expected);
+      } catch (error) {
+        if (!(error instanceof NoteConflictError) || attempt === 3) throw error;
+        const moved = reapplyNoteTaskToggle(ticked.content, content, error.stored.content);
+        if (moved === null) throw error;
+        if (moved === error.stored.content) return error.stored;
+        next = moved;
+        expected = error.stored;
+      }
+    }
+  }
+
   // A checklist click shows at once and saves in order behind any earlier click, so quick clicks all land.
   function toggleTask(content: string) {
     if (editing || saving || deleting) return;
     setTaskError(null);
+    const ticked = { content: note.content, format: note.format };
+    pendingTasks.current += 1;
+    latestRead.current += 1;
     setState((current) => current.status === "ready" ? { ...current, note: { ...current.note, content } } : current);
     taskSaves.current = taskSaves.current.then(async () => {
       try {
-        const updated = await saveNoteWithImages(itemId, { content }, []);
-        setState((current) => current.status === "ready" && current.note.content === content ? { ...current, note: updated } : current);
+        const updated = await saveTask(ticked, content);
+        pendingTasks.current -= 1;
+        // Later ticks are on screen but not in this text yet; the last one brings the stored text.
+        if (pendingTasks.current === 0) setState((current) => current.status === "ready" && current.note.id === updated.id ? { ...current, note: updated } : current);
         window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-      } catch {
-        const stored = await getItem(itemId).catch(() => undefined);
-        setState((current) => current.status === "ready" && stored?.type === "note" ? { ...current, note: stored } : current);
-        setTaskError(t("checklistFailed"));
+      } catch (error) {
+        pendingTasks.current -= 1;
+        setTaskError(error instanceof NoteConflictError ? t("checklistChanged") : t("checklistFailed"));
+        setReloadRequest((request) => request + 1);
       }
     });
   }
@@ -281,11 +351,14 @@ export function NoteItemPage({
     if (deleting) return;
     setDeleting(true);
     setDeleteError(null);
+    // The page leaves for the library next; a reload would show "Note not found" on the way.
+    trashedHere.current = true;
     try {
       await deleteItem(itemId);
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       router.push(returnHref);
     } catch {
+      trashedHere.current = false;
       setDeleteError(t("trashFailed"));
     } finally {
       setDeleting(false);
@@ -337,7 +410,7 @@ export function NoteItemPage({
       </ScrollPanel>
 
       {editing ? <NoteItemEditDialog
-        key={itemId} item={note} open busy={saving} error={editError}
+        key={itemId} item={note} open busy={saving} error={editError} conflict={editConflict} missingImageId={missingImageId}
         onSave={(draft) => void save(draft)}
         onOpenChange={(open) => { if (!open) setEditing(false); }}
       /> : null}

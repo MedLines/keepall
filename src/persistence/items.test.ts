@@ -3,20 +3,23 @@ import { buildVideo } from "@/domain/video";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildImage, ImageValidationError } from "@/domain/image";
 import { buildLink, LinkValidationError, type LinkItem } from "@/domain/link";
-import { buildNote, noteImageAssetIds, NoteValidationError } from "@/domain/note";
+import { buildNote, NoteConflictError, NoteImageMissingError, noteImageAssetIds, NoteValidationError } from "@/domain/note";
 import { deleteKeepallDatabase, getDb } from "./db";
 import { getAsset } from "./assets";
+import { createTag } from "./tags";
 import * as thumbnails from "./thumbnails";
 import {
   appendImageAssetToItem,
   appendImageAssetsToItem,
+  assignTagToItem,
   createImage,
   createLink,
   createOrReuseImage,
   createOrReuseLink,
   createNote,
   clearCollectionsOnItems,
-  deleteItem, permanentlyDeleteItem,
+  deleteItem,
+  getItem, permanentlyDeleteItem,
   listItems,
   listNotes,
   removeImageAssetAtIndex,
@@ -164,8 +167,9 @@ describe("items persistence", () => {
 
   test("rejects missing inline images without changing the saved note", async () => {
     const note = await createNote({ content: "Before" });
-    await expect(updateNote(note.id, { content: "![Image](keepall-image:missing)" }))
-      .rejects.toThrow(/image/i);
+    const save = updateNote(note.id, { content: "![Image](keepall-image:missing)" });
+    await expect(save).rejects.toBeInstanceOf(NoteImageMissingError);
+    await expect(save).rejects.toMatchObject({ message: expect.stringMatching(/image/i), assetId: "missing" });
     expect((await listNotes())[0]).toEqual(note);
   });
 
@@ -183,6 +187,44 @@ describe("items persistence", () => {
     expect(await getAsset(assetId)).toBeDefined();
     await updateNote(note.id, { content: "No image now" });
     expect(await getAsset(assetId)).toBeUndefined();
+  });
+
+  test("a note save based on text that has since changed writes nothing", async () => {
+    const opened = await createNote({ content: "- [ ] Milk", format: "markdown" });
+    const newer = await saveNoteWithImages(opened.id, { content: "- [ ] Milk\n\n![Image](keepall-image:pending)" },
+      [{ id: "pending", bytes: new Uint8Array([4, 5, 6]), mimeType: "image/png" }]);
+    const [assetId] = noteImageAssetIds(newer.content);
+    await thumbnails.putThumbnail(assetId, new Blob(["thumbnail"]));
+
+    const stale = saveNoteWithImages(opened.id, { content: "- [x] Milk\n\n![Image](keepall-image:mine)" },
+      [{ id: "mine", bytes: new Uint8Array([7, 7, 7]), mimeType: "image/png" }], opened);
+    await expect(stale).rejects.toBeInstanceOf(NoteConflictError);
+    await expect(stale).rejects.toMatchObject({ stored: newer });
+
+    expect(await listNotes()).toEqual([newer]);
+    expect(await getDb().assets.toCollection().primaryKeys()).toEqual([assetId]);
+    expect(await getDb().thumbnails.toCollection().primaryKeys()).toEqual([assetId]);
+  });
+
+  test("a format change since the note was read is a conflict, a tag change is not", async () => {
+    const opened = await createNote({ content: "# Plan", format: "markdown" });
+    const tag = await createTag({ name: "later" });
+    await assignTagToItem(opened.id, tag.id);
+    const saved = await saveNoteWithImages(opened.id, { content: "# Plan B" }, [], opened);
+    expect(saved).toMatchObject({ content: "# Plan B", format: "markdown", tagIds: [tag.id] });
+
+    await updateNote(opened.id, { content: "# Plan B", format: "plain" });
+    await expect(saveNoteWithImages(opened.id, { content: "# Plan C" }, [], saved)).rejects.toBeInstanceOf(NoteConflictError);
+    expect((await listNotes())[0]!.content).toBe("# Plan B");
+  });
+
+  test("uploads images with a note whose text is unchanged since it was read", async () => {
+    const opened = await createNote({ content: "Before" });
+    const saved = await saveNoteWithImages(opened.id, { content: "Before\n\n![Image](keepall-image:pending)" },
+      [{ id: "pending", bytes: new Uint8Array([1, 2]), mimeType: "image/png" }], opened);
+    const [assetId] = noteImageAssetIds(saved.content);
+    expect(assetId).not.toBe("pending");
+    expect(await getAsset(assetId)).toMatchObject({ mimeType: "image/png" });
   });
 
   test("updateLink changes url and keeps id and createdAt", async () => {
@@ -526,7 +568,7 @@ describe("clearCollectionsOnItems", () => {
     try {
       const ids = rows.map(row => row.id);
       expect(await clearCollectionsOnItems([...ids, "note", "missing", "trash", "unsorted"])).toEqual(ids);
-      for (const row of rows) expect(await db.items.get(row.id)).toEqual({ ...row, collectionIds: [], updatedAt: 99 });
+      for (const row of rows) expect(await getItem(row.id)).toEqual({ ...row, collectionIds: [], updatedAt: 99 });
       expect(await db.items.get("trash")).toEqual(trashed);
       expect(await db.items.get("unsorted")).toEqual(unsorted);
       expect(await clearCollectionsOnItems(ids)).toEqual([]);

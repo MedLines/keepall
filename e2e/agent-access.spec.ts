@@ -1,7 +1,8 @@
 // Agent access spike, end to end: the stdio MCP server, the relay under `wrangler dev`, the unpacked extension,
-// the /connect page, and the extension bridge answering from IndexedDB.
+// the setup made in Settings, and the extension bridge answering from IndexedDB.
 import { test, expect, chromium, type Page } from "@playwright/test";
 import { spawn, type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -13,6 +14,23 @@ import type { Thumbnail } from "../src/persistence/db";
 const port = process.env.KEEPALL_E2E_PORT ?? "3100";
 const origin = `http://localhost:${port}`;
 const extensionPath = path.resolve("extension");
+const agentsSettings = `${origin}/settings#agents-connect-heading`;
+
+// Setups made on localhost point at the development relay on 8787, so these tests share one relay and take turns.
+test.describe.configure({ mode: "default" });
+let relay: { url: string; child?: ChildProcess };
+let relayState: string;
+
+test.beforeAll(async () => {
+  test.setTimeout(90_000);
+  relayState = await mkdtemp(path.join(tmpdir(), "keepall-agent-relay-"));
+  relay = await relayOn8787(relayState);
+});
+
+test.afterAll(async () => {
+  if (relay?.child?.pid) process.kill(-relay.child.pid, "SIGTERM");
+  await rm(relayState, { recursive: true, force: true });
+});
 
 type ToolResult = { result: { isError?: boolean; content: Array<{ type: string; text: string; data?: string; mimeType?: string }> } };
 
@@ -28,24 +46,24 @@ function freePort() {
   });
 }
 
-async function startRelay(state: string) {
-  const relayPort = await freePort();
-  const url = `http://127.0.0.1:${relayPort}`;
-  const child = spawn("pnpm", ["exec", "wrangler", "dev", "--ip", "127.0.0.1", "--port", String(relayPort), "--persist-to", state, "--inspector-port", String(await freePort()), "--show-interactive-dev-session=false"], {
+/** The relay a development build's setup codes point at: reuse one on 8787, or start one there. */
+async function relayOn8787(state: string) {
+  if (await fetch("http://localhost:8787/").then((response) => response.ok, () => false)) return { url: "http://localhost:8787", child: undefined };
+  const child = spawn("pnpm", ["exec", "wrangler", "dev", "--port", "8787", "--persist-to", state, "--inspector-port", String(await freePort()), "--show-interactive-dev-session=false"], {
     cwd: path.resolve("packages/relay"), stdio: "ignore", detached: true,
   });
   for (let attempt = 0; attempt < 120; attempt += 1) {
-    if (await fetch(url).then((response) => response.ok, () => false)) return { url, child };
+    if (await fetch("http://localhost:8787/").then((response) => response.ok, () => false)) return { url: "http://localhost:8787", child };
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error("wrangler dev did not start");
+  throw new Error("wrangler dev did not start on 8787");
 }
 
-function startMcp(relayUrl: string, configFile: string, extraEnv: Record<string, string> = {}) {
+function startMcp(configFile: string, extraEnv: Record<string, string> = {}) {
   // KEEPALL_MCP_BIN runs these tests against the bundled package instead of the source.
   const entry = process.env.KEEPALL_MCP_BIN ? path.resolve(process.env.KEEPALL_MCP_BIN) : path.resolve("packages/mcp/src/cli.ts");
   const child = spawn(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", entry], {
-    env: { ...process.env, KEEPALL_RELAY_URL: relayUrl, KEEPALL_APP_ORIGIN: origin, KEEPALL_AGENT_CONFIG: configFile, ...extraEnv },
+    env: { ...process.env, KEEPALL_APP_ORIGIN: origin, KEEPALL_AGENT_CONFIG: configFile, ...extraEnv },
   }) as ChildProcessWithoutNullStreams;
   const waiting = new Map<number, (message: unknown) => void>();
   createInterface({ input: child.stdout }).on("line", (line) => {
@@ -65,6 +83,14 @@ function startMcp(relayUrl: string, configFile: string, extraEnv: Record<string,
     search: (query: string) => request("tools/call", { name: "search_items", arguments: { query } }),
     call: (name: string, args: Record<string, unknown>) => request("tools/call", { name, arguments: args }),
   };
+}
+
+/** Makes a setup under Settings, Agents, as the user does, and returns the code in what it says to paste. */
+async function createSetup(page: Page, agent: string) {
+  const connect = page.getByRole("region", { name: "Connect an agent" });
+  await connect.getByRole("radio", { name: agent }).check();
+  await connect.getByRole("button", { name: "Create setup" }).click();
+  return /--code (keepall_[A-Za-z0-9_-]+)/.exec(await connect.locator("pre").innerText())![1];
 }
 
 /** A two-image gallery and a link whose cover is a local image, with real pixels drawn in the browser. */
@@ -117,10 +143,9 @@ async function seed(page: Page) {
   });
 }
 
-test("an agent pairs through /connect and searches the library through the extension bridge", async () => {
+test("an agent connects with a setup from Settings and searches the library through the extension bridge", async () => {
   test.setTimeout(120_000);
   const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-"));
-  let relay: { url: string; child: ChildProcess } | undefined;
   let mcp: ReturnType<typeof startMcp> | undefined;
   const context = await chromium.launchPersistentContext(path.join(temp, "user-data"), {
     channel: "chromium",
@@ -128,7 +153,6 @@ test("an agent pairs through /connect and searches the library through the exten
     args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
   });
   try {
-    relay = await startRelay(path.join(temp, "relay"));
     const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
     await worker.evaluate((value) => chrome.storage.local.set({ origin: value }), origin);
 
@@ -138,22 +162,24 @@ test("an agent pairs through /connect and searches the library through the exten
     await seed(page);
     await seedReferences(page);
 
-    mcp = startMcp(relay.url, path.join(temp, "agent.json"));
+    // Without a setup, the agent says where to make one. Following that address is all the user has to do.
+    mcp = startMcp(path.join(temp, "agent.json"));
     await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
     const unpaired = await mcp.search("masonry");
     expect(unpaired.result.isError).toBe(true);
-    const link = new RegExp(`${origin}/connect#\\S+`).exec(unpaired.result.content[0].text)![0];
+    expect(unpaired.result.content[0].text).toContain(agentsSettings);
+    mcp.child.stdin.end();
 
-    await page.goto(link);
-    await expect(page.getByRole("heading", { name: "Connect Claude Code to Keepall?" })).toBeVisible();
-    await expect(page).toHaveURL(`${origin}/connect`);
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Claude Code is connected" })).toBeVisible();
-    await expect(page.getByText("Keepall Capture answers while Chrome is open")).toBeVisible();
-    // The pair key stays in the library's own storage.
-    expect(await worker.evaluate(() => chrome.storage.local.get(null))).toMatchObject({ agentHost: true });
+    await page.goto(agentsSettings);
+    const code = await createSetup(page, "Claude Code");
+    await expect(page.getByRole("article", { name: "Claude Code" })).toContainText("waiting for its first request");
+    // Making the setup wakes the extension. The pair key stays in the library's own storage.
+    await expect.poll(() => worker.evaluate(() => chrome.storage.local.get(null))).toMatchObject({ agentHost: true });
+    expect(JSON.stringify(await worker.evaluate(() => chrome.storage.local.get(null)))).not.toContain(code);
+    mcp = startMcp(path.join(temp, "agent.json"), { KEEPALL_CODE: code });
+    await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
 
-    // The page that paired is not the host. Close it so only the extension's hidden bridge can answer.
+    // Close the page that made the setup so only the extension's hidden bridge can answer.
     await page.close();
     await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry virtualization notes");
     const found = await mcp.search("masonry");
@@ -172,7 +198,6 @@ test("an agent pairs through /connect and searches the library through the exten
   } finally {
     mcp?.child.stdin.end();
     await context.close();
-    if (relay?.child.pid) process.kill(-relay.child.pid, "SIGTERM");
     await rm(temp, { recursive: true, force: true });
   }
 });
@@ -180,27 +205,17 @@ test("an agent pairs through /connect and searches the library through the exten
 test("without the extension, an open Keepall tab answers and closing it fails fast with a clear error", async ({ browser }) => {
   test.setTimeout(120_000);
   const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-tab-"));
-  let relay: { url: string; child: ChildProcess } | undefined;
   let mcp: ReturnType<typeof startMcp> | undefined;
   const context = await browser.newContext({ serviceWorkers: "block" });
   try {
-    relay = await startRelay(path.join(temp, "relay"));
     const page = await context.newPage();
     await page.context().setDefaultNavigationTimeout(60_000);
     await seed(page);
     await seedReferences(page);
 
-    mcp = startMcp(relay.url, path.join(temp, "agent.json"));
+    await page.goto(agentsSettings);
+    mcp = startMcp(path.join(temp, "agent.json"), { KEEPALL_CODE: await createSetup(page, "Codex") });
     await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Codex" }, capabilities: {} });
-    const [first, second] = await Promise.all([mcp.search("masonry"), mcp.search("layout")]);
-    const pattern = new RegExp(`${origin}/connect#\\S+`);
-    const link = pattern.exec(first.result.content[0].text)![0];
-    expect(pattern.exec(second.result.content[0].text)![0]).toBe(link);
-
-    await page.goto(link);
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Codex is connected" })).toBeVisible();
-    await expect(page.getByRole("status")).toContainText("Keepall Capture didn't respond");
 
     await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry virtualization notes");
 
@@ -244,7 +259,6 @@ test("without the extension, an open Keepall tab answers and closing it fails fa
   } finally {
     mcp?.child.stdin.end();
     await context.close();
-    if (relay?.child.pid) process.kill(-relay.child.pid, "SIGTERM");
     await rm(temp, { recursive: true, force: true });
   }
 });
@@ -267,22 +281,17 @@ async function readItems(page: Page) {
 test("an agent suggests changes, the user applies some in Settings, and undo puts them back", async ({ browser }) => {
   test.setTimeout(120_000);
   const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-write-"));
-  let relay: { url: string; child: ChildProcess } | undefined;
   let mcp: ReturnType<typeof startMcp> | undefined;
   const context = await browser.newContext({ serviceWorkers: "block" });
   try {
-    relay = await startRelay(path.join(temp, "relay"));
     const page = await context.newPage();
     await page.context().setDefaultNavigationTimeout(60_000);
     await seed(page);
     await seedReferences(page);
-    mcp = startMcp(relay.url, path.join(temp, "agent.json"));
+    await page.goto(agentsSettings);
+    await expect(page.getByRole("region", { name: "Connect an agent" }).getByRole("radio", { name: /Suggest changes/ })).toBeChecked();
+    mcp = startMcp(path.join(temp, "agent.json"), { KEEPALL_CODE: await createSetup(page, "Codex") });
     await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Codex" }, capabilities: {} });
-    const link = new RegExp(`${origin}/connect#\\S+`).exec((await mcp.search("x")).result.content[0].text)![0];
-    await page.goto(link);
-    await expect(page.getByRole("radio", { name: /Suggest changes/ })).toBeChecked();
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Codex is connected" })).toBeVisible();
     await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry virtualization notes");
 
     // Three suggestions, sent the way a simple agent might: one ID as a string, tags as one string.
@@ -356,7 +365,6 @@ test("an agent suggests changes, the user applies some in Settings, and undo put
   } finally {
     mcp?.child.stdin.end();
     await context.close();
-    if (relay?.child.pid) process.kill(-relay.child.pid, "SIGTERM");
     await rm(temp, { recursive: true, force: true });
   }
 });
@@ -364,20 +372,15 @@ test("an agent suggests changes, the user applies some in Settings, and undo put
 test("an agent saves a Markdown note and files, and the user sees each one before saving it", async ({ browser }) => {
   test.setTimeout(150_000);
   const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-files-"));
-  let relay: { url: string; child: ChildProcess } | undefined;
   let mcp: ReturnType<typeof startMcp> | undefined;
   const context = await browser.newContext({ serviceWorkers: "block" });
   try {
-    relay = await startRelay(path.join(temp, "relay"));
     const page = await context.newPage();
     await page.context().setDefaultNavigationTimeout(60_000);
     await seed(page);
-    mcp = startMcp(relay.url, path.join(temp, "agent.json"));
+    await page.goto(agentsSettings);
+    mcp = startMcp(path.join(temp, "agent.json"), { KEEPALL_CODE: await createSetup(page, "Claude Code") });
     await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
-    const link = new RegExp(`${origin}/connect#\\S+`).exec((await mcp.search("x")).result.content[0].text)![0];
-    await page.goto(link);
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Claude Code is connected" })).toBeVisible();
     await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry");
 
     // A Markdown note without a format, and two files from this computer: one larger than a single relay frame.
@@ -411,16 +414,22 @@ test("an agent saves a Markdown note and files, and the user sees each one befor
     const items = await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
       const rows = await new Promise<Array<Record<string, unknown>>>((resolve) => { const request = db.transaction("items").objectStore("items").getAll(); request.onsuccess = () => resolve(request.result); });
-      const waiting = await new Promise<number>((resolve) => { const request = db.transaction("agentFiles").objectStore("agentFiles").count(); request.onsuccess = () => resolve(request.result); });
       db.close();
-      return { rows: rows.map(({ id, type, format, title, sourceFileName }) => ({ id, type, format, title, sourceFileName })), waiting };
+      return rows.map(({ id, type, format, title, sourceFileName }) => ({ id, type, format, title, sourceFileName }));
     });
-    expect(items.rows).toEqual(expect.arrayContaining([
+    expect(items).toEqual(expect.arrayContaining([
       { id: note.item_id_after_approval, type: "note", format: "markdown", title: "Job search to-do", sourceFileName: undefined },
       { id: files.item_ids_after_approval[0], type: "document", format: "markdown", title: "plan", sourceFileName: "plan.md" },
       expect.objectContaining({ id: files.item_ids_after_approval[1], type: "image", sourceFileName: "pixel.png" }),
     ]));
-    expect(items.waiting).toBe(0);
+    // The review keeps the agent's copies while it is on screen, for its Undo; the library clears them when it opens.
+    await page.goto(`${origin}/`);
+    await expect.poll(() => page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
+      const waiting = await new Promise<number>((resolve) => { const request = db.transaction("agentFiles").objectStore("agentFiles").count(); request.onsuccess = () => resolve(request.result); });
+      db.close();
+      return waiting;
+    })).toBe(0);
 
     // A PDF, a video in many relay pieces, and a two-image gallery, applied all at once from the overview.
     const media = json(await mcp.call("save_file", { path: [path.resolve("public/marketing/demos/field-notes.pdf"), path.resolve("public/marketing/demos/abstract-silk.mp4")], tags: ["media"] }));
@@ -461,32 +470,16 @@ test("an agent saves a Markdown note and files, and the user sees each one befor
   } finally {
     mcp?.child.stdin.end();
     await context.close();
-    if (relay?.child.pid) process.kill(-relay.child.pid, "SIGTERM");
     await rm(temp, { recursive: true, force: true });
   }
 });
 
-/** The relay a development build's setup codes point at: reuse one on 8787, or start one there. */
-async function relayOn8787(state: string) {
-  if (await fetch("http://localhost:8787/").then((response) => response.ok, () => false)) return { url: "http://localhost:8787", child: undefined };
-  const child = spawn("pnpm", ["exec", "wrangler", "dev", "--port", "8787", "--persist-to", state, "--inspector-port", String(await freePort()), "--show-interactive-dev-session=false"], {
-    cwd: path.resolve("packages/relay"), stdio: "ignore", detached: true,
-  });
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    if (await fetch("http://localhost:8787/").then((response) => response.ok, () => false)) return { url: "http://localhost:8787", child };
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error("wrangler dev did not start on 8787");
-}
-
 test("Settings makes a one-step setup, and the agent connects with only the code", async ({ browser }) => {
   test.setTimeout(120_000);
   const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-code-"));
-  let relay: { url: string; child?: ChildProcess } | undefined;
   let mcp: ReturnType<typeof startMcp> | undefined;
   const context = await browser.newContext({ serviceWorkers: "block" });
   try {
-    relay = await relayOn8787(path.join(temp, "relay"));
     const page = await context.newPage();
     await page.context().setDefaultNavigationTimeout(60_000);
     await seed(page);
@@ -502,7 +495,7 @@ test("Settings makes a one-step setup, and the agent connects with only the code
     await expect(page.getByRole("article", { name: "Codex" })).toContainText("waiting for its first request");
 
     // No pairing file and no link: the code is all the agent needs. This tab hosts the connection.
-    mcp = startMcp(relay.url, path.join(temp, "no-such-file.json"), { KEEPALL_CODE: code });
+    mcp = startMcp(path.join(temp, "no-such-file.json"), { KEEPALL_CODE: code });
     await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "codex-mcp-client" }, capabilities: {} });
     await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry virtualization notes");
     await expect(page.getByRole("article", { name: "Codex" })).toContainText("last used");
@@ -511,7 +504,90 @@ test("Settings makes a one-step setup, and the agent connects with only the code
   } finally {
     mcp?.child.stdin.end();
     await context.close();
-    if (relay?.child?.pid) process.kill(-relay.child.pid, "SIGTERM");
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+/** The pairings this library keeps, by what a user would recognize them by. */
+async function readPairings(page: Page) {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
+    const rows = await new Promise<Array<{ agentName: string }>>((resolve) => { const request = db.transaction("agentPairings").objectStore("agentPairings").getAll(); request.onsuccess = () => resolve(request.result); });
+    db.close();
+    return rows.map((row) => row.agentName);
+  });
+}
+
+test("an old connect link stores no pairing and opens no connection", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  try {
+    const page = await context.newPage();
+    const sockets: string[] = [];
+    page.on("websocket", (socket) => sockets.push(socket.url()));
+    await page.context().setDefaultNavigationTimeout(60_000);
+    await seed(page);
+
+    // What @keepall/mcp 1.1.1 and earlier print, pointing at a relay that would answer.
+    const fragment = new URLSearchParams({
+      v: "1", relay: relay.url, c: randomBytes(32).toString("base64url"), k: randomBytes(32).toString("base64url"), s: randomBytes(16).toString("base64url"), n: "Claude Code",
+    });
+    await page.goto(`${origin}/connect#${fragment}`);
+    await expect(page.getByRole("heading", { name: "Connecting now starts in Keepall" })).toBeVisible();
+    await expect(page).toHaveURL(`${origin}/connect`);
+    await expect(page.getByText("Claude Code")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    expect(sockets).toEqual([]);
+    expect(await readPairings(page)).toEqual([]);
+
+    // The one way on leads to the place that makes a setup.
+    await page.getByRole("link", { name: "Open Agents settings" }).click();
+    await expect(page).toHaveURL(agentsSettings);
+    await expect(page.getByRole("heading", { name: "Connect an agent" })).toBeInViewport();
+    expect(sockets).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("an agent connected through a link before still gets answers", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const temp = await mkdtemp(path.join(tmpdir(), "keepall-agent-stored-"));
+  let mcp: ReturnType<typeof startMcp> | undefined;
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  try {
+    const page = await context.newPage();
+    await page.context().setDefaultNavigationTimeout(60_000);
+    await seed(page);
+
+    // Both halves as earlier versions stored them: a file on the agent's side, a row without a setup code in the library.
+    const channelId = randomBytes(32).toString("base64url");
+    const pairKey = randomBytes(32);
+    await writeFile(path.join(temp, "agent.json"), JSON.stringify({ version: 1, relayUrl: relay.url, appOrigin: origin, channelId, pairKey: pairKey.toString("base64url") }));
+    await page.evaluate(async ({ id, relayUrl, key }) => {
+      const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("agentPairings", "readwrite");
+        tx.objectStore("agentPairings").put({ id, relayUrl, agentName: "Claude Code", pairKey: new Uint8Array(key), createdAt: 1, access: "read" });
+        tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }, { id: channelId, relayUrl: relay.url, key: [...pairKey] });
+    // Even the retired page only explains; it leaves the stored pairing alone.
+    await page.goto(`${origin}/connect`);
+    await expect(page.getByRole("heading", { name: "Connecting now starts in Keepall" })).toBeVisible();
+    await page.goto(`${origin}/settings#agents`);
+    await expect(page.getByRole("article", { name: "Claude Code" })).toBeVisible();
+
+    mcp = startMcp(path.join(temp, "agent.json"));
+    await mcp.request("initialize", { protocolVersion: "2025-06-18", clientInfo: { name: "Claude Code" }, capabilities: {} });
+    await expect.poll(async () => (await mcp!.search("masonry")).result.content[0].text, { timeout: 30_000 }).toContain("Masonry virtualization notes");
+    // The access it had holds too.
+    expect((await mcp.call("save_note", { text: "Not allowed" })).result.content[0].text).toContain("read-only access");
+    expect(await readPairings(page)).toEqual(["Claude Code"]);
+  } finally {
+    mcp?.child.stdin.end();
+    await context.close();
     await rm(temp, { recursive: true, force: true });
   }
 });

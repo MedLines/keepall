@@ -88,7 +88,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       "action-primary-hover": "الأزرار الأساسية عند التمرير",
       panel: "لوحة المكتبة",
       menu: "القوائم والنوافذ المنبثقة والأدراج والشريط الجانبي على الهاتف والإشعارات",
-      inspect: "المعاين",
+      inspect: "غير مستخدم في التطبيق بعد",
     },
     tokens: {
       "thumbnail-edge": "حافة الصورة المصغرة",
@@ -110,7 +110,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     tiers: {
       fast: { name: "سريع", use: "القوائم والنوافذ المنبثقة" },
       moderate: { name: "متوسط", use: "الخلفيات والإشعارات والمحتوى قيد التحميل" },
-      slow: { name: "بطيء", use: "مربعات الحوار والأدراج والمعاين" },
+      slow: { name: "بطيء", use: "مربعات الحوار والأدراج" },
     },
     tierDetail: "{enter} م.ث للدخول · {exit} م.ث للخروج · ارتداد {bounce}",
     replay: "إعادة التشغيل",

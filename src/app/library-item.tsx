@@ -4,6 +4,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import {
   type DragEvent,
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -11,6 +12,7 @@ import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Item } from "@/domain/item";
+import type { NoteItem } from "@/domain/note";
 import type { LibraryLayout } from "@/domain/library-view";
 import type { SearchExcerpt } from "@/domain/search";
 import {
@@ -54,8 +56,6 @@ export type PendingMutation =
   | { op: "save-image"; id: string }
   | { op: "save-video"; id: string }
   | { op: "save-document"; id: string }
-  | { op: "append-image"; id: string }
-  | { op: "replace-image-slide"; id: string }
   | { op: "delete"; id: string }
   | { op: "assign-tag"; id: string }
   | { op: "unassign-tag"; id: string }
@@ -78,7 +78,6 @@ export type LibraryItemProps = {
   searchQuery?: string;
   searchExcerpt?: SearchExcerpt;
   trashActions?: { onRestore: () => void; onDelete: () => void };
-  inspected: boolean;
   openHref?: string;
   onOpenInspect: () => void;
   onPrepareOpen?: (animate: boolean) => void;
@@ -92,12 +91,18 @@ export type LibraryItemProps = {
   mutationBusy: boolean;
   pendingMutation: PendingMutation | null;
   editError: string | null;
+  /** The stored note, when the last save found text newer than the draft started from. */
+  editConflict?: NoteItem | null;
+  /** The note's image the last save couldn't find in the library. */
+  editMissingImageId?: string | null;
   onSaveNote: (draft: NoteDetailsDraft) => void;
-  onSaveLink: (draft?: LinkDetailsDraft) => void;
-  onSaveImage: (draft?: ImageDetailsDraft) => void;
+  onSaveLink: (draft: LinkDetailsDraft) => void;
+  onSaveImage: (draft: ImageDetailsDraft) => void;
   onSaveVideo: (draft: VideoDetailsDraft) => void;
   onSaveDocument: (draft: DocumentDetailsDraft) => void;
   onCancelEdit: () => void;
+  /** Told while this card's editor is mounted. */
+  trackEditor?: (itemId: string) => () => void;
   onAddTag: (name: string) => void;
   onAddCollection: (name: string) => void;
   onClearCollection: () => void;
@@ -127,7 +132,6 @@ export function LibraryItem({
   searchQuery = "",
   searchExcerpt,
   trashActions,
-  inspected,
   openHref,
   onOpenInspect,
   onPrepareOpen,
@@ -141,12 +145,15 @@ export function LibraryItem({
   mutationBusy,
   pendingMutation,
   editError,
+  editConflict = null,
+  editMissingImageId = null,
   onSaveNote,
   onSaveLink,
   onSaveImage,
   onSaveVideo,
   onSaveDocument,
   onCancelEdit,
+  trackEditor,
   onAddTag,
   onAddCollection,
   onClearCollection,
@@ -173,7 +180,6 @@ export function LibraryItem({
   const t = useTranslations("LibraryItem");
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
-  const [imageRatio, setImageRatio] = useState(1.6);
   const [fetchingPreview, setFetchingPreview] = useState(false);
   const articleCapture = useArticleCapture(item.type === "link" && !trashActions ? item : null,
     () => window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT)), mutationBusy);
@@ -202,7 +208,7 @@ export function LibraryItem({
   const title = titles.listTitle(item);
   const actionLabel = titles.actionLabel(item);
   const isList = layoutMode === "list";
-  const videoPreviewEnabled = item.type === "video" && !reduceMotion && !selectionActive && !trashActions && !inspected && !editing && !pendingDelete && !isDragging && !organizerOpen;
+  const videoPreviewEnabled = item.type === "video" && !reduceMotion && !selectionActive && !trashActions && !editing && !pendingDelete && !isDragging && !organizerOpen;
   const hasGridFooter = item.type !== "image" || Boolean(
     trashActions || searchQuery.trim() || item.title.trim() || item.caption.trim() || item.sourceUrl ||
     (pinVisible && pinned) || collections.length || tagNames.length || pendingDelete
@@ -216,6 +222,7 @@ export function LibraryItem({
     measureElement?.(node);
   }, [measureElement]);
   const measureOnly = placement?.measureOnly === true;
+  useLayoutEffect(() => editing ? trackEditor?.(item.id) : undefined, [editing, item.id, trackEditor]);
   usePreviewEnrichViewport(
     rowRef,
     !measureOnly && !trashActions && item.type === "link" ? item : null,
@@ -241,54 +248,45 @@ export function LibraryItem({
           : "library-card-media relative"
       }
     >
-      {inspected ? (
-        <div
-          className={isList ? "size-full" : "w-full"}
-          style={isList ? undefined : { aspectRatio: imageRatio }}
-          aria-hidden
-        />
-      ) : (
-        <div
-          className={
-            isList
-              ? "size-full"
-              : item.type === "link"
-                ? "w-full"
-                : trashActions ? "w-full" : "library-card-open w-full cursor-pointer"
-          }
-          onClick={
-            trashActions || isList || item.type === "link" || openHref
-              ? undefined
-              : onOpenInspect
-          }
-          onKeyDown={
-            trashActions || isList || item.type === "link" || openHref
-              ? undefined
-              : (e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onOpenInspect();
-                  }
+      <div
+        className={
+          isList
+            ? "size-full"
+            : item.type === "link"
+              ? "w-full"
+              : trashActions ? "w-full" : "library-card-open w-full cursor-pointer"
+        }
+        onClick={
+          trashActions || isList || item.type === "link" || openHref
+            ? undefined
+            : onOpenInspect
+        }
+        onKeyDown={
+          trashActions || isList || item.type === "link" || openHref
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenInspect();
                 }
-          }
-          role={trashActions || isList || item.type === "link" || openHref ? undefined : "button"}
-          tabIndex={trashActions || isList || item.type === "link" || openHref ? undefined : 0}
-          aria-label={
-            trashActions || isList || item.type === "link" || openHref ? undefined : t("open", { title })
-          }
-        >
-          <LibraryItemMedia
-            item={item}
-            variant={isList ? "card" : "grid"}
-            compact={isList}
-            faviconOnly={isList && item.type === "link"}
-            deferLoading={measureOnly}
-            onImageLoad={setImageRatio}
-            className={isList ? "library-list-media size-full object-cover" : ""}
-          />
-        </div>
-      )}
-      {!isList && item.type === "link" && !inspected ? (
+              }
+        }
+        role={trashActions || isList || item.type === "link" || openHref ? undefined : "button"}
+        tabIndex={trashActions || isList || item.type === "link" || openHref ? undefined : 0}
+        aria-label={
+          trashActions || isList || item.type === "link" || openHref ? undefined : t("open", { title })
+        }
+      >
+        <LibraryItemMedia
+          item={item}
+          variant={isList ? "card" : "grid"}
+          compact={isList}
+          faviconOnly={isList && item.type === "link"}
+          deferLoading={measureOnly}
+          className={isList ? "library-list-media size-full object-cover" : ""}
+        />
+      </div>
+      {!isList && item.type === "link" ? (
         <a
           aria-label={title}
           className="library-card-open absolute inset-0 z-[1]"
@@ -299,18 +297,18 @@ export function LibraryItem({
         />
       ) : null}
       {item.type === "video" ? <LibraryVideoPreview assetId={item.assetId} active={videoPreviewEnabled && videoHovered} onStop={stopVideoPreview} /> : null}
-      {item.type === "video" && isList && !inspected ? (
+      {item.type === "video" && isList ? (
         <span data-testid="video-play-overlay" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
           <span className="grid size-8 place-items-center rounded-full border border-border-media bg-bg-media/70 text-text-on-media backdrop-blur-sm">
             <PlayIcon className="size-4" />
           </span>
         </span>
       ) : null}
-      {!isList && hasMedia && !inspected ? <ItemTypeBadge item={item} /> : null}
+      {!isList && hasMedia ? <ItemTypeBadge item={item} /> : null}
     </div>
   );
 
-  const cardActions = !inspected && !editing && !pendingDelete ? (
+  const cardActions = !editing && !pendingDelete ? (
     // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the card's actions chrome over the media, not a button control
     <button type="button"
       ref={actionsRef}
@@ -342,7 +340,7 @@ export function LibraryItem({
       onClearCollection={onClearCollection}
       triggerRef={actionsRef}
       busy={mutationBusy}
-      disabled={inspected || editing || pendingDelete}
+      disabled={editing || pendingDelete}
       tagError={tagError}
       onAddTag={onAddTag}
       onRemoveTag={onRemoveTag}
@@ -476,6 +474,8 @@ export function LibraryItem({
           open
           busy={pendingMutation?.op === "save-note" && pendingMutation.id === item.id}
           error={editError}
+          conflict={editConflict}
+          missingImageId={editMissingImageId}
           onSave={onSaveNote}
           onOpenChange={(open) => { if (!open) onCancelEdit(); }}
         />

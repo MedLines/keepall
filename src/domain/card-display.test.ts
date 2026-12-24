@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
   cardInitial,
-  cardSecondaryLine,
   linkCardHost,
   linkFaviconUrl,
   linkFaviconUrls,
@@ -134,17 +133,5 @@ describe("noteListSecondary", () => {
     const secondary = noteListSecondary(note);
     expect(secondary.endsWith("…")).toBe(true);
     expect(secondary.length).toBe(NOTE_SNIPPET_MAX_LENGTH + 1);
-  });
-});
-
-describe("cardSecondaryLine", () => {
-  test("uses host for links and the text after a note's title line", () => {
-    const link = buildLink(
-      { url: "https://example.com" },
-      { id: "l1", now: 1 },
-    );
-    const note = buildNote({ content: "hello world\n\nMore text" }, { id: "n1", now: 1 });
-    expect(cardSecondaryLine(link)).toEqual({ text: "example.com" });
-    expect(cardSecondaryLine(note)).toEqual({ text: "More text" });
   });
 });

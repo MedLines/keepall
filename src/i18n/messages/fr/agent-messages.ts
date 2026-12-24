@@ -66,6 +66,8 @@ export const agentMessages: CatalogueOf<typeof english> = {
     collectionRenamed: "La collection « {name} » a de nouveau été renommée ; l’annulation n’y a pas touché",
     nameTaken: "Impossible de redonner le nom « {previous} » à « {name} », car ce nom est déjà pris",
     tagInUse: "La nouvelle étiquette « {name} » a été conservée, car des éléments l’utilisent",
+    collectionGone: "« {title} » a été remis dans « Non classés », car son ancienne collection n’existe plus",
+    tagsGone: "« {title} » a été rétabli sans {count, plural, one {# étiquette qui n’existe plus} other {# étiquettes qui n’existent plus}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {
@@ -136,6 +138,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
   AgentChangeErrors: {
     "already-reviewed": "Ces suggestions ont déjà été examinées.",
     "item-gone": "Cet élément n’est plus dans votre bibliothèque.",
+    "item-changed": "Cet élément a changé pendant que vous l’examiniez, donc rien n’a été appliqué. Vérifiez-le à nouveau, puis appliquez.",
     "files-not-saved": "Impossible d’enregistrer {files}",
     /** Worded for agents; due a copy pass for people, such as "This change is no longer in Keepall's history." */
     "change-not-found": "Aucune modification ne correspond à l’ID {changeId}. Appelez check_changes pour obtenir les ID des modifications récentes.",
@@ -143,5 +146,6 @@ export const agentMessages: CatalogueOf<typeof english> = {
     failureSeparator: " ; ",
     fileNotWaiting: "Le fichier n’est plus en attente dans ce navigateur. Demandez à l’agent de l’enregistrer à nouveau.",
     fileUnknown: "Impossible d’enregistrer ce fichier.",
+    fileStillInTrash: "La copie précédente est toujours dans la corbeille. {reason}",
   },
 };

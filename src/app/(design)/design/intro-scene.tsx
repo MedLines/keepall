@@ -145,7 +145,6 @@ export function IntroScene() {
         key={item.id}
         placement={placement}
         item={item}
-        inspected={false}
         layoutMode="grid"
         openHref={`/items/${item.id}`}
         onOpenInspect={noop}

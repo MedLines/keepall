@@ -27,7 +27,10 @@ test.beforeEach(async ({ page }) => {
 for (const layout of ["Grid", "List"]) {
   test(`${layout} selection discloses hidden targets and preserves explicit choices through Trash`, async ({ page }, testInfo) => {
     test.setTimeout(60_000);
-    await page.getByRole("button", { name: `${layout} view` }).click();
+    const view = page.getByRole("button", { name: `${layout} view` });
+    await view.click();
+    // The new layout replaces every card a moment after the click, and a Space pressed on an old card goes with it.
+    await expect(view).toHaveAttribute("aria-pressed", "true");
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
     const select = async (name: string) => {
       const checkbox = page.getByRole("checkbox", { name: `Select ${name}`, exact: true });
@@ -39,14 +42,10 @@ for (const layout of ["Grid", "List"]) {
     await select("Beta note");
     await search.fill("Alpha");
     const bulk = page.getByRole("region", { name: "Bulk actions" });
+    // Every use comes after the window narrows to 390px, where the actions fold into one menu.
     const bulkAction = async (label: string) => {
-      const trigger = bulk.getByRole("button", { name: "Selection actions: 2 selected" });
-      if (await trigger.isVisible()) {
-        await trigger.click();
-        await page.getByRole("menuitem", { name: label, exact: true }).click();
-      } else {
-        await bulk.getByRole("button", { name: label === "Clear hidden selection" ? "Clear hidden" : label, exact: true }).click();
-      }
+      await bulk.getByRole("button", { name: "Selection actions: 2 selected" }).click();
+      await page.getByRole("menuitem", { name: label, exact: true }).click();
     };
     await expect(bulk).toContainText("1 hidden");
     await page.screenshot({ path: testInfo.outputPath(`${layout.toLowerCase()}-hidden-selection.png`) });

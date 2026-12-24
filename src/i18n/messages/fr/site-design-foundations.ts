@@ -88,7 +88,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       "action-primary-hover": "Boutons principaux au survol",
       panel: "Le panneau de la bibliothèque",
       menu: "Menus, fenêtres contextuelles, tiroirs, barre latérale sur téléphone et notifications",
-      inspect: "L’inspecteur",
+      inspect: "Pas encore utilisé dans l’app",
     },
     tokens: {
       "thumbnail-edge": "Bord de vignette",
@@ -110,7 +110,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     tiers: {
       fast: { name: "Rapide", use: "Menus et fenêtres contextuelles" },
       moderate: { name: "Modéré", use: "Arrière-plans, avis et contenus en chargement" },
-      slow: { name: "Lent", use: "Dialogues, tiroirs et inspecteur" },
+      slow: { name: "Lent", use: "Dialogues et tiroirs" },
     },
     tierDetail: "{enter} ms à l’entrée · {exit} ms à la sortie · rebond {bounce}",
     replay: "Rejouer",
