@@ -26,7 +26,7 @@ export function getEmptyStateKind(view: LibraryViewState, hasActiveSearch: boole
 
 export function entireLibrarySearch(view: LibraryViewState): Partial<LibraryViewState> | null {
   if (view.trash || view.collections || view.tags || !view.q.trim() || !(view.collection || view.unsorted || view.tag || view.type)) return null;
-  return { q: view.q, collection: null, unsorted: false, tag: null, type: null, item: null, slide: 0 };
+  return { q: view.q, collection: null, unsorted: false, tag: null, type: null };
 }
 
 type Props = {

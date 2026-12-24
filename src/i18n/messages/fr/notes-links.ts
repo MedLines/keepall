@@ -114,11 +114,6 @@ export const notesLinksMessages: CatalogueOf<typeof english> = {
     image: "Image : {alt}",
     imageUndescribed: "Image : aucune description",
   },
-  ItemTagChips: {
-    tags: "Étiquettes",
-    confirmRemove: "Confirmer le retrait de l’étiquette {name}",
-    remove: "Retirer l’étiquette {name}",
-  },
   ItemPageHeader: {
     backToLibrary: "Retour à la bibliothèque",
     library: "Bibliothèque",

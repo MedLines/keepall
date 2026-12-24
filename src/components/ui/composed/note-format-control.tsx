@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Plain text or Markdown switch for a note's format, as the note editor, document edit dialog and inspect panel show it.
+ * Plain text or Markdown switch for a note's format, as the note editor and document edit dialog show it.
  *
  * @import import { NoteFormatControl } from "@/components/ui/composed/note-format-control";
  */

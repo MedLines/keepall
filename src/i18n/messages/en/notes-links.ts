@@ -111,11 +111,6 @@ export const notesLinksMessages = {
     image: "Image: {alt}",
     imageUndescribed: "Image: no description",
   },
-  ItemTagChips: {
-    tags: "Tags",
-    confirmRemove: "Confirm remove tag {name}",
-    remove: "Remove tag {name}",
-  },
   ItemPageHeader: {
     backToLibrary: "Back to library",
     library: "Library",

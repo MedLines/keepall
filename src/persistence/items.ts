@@ -1,5 +1,7 @@
-import { resolveItemCollectionIds } from "./collections";
-import { deleteUnreferencedDocuments } from "./documents";
+import { cmp } from "dexie";
+import { listCollections, resolveItemCollectionIds } from "./collections";
+import { deleteUnreferencedDocuments, getDocumentRevision } from "./documents";
+import { getLibraryPreferences } from "./library-preferences";
 import { normalizeItem, type Item } from "@/domain/item";
 import { articleAssetIds } from "@/domain/article";
 import { addLinkScreenshot, linkScreenshotAssetIds, removeLinkScreenshot, setLinkCover } from "@/domain/link-screenshot";
@@ -51,7 +53,7 @@ import {
 import { getDb } from "./db";
 import { putActiveItem } from "./active-item";
 import { imageThumbnail, putThumbnail } from "./thumbnails";
-import { createTag, resolveItemTagIds } from "./tags";
+import { createTag, listTags, resolveItemTagIds } from "./tags";
 import { abortable } from "@/lib/abortable";
 import { cancellableWrite } from "./cancellable-write";
 import { findActiveLinkByUrlKey } from "./link-url-key";
@@ -362,6 +364,35 @@ export async function listTrashedItems(): Promise<Item[]> {
   const items = await getDb().items.filter((item) => item.deletedAt !== undefined).toArray();
   return items.map((item) => normalizeItem(item))
     .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
+}
+
+/** Active items and Trash from one read of the table, each in the order listItems and listTrashedItems give. */
+export async function listItemsWithTrash(): Promise<{ active: Item[]; trashed: Item[] }> {
+  const rows = await getDb().items.toArray();
+  const active = rows
+    // listItems reads through the createdAt index, which leaves out rows without a usable time.
+    .filter((item) => item.deletedAt === undefined && cmp(item.createdAt, item.createdAt) === 0)
+    .sort((a, b) => cmp(b.createdAt, a.createdAt) || cmp(b.id, a.id));
+  const trashed = rows
+    .filter((item) => item.deletedAt !== undefined)
+    .sort((a, b) => b.deletedAt! - a.deletedAt! || a.id.localeCompare(b.id));
+  return { active: active.map((item) => normalizeItem(item)), trashed: trashed.map((item) => normalizeItem(item)) };
+}
+
+/** Changes with every write to a table the library shows; undefined in a database that has never recorded one. */
+export async function getLibraryRevision(): Promise<string | undefined> {
+  return (await getDb().backupState.get("library"))?.revision;
+}
+
+/** Everything the library shows, with the revision it was read at: one transaction, so the two always belong together. */
+export async function loadLibrary() {
+  const db = getDb();
+  return db.transaction("r", [db.items, db.tags, db.collections, db.preferences, db.backupState], async () => {
+    const [{ active, trashed }, tags, collections, preferences, documentRevision, revision] = await Promise.all([
+      listItemsWithTrash(), listTags(), listCollections(), getLibraryPreferences(), getDocumentRevision(), getLibraryRevision(),
+    ]);
+    return { items: active, trashed, tags, collections, preferences, documentRevision, revision };
+  });
 }
 
 export async function restoreItem(id: string): Promise<void> {

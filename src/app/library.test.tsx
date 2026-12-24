@@ -2,19 +2,17 @@ import { note, link, clickItemAction, sidebar, openJumpPalette } from "./library
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildLink, LinkValidationError } from "@/domain/link";
-import { buildImage } from "@/domain/image";
 import { buildNote, NoteValidationError } from "@/domain/note";
 import {
   assignCollectionToItem,
   assignTagToItem,
-  appendImageAssetsToItem,
   deleteItem,
   listItems,
   listTrashedItems,
   restoreItems,
   unassignTagFromItem,
   updateLink,
-  updateNote,
+  saveNoteWithImages,
 } from "@/persistence/items";
 import {
   createCollection,
@@ -41,7 +39,7 @@ describe("Library", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockReset();
     vi.mocked(deleteItem).mockReset();
-    vi.mocked(updateNote).mockReset();
+    vi.mocked(saveNoteWithImages).mockReset();
     vi.mocked(updateLink).mockReset();
     vi.mocked(enrichLinkPreview).mockReset();
     vi.mocked(requestManualPreviewEnrich).mockReset();
@@ -153,38 +151,6 @@ describe("Library", () => {
     expect(screen.queryByRole("menuitem", { name: /(?:Fetch|Refresh) preview/ })).not.toBeInTheDocument();
   });
 
-  test("inspect appends selected images in one batch and updates to the last slide", async () => {
-    const image = buildImage({ assetId: "a1", title: "Inspect gallery" }, { id: "i1", now: 1 });
-    const updated = { ...image, assetIds: ["a1", "a2", "a3"] };
-    vi.mocked(listItems).mockResolvedValue([image]);
-    vi.mocked(appendImageAssetsToItem).mockResolvedValue(updated);
-    mockNavigation.push("/?item=i1");
-    const changed = vi.fn();
-    window.addEventListener(ITEMS_CHANGED_EVENT, changed);
-    try {
-      render(<Library />);
-      const add = await screen.findByRole("button", { name: "Add images" });
-      const input = add.parentElement!.querySelector('input[type="file"][multiple]')!;
-      fireEvent.change(input, { target: { files: [
-        new File([new Uint8Array([2])], "second.png", { type: "image/png" }),
-        new File(["bad"], "invalid.txt", { type: "text/plain" }),
-      ] } });
-      expect(await screen.findByRole("alert")).toHaveTextContent("No images were added.");
-      expect(appendImageAssetsToItem).not.toHaveBeenCalled();
-      expect(changed).not.toHaveBeenCalled();
-      fireEvent.change(input, { target: { files: [
-        new File([new Uint8Array([2])], "second.png", { type: "image/png" }),
-        new File([new Uint8Array([3])], "third.png", { type: "image/png" }),
-      ] } });
-      await waitFor(() => expect(appendImageAssetsToItem).toHaveBeenCalledTimes(1));
-      expect(vi.mocked(appendImageAssetsToItem).mock.calls[0]?.[1].map(upload => Array.from(upload.bytes))).toEqual([[2], [3]]);
-      await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith("/?item=i1&slide=2", { scroll: false }));
-      expect(changed).toHaveBeenCalledTimes(1);
-    } finally {
-      window.removeEventListener(ITEMS_CHANGED_EVENT, changed);
-    }
-  });
-
   test("shows only pinned collections in the sidebar and lists them first in the jump palette", async () => {
     vi.mocked(listItems).mockResolvedValue([]);
     vi.mocked(listCollections).mockResolvedValue([
@@ -288,7 +254,7 @@ describe("Library", () => {
     vi.mocked(listItems).mockResolvedValue([taggedNote]);
     vi.mocked(listTags).mockResolvedValue([{ id: "t1", name: "Research", createdAt: 1 }]);
     vi.mocked(listCollections).mockResolvedValue([collection]);
-    mockNavigation.replace("/?collection=c1&q=no-match&tag=t1&type=note&item=n1&sort=oldest&layout=list");
+    mockNavigation.replace("/?collection=c1&q=no-match&tag=t1&type=note&sort=oldest&layout=list");
     mockNavigation.replace.mockClear();
     render(<Library />);
 
@@ -305,7 +271,6 @@ describe("Library", () => {
     expect(afterTypeRemoval.get("q")).toBe("no-match");
     expect(afterTypeRemoval.get("tag")).toBe("t1");
     expect(afterTypeRemoval.has("type")).toBe(false);
-    expect(afterTypeRemoval.get("item")).toBe("n1");
     expect(within(banner).getByRole("button", { name: "Remove search filter: no-match" })).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: "Remove tag filter: Research" })).toBeInTheDocument();
     expect(within(banner).queryByRole("button", { name: "Remove type filter: Notes" })).not.toBeInTheDocument();
@@ -322,7 +287,6 @@ describe("Library", () => {
       expect(params.has("q")).toBe(false);
       expect(params.has("tag")).toBe(false);
       expect(params.has("type")).toBe(false);
-      expect(params.has("item")).toBe(false);
     });
   });
 
@@ -534,7 +498,7 @@ describe("Library", () => {
       target: { value: "changed" },
     });
 
-    expect(updateNote).not.toHaveBeenCalled();
+    expect(saveNoteWithImages).not.toHaveBeenCalled();
   });
 
   test("cancel edit restores the original content", async () => {
@@ -547,7 +511,7 @@ describe("Library", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Cancel edit" }));
 
-    expect(updateNote).not.toHaveBeenCalled();
+    expect(saveNoteWithImages).not.toHaveBeenCalled();
     expect(screen.getByRole("listitem", { name: "A persisted note" })).toBeInTheDocument();
   });
 
@@ -556,7 +520,7 @@ describe("Library", () => {
     vi.mocked(listItems)
       .mockResolvedValueOnce([note])
       .mockResolvedValue([updated]);
-    vi.mocked(updateNote).mockResolvedValue(updated);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(updated);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -566,7 +530,7 @@ describe("Library", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));
 
     await waitFor(() => {
-      expect(updateNote).toHaveBeenCalledWith("n1", { content: "changed", format: "plain" });
+      expect(saveNoteWithImages).toHaveBeenCalledWith("n1", { content: "changed", format: "plain" }, [], { content: note.content, format: "plain" });
     });
     expect(await screen.findByRole("listitem", { name: "changed" })).toBeInTheDocument();
   });
@@ -577,7 +541,7 @@ describe("Library", () => {
       { id: "n-md", now: 1 },
     );
     vi.mocked(listItems).mockResolvedValue([markdown]);
-    vi.mocked(updateNote).mockResolvedValue(markdown);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(markdown);
     render(<Library />);
 
     expect(await screen.findByRole("link", { name: /Card study/ })).toHaveAttribute("href", "/items/n-md?from=%2F");
@@ -589,7 +553,7 @@ describe("Library", () => {
     vi.mocked(listItems)
       .mockResolvedValueOnce([note])
       .mockResolvedValue([updated]);
-    vi.mocked(updateNote).mockResolvedValue(updated);
+    vi.mocked(saveNoteWithImages).mockResolvedValue(updated);
     render(<Library />);
 
     await clickItemAction("Edit");
@@ -598,16 +562,16 @@ describe("Library", () => {
     fireEvent.keyDown(field, { key: "Enter", ctrlKey: true });
 
     await waitFor(() => {
-      expect(updateNote).toHaveBeenCalledWith("n1", {
+      expect(saveNoteWithImages).toHaveBeenCalledWith("n1", {
         content: "from shortcut",
         format: "plain",
-      });
+      }, [], { content: note.content, format: "plain" });
     });
   });
 
   test("empty note edit shows a validation alert", async () => {
     vi.mocked(listItems).mockResolvedValue([note]);
-    vi.mocked(updateNote).mockRejectedValue(
+    vi.mocked(saveNoteWithImages).mockRejectedValue(
       new NoteValidationError("Note content is required"),
     );
     render(<Library />);

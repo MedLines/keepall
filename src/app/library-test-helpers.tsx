@@ -36,16 +36,25 @@ vi.mock("@/persistence/items", () => ({
   clearCollectionOnItem: vi.fn(),
   listItems: vi.fn(),
   listTrashedItems: vi.fn(async () => []),
+  // Made of the mocked lists. Without a revision, returning to the tab always reloads.
+  getLibraryRevision: vi.fn(async () => undefined),
+  loadLibrary: async () => {
+    const [store, { listTags }, { listCollections }, { getLibraryPreferences }] = await Promise.all([
+      import("@/persistence/items"), import("@/persistence/tags"), import("@/persistence/collections"), import("@/persistence/library-preferences"),
+    ]);
+    const [items, tags, collections, preferences, trashed] = await Promise.all([
+      store.listItems(), listTags(), listCollections(), getLibraryPreferences(), store.listTrashedItems(),
+    ]);
+    return { items, trashed, tags, collections, preferences, documentRevision: "initial", revision: undefined };
+  },
   restoreItem: vi.fn(),
   restoreItems: vi.fn(),
   permanentlyDeleteItem: vi.fn(),
   emptyTrash: vi.fn(),
   deleteItem: vi.fn(),
-  updateNote: vi.fn(),
+  saveNoteWithImages: vi.fn(),
   updateLink: vi.fn(),
   updateImage: vi.fn(),
-  appendImageAssetsToItem: vi.fn(),
-  replaceImageAssetAtIndex: vi.fn(),
   assignTagToItem: vi.fn(),
   unassignTagFromItem: vi.fn(),
   assignCollectionToItem: vi.fn(),
