@@ -1127,7 +1127,7 @@ export const es: Messages = {
     details: "Detalles",
     currentValue: "{label} actuales: {count, number}",
     backupValue: "{label} de la copia de seguridad: {count, number}",
-    mergeHelp: "<strong>Combinar:</strong> añade los elementos que faltan. Los elementos coincidentes pueden adoptar los datos más recientes. Se conservan las notas, las imágenes y las versiones de los documentos de ambos lados. Las etiquetas se combinan; prevalece la colección del elemento más reciente.",
+    mergeHelp: "<strong>Combinar:</strong> añade los elementos que faltan. Un cambio hecho en un solo lado prevalece. Un texto editado en ambos lados conserva las dos versiones. Las etiquetas se combinan; prevalece la colección del elemento más reciente.",
     rows: {
       links: "Enlaces",
       notes: "Notas",

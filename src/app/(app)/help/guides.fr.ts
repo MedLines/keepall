@@ -697,6 +697,8 @@ export const guides: Guide[] = [
           "Les sauvegardes prises en charge sont les fichiers .keepall.zip et les anciens fichiers JSON de Keepall. Keepall vérifie le fichier entier avant de le comparer à la bibliothèque actuelle.",
           "La comparaison indique la date de la sauvegarde, les éléments, la corbeille, les étiquettes, les collections et les médias.",
           "Fusionner ajoute les éléments manquants. Les éléments correspondants peuvent recevoir des détails enregistrés plus récents. Les étiquettes sont combinées. Remplacer la bibliothèque efface les données actuelles, corbeille comprise, après une confirmation distincte.",
+          "Lors d’une fusion, le texte modifié sur un seul appareil remplace le texte précédent, suppressions comprises. Si vous avez modifié la même note sur les deux appareils, elle garde les deux versions, l’une sous l’autre, et vous pouvez supprimer la partie inutile. Un document dont le fichier a changé sur les deux appareils devient deux éléments. Les images des deux côtés sont conservées.",
+          "La première fusion après la mise à jour de Keepall peut garder les deux versions d’un texte modifié avant la mise à jour.",
           "Remplacer la bibliothèque rétablit les raccourcis clavier de l’app sauvegardés. Fusionner conserve les raccourcis actuels.",
         ],
         steps: [

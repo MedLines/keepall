@@ -1128,7 +1128,7 @@ export const fr: Messages = {
     details: "Détails",
     currentValue: "{label} dans la bibliothèque actuelle : {count, number}",
     backupValue: "{label} dans la sauvegarde : {count, number}",
-    mergeHelp: "<strong>Fusionner :</strong> ajoute les éléments manquants. Les éléments correspondants peuvent prendre les informations les plus récentes. Les notes, les images et les versions des documents des deux côtés sont conservées. Les étiquettes sont combinées ; la collection de l’élément le plus récent l’emporte.",
+    mergeHelp: "<strong>Fusionner :</strong> ajoute les éléments manquants. Une modification faite d’un seul côté l’emporte. Un texte modifié des deux côtés garde ses deux versions. Les étiquettes sont combinées ; la collection de l’élément le plus récent l’emporte.",
     rows: {
       links: "Liens",
       notes: "Notes",

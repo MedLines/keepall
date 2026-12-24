@@ -190,8 +190,11 @@ type PreparedMergeAsset = { sourceId: string; input: CreateAssetInput; thumbnail
 /**
  * Merge a `.keepall` backup into the current library (no wipe).
  * Identity: the same id, then links by normalized URL and images by content hash.
- * Field conflicts: newer updatedAt wins. Tags: union. Collection: newer wins.
- * What only one side holds stays: notes and captions, articles, gallery images, screenshots (see merge-content.ts).
+ * Field conflicts: newer updatedAt wins. Tags: union. Collection: newer wins. Two items with different ids that hold
+ * the same link or picture: something empty never replaces something set.
+ * Text and document files: a version the other side already replaced gives way, whatever the dates say. When both sides
+ * changed it, both versions stay (see merge-content.ts and text-history.ts).
+ * What only one side holds stays: articles, gallery images, screenshots.
  */
 export async function importKeepallBackupMerge(
   raw: unknown,
