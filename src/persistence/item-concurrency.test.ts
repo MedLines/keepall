@@ -9,7 +9,7 @@ import { deleteKeepallDatabase, getDb } from "./db";
 import { saveImageAnalysis } from "./image-analysis";
 import { saveLinkArticle } from "./articles";
 import {
-  clearCollectionOnItem, setItemTagIds, updateImage, updateLink,
+  clearCollectionOnItem, getItem, setItemTagIds, updateImage, updateLink,
   saveLinkPreviewResult, setLinkPreviewAssetId, setLinkPreviewPending, setLinkPreviewRetry,
   replaceImageAssetAtIndex, removeImageAssetAtIndex, saveLinkPreviewImage,
   assignTagToItem, unassignTagFromItem, assignCollectionToItem,
@@ -109,7 +109,7 @@ test.each(["metadata", "image"] as const)("delayed preview %s cannot modify a ch
   const saved = await saveLinkArticle(item.id, changed.url, { ...article, sourceUrl: changed.url });
   release({ ok: true, headers: new Headers({ "content-type": "image/png" }), blob: async () => new Blob([new Uint8Array([1, 2, 3])]), json: async () => ({ title: "Old website", imageUrl: "" }) } as Response);
   await enrichment;
-  expect(await getDb().items.get(item.id)).toEqual(saved);
+  expect(await getItem(item.id)).toEqual(saved);
   expect(await getDb().assets.count()).toBe(0);
 });
 
