@@ -100,7 +100,7 @@ Rerun these alone before you treat a failure as real. The list comes from local 
 
 - "media keeps its grid clipping after switching through list view" (`library-cards`)
 - "List: search highlights hidden notes and preview fields" (`library-cards`). The Grid version is stable and in the smoke set.
-- "gallery videos autoplay, restart on selection, advance, and respect manual pause" (`about`): Playwright scrolls to reach the Pause button, the video pauses because it left the view, and the click then lands on "Resume".
+- "gallery videos autoplay, restart on selection, advance, and respect manual pause" (`about`): on a slow page the video can stay on "Play" while it is in view. `recorded-demo.tsx` reads the first entry of an IntersectionObserver batch, and when the page scrolls before that batch arrives, the first entry still says "out of view". Remove this line when the component reads the last entry.
 - "extension uses actual app controls and styles" (`extension-design-parity`), which can reach its 90 s limit.
 - "blog articles are linked, show actual screenshots, and link to valid Help anchors" (`website-preparation`), which opens every link in the blog and can reach its 30 s limit.
 
