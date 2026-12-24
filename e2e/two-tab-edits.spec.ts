@@ -42,7 +42,7 @@ for (const width of [390, 1280]) {
         await mine.getByLabel("Title", { exact: true }).fill("Second title");
         await saveButton(page).click();
         await expect(mine.getByRole("alert")).toContainText(changedElsewhere);
-        await expect(mine.getByText("Newer version: First title", { exact: true })).toBeVisible();
+        await expect(mine.getByText(/^Newer version: .?First title.?$/)).toBeVisible();
 
         const add = mine.getByRole("button", { name: "Add newer text below", exact: true });
         await expect(add).toBeInViewport();

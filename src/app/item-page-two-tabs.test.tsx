@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildVideo } from "@/domain/video";
+import { isolate } from "@/i18n/bidi";
 import { getDb } from "@/persistence/db";
 import { createDocument, getDocumentOriginal, updateDocument } from "@/persistence/documents";
 import { createImage, createLink, createNote, deleteItem, getItem, updateImage, updateLink } from "@/persistence/items";
@@ -111,7 +112,7 @@ describe.each(kinds)("a %s edited in two tabs", (kind) => {
     fireEvent.click(await screen.findByRole("button", { name: "Add newer text below" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent("Check the newer version under each field");
-    expect(await field(kind, "title")).toHaveAccessibleDescription("Newer version: Their title");
+    expect(await field(kind, "title")).toHaveAccessibleDescription(`Newer version: ${isolate("Their title")}`);
     save();
     await closed();
     expect(await stored(id)).toEqual({ title: "My title", notes: "Mine\n\n---\n\nTheirs" });
@@ -124,7 +125,7 @@ describe.each(kinds)("a %s edited in two tabs", (kind) => {
     await KINDS[kind].save(id, { title: "Theirs", notes: "Original" });
     save();
 
-    await waitFor(async () => expect(await field(kind, "title")).toHaveAccessibleDescription("Newer version: Theirs"));
+    await waitFor(async () => expect(await field(kind, "title")).toHaveAccessibleDescription(`Newer version: ${isolate("Theirs")}`));
     expect(screen.queryByRole("button", { name: "Add newer text below" })).toBeNull();
     expect(await stored(id)).toEqual({ title: "Theirs", notes: "Original" });
     save();
@@ -183,6 +184,18 @@ test("a text document's own text gets the same check as its notes", async () => 
   save();
   await closed();
   expect(new TextDecoder().decode((await getDocumentOriginal(id))!.bytes)).toBe("My body\n\n---\n\nTheir body");
+});
+
+test("an open page edits the file text another tab saved", async () => {
+  const id = (await createDocument({ fileName: "file.md", bytes: bytesOf("Body"), title: "Title", noteContent: "" })).id;
+  render(<ItemPageContent itemId={id} returnHref="/" />);
+  await editButton();
+  await updateDocument(id, { title: "Title", noteContent: "", noteFormat: "plain", content: "Theirs" });
+  fireEvent(window, new Event("focus"));
+  await settle();
+  fireEvent.click(await editButton());
+  await screen.findByRole("dialog");
+  await waitFor(() => expect(screen.getByDisplayValue("Theirs")).toBeVisible());
 });
 
 test("a link saved as a note elsewhere keeps the open link editor until it closes", async () => {

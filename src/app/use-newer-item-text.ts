@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { joinNoteVersions, type NoteText } from "@/domain/note";
 import type { ItemText, NewerItemText } from "@/domain/item-text";
+import { isolate } from "@/i18n/bidi";
 import { useTranslations } from "@/i18n/use-translations";
 
 /** Below the draft goes the newer text; an empty draft is just replaced by it. */
@@ -24,7 +25,7 @@ export function useNewerItemText(initial: ItemText, conflict: NewerItemText | nu
   const [added, setAdded] = useState<NewerItemText | null>(null);
   const unresolved = conflict !== null && conflict !== added && (conflict.notes !== undefined || conflict.content !== undefined);
   const fieldsChanged = conflict?.title !== undefined || conflict?.url !== undefined;
-  const newerHint = (value: string | undefined) => value === undefined ? undefined : t("newerVersion", { value });
+  const newerHint = (value: string | undefined) => value === undefined ? undefined : t("newerVersion", { value: isolate(value) });
   return {
     /** The newer text still to be added below the draft. */
     unresolved: unresolved ? conflict : null,

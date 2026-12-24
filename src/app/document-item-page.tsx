@@ -37,6 +37,11 @@ type State = { itemId: string } & (
   | { status: "ready"; item: DocumentItem; tags: Tag[]; collections: Collection[] }
 );
 
+/** The state after reading the document again; the same object when nothing changed, so the page doesn't render again. */
+function afterRead(shown: State, next: State): State {
+  return JSON.stringify(shown) === JSON.stringify(next) ? shown : next;
+}
+
 export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
   const t = useTranslations("DocumentItemPage");
   const itemError = useItemErrorMessage();
@@ -53,14 +58,28 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
   const [editConflict, setEditConflict] = useState<NewerItemText | null>(null);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
 
-  // Reads the document when the page opens and when an edit ends, since it may have changed elsewhere meanwhile.
+  // Reads the document when the page opens, when it may have changed elsewhere, and when an edit ends. An editor
+  // opened on a replaced file couldn't load its text.
   useEffect(() => {
     if (editing) return;
-    let active = true;
-    void Promise.all([getItem(itemId), listTags(), listCollections()]).then(([item, tags, collections]) => {
-      if (active) setState(item?.type === "document" ? { itemId, status: "ready", item, tags, collections } : { itemId, status: "missing" });
-    }).catch(() => { if (active) setState({ itemId, status: "error" }); });
-    return () => { active = false; };
+    let latest = 0;
+    const read = (again: boolean) => {
+      const current = ++latest;
+      // This page's own change puts its result on screen itself, or leaves for the library.
+      const isCurrent = () => current === latest && !(again && operationRef.current);
+      void Promise.all([getItem(itemId), listTags(), listCollections()]).then(([item, tags, collections]) => {
+        if (isCurrent()) setState((shown) => afterRead(shown, item?.type === "document" ? { itemId, status: "ready", item, tags, collections } : { itemId, status: "missing" }));
+      }).catch(() => { if (isCurrent()) setState((shown) => again && shown.status === "ready" ? shown : { itemId, status: "error" }); });
+    };
+    const readAgain = () => { if (!operationRef.current) read(true); };
+    read(false);
+    window.addEventListener(ITEMS_CHANGED_EVENT, readAgain);
+    window.addEventListener("focus", readAgain);
+    return () => {
+      latest += 1;
+      window.removeEventListener(ITEMS_CHANGED_EVENT, readAgain);
+      window.removeEventListener("focus", readAgain);
+    };
   }, [itemId, editing]);
 
   function applyItem(item: Item) {
