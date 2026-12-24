@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeftIcon, LinkIcon } from "@/components/ui/primitives/icons";
+import { navigateInPlace } from "./item-open-in-place";
 import { ThemeControl } from "./theme-control";
 import { buttonClassName } from "@/components/ui/primitives/button";
 import { useTranslations } from "@/i18n/use-translations";
@@ -26,7 +27,8 @@ export function ItemPageHeader({ returnHref, title, sourceUrl, titleAsHeading = 
   return (
     <header className="z-10 shrink-0 border-b border-border-control bg-bg-canvas">
       <div data-toolbar-row className="mx-auto flex min-h-16 w-full max-w-400 items-center gap-3 px-3 sm:px-5">
-        <Link className={CONTROL} href={returnHref} aria-label={t("backToLibrary")}>
+        <Link className={CONTROL} href={returnHref} aria-label={t("backToLibrary")}
+          onNavigate={event => { if (navigateInPlace(returnHref)) event.preventDefault(); }}>
           <ArrowLeftIcon />
           <span className="max-sm:sr-only">{t("library")}</span>
         </Link>

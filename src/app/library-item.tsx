@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
+import { ItemOpenLink } from "./item-open-link";
+import { itemOpensInPlace } from "./item-open-in-place";
 import { useRouter } from "next/navigation";
 import type { Item } from "@/domain/item";
 import type { NoteItem } from "@/domain/note";
@@ -188,12 +189,10 @@ export function LibraryItem({
   const actionsRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
   const router = useRouter();
-  const [prefetchOnIntent, setPrefetchOnIntent] = useState(false);
   const prepareRoute = () => {
     if (!selectionActive && !trashActions && openHref?.startsWith("/items/")) {
-      setPrefetchOnIntent(true);
       if (item.type === "document") prepareDocumentNavigationPreview(item);
-      if (item.type === "note") router.prefetch(openHref);
+      if (item.type === "note" && !itemOpensInPlace()) router.prefetch(openHref);
     }
   };
 
@@ -519,28 +518,26 @@ export function LibraryItem({
             {mediaSlot}
           </a>
         ) : openHref ? (
-          <Link
+          <ItemOpenLink
             href={openHref}
-            prefetch={prefetchOnIntent}
             aria-label={t("open", { title })}
             className="library-list-media-open shrink-0"
           >
             {mediaSlot}
-          </Link>
+          </ItemOpenLink>
         ) : (
           // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the list row's media is the preview hit area
           <button type="button" onClick={onOpenInspect} aria-label={t("preview", { title })} className="library-list-media-open shrink-0">{mediaSlot}</button>
         )
       ) : null : hasMedia ? (
         !trashActions && openHref && item.type !== "link" ? (
-          <Link
+          <ItemOpenLink
             href={openHref}
-            prefetch={prefetchOnIntent}
             aria-label={t("open", { title })}
             className="library-card-open block"
           >
             {mediaSlot}
-          </Link>
+          </ItemOpenLink>
         ) : mediaSlot
       ) : null}
       <motion.div

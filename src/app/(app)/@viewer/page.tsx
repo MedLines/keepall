@@ -1,1 +1,1 @@
-export default function EmptyViewer() { return null; }
+export { LibraryItemViewer as default } from "../../library-item-viewer";

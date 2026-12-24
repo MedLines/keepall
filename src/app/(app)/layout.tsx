@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { oklchToHex } from "@/color-format.mjs";
-import { Analytics } from "@vercel/analytics/next";
+import { AppAnalytics } from "../app-analytics";
 import { AutomaticBackupRunner } from "../automatic-backup-runner";
 import { AgentHostRunner } from "../agent-host-runner";
 import { CaptureHost } from "../capture-host";
@@ -75,7 +75,7 @@ export default function RootLayout({ children, viewer }: LayoutProps<"/">) {
             </PwaProvider>
             {process.env.NODE_ENV === "development" ? <DevToolsEntry /> : null}
             <Toaster />
-            <Analytics />
+            <AppAnalytics />
             <ProductAnalyticsRunner />
           </LanguageDirectionProvider>
         </MotionProvider>
