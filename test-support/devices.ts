@@ -27,7 +27,7 @@ let inDatabase: { rows: Rows } | undefined;
  */
 export function createDevice() {
   const self = { rows: new Map() as Rows };
-  const use = async <T>(task: () => Promise<T>): Promise<T> => {
+  const on = async <T>(task: () => Promise<T>): Promise<T> => {
     if (inDatabase !== self) {
       if (inDatabase) inDatabase.rows = await readRows();
       inDatabase = undefined;
@@ -36,11 +36,11 @@ export function createDevice() {
     }
     return task();
   };
-  const backup = () => use(async () => new NodeBlob([new Uint8Array(await (await exportKeepallArchive()).arrayBuffer())]) as unknown as Blob);
-  const mergeFile = (file: Blob) => use(async () => (await importKeepallArchiveMerge(file)).summary);
+  const backup = () => on(async () => new NodeBlob([new Uint8Array(await (await exportKeepallArchive()).arrayBuffer())]) as unknown as Blob);
+  const mergeFile = (file: Blob) => on(async () => (await importKeepallArchiveMerge(file)).summary);
   return {
     /** Runs `task` with this device's library in the database, and leaves it there until another device's turn. */
-    use, backup, mergeFile,
+    on, backup, mergeFile,
     merge: async (from: { backup: () => Promise<Blob> }) => mergeFile(await from.backup()),
   };
 }

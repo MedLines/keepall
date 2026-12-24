@@ -101,19 +101,19 @@ async function run(seed: number) {
   for (const name of NAMES) {
     const text = token();
     at(first);
-    ids.set(name, (await first.device.use((): Promise<Item> => create[name](text))).id);
+    ids.set(name, (await first.device.on((): Promise<Item> => create[name](text))).id);
     first.texts.set(name, known(text));
   }
   for (const library of others) {
     for (const name of ["separate-links", "separate-images"] as const) {
       const text = token();
       at(library);
-      await library.device.use((): Promise<Item> => create[name](text));
+      await library.device.on((): Promise<Item> => create[name](text));
       library.texts.set(name, known(text));
     }
-    if (random.chance(0.5)) await library.device.use(() => createImage({ assets: [picture("p1")], title: "Spare" }));
+    if (random.chance(0.5)) await library.device.on(() => createImage({ assets: [picture("p1")], title: "Spare" }));
   }
-  const check = async (library: Library, label: string) => library.device.use(async () => {
+  const check = async (library: Library, label: string) => library.device.on(async () => {
     await expectNoDanglingOrOrphanedRows();
     const items = await getDb().items.toArray();
     for (const [name, { live, seen }] of library.texts) {
@@ -142,7 +142,7 @@ async function run(seed: number) {
 
   let diverged = false;
   const merge = async (here: Library, there: Library, label: string) => {
-    const dates = async (library: Library) => new Map(await library.device.use(async () => {
+    const dates = async (library: Library) => new Map(await library.device.on(async () => {
       const all: [Name, number][] = [];
       for (const name of library.texts.keys()) all.push([name, (await find(name, ids)).updatedAt]);
       return all;
@@ -161,9 +161,9 @@ async function run(seed: number) {
     }
     here.exact &&= there.exact;
     await check(here, label);
-    const before = await here.device.use(() => getDb().items.toArray());
+    const before = await here.device.on(() => getDb().items.toArray());
     expect(await here.device.mergeFile(file), `seed ${seed}, ${label}, again`).toMatchObject({ added: 0, updated: 0 });
-    expect(await here.device.use(() => getDb().items.toArray()), `seed ${seed}, ${label}, again`).toEqual(before);
+    expect(await here.device.on(() => getDb().items.toArray()), `seed ${seed}, ${label}, again`).toEqual(before);
   };
 
   for (const library of others) await merge(library, first, "start");
@@ -179,7 +179,7 @@ async function run(seed: number) {
     at(library);
     if (passesReleasedVersion && random.chance(0.2)) {
       library.exact = false;
-      await library.device.use(async () => {
+      await library.device.on(async () => {
         const rows = (await getDb().items.toArray() as WithTextHistory<Item>[]).map((item) => {
           const row = { ...item, earlierTexts: item.earlierTexts?.slice(0, random.below(3)) };
           if (item.type !== "video") delete row.earlierTexts;
@@ -194,7 +194,7 @@ async function run(seed: number) {
     const text = library.texts.get(name)!;
     if (name === "document" && random.chance(0.5)) {
       const next = `f${count += 1}x`;
-      await library.device.use(async () => {
+      await library.device.on(async () => {
         const item = await find(name, ids);
         const old = new TextDecoder().decode((await getDocumentOriginal(item.id))!.bytes);
         await updateDocument(item.id, { title: "a", noteContent: writtenTextOf(item), content: next });
@@ -204,7 +204,7 @@ async function run(seed: number) {
       library.file.seen.add(next);
       continue;
     }
-    await library.device.use(async () => {
+    await library.device.on(async () => {
       const item = await find(name, ids);
       if (random.chance(0.2)) {
         const tag = await createTag({ name: `Tag ${random.below(3)}` });

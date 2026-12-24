@@ -70,16 +70,16 @@ afterEach(async () => {
 });
 
 const storedItems = async () => await getDb().items.toArray() as WithTextHistory<Item>[];
-const textsOn = (device: Device) => device.use(async () => (await storedItems()).map(writtenTextOf));
+const textsOn = (device: Device) => device.on(async () => (await storedItems()).map(writtenTextOf));
 const versionsOn = async (device: Device) => (await textsOn(device)).map((text) => text.split(JOIN));
 
 /** Two devices with the same item: one made it and the other merged its backup. */
 async function pair(kind: Kind, text = BASE) {
   const [one, two] = [createDevice(), createDevice()];
-  const { id } = await one.use(() => kind.create(text));
+  const { id } = await one.on(() => kind.create(text));
   await two.merge(one);
   later();
-  const edit = (device: Device, change: (text: string) => string) => device.use(async () => {
+  const edit = (device: Device, change: (text: string) => string) => device.on(async () => {
     later();
     const item = (await getDb().items.get(id))!;
     await kind.write(id, change(writtenTextOf(item)));
@@ -124,7 +124,7 @@ describe.each(KINDS)("$name", (kind) => {
 
   test("a clock that runs ahead can't bring an old text back", async () => {
     const { one, two, id, edit } = await pair(kind);
-    await two.use(async () => {
+    await two.on(async () => {
       vi.setSystemTime(now + 86_400_000);
       await assignTagToItem(id, (await createTag({ name: "Later" })).id);
       vi.setSystemTime(now);
@@ -133,7 +133,7 @@ describe.each(KINDS)("$name", (kind) => {
     await sync(one, two);
     for (const device of [one, two]) {
       expect(await textsOn(device)).toEqual([BASE.replace("milk", "bread")]);
-      expect(await device.use(async () => (await storedItems())[0].tagIds.length)).toBe(1);
+      expect(await device.on(async () => (await storedItems())[0].tagIds.length)).toBe(1);
     }
   });
 
@@ -147,7 +147,7 @@ describe.each(KINDS)("$name", (kind) => {
   });
 
   test("an item from before the lists: the untouched copy gives way, a changed one joins once", async () => {
-    const forget = (device: Device) => device.use(async () => {
+    const forget = (device: Device) => device.on(async () => {
       const rows = (await storedItems()).map((item) => { const row = { ...item }; delete row.earlierTexts; return row; });
       await getDb().items.clear();
       await getDb().items.bulkAdd(rows);
@@ -174,7 +174,7 @@ describe.each(KINDS)("$name", (kind) => {
       for (const text of ["One", "Two", "Three"]) await edit(one, () => text);
       await edit(two, () => "Other");
       // The released version stores the row without the list, or, for videos, with the list as it was.
-      await one.use(async () => {
+      await one.on(async () => {
         const rows = (await storedItems()).map((item) => ({ ...item, earlierTexts: item.earlierTexts?.slice(0, keep) }));
         await getDb().items.clear();
         await getDb().items.bulkAdd(rows);
@@ -194,7 +194,7 @@ test("a cleared note stays cleared, and a note added since stays", async () => {
 
   const added = await pair(link, "");
   await added.edit(added.one, () => "Why I kept this");
-  await added.two.use(async () => { later(); await updateLink(added.id, { url: "https://example.com/", title: "A title" }); });
+  await added.two.on(async () => { later(); await updateLink(added.id, { url: "https://example.com/", title: "A title" }); });
   await sync(added.one, added.two);
   expect(await textsOn(added.two)).toEqual(["Why I kept this"]);
 });
@@ -232,7 +232,7 @@ test("a part edited on one device and another part edited on the other don't bri
 
 test("your own backup, merged later, changes no note that was only edited since", async () => {
   const device = createDevice();
-  const ids = await device.use(async () => {
+  const ids = await device.on(async () => {
     const made: string[] = [];
     for (const kind of KINDS) for (const text of ["", " again"]) {
       if (kind.name === "an image's caption" && text || kind.name === "the note on a link" && text) continue;
@@ -242,16 +242,16 @@ test("your own backup, merged later, changes no note that was only edited since"
   });
   later();
   const backup = await device.backup();
-  await device.use(async () => {
+  await device.on(async () => {
     for (const id of ids) {
       const item = (await getDb().items.get(id))!;
       const kind = KINDS.find(({ name }) => writtenTextOf(item).startsWith(name))!;
       for (const [, change] of EDITS) { later(); await kind.write(id, change(writtenTextOf((await getDb().items.get(id))!))); }
     }
   });
-  const before = await device.use(storedItems);
+  const before = await device.on(storedItems);
   expect(await device.mergeFile(backup)).toEqual({ added: 0, updated: 0, unchanged: ids.length, addedLinkIds: [] });
-  expect(await device.use(storedItems)).toEqual(before);
+  expect(await device.on(storedItems)).toEqual(before);
 });
 
 describe("pictures in a note", () => {
@@ -261,18 +261,18 @@ describe("pictures in a note", () => {
   test.each(["the same ID", "another ID"])("an edit wins when both libraries hold the picture under %s", async (ids) => {
     const [one, two] = [createDevice(), createDevice()];
     // The other device saved the same picture before, so it has its own ID there.
-    if (ids === "another ID") await two.use(() => createImage({ assets: [picture("")] }));
-    const id = await one.use(async () => {
+    if (ids === "another ID") await two.on(() => createImage({ assets: [picture("")] }));
+    const id = await one.on(async () => {
       const note = await createNote({ content: "Look" });
       await saveNoteWithImages(note.id, { content: withPicture("upload") }, [picture("upload")]);
       return note.id;
     });
     await two.merge(one);
-    const edit = (device: Device, change: (text: string) => string) => device.use(async () => {
+    const edit = (device: Device, change: (text: string) => string) => device.on(async () => {
       later();
       await updateNote(id, { content: change(writtenTextOf((await getDb().items.get(id))!)) });
     });
-    const noteOn = (device: Device) => device.use(async () => writtenTextOf((await getDb().items.get(id))!).replace(/keepall-image:[\w-]+/, "keepall-image:x"));
+    const noteOn = (device: Device) => device.on(async () => writtenTextOf((await getDb().items.get(id))!).replace(/keepall-image:[\w-]+/, "keepall-image:x"));
     await edit(one, (text) => text.replace("Look", "Look at this"));
     await one.merge(two);
     await two.merge(one);
@@ -285,21 +285,21 @@ describe("pictures in a note", () => {
 
   test("another picture at the same place on each device keeps both", async () => {
     const { one, two, id } = await pair(KINDS[0], "Look");
-    const add = (device: Device, name: string) => device.use(async () => {
+    const add = (device: Device, name: string) => device.on(async () => {
       later();
       await saveNoteWithImages(id, { content: withPicture("upload") }, [{ id: "upload", bytes: bytes(name), mimeType: "image/png" }]);
     });
     await add(one, "photo one");
     await add(two, "photo two");
     await sync(one, two);
-    for (const device of [one, two]) expect(await device.use(() => getDb().assets.count())).toBe(2);
+    for (const device of [one, two]) expect(await device.on(() => getDb().assets.count())).toBe(2);
   });
 });
 
 describe("a document's file", () => {
   const kind = KINDS[4];
-  const write = (device: Device, id: string, content: string) => device.use(async () => { later(); await updateDocument(id, { title: "a", noteContent: BASE, content }); });
-  const filesOn = (device: Device) => device.use(async () => Promise.all((await storedItems()).map(async ({ id, deletedAt }) =>
+  const write = (device: Device, id: string, content: string) => device.on(async () => { later(); await updateDocument(id, { title: "a", noteContent: BASE, content }); });
+  const filesOn = (device: Device) => device.on(async () => Promise.all((await storedItems()).map(async ({ id, deletedAt }) =>
     `${new TextDecoder().decode((await getDocumentOriginal(id))?.bytes)}${deletedAt === undefined ? "" : " (Trash)"}`)));
 
   test("five edits, each merged across, leave one item", async () => {
@@ -308,7 +308,7 @@ describe("a document's file", () => {
       await write(edit % 2 ? one : two, id, `Edit ${edit}`);
       await sync(one, two);
       expect([await filesOn(one), await filesOn(two)]).toEqual([[`Edit ${edit}`], [`Edit ${edit}`]]);
-      for (const device of [one, two]) expect(await device.use(() => getDb().documentAssets.count())).toBe(1);
+      for (const device of [one, two]) expect(await device.on(() => getDb().documentAssets.count())).toBe(1);
     }
   });
 
@@ -318,7 +318,7 @@ describe("a document's file", () => {
     await write(two, id, "Two");
     await sync(one, two);
     for (const device of [one, two]) expect((await filesOn(device)).toSorted()).toEqual(["One", "Two"]);
-    await one.use(async () => {
+    await one.on(async () => {
       const [version] = (await storedItems()).filter((item) => item.id !== id);
       later();
       await deleteItem(version.id);
@@ -330,7 +330,7 @@ describe("a document's file", () => {
 
   test.each(["one", "two"])("a clock that runs ahead can't bring an old file back (read first by %s)", async (first) => {
     const { one, two, id } = await pair(kind);
-    await two.use(async () => {
+    await two.on(async () => {
       vi.setSystemTime(now + 86_400_000);
       await assignTagToItem(id, (await createTag({ name: "Later" })).id);
       vi.setSystemTime(now);
@@ -348,5 +348,5 @@ test("a note with more edits than the list holds keeps both texts rather than lo
   for (let index = 0; index <= TEXT_HISTORY_LIMIT; index += 1) await edit(one, () => `Edit ${index}`);
   await sync(one, two);
   expect((await versionsOn(two))[0]).toEqual([`Edit ${TEXT_HISTORY_LIMIT}`, "Other"]);
-  for (const list of await one.use(async () => (await storedItems()).map((item) => item.earlierTexts))) expect(list!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT);
+  for (const list of await one.on(async () => (await storedItems()).map((item) => item.earlierTexts))) expect(list!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT);
 });
