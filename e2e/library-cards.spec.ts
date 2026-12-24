@@ -2027,6 +2027,8 @@ test("search excerpts survive virtualized layout changes and clipped titles", as
   const search = page.getByRole("searchbox", { name: "Search", exact: true });
   for (const width of [975, 2196, 390, 975]) {
     await page.setViewportSize({ width, height: 900 });
+    // The page learns its new width when the browser draws its next frame, up to 5 s later on a busy machine.
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect(page.locator('.library-sidebar-desktop')).toHaveCount(width < 768 ? 0 : 1);
     const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
     if (await closeNavigation.isVisible()) await closeNavigation.click();

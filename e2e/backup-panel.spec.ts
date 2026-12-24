@@ -140,6 +140,55 @@ test("validated review merges newer details and replacement requires confirmatio
   expect((await readItems()).length).toBe(2);
 });
 
+// The restore goes into a second, empty browser profile, so it can only pass if the file carries the library.
+test("a backup exported from one browser restores the library in another", { tag: "@smoke" }, async ({ page, browser }) => {
+  const note = "Backup note\n\nمرحبا café, exactly as typed.";
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
+  await page.keyboard.press("Alt+k");
+  const capture = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
+  await capture.getByLabel("Link, note, or image").fill(note);
+  await capture.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^Open Backup note/ })).toBeVisible();
+  await expect(capture).toBeHidden();
+  // A file attached while the drawer is still opening can be lost, so start from a fresh page and wait for focus.
+  await page.reload();
+  await expect(page.getByRole("link", { name: /^Open Backup note/ })).toBeVisible();
+  await page.keyboard.press("Alt+k");
+  await expect(capture.getByLabel("Link, note, or image")).toBeFocused();
+  await capture.locator("input[data-capture-files]").setInputFiles("public/icons/icon-192.png");
+  await capture.getByLabel("Optional source URL or caption").fill("Backup image");
+  await capture.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Open Backup image", exact: true })).toBeVisible();
+  await expect(capture).toBeHidden();
+
+  await page.goto("/settings#storage");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("region", { name: "Backup", exact: true }).getByRole("button", { name: "Export backup", exact: true }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/\.keepall\.zip$/);
+  const file = await download.path();
+
+  const other = await browser.newContext();
+  try {
+    const restored = await other.newPage();
+    await restored.goto("/settings#storage");
+    const backup = restored.getByRole("region", { name: "Backup", exact: true });
+    await backup.locator('input[accept*="application/zip"]').setInputFiles(file);
+    await restored.getByRole("dialog", { name: "Import backup", exact: true }).getByRole("button", { name: "Replace library", exact: true }).click();
+    await restored.getByRole("dialog", { name: "Replace library?", exact: true }).getByRole("button", { name: "Confirm replacement", exact: true }).click();
+    await expect(backup).toContainText("Library replaced from backup.");
+
+    await restored.goto("/");
+    await expect(restored.locator("[data-item-id]")).toHaveCount(2);
+    const image = restored.locator("[data-item-id]").filter({ has: restored.getByRole("link", { name: "Open Backup image", exact: true }) }).locator("img").first();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await restored.getByRole("link", { name: /^Open Backup note/ }).click();
+    await expect(restored.getByTestId("item-page-scroll").getByText("مرحبا café, exactly as typed.")).toBeVisible();
+  } finally {
+    await other.close();
+  }
+});
 
 for (const mode of ["merge", "replace"] as const) {
   test(`${mode} shows progress and cannot be dismissed while storage commits`, async ({ page }, testInfo) => {
