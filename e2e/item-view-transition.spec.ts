@@ -377,6 +377,67 @@ test("browser Back shares the image back into its library card", async ({ page }
   await expect(page.getByRole("dialog", { name: "Full item view" })).toBeVisible();
 });
 
+test("a double-click opens an item once, so one Escape returns to the library", async ({ page }) => {
+  const viewer = page.getByRole("dialog", { name: "Full item view" });
+  const entries = await page.evaluate(() => {
+    const link = document.querySelector<HTMLElement>('[data-item-id="handoff-image"] a[href^="/items/"]')!;
+    const other = document.querySelector<HTMLElement>('[data-item-id="handoff-note"] a[href^="/items/"]')!;
+    const before = history.length;
+    // Clicks in one task: the address has moved and the viewer is not on screen yet.
+    other.click();
+    link.click();
+    link.click();
+    return history.length - before;
+  });
+  expect(entries).toBe(1);
+  await expect(viewer).toBeVisible();
+  await expect(page).toHaveURL(/\/items\/handoff-image/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("a library filter that clears while an item is open leaves the item's address alone", async ({ page }) => {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const change = (write: (tags: IDBObjectStore, items: IDBObjectStore) => void) => new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["tags", "items"], "readwrite");
+      write(tx.objectStore("tags"), tx.objectStore("items"));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await change((tags, items) => {
+      tags.put({ id: "short-lived", name: "Short lived", createdAt: 1, updatedAt: 1 });
+      const read = items.get("handoff-image");
+      read.onsuccess = () => items.put({ ...read.result, tagIds: ["short-lived"] });
+    });
+    db.close();
+  });
+  await page.goto("/?tag=short-lived");
+  await page.getByRole("link", { name: "Open Handoff image", exact: true }).first().click();
+  const viewer = page.getByRole("dialog", { name: "Full item view" });
+  await expect(viewer).toBeVisible();
+  // Another tab deletes the tag.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["tags", "items"], "readwrite");
+      tx.objectStore("tags").delete("short-lived");
+      const read = tx.objectStore("items").get("handoff-image");
+      read.onsuccess = () => tx.objectStore("items").put({ ...read.result, tagIds: [] });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    window.dispatchEvent(new Event("keepall:items-changed"));
+  });
+  // The library behind drops the filter, then writes its address 100 ms later.
+  await expect(page.locator('[data-item-id="handoff-note"]')).toBeAttached();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/items\/handoff-image/);
+  await expect(viewer).toBeVisible();
+});
+
 test("opening and closing an item asks the server for nothing and leaves the other cards alone", async ({ page }) => {
   const routeRequests: string[] = [];
   page.on("request", request => {

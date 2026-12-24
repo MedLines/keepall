@@ -11,7 +11,6 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { ItemOpenLink } from "./item-open-link";
 import { itemOpensInPlace } from "./item-open-in-place";
-import { useRouter } from "next/navigation";
 import type { Item } from "@/domain/item";
 import type { ItemText, NewerItemText } from "@/domain/item-text";
 import type { NoteItem } from "@/domain/note";
@@ -83,6 +82,8 @@ export type LibraryItemProps = {
   openHref?: string;
   onOpenInspect: () => void;
   onPrepareOpen?: (animate: boolean) => void;
+  /** Fetches the item's route ahead. A prop, because a useRouter call here would redraw every card on a new address. */
+  onPrefetchRoute?: (href: string) => void;
   onPreview?: (animate?: boolean) => void;
   tagNames: { id: string; name: string }[];
   tagError: string | null;
@@ -139,6 +140,7 @@ export function LibraryItem({
   openHref,
   onOpenInspect,
   onPrepareOpen,
+  onPrefetchRoute,
   onPreview,
   tagNames,
   tagError,
@@ -192,11 +194,10 @@ export function LibraryItem({
   const stopVideoPreview = useCallback(() => setVideoHovered(false), []);
   const actionsRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
-  const router = useRouter();
   const prepareRoute = () => {
     if (!selectionActive && !trashActions && openHref?.startsWith("/items/")) {
       if (item.type === "document") prepareDocumentNavigationPreview(item);
-      if (item.type === "note" && !itemOpensInPlace()) router.prefetch(openHref);
+      if (item.type === "note" && !itemOpensInPlace()) onPrefetchRoute?.(openHref);
     }
   };
 

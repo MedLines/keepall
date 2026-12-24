@@ -19,7 +19,12 @@ export const preloadItemPage = () => import("./item-page-content");
  */
 export function navigateInPlace(href: string): boolean {
   if (!opensInPlace) return false;
-  window.history.pushState(null, "", href);
+  const { href: address, pathname } = window.location;
+  // The address moves at once and the screen a moment later, so a double-click lands here twice.
+  if (new URL(href, address).href === address) return true;
+  // A second card clicked before the first one opened takes its place in history.
+  const replace = pathname.startsWith("/items/") && !document.querySelector("[data-item-route-viewer]");
+  window.history[replace ? "replaceState" : "pushState"](null, "", href);
   return true;
 }
 

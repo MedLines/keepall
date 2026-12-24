@@ -194,16 +194,21 @@ type LibraryData = { items: Item[]; trashedItems: Item[]; tags: Tag[]; collectio
 export function Library() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const itemOpen = pathname.startsWith("/items/");
-  // The library's own address, kept while an item is open over it, so opening and closing one redraws no cards.
+  // The library's own address, kept while an item is open over it, so opening and closing one redraws no cards. The
+  // router is asked for here and handed down for the same reason: useRouter redraws its caller on every new address.
   const [address, setAddress] = useState({ pathname, searchParams });
-  if (!itemOpen && (address.pathname !== pathname || address.searchParams !== searchParams)) setAddress({ pathname, searchParams });
+  // Next hands out a new searchParams object for every address, so compare what it says.
+  if (!itemOpen && (address.pathname !== pathname || address.searchParams.toString() !== searchParams.toString())) setAddress({ pathname, searchParams });
   const itemLink = itemOpen ? null : parseLibraryItemLink(searchParams);
   if (itemLink) return <LibraryItemLinkRedirect link={itemLink} search={searchParams.toString()} />;
-  return <ItemOverLibraryContext value={itemOpen}><LibraryView {...address} /></ItemOverLibraryContext>;
+  return <ItemOverLibraryContext value={itemOpen}><LibraryView {...address} router={router} /></ItemOverLibraryContext>;
 }
 
-const LibraryView = memo(function LibraryView({ pathname, searchParams }: { pathname: string; searchParams: ReadonlyURLSearchParams }) {
+const LibraryView = memo(function LibraryView({ pathname, searchParams, router }: {
+  pathname: string; searchParams: ReadonlyURLSearchParams; router: ReturnType<typeof useRouter>;
+}) {
   const titles = useItemTitles();
   const t = useTranslations("Library");
   const tView = useTranslations("LibraryView");
@@ -211,7 +216,6 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
   const itemError = useItemErrorMessage();
   const typeLabel = useLibraryTypeLabel();
   const typeAlternatives = useLibraryTypeAlternatives();
-  const router = useRouter();
   const urlSearchKey = searchParams.toString();
   /** Local view is the source of truth so folder clicks update the sidebar immediately. */
   const [view, setView] = useState(() => parseLibraryViewState(searchParams));
@@ -895,6 +899,8 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
       }
       urlWriteTimerRef.current = window.setTimeout(() => {
         urlWriteTimerRef.current = null;
+        // An item opened meanwhile owns the address; writing the library's over it would lose the item on reload.
+        if (window.location.pathname.startsWith("/items/")) return;
         if (history === "push") {
           window.history.pushState(window.history.state, "", href);
         } else {
@@ -1687,6 +1693,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams }: { path
               )
             : undefined
         }
+        onPrefetchRoute={router.prefetch}
         onPrepareOpen={animate => prepareItemNavigation({ item, tags, collections, animate })}
         onOpenInspect={() => openInspect(item)}
         onPreview={!view.trash ? animate => libraryGridRef.current?.openPreview(item.id, animate) : undefined}

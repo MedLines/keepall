@@ -1,9 +1,7 @@
 import { createContext, use, useContext, useMemo, useSyncExternalStore } from "react";
 import { createTranslator } from "use-intl/core";
-import { siteLanguageOf } from "@/app/website-routes";
 import { loadCatalogue, loadedCatalogue, type Namespace } from "./catalogue";
 import { formatLocaleFor, type Language } from "./locales";
-import { useRoutePathname } from "./route-pathname";
 import { getLanguageSnapshot, getServerLanguageSnapshot, readBrowserLanguages, subscribeToLanguage } from "./locale-preference";
 
 export type { Namespace } from "./catalogue";
@@ -13,6 +11,12 @@ export type Translations<N extends Namespace> = ReturnType<typeof useTranslation
 
 /** Storybook (and tests) pin a language here instead of reading the URL or the saved preference. */
 export const LanguageOverrideContext = createContext<Language | null>(null);
+
+/**
+ * The language the page's URL asks for (/fr/… is French), or null in the app. RouteLanguageProvider works it out once,
+ * in the root layout: reading the route here would redraw every translated component whenever the address changes.
+ */
+export const RouteLanguageContext = createContext<Language | null>(null);
 
 const subscribeNever = () => () => {};
 
@@ -24,13 +28,13 @@ const subscribeNever = () => () => {};
  */
 export function useLanguage(): Language {
   const override = useContext(LanguageOverrideContext);
-  const pathname = useRoutePathname();
+  const routeLanguage = useContext(RouteLanguageContext);
   const saved = useSyncExternalStore(
     override ? subscribeNever : subscribeToLanguage,
     override ? getServerLanguageSnapshot : getLanguageSnapshot,
     getServerLanguageSnapshot,
   );
-  return override ?? (pathname ? siteLanguageOf(pathname) : null) ?? saved;
+  return override ?? routeLanguage ?? saved;
 }
 
 const noBrowserLanguages = () => null;
