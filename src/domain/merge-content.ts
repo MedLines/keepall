@@ -1,6 +1,7 @@
 import type { SavedArticle } from "./article";
 import type { ImageAnalysis } from "./image-analysis";
 import { joinNoteVersions } from "./note";
+import { joinVersions, textEntry, unixLines, versionEntry, versionsOf } from "./text-history";
 
 /**
  * Pure rules for merging what two copies of one item hold. "Newer" is the side with the later `updatedAt`. That
@@ -11,14 +12,11 @@ import { joinNoteVersions } from "./note";
 export type WrittenText = { text?: string; format?: "plain" | "markdown" };
 
 const WORD = /[\p{L}\p{N}]/u;
-const VERSION_BREAK = joinNoteVersions("", "");
 /**
  * How many characters one merge of two texts may search, so no text freezes the screen. Past it a version counts
  * as not found, which keeps it: a repeated paragraph is better than a lost one.
  */
 const SEARCH_LIMIT = 4_000_000;
-
-const unixLines = (text: string) => text.replaceAll("\r\n", "\n");
 
 function isWordAt(text: string, index: number): boolean {
   const code = text.codePointAt(index);
@@ -57,24 +55,40 @@ function includesWhole(whole: string, part: string): boolean {
   return false;
 }
 
-/** The versions earlier merges joined into one text. A text that was never joined is one version. */
-const versionsOf = (text: string) => unixLines(text).split(VERSION_BREAK);
+/** What is known about where two copies' texts come from. */
+export type TextPast = {
+  /** The lists of earlier texts (see text-history.ts). */
+  newer?: readonly string[];
+  older?: readonly string[];
+  /** The older copy is the item as it was created, from before there were lists. */
+  olderIsOriginal?: boolean;
+  /** Another form a list can hold the text in: image IDs inside a note can differ between libraries. */
+  alias?: (text: string) => string;
+};
 
 /**
- * The text that keeps what both sides wrote. Returns `newer` or `older` itself when one holds all of the other, so
- * an empty text never wins and merging again changes nothing. Otherwise the versions only the older text has go
- * under the newer text. `comparable` maps a text to the form used for comparing, for text whose image IDs differ
- * between libraries.
+ * The text two copies of an item leave. When one side's text is an earlier version of the other's, the later one
+ * stays as it is, deletions included. When both were written since, nothing is lost: the versions only the older text
+ * has go under the newer text, except those the newer side had and replaced, and the same the other way round.
+ * Returns `newer` or `older` itself when it already is the result. `comparable` maps a text to the form used for
+ * comparing.
  */
 export function mergeWrittenText(
   newer: WrittenText,
   older: WrittenText,
-  comparable: (text: string) => string = (text) => text,
+  { comparable = (text) => text, ...past }: TextPast & { comparable?: (text: string) => string } = {},
 ): WrittenText {
   const normalize = (text = "") => unixLines(comparable(text)).trim();
   const newerText = normalize(newer.text);
   const olderText = normalize(older.text);
-  if (!olderText || newerText === olderText) return newer;
+  if (newerText === olderText) return newer;
+
+  const had = (history: readonly string[] | undefined, text: string, entries: ((text: string) => string)[]) =>
+    Boolean(history?.length) && [text, ...(past.alias ? [past.alias(text)] : [])].some((form) => entries.some((entry) => history!.includes(entry(form))));
+  // When each had the other's text, the later date decides.
+  if (past.olderIsOriginal || had(past.newer, older.text ?? "", [textEntry])) return newer;
+  if (had(past.older, newer.text ?? "", [textEntry])) return older;
+  if (!olderText) return newer;
   if (!newerText) return older;
 
   let searched = 0;
@@ -87,14 +101,25 @@ export function mergeWrittenText(
       return searched > SEARCH_LIMIT || !includesWhole(whole, version);
     });
   };
+  const replacedBy = (history: readonly string[] | undefined) => (version: string) => had(history, version, [textEntry, versionEntry]);
   const onlyOlder = lackedBy(newerText, older.text!);
-  if (!onlyOlder.length) return newer;
-  if (!lackedBy(olderText, newer.text!).length) return older;
-  const added = onlyOlder.length === versionsOf(older.text!).length ? older.text! : onlyOlder.join(VERSION_BREAK);
+  const onlyNewer = lackedBy(olderText, newer.text!);
+  const newerKept = without(newer, onlyNewer.filter(replacedBy(past.older)));
+  const olderReplaced = onlyOlder.filter(replacedBy(past.newer));
+  const added = onlyOlder.filter((version) => !olderReplaced.includes(version));
+  if (!added.length) return newerKept;
+  if (onlyNewer.every(replacedBy(past.older))) return without(older, olderReplaced);
   return {
-    text: joinNoteVersions(newer.text!, added),
+    text: joinNoteVersions(newerKept.text!, added.length === versionsOf(older.text!).length ? older.text! : joinVersions(added)),
     ...(newer.format === "markdown" || older.format === "markdown" ? { format: "markdown" as const } : {}),
   };
+}
+
+/** The text without some of its versions, or as it is when nothing would be left. */
+function without(written: WrittenText, versions: readonly string[]): WrittenText {
+  if (!versions.length) return written;
+  const text = joinVersions(versionsOf(written.text!).filter((version) => !versions.includes(version)));
+  return text.trim() ? { ...written, text } : written;
 }
 
 /** The saved article to keep: the only one, or the one captured last. The newer side wins a tie. */

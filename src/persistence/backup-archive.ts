@@ -3,6 +3,7 @@ import { parseArchiveDocuments, readArchiveDocuments, type ArchiveDocument } fro
 import { BlobReader, BlobWriter, TextWriter, Uint8ArrayWriter, ZipReader, ZipWriter } from "@zip.js/zip.js";
 import { BackupValidationError, KEEPALL_BACKUP_VERSION, parseTrashFields, parseKeepallBackup, summarizeBackupContents, type BackupCounts, type KeepallBackup } from "@/domain/backup";
 import { base64ToBytes } from "@/domain/backup-encoding";
+import { parseTextHistory } from "@/domain/text-history";
 import { findMissingOriginals } from "@/domain/missing-originals";
 import { assetToBlob, hashAssetBytes, inertAssetMime } from "@/domain/asset";
 import { MAX_LOCAL_IMAGE_BYTES } from "@/domain/image";
@@ -237,8 +238,8 @@ async function readArchive(file: Blob, signal?: AbortSignal, keepMedia = true, m
     const validCollectionIds = new Set(backup.collections.map((collection) => collection.id));
     const repeated = backup.items.find((item) => seen.has(item.id));
     if (repeated) throw new BackupValidationError("duplicate-id", { kind: "item", id: repeated.id });
-    backup.items.push(...videoItems.map((item) => ({
-      ...item, noteContent: item.noteContent ?? "",
+    backup.items.push(...videoItems.map(({ earlierTexts, ...item }) => ({
+      ...item, ...parseTextHistory(earlierTexts), noteContent: item.noteContent ?? "",
       tagIds: (item.tagIds as string[]).filter((id) => validTagIds.has(id)),
       collectionIds: (item.collectionIds as string[]).filter((id) => validCollectionIds.has(id)),
     })) as VideoItem[]);

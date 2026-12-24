@@ -5,6 +5,7 @@ import type { Collection } from "@/domain/collection";
 import type { Item } from "@/domain/item";
 import type { LibraryPreferences } from "@/domain/library-preferences";
 import type { Tag } from "@/domain/tag";
+import { keepTextHistory } from "./text-history";
 import { trackBackupRevision, type BackupRevision } from "./backup-revision";
 import type { BackupFolderSettings } from "./backup-settings";
 import type { AgentPairing } from "./agent-pairings";
@@ -114,6 +115,7 @@ function createKeepallDb(): KeepallDB {
   db.version(16).stores({ linkUrlKeys: "id, urlKey" });
   trackBackupRevision(db);
   maintainLinkUrlKeys(db);
+  keepTextHistory(db);
   markLinkUrlKeysCompleteOnCreate(db);
   backfillLinkUrlKeysAfterOpen(db);
 

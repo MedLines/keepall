@@ -1,5 +1,5 @@
 import { hashAssetBytes } from "@/domain/asset";
-import { normalizeItem } from "@/domain/item";
+import { normalizeStoredItem } from "@/domain/item";
 import { normalizePinnedCollectionIds } from "@/domain/library-preferences";
 import { coerceAsset } from "./assets";
 import { getDb } from "./db";
@@ -27,7 +27,7 @@ export async function readBackupSnapshot() {
 
   return {
     revision: state?.revision ?? "initial",
-    items: rawItems.map((item) => normalizeItem(item)),
+    items: rawItems.map((item) => normalizeStoredItem(item)),
     tags, collections, assets, videos, thumbnails, documents,
     preferences: {
       ...(preferences?.keyboardShortcuts ? { keyboardShortcuts: preferences.keyboardShortcuts } : {}),

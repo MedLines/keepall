@@ -10,11 +10,13 @@ import { base64ToBytes, bytesToBase64 } from "@/domain/backup-encoding";
 import { isIncomingNewer, unionIds } from "@/domain/backup-merge";
 import { buildAsset, hashAssetBytes, type CreateAssetInput } from "@/domain/asset";
 import { normalizeCollection } from "@/domain/collection";
-import { normalizeItem, type Item } from "@/domain/item";
+import { normalizeItem, normalizeStoredItem, type Item } from "@/domain/item";
 import { articleAssetIds, mapArticleImages, type SavedArticle } from "@/domain/article";
 import type { DocumentAsset, DocumentItem } from "@/domain/document";
 import { isUuid } from "@/domain/extension-file-capture";
-import { mergeDocumentBackup } from "./document-backup";
+import { addEntries, fileEntry, joinHistories, textEntry, type WithTextHistory } from "@/domain/text-history";
+import { mergeDocumentBackup, restoreOriginal } from "./document-backup";
+import { deleteUnreferencedDocuments } from "./documents";
 import type { VideoItem } from "@/domain/video";
 import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
@@ -305,9 +307,43 @@ const noteOf = (item: LinkItem | VideoItem | DocumentItem): WrittenText => ({ te
 const sameText = (a: WrittenText, b: WrittenText) =>
   (a.text ?? "") === (b.text ?? "") && (a.format === "markdown") === (b.format === "markdown");
 
+const withHistory = <T extends Item>(item: T, history: readonly string[]): WithTextHistory<T> =>
+  ({ ...item, ...(history.length ? { earlierTexts: [...history] } : {}) });
+
+const sameHistory = (history: readonly string[], item: WithTextHistory<Item>) => history.join() === (item.earlierTexts ?? []).join();
+
+/**
+ * Whether the older copy is the item as it was created, from before there were lists of earlier texts. Copies that
+ * share an ID and a creation date have one origin, so the newer one was edited from it.
+ */
+const isOriginal = (older: WithTextHistory<Item>, newer: Item) =>
+  older.id === newer.id && older.createdAt === newer.createdAt && older.updatedAt === older.createdAt &&
+  newer.updatedAt > older.updatedAt && !older.earlierTexts?.length;
+
+/**
+ * The text to keep from two copies of an item, and the list of earlier texts that goes with it: both lists, plus
+ * each side's text that is not the result, so later merges see this item as what came after them.
+ */
+function mergeTexts<T extends Item>(
+  local: WithTextHistory<T>,
+  incoming: WithTextHistory<T>,
+  textOf: (item: T) => WrittenText,
+  { comparable = (text: string) => text, alias = (text: string) => text } = {},
+): { text: WrittenText; history: string[] } {
+  const [newer, older]: WithTextHistory<T>[] = isIncomingNewer(local.updatedAt, incoming.updatedAt) ? [incoming, local] : [local, incoming];
+  const text = mergeWrittenText(textOf(newer), textOf(older), {
+    comparable, alias, newer: newer.earlierTexts, older: older.earlierTexts, olderIsOriginal: isOriginal(older, newer),
+  });
+  const result = text.text ?? "";
+  const replaced = [local, incoming].map((item) => textOf(item).text ?? "")
+    .filter((side) => side !== result && comparable(side) !== comparable(result))
+    .flatMap((side) => [textEntry(side), textEntry(alias(side))]);
+  return { text, history: addEntries(joinHistories(local.earlierTexts, incoming.earlierTexts), replaced) };
+}
+
 /**
  * Merges documents through `mergeDocumentBackup`, where the newer copy wins, and keeps what that would drop: the
- * older copy's personal note joins the newer one, and an edited file's other version stays as its own item.
+ * older copy's personal note joins the newer one, and a file edited on both sides keeps its other version as an item.
  * Returns how many items it added for those versions.
  */
 async function mergeDocuments(
@@ -329,7 +365,9 @@ async function mergeDocuments(
   const incomingAssets = new Map(documents.assets.map((asset) => [asset.id, asset]));
   const olderVersions: { item: DocumentItem; asset: DocumentAsset }[] = [];
   const items: DocumentItem[] = [];
-  let updatedNotes = 0;
+  const assets = [...documents.assets];
+  const replacedAssetIds: string[] = [];
+  let updatedRows = 0;
   for (const incoming of documents.items) {
     const local = localItems.get(incoming.id);
     if (local?.type !== "document") {
@@ -337,25 +375,50 @@ async function mergeDocuments(
       continue;
     }
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
-    const [newer, older] = useIncoming ? [incoming, local] : [local, incoming];
-    const note = mergeWrittenText(noteOf(newer), noteOf(older));
-    const noteChanged = !sameText(note, noteOf(newer));
-    items.push(useIncoming && noteChanged ? withNote(incoming, note) : incoming);
-    if (!useIncoming && noteChanged) {
-      await db.items.put({ ...withNote(local, note), tagIds: unionIds(local.tagIds, remapTagIds(incoming.tagIds)) });
-      updatedNotes += 1;
-    }
+    const [newer, older]: WithTextHistory<DocumentItem>[] = useIncoming ? [incoming, local] : [local, incoming];
+    const { text: note, history: noteHistory } = mergeTexts<DocumentItem>(local, incoming, noteOf);
+    const localHash = localHashes.get(local.assetId);
     const incomingAsset = incomingAssets.get(incoming.assetId);
-    if (incomingAsset && localHashes.get(local.assetId) !== incomingAsset.contentHash) {
-      const asset = useIncoming ? await db.documentAssets.get(local.assetId) : incomingAsset;
-      if (asset) olderVersions.push({ item: older as DocumentItem, asset });
+    const filesDiffer = incomingAsset && localHash !== incomingAsset.contentHash;
+    const replacedFiles = filesDiffer ? [localHash, incomingAsset.contentHash].flatMap((hash) => hash ? [fileEntry(hash)] : []) : [];
+    const [newerFile, olderFile] = useIncoming ? [incomingAsset?.contentHash, localHash] : [localHash, incomingAsset?.contentHash];
+    const had = (item: WithTextHistory<DocumentItem>, hash: string | undefined) => Boolean(hash && item.earlierTexts?.includes(fileEntry(hash)));
+    // The file follows the same rule as a text: an earlier version of the other one gives way, whatever the dates say.
+    const olderFileIsEarlier = isOriginal(older, newer) || had(newer, olderFile);
+    const takeOlderFile = Boolean(filesDiffer) && !olderFileIsEarlier && had(older, newerFile);
+    const resultFile = takeOlderFile ? olderFile : newerFile;
+    const history = addEntries(noteHistory, replacedFiles.filter((entry) => !resultFile || entry !== fileEntry(resultFile)));
+    const noteChanged = !sameText(note, noteOf(newer));
+    const localAsset = filesDiffer && useIncoming ? await db.documentAssets.get(local.assetId) : undefined;
+
+    if (useIncoming) {
+      const next = withHistory(noteChanged ? withNote(incoming, note) : incoming, history);
+      if (takeOlderFile && localAsset) {
+        const id = crypto.randomUUID();
+        assets.push({ ...localAsset, id });
+        next.assetId = id;
+      }
+      items.push(next);
+    } else {
+      items.push(incoming);
+      const next = withHistory(noteChanged ? withNote(local, note) : local, history);
+      if (takeOlderFile && incomingAsset) next.assetId = await restoreOriginal(incomingAsset);
+      if (noteChanged || takeOlderFile) {
+        updatedRows += 1;
+        next.tagIds = unionIds(local.tagIds, remapTagIds(incoming.tagIds));
+      }
+      if (noteChanged || takeOlderFile || !sameHistory(history, local)) await db.items.put(next);
+      if (takeOlderFile) replacedAssetIds.push(local.assetId);
     }
+    const olderAsset = useIncoming ? localAsset : incomingAsset;
+    if (filesDiffer && olderAsset && !olderFileIsEarlier && !takeOlderFile) olderVersions.push({ item: older, asset: olderAsset });
   }
 
-  await mergeDocumentBackup({ items, assets: documents.assets }, remapTagIds, remapCollectionIds, itemIdMap, summary, onItemProcessed);
-  // Those local rows already held the merged note, so mergeDocumentBackup counted them as unchanged.
-  summary.unchanged -= updatedNotes;
-  summary.updated += updatedNotes;
+  await mergeDocumentBackup({ items, assets }, remapTagIds, remapCollectionIds, itemIdMap, summary, onItemProcessed);
+  // Those local rows already held the merged content, so mergeDocumentBackup counted them as unchanged.
+  summary.unchanged -= updatedRows;
+  summary.updated += updatedRows;
+  await deleteUnreferencedDocuments(replacedAssetIds);
   if (!olderVersions.length) return 0;
 
   const stored = new Map((await db.items.where("type").equals("document").toArray())
@@ -375,7 +438,7 @@ async function mergeDocuments(
     // The note, tags, collection and Trash state are the merged item's; only the file differs.
     const merged = stored.get(item.id)!;
     const version: DocumentItem = {
-      ...withNote(merged, {}), id, assetId, format: item.format, title: item.title, sourceFileName: item.sourceFileName,
+      ...normalizeItem(withNote(merged, {})), id, assetId, format: item.format, title: item.title, sourceFileName: item.sourceFileName,
       createdAt: item.createdAt, updatedAt: item.updatedAt,
     };
     await db.items.add(version);
@@ -452,6 +515,9 @@ async function mergeValidatedBackup(
     if (thumbnail) await putThumbnail(assetId, thumbnail);
   }
 
+  /** The backup's IDs for pictures that have another ID here. */
+  const sourceAssetIds = new Map([...assetIdMap].flatMap(([sourceId, id]) => sourceId === id ? [] : [[id, sourceId] as const]));
+
   const remapTagIds = (ids: string[]) =>
     unionIds(ids.map((id) => tagIdMap.get(id)).filter((id): id is string => !!id));
 
@@ -499,7 +565,7 @@ async function mergeValidatedBackup(
     addedLinkIds: [],
   };
 
-  const localItems = new Map((await db.items.toArray()).map((row) => normalizeItem(row)).map((item) => [item.id, item]));
+  const localItems = new Map((await db.items.toArray()).map((row) => normalizeStoredItem(row)).map((item) => [item.id, item]));
   const notesById = new Map<string, NoteItem>();
   // Trashed copies stay separate: only the same ID matches them.
   const links = indexItems<LinkItem>((link) => link.deletedAt === undefined ? normalizeLinkUrl(link.url) : null);
@@ -548,6 +614,14 @@ async function mergeValidatedBackup(
   const reportItems = () => onProgress?.({ phase: "merging-items", completed: summary.added + summary.updated + summary.unchanged - extraItems, total: totalItems });
   reportItems();
 
+  /** The unchanged local row with a longer list of earlier texts. Nobody sees that, so it doesn't count as an update. */
+  function newHistoryOnly<T extends Item>(local: T, history: readonly string[], keep: (item: T) => void): T | undefined {
+    if (sameHistory(history, local)) return;
+    const next = withHistory(local, history);
+    keep(next);
+    return next;
+  }
+
   // Each of these returns the row to write, or undefined when nothing changed. They never await: a long run of
   // awaits without a database request lets IndexedDB commit the transaction early.
   function mergeNote(incoming: NoteItem): NoteItem | undefined {
@@ -566,14 +640,18 @@ async function mergeValidatedBackup(
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
     const [newer, older] = useIncoming ? [imported, local] : [local, imported];
     const textOf = (note: NoteItem): WrittenText => ({ text: note.content, format: note.format });
-    // The same picture can have two asset IDs, so texts are compared with its hash in place of the ID.
-    const text = mergeWrittenText(textOf(newer), textOf(older), (content) => replaceNoteImageAssetIds(content, assetHashes));
+    // The same picture can have two asset IDs, so texts are compared with its hash in place of the ID, and looked up
+    // in the lists of earlier texts under both libraries' IDs.
+    const { text, history } = mergeTexts(local, imported, textOf, {
+      comparable: (content) => replaceNoteImageAssetIds(content, assetHashes),
+      alias: (content) => replaceNoteImageAssetIds(content, sourceAssetIds),
+    });
     const textChanged = !sameText(text, textOf(newer));
     if (!useIncoming && !textChanged && org.tagIds.length === local.tagIds.length) {
       summary.unchanged += 1;
-      return;
+      return newHistoryOnly(local, history, (note) => notesById.set(id, note));
     }
-    const next: NoteItem = { ...newer, ...org };
+    const next = withHistory<NoteItem>({ ...newer, ...org }, history);
     if (textChanged) {
       next.content = text.text ?? "";
       if (text.format === "markdown") next.format = "markdown";
@@ -609,7 +687,7 @@ async function mergeValidatedBackup(
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
     const [newer, older] = useIncoming ? [imported, local] : [local, imported];
     const localUrlKey = normalizeLinkUrl(local.url);
-    const note = mergeWrittenText(noteOf(newer), noteOf(older));
+    const { text: note, history } = mergeTexts<LinkItem>(local, imported, noteOf);
     const noteChanged = !sameText(note, noteOf(newer));
     const article = mergeArticle(newer.article, older.article);
     // Fetching a preview again clears the stored image first, so a newer copy can lack the one the other side has.
@@ -626,11 +704,11 @@ async function mergeValidatedBackup(
       screenshots.length === newerScreenshots.length && org.tagIds.length === local.tagIds.length;
     if (unchanged) {
       summary.unchanged += 1;
-      return;
+      return newHistoryOnly(local, history, links.put);
     }
 
     const next = withScreenshots({
-      ...(noteChanged ? withNote(newer, note) : newer),
+      ...withHistory(noteChanged ? withNote(newer, note) : newer, history),
       ...org,
       ...filled,
       id: local.id,
@@ -675,7 +753,7 @@ async function mergeValidatedBackup(
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
     const [newer, older] = useIncoming ? [imported, local] : [local, imported];
     const captionOf = (image: ImageItem): WrittenText => ({ text: image.caption, format: image.captionFormat });
-    const caption = mergeWrittenText(captionOf(newer), captionOf(older));
+    const { text: caption, history } = mergeTexts(local, imported, captionOf);
     const captionChanged = !sameText(caption, captionOf(newer));
     const sourceUrl = newer.sourceUrl || older.sourceUrl;
     const assetIds = mergeGallery(newer.assetIds, older.assetIds, assetKey);
@@ -687,10 +765,10 @@ async function mergeValidatedBackup(
       assetIds.length === local.assetIds.length && org.tagIds.length === local.tagIds.length;
     if (unchanged) {
       summary.unchanged += 1;
-      return;
+      return newHistoryOnly(local, history, images.put);
     }
 
-    const next: ImageItem = { ...newer, ...org, ...filled, id: local.id, sourceUrl, assetIds };
+    const next = withHistory<ImageItem>({ ...newer, ...org, ...filled, id: local.id, sourceUrl, assetIds }, history);
     if (analysis) next.analysis = analysis;
     else delete next.analysis;
     if (captionChanged) {
@@ -706,7 +784,7 @@ async function mergeValidatedBackup(
 
   // Items with the same ID go first. A link's address or an image's files can then only match what is left as it
   // will be after the merge, and the order of items in the backup does not change the result.
-  const incomingItems = backup.items.map((item) => normalizeItem(item));
+  const incomingItems = backup.items.map((item) => normalizeStoredItem(item));
   const hasLocalCopy = (item: Item) => localItems.get(localIdOf(item))?.type === item.type;
   for (const incoming of [...incomingItems.filter(hasLocalCopy), ...incomingItems.filter((item) => !hasLocalCopy(item))]) {
     reportItems();
@@ -728,14 +806,14 @@ async function mergeValidatedBackup(
       const local = localItems.get(id);
       if (local?.type === "video") {
         // The local title, collection, Trash state and file stay. Only a note or tags it lacks are added.
-        const [newer, older] = isIncomingNewer(local.updatedAt, incoming.updatedAt) ? [incoming, local] : [local, incoming];
-        const note = mergeWrittenText(noteOf(newer), noteOf(older));
+        const { text: note, history } = mergeTexts<VideoItem>(local, { ...incoming, id }, noteOf);
         const tagIds = unionIds(local.tagIds, remapTagIds(incoming.tagIds));
         if (sameText(note, noteOf(local)) && tagIds.length === local.tagIds.length) {
           summary.unchanged += 1;
+          if (!sameHistory(history, local)) await db.items.put(withHistory(local, history));
           continue;
         }
-        await db.items.put({ ...withNote(local, note), tagIds, updatedAt: newer.updatedAt });
+        await db.items.put({ ...withHistory(withNote(local, note), history), tagIds, updatedAt: Math.max(local.updatedAt, incoming.updatedAt) });
         summary.updated += 1;
         continue;
       }

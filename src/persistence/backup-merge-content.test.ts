@@ -742,8 +742,9 @@ test("two libraries that merge each other's ZIP backup end with the same content
   await importKeepallArchiveMerge(laptop);
   await importKeepallArchiveMerge(desktop);
   expect(await content()).toEqual(onDesktop);
+  // Only the laptop changed the document, so its older file is not kept as another item.
   expect(onDesktop).toEqual([
-    "document notes.md: Laptop (Laptop file)", "document notes.md:  (Shared file)", "image in Trash: Shared caption",
+    "document notes.md: Laptop (Laptop file)", "image in Trash: Shared caption",
     `link: Desktop thoughts${JOIN}Laptop thoughts`, "note: Desktop note", "note: Laptop note", "note: Shared note",
   ].sort());
 });

@@ -9,6 +9,7 @@ import type { DocumentItem } from "./document";
 import type { VideoItem } from "./video";
 import { coerceExclusiveCollectionIds } from "./collection";
 import { coerceLinkScreenshotFields } from "./link-screenshot";
+import type { WithTextHistory } from "./text-history";
 
 export type Item = (NoteItem | LinkItem | ImageItem | VideoItem | DocumentItem) & {
   collectionAddedAt?: number;
@@ -19,7 +20,20 @@ export type ItemWithOptionalOrgIds = {
   collectionIds?: string[];
 };
 
+/**
+ * An item as the app uses it. Leaves out the list of earlier texts, which only merging reads: the database keeps the
+ * stored one on every write, so writing the result back is safe.
+ */
 export function normalizeItem<T extends ItemWithOptionalOrgIds>(
+  item: T,
+): T & { tagIds: string[]; collectionIds: string[] } {
+  const normalized: WithTextHistory<T & { tagIds: string[]; collectionIds: string[] }> = normalizeStoredItem(item);
+  delete normalized.earlierTexts;
+  return normalized;
+}
+
+/** The same with the list of earlier texts, for backups and merging. */
+export function normalizeStoredItem<T extends ItemWithOptionalOrgIds>(
   item: T,
 ): T & { tagIds: string[]; collectionIds: string[] } {
   const withOrg = {
