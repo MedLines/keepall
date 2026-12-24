@@ -205,6 +205,7 @@ function LibraryView() {
   const titles = useItemTitles();
   const t = useTranslations("Library");
   const tView = useTranslations("LibraryView");
+  const tBanners = useTranslations("ShellBanners");
   const itemError = useItemErrorMessage();
   const typeLabel = useLibraryTypeLabel();
   const typeAlternatives = useLibraryTypeAlternatives();
@@ -1082,6 +1083,7 @@ function LibraryView() {
         updateView({ item: null, slide: 0 });
       }
       setTrashUndoItems(previous => [...previous.filter(entry => entry.id !== id), item].slice(-5));
+      setPinError(null);
       sampleItems.clearNotice();
       bookmarksImport.clearNotice();
       setTrashUndoPaused(false);
@@ -1969,7 +1971,7 @@ function LibraryView() {
             setTrashUndoItems([]);
             setTrashUndoPaused(false);
           }}
-        /> : undefined)}
+        /> : pinError ? <UndoNotice key="pin-error" message={pinError} dismissLabel={tBanners("dismiss")} busy={false} onDismiss={() => setPinError(null)} /> : undefined)}
         selection={view.collections || view.tags ? {
           count: selectedIds.size,
           hiddenCount: hiddenSelectedCount,

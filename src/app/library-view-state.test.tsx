@@ -27,6 +27,7 @@ import { getLibraryPreferences } from "@/persistence/library-preferences";
 import { mockNavigation } from "../../vitest.setup";
 import { ITEMS_CHANGED_EVENT } from "./items-events";
 import { Library } from "./library";
+import { UNDO_NOTICE_TIMEOUT_MS } from "./undo-notice";
 import { encodeLibraryDragIds, LIBRARY_ITEM_DRAG_MIME } from "./library-drag";
 
 describe("Library view state", () => {
@@ -505,6 +506,54 @@ describe("Library view state", () => {
 
     await waitFor(() => {
       expect(pinItemInCollection).toHaveBeenCalledWith("c1", "n1");
+    });
+  });
+
+  describe("a pin that fails from the card menu", () => {
+    async function openCollection() {
+      const items = ["n1", "n2"].map((id) => ({ ...buildNote({ title: id, content: id }, { id, now: 1 }), collectionIds: ["c1"] }));
+      vi.mocked(listItems).mockResolvedValue(items);
+      vi.mocked(listCollections).mockResolvedValue([{ id: "c1", name: "Inspo", createdAt: 1, pinnedItemIds: [] }]);
+      vi.mocked(pinItemInCollection).mockRejectedValue(new Error("Storage is busy"));
+      mockNavigation.push("/?collection=c1");
+      render(<Library />);
+      return screen.findByRole("listitem", { name: "n1" });
+    }
+
+    test("is announced in the top bar and can be dismissed", async () => {
+      await clickItemAction("Pin", await openCollection());
+      const message = await screen.findByText("Couldn't update pin.");
+      expect(message).toHaveAttribute("role", "status");
+      expect(screen.getByRole("banner")).toContainElement(message);
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+      expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+    });
+
+    test("withdraws by itself", async () => {
+      const card = await openCollection();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        await clickItemAction("Pin", card);
+        await screen.findByText("Couldn't update pin.");
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_NOTICE_TIMEOUT_MS + 200));
+        expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test("waits for an Undo offer instead of taking its place", async () => {
+      const card = await openCollection();
+      vi.mocked(deleteItem).mockResolvedValue(undefined);
+      await clickItemAction("Move to Trash", screen.getByRole("listitem", { name: "n2" }));
+      const undo = await screen.findByRole("button", { name: /^Undo/ });
+      await clickItemAction("Pin", card);
+      await waitFor(() => expect(pinItemInCollection).toHaveBeenCalled());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(undo).toBeInTheDocument();
+      expect(screen.queryByText("Couldn't update pin.")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss Trash notice" }));
+      expect(screen.getByText("Couldn't update pin.")).toBeInTheDocument();
     });
   });
 
