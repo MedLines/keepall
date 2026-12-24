@@ -74,6 +74,8 @@ function toResponse(incoming: IncomingMessage): Response {
   if (decoded) {
     headers.delete("content-encoding");
     headers.delete("content-length");
+    // Compressed data marks its own end. A server that keeps sending after it must not keep downloading.
+    decoded.once("end", () => incoming.destroy());
   }
   return new Response(Readable.toWeb(decoded ?? incoming) as ReadableStream<Uint8Array>, { status, headers });
 }
