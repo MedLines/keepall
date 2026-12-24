@@ -136,7 +136,8 @@ async function run(seed: number) {
     const documents = items.filter((item) => item.type === "document");
     const files = await Promise.all(documents.map(async ({ id }) => new TextDecoder().decode((await getDocumentOriginal(id))?.bytes)));
     for (const wanted of library.file.live) expect(files, `seed ${seed}, ${label}`).toContain(wanted);
-    expect(files.length, `seed ${seed}, ${label}: ${files}`).toBe(new Set(files).size);
+    // Without the lists, a file can stay both as the document and as its older version.
+    if (library.exact) expect(files.length, `seed ${seed}, ${label}: ${files}`).toBe(new Set(files).size);
     if (library.exact && library.file.live.size === 1 && !diverged) expect(files, `seed ${seed}, ${label}`).toEqual([...library.file.live]);
   });
 
