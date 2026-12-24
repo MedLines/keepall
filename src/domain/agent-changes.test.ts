@@ -262,4 +262,20 @@ describe("note formats", () => {
     const restored = apply(changed, planUndo(change.records, changed, 300).records);
     expect((restored.items.find((item) => item.id === "n") as Record<string, unknown>).format).toBeUndefined();
   });
+
+  it("undo restores a caption with its format, both ways", () => {
+    const start = library();
+    const markdown = { ...start, items: start.items.map((item) => (item.id === "i" ? { ...item, captionFormat: "markdown" } as Item : item)) };
+    for (const [state, text, format] of [[start, "# Heading", undefined], [markdown, "Plain words", "markdown"]] as const) {
+      const change = plan([{ kind: "note", itemId: "i", text, replace: true }], state);
+      const changed = apply(state, change.records);
+      const restored = apply(changed, planUndo(change.records, changed, 300).records).items.find((item) => item.id === "i") as Record<string, unknown>;
+      expect([restored.caption, restored.captionFormat]).toEqual(["Hero shot", format]);
+    }
+  });
+
+  it("a caption's format doesn't change its fingerprint, so older suggestions still match", () => {
+    const image = library().items[3];
+    expect(itemFingerprint({ ...image, captionFormat: "markdown" } as Item)).toBe(itemFingerprint(image));
+  });
 });

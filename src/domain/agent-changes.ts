@@ -864,9 +864,9 @@ export function planChanges(state: LibraryState, inputs: readonly PlanInput[], o
 // Undo.
 
 /** Fields agents can change. Undo restores only these, so unrelated later updates (like a fetched preview) survive. */
-const AGENT_ITEM_FIELDS = ["collectionIds", "collectionAddedAt", "tagIds", "content", "caption", "noteContent", "deletedAt", "format", "noteFormat"] as const;
+const AGENT_ITEM_FIELDS = ["collectionIds", "collectionAddedAt", "tagIds", "content", "caption", "noteContent", "deletedAt", "format", "noteFormat", "captionFormat"] as const;
 // A format only changes with its note, so comparing the note is enough, and older suggestions' fingerprints still match.
-const COMPARED_ITEM_FIELDS = AGENT_ITEM_FIELDS.filter((field) => !["collectionAddedAt", "format", "noteFormat"].includes(field));
+const COMPARED_ITEM_FIELDS = AGENT_ITEM_FIELDS.filter((field) => !["collectionAddedAt", "format", "noteFormat", "captionFormat"].includes(field));
 
 /** The state of everything an agent can change on an item, for telling whether the user changed it since. */
 export function itemFingerprint(item: Item): string {
