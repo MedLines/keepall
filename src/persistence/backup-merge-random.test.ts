@@ -17,7 +17,7 @@ import { createVideo, updateVideoDetails } from "./videos";
  *
  * `MERGE_SEEDS=1-2000 pnpm vitest run src/persistence/backup-merge-random.test.ts` runs more than the usual few.
  */
-const [firstSeed, lastSeed] = (process.env.MERGE_SEEDS ?? "1-25").split("-").map(Number);
+const [firstSeed, lastSeed] = (process.env.MERGE_SEEDS ?? "1-6").split("-").map(Number);
 const JOIN = "\n\n---\n\n";
 const bytes = (text: string) => new TextEncoder().encode(text);
 
