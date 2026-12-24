@@ -5,6 +5,9 @@ import { lazy, useEffect, useLayoutEffect } from "react";
 import { preloadItemPage, setItemOpensInPlace } from "./item-open-in-place";
 import { safeLibraryReturnHref } from "./item-page-navigation";
 import { ItemRouteViewer } from "./item-route-viewer";
+// The item page's stylesheet, loaded with the library and not with the page's code. Next holds back every update on
+// screen while a stylesheet that came with late code downloads, so typing or clicking meanwhile would be lost.
+import "./article-content.css";
 
 const ItemPageContent = lazy(async () => {
   try {
