@@ -44,8 +44,9 @@ export function returnToLibraryOnEscape(href: string, returnHref: string) {
 
 /**
  * The full item over the library, opened by the intercepted /items/[id] route; the URL is its open state, so Escape
- * and Back both go back in history, except after an old item address (see returnToLibraryOnEscape). Built by hand rather than on Dialog: it must render in the route commit so shared
- * images exist when React captures the new view, and Dialog.Portal only mounts its popup in a later commit.
+ * and Back both go back in history, except after an old item address (see returnToLibraryOnEscape). Built by hand
+ * rather than on Dialog: it must render in the route commit so shared images exist when React captures the new view,
+ * and Dialog.Portal only mounts its popup in a later commit.
  */
 export function ItemRouteViewer({ itemId, children }: { itemId: string; children: ReactNode }) {
   const t = useTranslations("ItemRouteViewer");
