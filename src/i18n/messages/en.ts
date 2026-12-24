@@ -1131,7 +1131,7 @@ export const en = {
     details: "Details",
     currentValue: "Current {label}: {count, number}",
     backupValue: "Backup {label}: {count, number}",
-    mergeHelp: "<strong>Merge:</strong> Adds missing items. An edit made on one side wins. Text edited on both sides keeps both versions. Tags combine; the newer item's collection wins.",
+    mergeHelp: "<strong>Merge:</strong> Adds missing items. A text edit made on one side wins. Text edited on both sides keeps both versions. Tags combine; the newer item's collection wins.",
     rows: {
       links: "Links",
       notes: "Notes",
