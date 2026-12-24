@@ -1,9 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Creates the entrance animations paused, from the first paint. Pausing them from a script is too late on a busy
+ * machine: they start before the document has finished loading, and a finished one is gone from getAnimations().
+ */
+async function holdEntrance(page: Page) {
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(".ka-hero-phrase, .ka-hero-description, .ka-hero-actions { animation-play-state: paused !important; }");
+    document.adoptedStyleSheets = [sheet];
+  });
+}
 
 test("hero phrases fade upward in reading order", async ({ page }) => {
-  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".ka-hero-phrase").forEach(element => element.getAnimations().forEach(animation => animation.pause()));
-  }, { once: true }));
+  await holdEntrance(page);
   await page.goto("/about");
   const phrases = page.locator(".ka-hero-phrase");
   await expect(phrases).toHaveCount(5);
@@ -59,11 +69,7 @@ test("switching between hero icons never replays the previous phrase entrance", 
 for (const width of [1440, 390, 320]) {
   test(`hero entrance keeps content in blocks at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll(".ka-hero-phrase, .ka-hero-description, .ka-hero-actions").forEach(element =>
-        element.getAnimations().forEach(animation => animation.pause()),
-      );
-    }, { once: true }));
+    await holdEntrance(page);
     await page.goto("/about");
     const description = page.locator(".ka-hero-description");
     const actions = page.locator(".ka-hero-actions");
