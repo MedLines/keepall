@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { itemFingerprint } from "@/domain/agent-changes";
 import { normalizeItem, type Item } from "@/domain/item";
 import { fileEntry, TEXT_HISTORY_LIMIT, versionEntry, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { matchesSearchQuery } from "@/domain/search";
 import { submitAgentChange, undoAgentChange } from "./agent-changes";
 import { runAgentTool } from "./agent-tools";
+import { listItemsCreatedAfter, readLibrarySummary } from "./analytics-items";
 import { saveLinkArticle } from "./articles";
 import { exportKeepallBackup } from "./backup";
 import { exportKeepallArchive, importKeepallArchiveMerge, importKeepallArchiveReplace, prepareBackupFile, validateKeepallArchive } from "./backup-archive";
@@ -13,8 +15,8 @@ import { createCollection, deleteCollection } from "./collections";
 import { contextPackFromSnapshot, readContextPackSnapshot } from "./context-pack-archive";
 import { getDb } from "./db";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
-import { moveCaptureToCollection, updateCaptureTag } from "./extension-collections";
-import { saveExtensionLink } from "./extension-capture";
+import { getCaptureCollections, moveCaptureToCollection, updateCaptureTag } from "./extension-collections";
+import { getExtensionOrganizationOptions, saveExtensionLink } from "./extension-capture";
 import { undoExtensionCapture } from "./extension-capture-undo";
 import { saveExtensionSelection } from "./extension-selection";
 import { saveImageAnalysis } from "./image-analysis";
@@ -195,6 +197,19 @@ describe("nothing but merging sees the list", () => {
     expectHidden(contextPackFromSnapshot(snapshot, { name: "Pack", source: { kind: "library", description: "All" }, includeFiles: true }), entries);
     await submitAgentChange(pairing, "one", "move_to_trash", { item_ids: all.map(({ id }) => id) });
     expectHidden([await listTrashedItems(), await getDb().agentChanges.toArray(), await getDb().agentProposals.toArray()], entries);
+  });
+
+  test("search, analytics and the extension", async () => {
+    const { all, link } = await editedItems();
+    const entries = (await Promise.all(all.map(({ id }) => historyOf(id)))).flat();
+    for (const item of await listItems()) {
+      expect(matchesSearchQuery(item, "Second")).toBe(true);
+      for (const query of ["earlierTexts", "First", ...entries]) expect(matchesSearchQuery(item, query), query).toBe(false);
+    }
+    expectHidden([
+      await readLibrarySummary(), await listItemsCreatedAfter(0),
+      await getExtensionOrganizationOptions(URL_ONE), await getCaptureCollections(link.id),
+    ], entries);
   });
 
   test("an item's fingerprint for agents is the same with and without the list", async () => {
