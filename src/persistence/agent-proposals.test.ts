@@ -256,8 +256,12 @@ describe("two agents at once", () => {
   test("each proposal keeps its own decisions, for the same item too", async () => {
     const note = await createNote({ content: "N" });
     const claude = pairing("claude");
+    // The review lists the oldest suggestion first, so these two can't share a millisecond.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
     await submitAgentChange(agent, "r1", "tag_items", { item_id: note.id, tags: "one" });
+    clock.mockReturnValue(2_000);
     await submitAgentChange(claude, "c1", "tag_items", { item_id: note.id, tags: "two" });
+    clock.mockRestore();
     const [failed] = await sendFiles("files", ["a.txt"]);
     const [other] = await sendFiles("claude-files", ["b.txt"], claude);
     const [first, second] = await listOpenProposals();
