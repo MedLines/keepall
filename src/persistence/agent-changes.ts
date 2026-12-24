@@ -12,7 +12,7 @@ import { normalizeItem } from "@/domain/item";
 import { pairingAccess, type AgentPairing } from "./agent-pairings";
 import { getBackupFolderSettings, saveFolderBackup, backupFailureMessage } from "./backup-settings";
 import { getDb } from "./db";
-import { deleteUnreferencedAssets, replacedPictureIds } from "./items";
+import { changedNotePictureIds, deleteUnreferencedAssets, replacedPictureIds } from "./items";
 import { cleanUpReviewedFiles, hasOriginals, parseFileArgs, pendingBytes, saveFileItems, storePendingFiles, whileSavingFiles } from "./agent-files";
 import {
   awaitsDecision, closeProposal, currentShape, decidedElsewhere, isAccepted, itemDecisions, partsOf, requestFor, requestItems, skippedStep, waitingRequests, withDecision, withoutDecisions,
@@ -562,8 +562,8 @@ export async function undoAgentChange(changeId: string): Promise<{ restored: num
     const undo = planUndo(entry.records, await readState(), now);
     await writeRecords(undo.records);
     await db.agentChanges.put({ ...entry, undoneAt: now, undoKept: undo.kept, undoKeptNotes: undo.keptNotes });
-    // Pictures kept only for this Undo go when it left their note as it is.
-    await deleteUnreferencedAssets(replacedPictureIds(entry.records));
+    // Pictures kept only for this Undo go when it left their note as it is, and so do those only the agent's text showed.
+    await deleteUnreferencedAssets(changedNotePictureIds(entry.records));
     return { restored: undo.restored, kept: undo.kept, keptNotes: undo.keptNotes };
   });
   announce({ type: "undone", changeId });

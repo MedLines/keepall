@@ -342,6 +342,28 @@ describe("undo after a picture was deleted", () => {
     expect(await getDb().assets.count()).toBe(0);
   });
 
+  test("a picture the user takes out of a note goes, though an agent had tagged that note", async () => {
+    const { image, note } = await sharedPicture();
+    await deleteItem(image.id);
+    await permanentlyDeleteItem(image.id);
+    await submitAgentChange(pairing("change"), "tag", "tag_items", { item_id: note.id, tags: "ideas" });
+    expect(await getDb().assets.count()).toBe(1);
+    await updateNote(note.id, { content: "No picture" });
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
+  test("a picture only the agent's text showed goes when that text is undone", async () => {
+    const { image, note, pictureId } = await sharedPicture();
+    const target = await createNote({ content: "Plan" });
+    const added = await submitAgentChange(pairing("change"), "own", "add_note", { item_id: target.id, text: `![Chart](keepall-image:${pictureId})` });
+    if (added.status !== "applied") throw new Error("expected applied");
+    for (const id of [image.id, note.id]) { await deleteItem(id); await permanentlyDeleteItem(id); }
+    expect(await getDb().assets.count()).toBe(1);
+    await undoAgentChange(added.changeId);
+    expect(await getItem(target.id)).toMatchObject({ content: "Plan" });
+    expect(await getDb().assets.count()).toBe(0);
+  });
+
   test("a picture kept only for Undo goes once Undo leaves the note as it is", async () => {
     const { image, note } = await sharedPicture();
     const changeId = await replaceText(note.id);

@@ -465,7 +465,20 @@ export function itemAssetIds(item: Item): string[] {
 
 /** The pictures an agent's change took out of notes. Undo puts the old text back, which needs them again. */
 export function replacedPictureIds(records: readonly RecordChange[]): string[] {
-  return records.flatMap((record) => record.table === "items" && record.before?.type === "note" ? noteImageAssetIds(record.before.content) : []);
+  return records.flatMap((record) => {
+    if (record.table !== "items") return [];
+    const left = new Set(notePictureIds(record.after));
+    return notePictureIds(record.before).filter((assetId) => !left.has(assetId));
+  });
+}
+
+function notePictureIds(item: Item | null): string[] {
+  return item?.type === "note" ? noteImageAssetIds(item.content) : [];
+}
+
+/** Every picture the notes of an agent's change showed, before it or after it. */
+export function changedNotePictureIds(records: readonly RecordChange[]): string[] {
+  return records.flatMap((record) => record.table === "items" ? [...notePictureIds(record.before), ...notePictureIds(record.after)] : []);
 }
 
 /** The pictures Undo of an agent's change would need for the items `isWanted` picks. */
