@@ -18,7 +18,8 @@ import {
   createOrReuseLink,
   createNote,
   clearCollectionsOnItems,
-  deleteItem, permanentlyDeleteItem,
+  deleteItem,
+  getItem, permanentlyDeleteItem,
   listItems,
   listNotes,
   removeImageAssetAtIndex,
@@ -567,7 +568,7 @@ describe("clearCollectionsOnItems", () => {
     try {
       const ids = rows.map(row => row.id);
       expect(await clearCollectionsOnItems([...ids, "note", "missing", "trash", "unsorted"])).toEqual(ids);
-      for (const row of rows) expect(await db.items.get(row.id)).toEqual({ ...row, collectionIds: [], updatedAt: 99 });
+      for (const row of rows) expect(await getItem(row.id)).toEqual({ ...row, collectionIds: [], updatedAt: 99 });
       expect(await db.items.get("trash")).toEqual(trashed);
       expect(await db.items.get("unsorted")).toEqual(unsorted);
       expect(await clearCollectionsOnItems(ids)).toEqual([]);

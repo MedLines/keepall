@@ -3,9 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 test.use({ serviceWorkers: "block" });
 
 /**
- * Holds every write that covers `store` open while `holdImportWrites` is set. A backup import needs "preferences":
- * holding all writes to "items" also catches the link key check that runs 500 ms after the database opens
- * (backfillLinkUrlKeysAfterOpen), and nothing would release that one when the import is canceled.
+ * Holds every write that covers `store` open while `holdImportWrites` is set, after letting `writesBeforeHold` pass.
+ * Leaves out the link key check that runs 500 ms after the database opens (backfillLinkUrlKeysAfterOpen). It would use
+ * up a write that may pass, and canceling the import would never release it. Its transaction covers "linkUrlKeys"
+ * without "tags"; every import covers both.
  */
 async function holdWrites(page: Page, store: "items" | "preferences" = "items") {
   await page.addInitScript((store) => {
@@ -13,7 +14,9 @@ async function holdWrites(page: Page, store: "items" | "preferences" = "items") 
     IDBDatabase.prototype.transaction = function (...args: Parameters<typeof original>) {
       const tx = original.apply(this, args);
       const gate = window as typeof window & { holdImportWrites?: boolean; writesBeforeHold?: number };
-      if (gate.holdImportWrites && tx.mode === "readwrite" && tx.objectStoreNames.contains(store)) {
+      const stores = tx.objectStoreNames;
+      const isLinkKeyCheck = stores.contains("linkUrlKeys") && !stores.contains("tags");
+      if (gate.holdImportWrites && tx.mode === "readwrite" && stores.contains(store) && !isLinkKeyCheck) {
         if ((gate.writesBeforeHold ?? 0) > 0) gate.writesBeforeHold! -= 1;
         else {
           const keepAlive = () => {

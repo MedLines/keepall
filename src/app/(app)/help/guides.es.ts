@@ -697,6 +697,8 @@ export const guides: Guide[] = [
           "Las copias de seguridad compatibles son .keepall.zip y los archivos JSON antiguos de Keepall. Keepall revisa el archivo completo antes de mostrar una comparación con la biblioteca actual.",
           "La comparación incluye la fecha de la copia de seguridad, los elementos, la papelera, las etiquetas, las colecciones y los medios.",
           "Combinar añade los elementos que faltan. Los elementos coincidentes pueden adoptar los datos guardados más recientes. Las etiquetas se combinan. Reemplazar la biblioteca elimina los datos actuales, incluida la papelera, después de una confirmación aparte.",
+          "Al combinar, el texto que editaste en un solo dispositivo reemplaza el texto anterior, incluido lo que borraste. Si editaste la misma nota en los dos dispositivos, la nota conserva las dos versiones, una debajo de la otra, y puedes borrar la parte que no necesites. Un documento cuyo archivo cambió en los dos dispositivos se convierte en dos elementos. Se conservan las imágenes de ambos lados.",
+          "La primera vez que combines después de actualizar Keepall, un texto editado antes de la actualización puede conservar las dos versiones.",
           "Reemplazar restaura los atajos de la app de la copia de seguridad. Combinar conserva los atajos actuales.",
         ],
         steps: [

@@ -204,7 +204,7 @@ export async function createImage(input: {
         if (existing.type !== "image" || existing.deletedAt !== undefined || existing.sourceFileName !== input.sourceFileName || existing.assetIds.length !== preparedAssets.length) throw new Error("This file ID belongs to another item or an item in Trash.");
         const originals = await db.assets.bulkGet(existing.assetIds);
         if (originals.some((asset, index) => asset?.contentHash !== preparedAssets[index].contentHash)) throw new Error("This file ID belongs to different image content.");
-        return existing;
+        return normalizeItem(existing) as ImageItem;
       }
     }
     const collectionIds = await resolveItemCollectionIds(input.collectionIds, input.collectionName);
@@ -454,7 +454,7 @@ export async function emptyTrash(ids: string[]): Promise<void> {
   });
 }
 
-function itemAssetIds(item: Item): string[] {
+export function itemAssetIds(item: Item): string[] {
   if (item.type === "image") return item.assetIds;
   if (item.type === "link") return [...(item.previewAssetId ? [item.previewAssetId] : []), ...articleAssetIds(item.article), ...linkScreenshotAssetIds(item)];
   if (item.type === "note") return noteImageAssetIds(item.content);

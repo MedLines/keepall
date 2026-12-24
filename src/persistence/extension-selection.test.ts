@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import { deleteKeepallDatabase, getDb } from "./db";
 import { saveExtensionSelection } from "./extension-selection";
 import { saveExtensionLink } from "./extension-capture";
-import { listItems, listTrashedItems } from "./items";
+import { getItem, listItems, listTrashedItems } from "./items";
 import { undoExtensionCapture } from "./extension-capture-undo";
 
 beforeEach(deleteKeepallDatabase);
@@ -23,11 +23,11 @@ test("saves literal text with its source, deduplicates repeat saves, and support
 test("appends atomically without replacing a personal note, title, tags, collection, or local image markers", async () => {
   const saved = await saveExtensionLink({ ...input(), noteContent: "My **note**\n\n![Image](keepall-image:local-id)", noteFormat: "markdown" });
   await getDb().items.update(saved.itemId, { collectionIds: ["reading"], tagIds: ["quote"] });
-  const before = await getDb().items.get(saved.itemId);
+  const before = await getItem(saved.itemId);
   const capture = { ...input(), text: "*literal* <img src=x>" };
   const results = await Promise.all([saveExtensionSelection(capture), saveExtensionSelection({ ...capture, captureId: crypto.randomUUID() })]);
   expect(results.map((result) => result.outcome).sort()).toEqual(["unchanged", "updated"]);
-  const after = await getDb().items.get(saved.itemId);
+  const after = await getItem(saved.itemId);
   expect(after).toEqual({ ...before, noteContent: "My **note**\n\n![Image](keepall-image:local-id)\n\n\\*literal\\* \\<img src\\=x\\>", updatedAt: expect.any(Number) });
 });
 

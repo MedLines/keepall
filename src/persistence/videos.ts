@@ -1,6 +1,7 @@
 import { hashAssetBytes } from "@/domain/asset";
 import { abortable } from "@/lib/abortable";
 import { assertLocalVideo, buildVideo, type VideoItem } from "@/domain/video";
+import { normalizeItem } from "@/domain/item";
 import { resolveItemCollectionIds } from "./collections";
 import { getDb } from "./db";
 import { resolveItemTagIds } from "./tags";
@@ -20,7 +21,7 @@ export async function createVideo(file: File, poster: Blob | null = null, title?
         if (existing.type !== "video" || existing.deletedAt !== undefined || existing.sourceFileName !== file.name) throw new Error("This file ID belongs to another item or an item in Trash.");
         const asset = await db.videoAssets.get(existing.assetId);
         if (!asset) throw new Error("The saved video original is missing.");
-        return { item: existing, blob: asset.blob };
+        return { item: normalizeItem(existing), blob: asset.blob };
       }
     }
     item.collectionIds = await resolveItemCollectionIds(collectionIds, organization?.collectionName);
@@ -50,9 +51,9 @@ export async function updateVideoDetails(id: string, details: { title: string; n
   const current = await db.items.get(id);
   if (!current || current.deletedAt !== undefined || current.type !== "video") throw new Error("Video not found");
   const next: VideoItem = {
-    ...current, title: trimmed, noteContent: details.noteContent.trim(),
+    ...normalizeItem(current), title: trimmed, noteContent: details.noteContent.trim(),
     noteFormat: details.noteFormat === "markdown" ? "markdown" : undefined,
-    updatedAt: Date.now(),
+    updatedAt: Math.max(Date.now(), current.updatedAt + 1),
   };
   await putActiveItem(next);
   return next;
