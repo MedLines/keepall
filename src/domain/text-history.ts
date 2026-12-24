@@ -17,8 +17,11 @@ import { joinNoteVersions } from "./note";
 export type TextHistory = { earlierTexts?: string[] };
 export type WithTextHistory<T> = T & TextHistory;
 
-/** Replaced writings a list remembers. Each is 11 characters, so an item changed this often carries about 700 bytes. */
-export const TEXT_HISTORY_LIMIT = 50;
+/**
+ * Entries for replaced writings a list keeps: at least the last 50, as one that was put back takes two, its hash and
+ * its ID. Each is 11 characters, so an item changed this often carries up to 1,400 bytes.
+ */
+export const TEXT_HISTORY_LIMIT = 100;
 /** Texts now in the item that were put back, 23 characters each. Dropping one could lose it, so the limit is wide. */
 const PUT_BACK_LIMIT = 200;
 /** Losing more versions than this at once records the whole text instead, so one save can't push out the list. */
@@ -100,8 +103,8 @@ export function parseTextHistory(raw: unknown): TextHistory {
 }
 
 /**
- * Both sides' replaced writings in one. When they don't fit, each side keeps its latest half. Joining the same list
- * again changes nothing, so neither does merging the same backup again.
+ * Both sides' replaced writings in one. When they don't fit, each side keeps its latest half. Merging the same
+ * backup again changes nothing, except that right after such a cut it can swap some entries once. The text stays.
  */
 function joinReplaced(kept: ReadonlySet<string>, added: ReadonlySet<string>): Set<string> {
   const all = new Set([...kept, ...added]);
@@ -170,8 +173,8 @@ function replaceWritings(writings: Writings, before: Written, after: Written, fo
   const tooMany = lostParts.length > MAX_RECORDED_VERSIONS;
   const gone = tooMany ? lost.filter((part) => !lostParts.includes(part)) : lost.filter(({ key }) => !key.startsWith("whole:"));
   for (const { names } of gone) {
-    const ids = idsIn(writings, names);
-    for (const entry of ids.length ? ids : names) writings.replaced.add(entry);
+    // The hash too: a copy that went through a release without lists has lost the ID.
+    for (const entry of [...names, ...idsIn(writings, names)]) writings.replaced.add(entry);
   }
   if (tooMany) writings.partial = true;
   writings.putBack = writings.putBack.filter(([hash, id]) => !writings.replaced.has(id) && held.some(({ names }) => names.includes(hash)));
@@ -226,6 +229,7 @@ export const lacksList = (item: { createdAt: number; updatedAt: number } & TextH
 
 export const KEPT_LIST: readonly string[] = [KEPT];
 export const DROPPED_LIST: readonly string[] = [DROPPED];
+export const PARTIAL_LIST: readonly string[] = [PARTIAL];
 
 /**
  * What `side` holds that the other one had and replaced: the versions of its text, and whether its file. A text that

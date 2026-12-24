@@ -159,7 +159,7 @@ test("the list stops growing at its limit and keeps the latest texts", async () 
   expect(await replaced()).toHaveLength(TEXT_HISTORY_LIMIT);
   expect(await replaced()).toContain(versionEntry(`Edit ${TEXT_HISTORY_LIMIT}`));
   expect(await replaced()).not.toContain(versionEntry("Edit 4"));
-  expect(JSON.stringify(await historyOf(note.id)).length).toBeLessThan(800);
+  expect(JSON.stringify(await historyOf(note.id)).length).toBeLessThan(1_500);
 });
 
 test("an item saved without another text says that this release keeps lists", async () => {

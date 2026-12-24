@@ -279,6 +279,95 @@ describe.each(KINDS)("$name", (kind) => {
   });
 });
 
+const dropLists = (device: Device) => device.on(async () => {
+  const rows = (await storedItems()).map((item) => ({ ...item, earlierTexts: undefined }));
+  await getDb().items.clear();
+  await getDb().items.bulkAdd(rows);
+});
+
+describe.each(KINDS.slice(0, 2))("$name, last saved by the released version", (kind) => {
+  const [SHORT, LONG] = ["Plan", `Plan${JOIN}Bring the tent`];
+  /** The released version stores rows without a list. */
+  const inReleased = async (device: Device, change: () => Promise<void> = async () => {}) => {
+    await change();
+    await dropLists(device);
+  };
+  const tag = (device: Device, id: string) => device.on(async () => { later(); await assignTagToItem(id, (await createTag({ name: "Trip" })).id); });
+
+  test.each(["the one that typed it", "the other one"])("a part deleted there and typed again here stays; newer: %s", async (newer) => {
+    const { one: phone, two: laptop, edit } = await pair(kind, LONG);
+    await inReleased(phone, () => edit(phone, () => SHORT));
+    // Another edit first: the row then has a list, which still can't know what was deleted before.
+    const steps = [
+      async () => { await edit(phone, () => "Plan B"); await edit(phone, () => `Plan B${JOIN}Bring the tent`); },
+      () => edit(laptop, () => SHORT),
+    ];
+    for (const step of newer === "the other one" ? steps : steps.reverse()) await step();
+    await sync(phone, laptop);
+    for (const device of [phone, laptop]) expect((await versionsOn(device)).flat()).toContain("Bring the tent");
+  });
+
+  test.each(["the one that typed it", "the other one"])("a part deleted there and typed again as the first edit here stays; newer: %s", async (newer) => {
+    const { one: phone, two: laptop, edit } = await pair(kind, LONG);
+    await inReleased(phone, () => edit(phone, () => SHORT));
+    const steps = [() => edit(phone, () => LONG), () => edit(laptop, () => SHORT)];
+    for (const step of newer === "the other one" ? steps : steps.reverse()) await step();
+    await sync(phone, laptop);
+    expect([await textsOn(phone), await textsOn(laptop)]).toEqual([[LONG], [LONG]]);
+    // It can still be deleted for good.
+    await edit(laptop, () => SHORT);
+    await sync(phone, laptop);
+    expect([await textsOn(phone), await textsOn(laptop)]).toEqual([[SHORT], [SHORT]]);
+  });
+
+  test("a part put back there stays when the item is only tagged here", async () => {
+    const { one: phone, two: laptop, id, edit } = await pair(kind, LONG);
+    await edit(laptop, () => SHORT);
+    await sync(phone, laptop);
+    await inReleased(phone, () => edit(phone, () => LONG));
+    await tag(phone, id);
+    await tag(phone, id);
+    await sync(phone, laptop);
+    expect([await textsOn(phone), await textsOn(laptop)]).toEqual([[LONG], [LONG]]);
+  });
+
+  test("edits after both devices updated leave one clean text from the first merge on", async () => {
+    const { one, two, edit } = await pair(kind, "Edit 0");
+    await inReleased(one, () => edit(one, () => "Edit 1"));
+    await two.merge(one);
+    await inReleased(two);
+    for (const [round, device] of [two, two, one, two, one, one].entries()) {
+      await edit(device, () => `Later ${round}`);
+      await sync(one, two);
+      expect([await textsOn(one), await textsOn(two)]).toEqual([[`Later ${round}`], [`Later ${round}`]]);
+    }
+  });
+
+  test("edits here leave one clean text while the other device stays on that version", async () => {
+    const { one, two, edit } = await pair(kind, "Edit 0");
+    await inReleased(one, () => edit(one, () => "Edit 1"));
+    await two.merge(one);
+    await inReleased(two);
+    for (let round = 2; round <= 8; round += 1) {
+      await edit(one, () => `Edit ${round}`);
+      await one.merge(two);
+      expect(await textsOn(one)).toEqual([`Edit ${round}`]);
+      await two.merge(one);
+      await inReleased(two);
+      expect(await textsOn(two)).toEqual([`Edit ${round}`]);
+    }
+    // It updates. Its first edit replaces a text whose list it had dropped, so that merge keeps both. Never again.
+    await edit(two, () => "Updated");
+    await sync(one, two);
+    expect(await versionsOn(one)).toEqual([["Updated", "Edit 8"]]);
+    for (const [round, device] of [two, one, two].entries()) {
+      await edit(device, () => `Later ${round}`);
+      await sync(one, two);
+      expect([await textsOn(one), await textsOn(two)]).toEqual([[`Later ${round}`], [`Later ${round}`]]);
+    }
+  });
+});
+
 test("a cleared note stays cleared, and a note added since stays", async () => {
   const link = KINDS[1];
   const cleared = await pair(link);
@@ -515,6 +604,22 @@ describe("a document's file", () => {
     await (first === "one" ? sync(two, one) : sync(one, two));
     expect([await filesOn(one), await filesOn(two)]).toEqual([["Edited"], ["Edited"]]);
   });
+});
+
+test("fifty edits without a sync still leave one text, on an old note and on one last saved by the released version", async () => {
+  for (const before of [0, 130]) {
+    const { one, two, id, edit } = await pair(KINDS[0], "Start");
+    for (let index = 0; index < before; index += 1) await edit(one, () => `Before ${index}`);
+    if (!before) {
+      await edit(one, () => "Started");
+      for (const device of [one, two]) await dropLists(device);
+      await two.merge(one);
+    }
+    await sync(one, two);
+    for (let index = 0; index < 50; index += 1) await edit(one, () => `Edit ${index}`);
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([["Edit 49"], ["Edit 49"]]);
+  }
 });
 
 test("a note with more edits than the list holds keeps both texts rather than losing one", async () => {

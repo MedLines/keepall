@@ -2,7 +2,7 @@ import type Dexie from "dexie";
 import type { DBCoreTable, DBCoreTransaction } from "dexie";
 import type { DocumentAsset } from "@/domain/document";
 import type { Item } from "@/domain/item";
-import { historyAfterSave, isPutBack, KEPT_LIST, lacksList, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { DROPPED_LIST, historyAfterSave, isPutBack, KEPT_LIST, lacksList, PARTIAL_LIST, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
 
 type StoredItem = WithTextHistory<Item>;
 
@@ -15,12 +15,15 @@ function withHistory(previous: StoredItem | undefined, next: StoredItem, files: 
   if (!previous) return next;
   const [before, after] = [writtenTextOf(previous), writtenTextOf(next)];
   let earlierTexts = previous.earlierTexts ?? [];
+  // Saved last by a release without lists: what that release replaced or put back is unknown.
+  const unknownPast = lacksList(previous);
   if (before !== after || files || mergeList(next)) {
-    earlierTexts = historyAfterSave(previous.earlierTexts, mergeList(next), { text: before, file: files?.before }, { text: after, file: files?.after });
+    earlierTexts = historyAfterSave(unknownPast && !mergeList(next) ? PARTIAL_LIST : previous.earlierTexts, mergeList(next), { text: before, file: files?.before }, { text: after, file: files?.after });
     if (!earlierTexts.length) earlierTexts = mergeList(next) ?? previous.earlierTexts ?? [];
   }
-  // An item from a release without lists has none either, and those are merged with more care.
-  if (!mergeList(next) && next.updatedAt !== previous.updatedAt && next.updatedAt !== next.createdAt && lacksList({ ...next, earlierTexts })) earlierTexts = [...KEPT_LIST];
+  // An item from a release without lists has none either, and those are merged with more care. Until its text is
+  // edited here, it stays one of those.
+  if (!mergeList(next) && next.updatedAt !== previous.updatedAt && next.updatedAt !== next.createdAt && lacksList({ ...next, earlierTexts })) earlierTexts = [...unknownPast ? DROPPED_LIST : KEPT_LIST];
   return earlierTexts.length ? { ...next, earlierTexts } : next;
 }
 

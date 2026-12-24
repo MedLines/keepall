@@ -82,17 +82,17 @@ test("a list from a backup is cut to size, and what is damaged is left out", () 
   expect(earlierTexts!.slice(-TEXT_HISTORY_LIMIT)).toEqual(entries(1000).slice(-TEXT_HISTORY_LIMIT));
   expect(earlierTexts!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT + 1);
   for (const list of [listAfter("A", "B", "A"), earlierTexts!]) expect(parseTextHistory(list)).toEqual({ earlierTexts: list });
-  expect(parseTextHistory(Array.from({ length: 5_000 }, (_, index) => `${good}:${versionEntry(String(index))}`)).earlierTexts!.length).toBeLessThanOrEqual(251);
+  expect(parseTextHistory(Array.from({ length: 5_000 }, (_, index) => `${good}:${versionEntry(String(index))}`)).earlierTexts!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT + 201);
 });
 
 test("lists join without growing past the limit, and joining again changes nothing", () => {
   const join = (a: string[], b: string[]) => historyAfterMerge(side("Same", a), side("Same", b), { text: "Same" });
-  for (const [mine, theirs] of [[3, 4], [50, 0], [0, 50], [50, 50], [50, 3], [20, 50], [40, 20]]) {
+  for (const [mine, theirs] of [[3, 4], [100, 0], [0, 100], [100, 100], [100, 3], [40, 100], [80, 40]]) {
     const joined = join(entries(mine, "mine"), entries(theirs, "theirs"));
     expect(joined.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT + 1);
     expect(join(joined, entries(theirs, "theirs"))).toEqual(joined);
     // The latest entries of each side matter most.
-    for (const entry of [...entries(mine, "mine").slice(-20), ...entries(theirs, "theirs").slice(-20)]) expect(joined).toContain(entry);
+    for (const entry of [...entries(mine, "mine").slice(-40), ...entries(theirs, "theirs").slice(-40)]) expect(joined).toContain(entry);
   }
 });
 
