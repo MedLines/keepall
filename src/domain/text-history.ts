@@ -83,7 +83,7 @@ function shortHash(text: string): string {
 }
 
 const trimmed = (text: string) => unixLines(text).trim();
-/** One version of a text, which for most texts is all of it. A note that was empty counts as one too. */
+/** One version of a text, which for most texts is all of it. */
 export const versionEntry = (version: string) => shortHash(`version:${trimmed(version)}`);
 export const wholeEntry = (text: string) => shortHash(`text:${trimmed(text)}`);
 /** A document's file, by its content hash. */
@@ -180,12 +180,17 @@ function replaceWritings(writings: Writings, before: Written, after: Written, fo
 /** A new writing's ID. Random, so that putting a text back on two devices gives two writings. */
 const newWriting = () => shortHash(`writing:${crypto.randomUUID()}`);
 
-/** Gives each part that is here although its last known writing was replaced a writing of its own. */
+/**
+ * Gives each part that is here although its last known writing was replaced a writing of its own. Lists it under all
+ * its names, because the next save knows only the one with this library's image IDs.
+ */
 function recordPutBack(writings: Writings, parts: readonly Named[], mayBeBack: (part: Named) => boolean = () => false) {
   for (const part of parts) {
-    if (idsIn(writings, part.names).length || !(part.names.some((name) => writings.replaced.has(name)) || mayBeBack(part))) continue;
-    const id = newWriting();
-    writings.putBack.push(...part.names.map((name): [string, string] => [name, id]));
+    const ids = idsIn(writings, part.names);
+    if (!ids.length && (part.names.some((name) => writings.replaced.has(name)) || mayBeBack(part))) ids.push(newWriting());
+    for (const name of part.names) {
+      for (const id of ids) if (!writings.putBack.some(([hash, known]) => hash === name && known === id)) writings.putBack.push([name, id]);
+    }
   }
 }
 

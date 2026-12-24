@@ -5,6 +5,7 @@ import { expectNoDanglingOrOrphanedRows } from "../../test-support/library-integ
 import type { Item } from "@/domain/item";
 import { TEXT_HISTORY_LIMIT, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
 import { submitAgentChange, undoAgentChange } from "./agent-changes";
+import { importKeepallArchiveReplace } from "./backup-archive";
 import { getDb } from "./db";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
 import { assignTagToItem, createImage, createLink, createNote, deleteItem, saveNoteWithImages, updateImage, updateLink, updateNote } from "./items";
@@ -372,6 +373,17 @@ test("your own backup, merged later, changes no note that was only edited since"
   expect(await device.on(storedItems)).toEqual(before);
 });
 
+test("a text that was put back is still known as that after a backup replaced the library", async () => {
+  const { one, two, id, edit } = await pair(KINDS[0], `Ideas${JOIN}Buy milk`);
+  await edit(one, () => "Ideas");
+  const deleted = await one.backup();
+  await edit(one, () => `Ideas${JOIN}Buy milk`);
+  const restored = await one.backup();
+  await two.on(async () => { await importKeepallArchiveReplace(restored); });
+  await two.mergeFile(deleted);
+  expect(await two.on(async () => writtenTextOf((await getDb().items.get(id))!))).toBe(`Ideas${JOIN}Buy milk`);
+});
+
 describe("pictures in a note", () => {
   const picture = (id: string) => ({ id, bytes: bytes("photo"), mimeType: "image/png" });
   const withPicture = (id: string) => `Look\n\n![Image](keepall-image:${id})`;
@@ -399,6 +411,33 @@ describe("pictures in a note", () => {
     await two.merge(one);
     await one.merge(two);
     expect([await noteOn(one), await noteOn(two)]).toEqual([withPicture("x").replace("Look", "See"), withPicture("x").replace("Look", "See")]);
+  });
+
+  test("a part with a picture that was put back stays, when each library has its own ID for the picture", async () => {
+    const [one, two] = [createDevice(), createDevice()];
+    await two.on(() => createImage({ assets: [picture("")] }));
+    const id = await one.on(async () => {
+      const note = await createNote({ content: "Ideas" });
+      await saveNoteWithImages(note.id, { content: `Ideas${JOIN}${withPicture("upload")}` }, [picture("upload")]);
+      return note.id;
+    });
+    await sync(one, two);
+    const textOn = (device: Device) => device.on(async () => writtenTextOf((await getDb().items.get(id))!));
+    const write = (device: Device, content: string) => device.on(async () => { later(); await updateNote(id, { content }); });
+    const [onOne, onTwo] = [await textOn(one), await textOn(two)];
+    expect(onOne).not.toBe(onTwo);
+
+    await write(one, "Ideas");
+    await sync(one, two);
+    expect([await textOn(one), await textOn(two)]).toEqual(["Ideas", "Ideas"]);
+    await write(two, onTwo);
+    await sync(one, two);
+    const same = (text: string) => text.replace(/keepall-image:[\w-]+/, "keepall-image:x");
+    expect([same(await textOn(one)), same(await textOn(two))]).toEqual([same(onOne), same(onOne)]);
+    // It can still be deleted for good, by the device that didn't put it back.
+    await write(one, "Ideas");
+    await sync(one, two);
+    expect([await textOn(one), await textOn(two)]).toEqual(["Ideas", "Ideas"]);
   });
 
   test("another picture at the same place on each device keeps both", async () => {
