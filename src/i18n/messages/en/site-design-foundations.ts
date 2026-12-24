@@ -89,7 +89,7 @@ export const siteDesignFoundationsMessages = {
       "action-primary-hover": "Primary buttons on hover",
       panel: "The library panel",
       menu: "Menus, popovers, drawers, the phone sidebar and toasts",
-      inspect: "The inspector",
+      inspect: "Not used in the app yet",
     },
     tokens: {
       "thumbnail-edge": "Thumbnail edge",
@@ -111,7 +111,7 @@ export const siteDesignFoundationsMessages = {
     tiers: {
       fast: { name: "Fast", use: "Menus and popovers" },
       moderate: { name: "Moderate", use: "Backdrops, notices and loading content" },
-      slow: { name: "Slow", use: "Dialogs, drawers and the inspector" },
+      slow: { name: "Slow", use: "Dialogs and drawers" },
     },
     tierDetail: "{enter} ms in · {exit} ms out · bounce {bounce}",
     replay: "Replay",

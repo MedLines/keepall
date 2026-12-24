@@ -88,7 +88,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
       "action-primary-hover": "Botones principales al pasar el puntero",
       panel: "El panel de la biblioteca",
       menu: "Menús, ventanas emergentes, paneles laterales, la barra lateral del móvil y notificaciones",
-      inspect: "El inspector",
+      inspect: "Aún no se usa en la app",
     },
     tokens: {
       "thumbnail-edge": "Borde de miniatura",
@@ -110,7 +110,7 @@ export const siteDesignFoundationsMessages: CatalogueOf<typeof english> = {
     tiers: {
       fast: { name: "Rápido", use: "Menús y ventanas emergentes" },
       moderate: { name: "Moderado", use: "Fondos, avisos y contenido en carga" },
-      slow: { name: "Lento", use: "Diálogos, paneles laterales e inspector" },
+      slow: { name: "Lento", use: "Diálogos y paneles laterales" },
     },
     tierDetail: "{enter} ms al entrar · {exit} ms al salir · rebote {bounce}",
     replay: "Repetir",

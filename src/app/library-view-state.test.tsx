@@ -547,6 +547,8 @@ describe("Library view state", () => {
       vi.mocked(deleteItem).mockResolvedValue(undefined);
       await clickItemAction("Move to Trash", screen.getByRole("listitem", { name: "n2" }));
       const undo = await screen.findByRole("button", { name: /^Undo/ });
+      // Focus holds the offer open, so its own timer can't end it during the test.
+      fireEvent.focusIn(undo);
       await clickItemAction("Pin", card);
       await waitFor(() => expect(pinItemInCollection).toHaveBeenCalled());
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
