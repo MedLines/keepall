@@ -2,6 +2,7 @@ import { hashAssetBytes } from "@/domain/asset";
 import { resolveItemCollectionIds } from "./collections";
 import { decodeTextDocument, documentFormat, DocumentValidationError, type DocumentAsset, type DocumentItem } from "@/domain/document";
 import { normalizeItem } from "@/domain/item";
+import { itemText, mergeItemText, type ItemText } from "@/domain/item-text";
 import { getDb } from "./db";
 import { resolveItemTagIds } from "./tags";
 import { readPdfText } from "./pdf-document";
@@ -57,18 +58,17 @@ export async function getDocumentOriginal(itemId: string): Promise<DocumentAsset
   return item?.type === "document" ? db.documentAssets.get(item.assetId) : undefined;
 }
 
-export async function updateDocument(id: string, input: { title: string; noteContent: string; noteFormat?: "plain" | "markdown"; content?: string; expectedAssetId?: string }): Promise<DocumentItem> {
+/** Save a document's title, personal note and, for a text file, its text. `base` works as in `updateLink`. */
+export async function updateDocument(id: string, input: { title: string; noteContent: string; noteFormat?: "plain" | "markdown"; content?: string }, base?: ItemText): Promise<DocumentItem> {
   const db = getDb();
   let replacement: { bytes: Uint8Array; contentHash: string } | undefined;
-  let expectedAssetId = input.expectedAssetId;
   if (input.content !== undefined) {
     const snapshot = await db.items.get(id);
     if (snapshot?.type !== "document" || snapshot.deletedAt !== undefined) throw new DocumentValidationError("unavailable", "This document is no longer available.");
     if (snapshot.format === "pdf") throw new DocumentValidationError("pdf-unchanged", "The PDF file stays unchanged. Edit its title or personal note instead.");
-    expectedAssetId ??= snapshot.assetId;
     const original = await db.documentAssets.get(snapshot.assetId);
     if (!original) throw new DocumentValidationError("original-missing", "The saved file is missing. Restore it from a backup before editing.");
-    if (decodeTextDocument(original.bytes) !== input.content) {
+    if (input.content !== (base ? base.content : decodeTextDocument(original.bytes))) {
       const bytes = new TextEncoder().encode(input.content);
       documentFormat(snapshot.sourceFileName, bytes.byteLength);
       decodeTextDocument(bytes);
@@ -78,10 +78,13 @@ export async function updateDocument(id: string, input: { title: string; noteCon
   return db.transaction("rw", [db.items, db.documentAssets], async () => {
     const item = await db.items.get(id);
     if (item?.type !== "document" || item.deletedAt !== undefined) throw new Error("This document is no longer available.");
-    if (expectedAssetId && item.assetId !== expectedAssetId) throw new DocumentValidationError("changed-while-editing", "This file changed while you were editing. Reopen it before saving.");
-    const next: DocumentItem = { ...normalizeItem(item), title: input.title.trim() || item.sourceFileName,
-      noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Math.max(Date.now(), item.updatedAt + 1) };
-    if (replacement) {
+    const mine = itemText({ type: "document", ...input }, input.content);
+    const original = input.content === undefined ? undefined : await db.documentAssets.get(item.assetId);
+    const storedContent = original && decodeTextDocument(original.bytes);
+    const { title, notes, content } = base ? mergeItemText(base, mine, itemText(item, storedContent)) : mine;
+    const next: DocumentItem = { ...normalizeItem(item), title: title.trim() || item.sourceFileName,
+      noteContent: notes.content.trim(), noteFormat: notes.format === "markdown" ? "markdown" : undefined, updatedAt: Math.max(Date.now(), item.updatedAt + 1) };
+    if (replacement && content !== storedContent) {
       let asset = await db.documentAssets.where("contentHash").equals(replacement.contentHash).first();
       if (!asset) {
         asset = { id: crypto.randomUUID(), ...replacement, byteLength: replacement.bytes.byteLength, createdAt: Date.now() };

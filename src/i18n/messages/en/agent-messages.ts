@@ -69,6 +69,7 @@ export const agentMessages = {
     tagInUse: "Kept the new tag \"{name}\" because items use it",
     collectionGone: "\"{title}\" was put back in Unsorted because its old collection no longer exists",
     tagsGone: "\"{title}\" was put back without {count, plural, one {# tag that no longer exists} other {# tags that no longer exist}}",
+    picturesGone: "\"{title}\" was put back without {count, plural, one {# picture that no longer exists} other {# pictures that no longer exist}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {

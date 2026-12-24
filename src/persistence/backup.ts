@@ -24,7 +24,7 @@ import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
 import { coerceLinkPreviewFields, normalizeLinkUrl } from "@/domain/link";
 import { coerceLinkScreenshotFields, linkScreenshotAssetIds, linkScreenshots, withoutLinkScreenshotFields, type LinkScreenshot } from "@/domain/link-screenshot";
-import { deleteUnreferencedAssets, itemAssetIds } from "./items";
+import { deleteUnreferencedAssets } from "./items";
 import { noteImageAssetIds, replaceNoteImageAssetIds, type NoteItem } from "@/domain/note";
 import { alternateItemId, mergeArticle, mergeGallery, mergeImageAnalysis, mergeWrittenText, type WrittenText } from "@/domain/merge-content";
 import { coerceAsset } from "./assets";
@@ -900,13 +900,6 @@ async function mergeValidatedBackup(
     );
   }
 
-  // Undo of an agent's change puts the old text back, which needs the pictures it had.
-  for (const { records, undoneAt } of await db.agentChanges.toArray()) {
-    if (undoneAt !== undefined) continue;
-    for (const record of records) {
-      if (record.table === "items" && record.before) for (const id of itemAssetIds(record.before)) cleanupIds.delete(id);
-    }
-  }
   await deleteUnreferencedAssets([...cleanupIds]);
   return { backup, summary };
 }

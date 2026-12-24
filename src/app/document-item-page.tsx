@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { documentMimeType, DocumentValidationError, type DocumentItem } from "@/domain/document";
+import { ItemConflictError, type NewerItemText } from "@/domain/item-text";
 import type { Collection } from "@/domain/collection";
 import type { Tag } from "@/domain/tag";
 import { resolveItemCollections, resolveItemTags, type Item } from "@/domain/item";
@@ -36,6 +37,11 @@ type State = { itemId: string } & (
   | { status: "ready"; item: DocumentItem; tags: Tag[]; collections: Collection[] }
 );
 
+/** The state after reading the document again; the same object when nothing changed, so the page doesn't render again. */
+function afterRead(shown: State, next: State): State {
+  return JSON.stringify(shown) === JSON.stringify(next) ? shown : next;
+}
+
 export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
   const t = useTranslations("DocumentItemPage");
   const itemError = useItemErrorMessage();
@@ -49,15 +55,32 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
   const [operation, setOperation] = useState<"save" | "tag" | "collection" | "delete" | "download" | null>(null);
   const operationRef = useRef(false);
   const [error, setError] = useState<{ kind: NonNullable<typeof operation>; message: string } | null>(null);
+  const [editConflict, setEditConflict] = useState<NewerItemText | null>(null);
   const [organizerSide, setOrganizerSide] = useState<"left" | "right">("right");
 
+  // Reads the document when the page opens, when it may have changed elsewhere, and when an edit ends. An editor
+  // opened on a replaced file couldn't load its text.
   useEffect(() => {
-    let active = true;
-    void Promise.all([getItem(itemId), listTags(), listCollections()]).then(([item, tags, collections]) => {
-      if (active) setState(item?.type === "document" ? { itemId, status: "ready", item, tags, collections } : { itemId, status: "missing" });
-    }).catch(() => { if (active) setState({ itemId, status: "error" }); });
-    return () => { active = false; };
-  }, [itemId]);
+    if (editing) return;
+    let latest = 0;
+    const read = (again: boolean) => {
+      const current = ++latest;
+      // This page's own change puts its result on screen itself, or leaves for the library.
+      const isCurrent = () => current === latest && !(again && operationRef.current);
+      void Promise.all([getItem(itemId), listTags(), listCollections()]).then(([item, tags, collections]) => {
+        if (isCurrent()) setState((shown) => afterRead(shown, item?.type === "document" ? { itemId, status: "ready", item, tags, collections } : { itemId, status: "missing" }));
+      }).catch(() => { if (isCurrent()) setState((shown) => again && shown.status === "ready" ? shown : { itemId, status: "error" }); });
+    };
+    const readAgain = () => { if (!operationRef.current) read(true); };
+    read(false);
+    window.addEventListener(ITEMS_CHANGED_EVENT, readAgain);
+    window.addEventListener("focus", readAgain);
+    return () => {
+      latest += 1;
+      window.removeEventListener(ITEMS_CHANGED_EVENT, readAgain);
+      window.removeEventListener("focus", readAgain);
+    };
+  }, [itemId, editing]);
 
   function applyItem(item: Item) {
     if (item.type !== "document") throw new Error("Document not found");
@@ -70,8 +93,12 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
     operationRef.current = true;
     setOperation(kind);
     setError(null);
+    setEditConflict(null);
     try { await task(); }
-    catch (caught) { setError({ kind, message: caught instanceof DocumentValidationError ? itemError(caught) : kind === "download" ? t("downloadFailed") : t("saveFailed") }); }
+    catch (caught) {
+      if (caught instanceof ItemConflictError) setEditConflict(caught.newer);
+      else setError({ kind, message: caught instanceof DocumentValidationError ? itemError(caught) : kind === "download" ? t("downloadFailed") : t("saveFailed") });
+    }
     finally { operationRef.current = false; setOperation(null); }
   }
 
@@ -81,6 +108,12 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
       const [tags, collections] = await Promise.all([listTags(), listCollections()]);
       setState((current) => current.status === "ready" ? { ...current, tags, collections } : current);
     });
+  }
+
+  function openEditor() {
+    setError(null);
+    setEditConflict(null);
+    setEditing(true);
   }
 
   function downloadOriginal(item: DocumentItem) {
@@ -119,13 +152,13 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
           </ItemViewTransition>
           <section aria-label={t("personalNote")} className="mt-9 border-t border-border-control pt-8">
             <h2 className="mb-4 text-lg font-semibold">{t("myNote")}</h2>
-            {item.noteContent ? <NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /> : <Button size="lg" disabled={busy} onClick={() => { setError(null); setEditing(true); }}>{t("addNote")}</Button>}
+            {item.noteContent ? <NoteContent content={item.noteContent} format={item.noteFormat ?? "plain"} /> : <Button size="lg" disabled={busy} onClick={openEditor}>{t("addNote")}</Button>}
           </section>
         </div>
         <ItemLibraryDetails label={t("details")} summary={{ label: t("format"), value: t(`formatName.${item.format}`) }}
           collections={itemCollections} tags={itemTags} createdAt={item.createdAt} updatedAt={item.updatedAt} sourceFileName={item.sourceFileName}
-          className={ITEM_DETAILS_POSITION} disabled={busy} editDisabled={editing} editLabel={t("edit")} deleteLabel={t("moveToTrash")}
-          onEdit={() => { setError(null); setEditing(true); }} onOrganize={() => { setError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }} onDelete={() => { setError(null); setDeleteOpen(true); }}
+          className={ITEM_DETAILS_POSITION} disabled={busy} editLabel={t("edit")} deleteLabel={t("moveToTrash")}
+          onEdit={openEditor} onOrganize={() => { setError(null); setOrganizerSide(document.documentElement.dir === "rtl" ? "left" : "right"); setOrganizerOpen(true); }} onDelete={() => { setError(null); setDeleteOpen(true); }}
           controls={<>
             <Button className="min-w-0" disabled={busy} onClick={() => downloadOriginal(item)}><DownloadIcon />{operation === "download" ? t("downloading") : t("download")}</Button>
             {error && !editing && !organizerOpen && !deleteOpen ? <p role="alert" className="text-sm text-text-danger">{error.message}</p> : null}
@@ -133,8 +166,8 @@ export function DocumentItemPage({ itemId, returnHref, initialSnapshot }: { item
         />
       </div>
     </ScrollPanel>
-    {editing ? <DocumentItemEditDialog key={item.id} item={item} open busy={busy} error={error?.message ?? null} onOpenChange={setEditing}
-      onSave={(draft) => void mutate("save", async () => { applyItem(await updateDocument(item.id, draft)); setEditing(false); })} /> : null}
+    {editing ? <DocumentItemEditDialog key={item.id} item={item} open busy={busy} error={error?.message ?? null} conflict={editConflict} onOpenChange={setEditing}
+      onSave={(draft, base) => void mutate("save", async () => { applyItem(await updateDocument(item.id, draft, base)); setEditing(false); })} /> : null}
     <ItemOrganizerDrawer open={organizerOpen} onOpenChange={setOrganizerOpen} side={organizerSide} itemTitle={item.title}
       tags={itemTags} collections={itemCollections} tagSuggestions={tags.filter((tag) => !item.tagIds.includes(tag.id))}
       collectionSuggestions={collections.filter((collection) => !item.collectionIds.includes(collection.id))}

@@ -38,6 +38,6 @@ export function TextField({ label, hint, size = "lg", className, inputClassName,
   return <label className={cn("grid gap-2 text-sm font-medium text-text-primary", className)}>
     {label}
     <input className={fieldClassName({ size, className: inputClassName })} aria-describedby={hint ? hintId : undefined} {...input} />
-    {hint ? <span id={hintId} className="text-sm font-normal text-text-secondary">{hint}</span> : null}
+    {hint ? <span id={hintId} className="min-w-0 wrap-anywhere text-sm font-normal text-text-secondary">{hint}</span> : null}
   </label>;
 }

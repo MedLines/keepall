@@ -26,7 +26,6 @@ export const itemDomainMessages: CatalogueOf<typeof english> = {
       unavailable: "لم يعد هذا المستند متاحًا.",
       "pdf-unchanged": "يبقى ملف PDF دون تغيير. عدّل عنوانه أو ملاحظتك الشخصية بدلًا من ذلك.",
       "original-missing": "الملف المحفوظ مفقود. استعِده من نسخة احتياطية قبل التعديل.",
-      "changed-while-editing": "تغيّر هذا الملف أثناء تعديلك. أعد فتحه قبل الحفظ.",
       "pdf-too-many-pages": "يجب ألا يزيد عدد صفحات ملف PDF على {max, number}.",
       "pdf-too-much-text": "يحتوي ملف PDF هذا على نص أكثر مما يمكن استيراده. قسّمه إلى ملفات أصغر.",
       "pdf-password": "يتطلب ملف PDF هذا كلمة مرور. أضف نسخة غير مقفلة بدلًا منه.",

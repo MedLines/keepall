@@ -16,7 +16,7 @@ export async function saveLinkArticle(id: string, expectedUrl: string, raw: unkn
     return { sourceUrl: image.sourceUrl, asset: buildAsset({ bytes, mimeType: image.mimeType, contentHash: await hashAssetBytes(bytes) }) };
   }));
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const item = await db.items.get(id);
     if (item?.type !== "link" || item.deletedAt !== undefined) throw new ArticleValidationError("link-unavailable", "This link is no longer available.");
     if (item.url !== expectedUrl) throw new ArticleValidationError("link-changed", "The link changed while its article was saving. Reopen it and try again.");

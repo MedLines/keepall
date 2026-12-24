@@ -12,6 +12,7 @@ import { normalizeItem } from "@/domain/item";
 import { pairingAccess, type AgentPairing } from "./agent-pairings";
 import { getBackupFolderSettings, saveFolderBackup, backupFailureMessage } from "./backup-settings";
 import { getDb } from "./db";
+import { changedNotePictureIds, deleteUnreferencedAssets, replacedPictureIds } from "./items";
 import { cleanUpReviewedFiles, hasOriginals, parseFileArgs, pendingBytes, saveFileItems, storePendingFiles, whileSavingFiles } from "./agent-files";
 import {
   awaitsDecision, closeProposal, currentShape, decidedElsewhere, isAccepted, itemDecisions, partsOf, requestFor, requestItems, skippedStep, waitingRequests, withDecision, withoutDecisions,
@@ -67,7 +68,7 @@ function announce(detail: Record<string, unknown>) {
 
 function agentTables() {
   const db = getDb();
-  return [db.items, db.collections, db.tags, db.agentChanges, db.agentProposals, db.agentFiles, db.assets];
+  return [db.items, db.collections, db.tags, db.agentChanges, db.agentProposals, db.agentFiles, db.assets, db.thumbnails];
 }
 
 async function readProposal(proposalId: string): Promise<AgentProposal | undefined> {
@@ -126,12 +127,16 @@ async function writeRecords(records: readonly RecordChange[]) {
   }
 }
 
+/** Drops the oldest changes over the limit, with the pictures only their Undo still needed. */
 async function pruneJournal() {
   const db = getDb();
-  const count = await db.agentChanges.count();
-  if (count <= JOURNAL_LIMIT) return;
-  const oldest = await db.agentChanges.orderBy("createdAt").limit(count - JOURNAL_LIMIT).primaryKeys();
-  await db.agentChanges.bulkDelete(oldest);
+  await db.transaction("rw", agentTables(), async () => {
+    const count = await db.agentChanges.count();
+    if (count <= JOURNAL_LIMIT) return;
+    const oldest = await db.agentChanges.orderBy("createdAt").limit(count - JOURNAL_LIMIT).toArray();
+    await db.agentChanges.bulkDelete(oldest.map((entry) => entry.id));
+    await deleteUnreferencedAssets(oldest.flatMap((entry) => replacedPictureIds(entry.records)));
+  });
 }
 
 function summarize(steps: readonly PlannedStep[]) {
@@ -557,6 +562,8 @@ export async function undoAgentChange(changeId: string): Promise<{ restored: num
     const undo = planUndo(entry.records, await readState(), now);
     await writeRecords(undo.records);
     await db.agentChanges.put({ ...entry, undoneAt: now, undoKept: undo.kept, undoKeptNotes: undo.keptNotes });
+    // Pictures kept only for this Undo go when it left their note as it is, and so do those only the agent's text showed.
+    await deleteUnreferencedAssets(changedNotePictureIds(entry.records));
     return { restored: undo.restored, kept: undo.kept, keptNotes: undo.keptNotes };
   });
   announce({ type: "undone", changeId });

@@ -13,6 +13,7 @@ import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
 import type { NoteItem, NoteText } from "@/domain/note";
 import { insertNoteImageMarker, joinNoteVersions, noteImageAssetIds, noteImageMarkers, removeNoteImageMarkerAt } from "@/domain/note";
+import { itemText, type ItemText, type NewerItemText } from "@/domain/item-text";
 import type { VideoItem } from "@/domain/video";
 import type { DocumentItem } from "@/domain/document";
 import { NoteContent } from "./note-content";
@@ -22,6 +23,8 @@ import { Button } from "@/components/ui/primitives/button";
 import { TextField } from "@/components/ui/primitives/text-field";
 import { useTranslations } from "@/i18n/use-translations";
 import { useItemErrorMessage } from "./item-error-message";
+import { NewerItemTextNotice } from "./newer-item-text-notice";
+import { useNewerItemText, withNewerNotes } from "./use-newer-item-text";
 
 export type ImageDetailsDraft = {
   title: string;
@@ -39,7 +42,6 @@ export type VideoDetailsDraft = {
 export type DocumentDetailsDraft = {
   title: string;
   content?: string;
-  expectedAssetId?: string;
   noteContent: string;
   noteFormat: "plain" | "markdown";
 };
@@ -69,40 +71,49 @@ type CommonProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-type MediaDetailsDraft = {
-  title: string;
-  notes: string;
-  format: "plain" | "markdown";
-  sourceUrl: string;
+export type ItemEditProps<Draft> = CommonProps & {
+  /** The stored fields the last save would have replaced although they changed since the editor opened; it wrote nothing. */
+  conflict?: NewerItemText | null;
+  /** `base` is the stored text the draft started from; a save passes it on so newer text is never overwritten. */
+  onSave: (draft: Draft, base: ItemText) => void;
 };
 
 function MediaItemEditDialog({
   media,
-  initialTitle,
-  initialNotes,
-  initialFormat,
-  initialSourceUrl,
+  initial,
   open,
   busy,
   error,
+  conflict = null,
   onSave,
   onOpenChange,
-}: CommonProps & {
+}: ItemEditProps<ItemText> & {
   media: "image" | "video" | "link" | "document";
-  initialTitle: string;
-  initialNotes: string;
-  initialFormat: "plain" | "markdown";
-  initialSourceUrl: string;
-  onSave: (draft: MediaDetailsDraft) => void;
+  initial: ItemText;
 }) {
   const t = useTranslations("ItemEditDialog");
-  const [title, setTitle] = useState(initialTitle);
-  const [notes, setNotes] = useState(initialNotes);
-  const [format, setFormat] = useState(initialFormat);
-  const [sourceUrl, setSourceUrl] = useState(initialSourceUrl);
+  const [baseline] = useState(initial);
+  const [title, setTitle] = useState(initial.title);
+  const [notes, setNotes] = useState(initial.notes.content);
+  const [format, setFormat] = useState(initial.notes.format);
+  const [sourceUrl, setSourceUrl] = useState(initial.url ?? "");
   const [preview, setPreview] = useState(false);
-  const [baseline] = useState({ title: initialTitle, notes: initialNotes, format: initialFormat, sourceUrl: initialSourceUrl });
-  const dismissal = useDirtyDismissal(open && (title !== baseline.title || notes !== baseline.notes || format !== baseline.format || sourceUrl !== baseline.sourceUrl), () => onOpenChange(false), busy);
+  const newerText = useNewerItemText(baseline, conflict, error);
+  const notesRef = useRef<HTMLTextAreaElement | null>(null);
+  const saveRef = useRef<HTMLButtonElement | null>(null);
+  const dismissal = useDirtyDismissal(open && (title !== baseline.title || notes !== baseline.notes.content || format !== baseline.notes.format || sourceUrl !== (baseline.url ?? "")), () => onOpenChange(false), busy);
+
+  function addNewerNotes(newer: NewerItemText) {
+    if (newer.notes) {
+      const joined = withNewerNotes({ content: notes, format }, newer.notes);
+      setNotes(joined.content);
+      setFormat(joined.format);
+    }
+    newerText.markAdded(newer);
+    // Preview has no text field, and the button that had focus is about to go.
+    (notesRef.current ?? saveRef.current)?.focus();
+  }
+
   const submitLabel = media === "link" && !sourceUrl.trim() ? t("saveAsNote") : t("saveChanges");
 
   return (
@@ -111,12 +122,13 @@ function MediaItemEditDialog({
       onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
       title={t(`title.${media}`)}
       description={t(`description.${media}`)}
-      onSubmit={() => onSave({ title, notes, format, sourceUrl })}
+      onSubmit={() => onSave({ title, url: sourceUrl, notes: { content: notes, format } }, newerText.takeBase())}
       footer={<>
         <Button onClick={() => onOpenChange(false)} disabled={busy}>
           {t("cancel")}
         </Button>
         <Button
+          ref={saveRef}
           variant="primary"
           type="submit"
           disabled={busy}
@@ -128,6 +140,7 @@ function MediaItemEditDialog({
       <TextField
         label={media === "image" ? t("titleOptional") : t("titleField")}
         value={title}
+        hint={newerText.titleHint}
         onChange={(event) => setTitle(event.target.value)}
       />
       <div className="flex min-h-76 flex-1 flex-col gap-2">
@@ -151,24 +164,21 @@ function MediaItemEditDialog({
         ) : (
           <ScrollTextarea
             id="item-edit-notes"
+            ref={notesRef}
             className="ui-field min-h-0 w-full flex-1 resize-none px-3 py-3 text-base font-normal leading-7 [scrollbar-gutter:stable]"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
           />
         )}
       </div>
-      {media === "image" || media === "link" ? <SourceUrlField media={media} value={sourceUrl} onChange={setSourceUrl} /> : null}
-      {error ? (
-        <p className="text-sm text-text-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {media === "image" || media === "link" ? <SourceUrlField media={media} value={sourceUrl} newerHint={newerText.urlHint} onChange={setSourceUrl} /> : null}
+      <NewerItemTextNotice newerText={newerText} disabled={busy} onAdd={addNewerNotes} />
       <ConfirmDialog {...dismissal.confirmationProps} />
     </ModalDialog>
   );
 }
 
-function SourceUrlField({ media, value, onChange }: { media: "image" | "link"; value: string; onChange: (value: string) => void }) {
+function SourceUrlField({ media, value, newerHint, onChange }: { media: "image" | "link"; value: string; newerHint?: string; onChange: (value: string) => void }) {
   // A link without a URL is saved as a note (see updateLink).
   const t = useTranslations("ItemEditDialog");
   const savesAsNote = media === "link" && !value.trim();
@@ -177,69 +187,50 @@ function SourceUrlField({ media, value, onChange }: { media: "image" | "link"; v
       label={media === "link" ? t("url") : t("sourceUrlOptional")}
       inputMode="url"
       value={value}
-      hint={savesAsNote ? t("savesAsNote") : undefined}
+      hint={newerHint ?? (savesAsNote ? t("savesAsNote") : undefined)}
       onChange={(event) => onChange(event.target.value)}
     />
   );
 }
 
-export function ImageItemEditDialog({ item, onSave, ...props }: CommonProps & {
+export function ImageItemEditDialog({ item, onSave, ...props }: ItemEditProps<ImageDetailsDraft> & {
   item: ImageItem;
-  onSave: (draft: ImageDetailsDraft) => void;
 }) {
   return <MediaItemEditDialog
     {...props}
     media="image"
-    initialTitle={item.title}
-    initialNotes={item.caption}
-    initialFormat={item.captionFormat === "markdown" ? "markdown" : "plain"}
-    initialSourceUrl={item.sourceUrl}
-    onSave={({ title, notes, format, sourceUrl }) => onSave({
-      title, caption: notes, captionFormat: format, sourceUrl,
-    })}
+    initial={itemText(item)}
+    onSave={({ title, url = "", notes }, base) => onSave({ title, caption: notes.content, captionFormat: notes.format, sourceUrl: url }, base)}
   />;
 }
 
-export function VideoItemEditDialog({ item, onSave, ...props }: CommonProps & {
+export function VideoItemEditDialog({ item, onSave, ...props }: ItemEditProps<VideoDetailsDraft> & {
   item: VideoItem;
-  onSave: (draft: VideoDetailsDraft) => void;
 }) {
   return <MediaItemEditDialog
     {...props}
     media="video"
-    initialTitle={item.title}
-    initialNotes={item.noteContent ?? ""}
-    initialFormat={item.noteFormat === "markdown" ? "markdown" : "plain"}
-    initialSourceUrl=""
-    onSave={({ title, notes, format }) => onSave({
-      title, noteContent: notes, noteFormat: format,
-    })}
+    initial={itemText(item)}
+    onSave={({ title, notes }, base) => onSave({ title, noteContent: notes.content, noteFormat: notes.format }, base)}
   />;
 }
 
-export function DocumentItemEditDialog({ item, onSave, ...props }: CommonProps & {
+export function DocumentItemEditDialog({ item, onSave, ...props }: ItemEditProps<DocumentDetailsDraft> & {
   item: DocumentItem;
-  onSave: (draft: DocumentDetailsDraft) => void;
 }) {
-  if (item.format === "pdf") return <MediaItemEditDialog {...props} media="document" initialTitle={item.title} initialNotes={item.noteContent} initialFormat={item.noteFormat ?? "plain"} initialSourceUrl=""
-    onSave={({ title, notes, format }) => onSave({ title, noteContent: notes, noteFormat: format })} />;
+  if (item.format === "pdf") return <MediaItemEditDialog {...props} media="document" initial={itemText(item)}
+    onSave={({ title, notes }, base) => onSave({ title, noteContent: notes.content, noteFormat: notes.format }, base)} />;
   return <DocumentEditDialog {...props} item={item} onSave={onSave} />;
 }
 
-export function LinkItemEditDialog({ item, onSave, ...props }: CommonProps & {
+export function LinkItemEditDialog({ item, onSave, ...props }: ItemEditProps<LinkDetailsDraft> & {
   item: LinkItem;
-  onSave: (draft: LinkDetailsDraft) => void;
 }) {
   return <MediaItemEditDialog
     {...props}
     media="link"
-    initialTitle={item.title}
-    initialNotes={item.noteContent ?? ""}
-    initialFormat={item.noteFormat === "markdown" ? "markdown" : "plain"}
-    initialSourceUrl={item.url}
-    onSave={({ title, notes, format, sourceUrl }) => onSave({
-      url: sourceUrl, title, noteContent: notes, noteFormat: format,
-    })}
+    initial={itemText(item)}
+    onSave={({ title, url = "", notes }, base) => onSave({ url, title, noteContent: notes.content, noteFormat: notes.format }, base)}
   />;
 }
 
@@ -357,7 +348,7 @@ export function NoteItemEditDialog({ item, onSave, open, busy, error, conflict =
     <ModalDialog
       open={open} busy={disabled} onOpenChange={onOpenChange}
       onDismiss={dismissal.requestDismiss} onFocusCapture={dismissal.rememberFocus}
-      title={t("editNote")} description={t("editNoteDescription")} size="editor"
+      title={t("editNote")} description={t("editNoteDescription")} size="editor" initialFocus={fieldRef}
       onSubmit={save}
       footer={<>
         <Button disabled={disabled} onClick={() => onOpenChange(false)}>{t("cancelEdit")}</Button>
