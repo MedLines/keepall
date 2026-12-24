@@ -127,7 +127,7 @@ test("replacement cannot target a different slide removed during preparation", a
   const retained = await removeImageAssetAtIndex("image", 0);
   finishThumbnail(null);
   await rejected;
-  expect(await db.items.get("image")).toEqual(retained);
+  expect(await getItem("image")).toEqual(retained);
   expect((await db.assets.toArray()).map(asset => asset.id)).toEqual(["retained"]);
 });
 
