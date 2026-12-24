@@ -344,6 +344,7 @@ export const ar: Messages = {
     title: "حفظ في Keepall",
     description: "الصق رابطًا أو اكتب ملاحظة أو أضف ملفات.",
     readingText: "جارٍ قراءة الملف النصي…",
+    clipboardAdded: "تمت الإضافة من الحافظة.",
     filesSavedDraftKept: "{count, plural, one {تم حفظ ملف واحد. لا تزال مسودتك هنا.} two {تم حفظ ملفين. لا تزال مسودتك هنا.} few {تم حفظ # ملفات. لا تزال مسودتك هنا.} many {تم حفظ # ملفًا. لا تزال مسودتك هنا.} other {تم حفظ # ملف. لا تزال مسودتك هنا.}}",
     imagesAndTextOneItem: "تُحفظ الصور والنص كعنصر واحد.",
     videoAndTextOneItem: "يُحفظ الفيديو والنص كعنصر واحد.",

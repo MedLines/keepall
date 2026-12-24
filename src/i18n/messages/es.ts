@@ -340,6 +340,7 @@ export const es: Messages = {
     title: "Guardar en Keepall",
     description: "Pegue un enlace, escriba una nota o añada archivos.",
     readingText: "Leyendo el archivo de texto…",
+    clipboardAdded: "Añadido desde su portapapeles.",
     filesSavedDraftKept: "{count, plural, one {Se guardó # archivo. Su borrador sigue aquí.} other {Se guardaron # archivos. Su borrador sigue aquí.}}",
     imagesAndTextOneItem: "Las imágenes y el texto se guardan como un solo elemento.",
     videoAndTextOneItem: "El video y el texto se guardan como un solo elemento.",

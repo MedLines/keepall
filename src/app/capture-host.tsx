@@ -222,6 +222,7 @@ export function CaptureHost() {
   const [videoNoteDraft, setVideoNoteDraft] = useState("");
   const [baseline, setBaseline] = useState<{ input: string; images: string[]; collection: string | null } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const previousStatusRef = useRef(state.status);
   const clipboardTextUntouchedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileDrafts, setFileDrafts] = useState<File[] | null>(null);
@@ -251,11 +252,13 @@ export function CaptureHost() {
   const bulkImportLocked =
     state.status === "saving" ||
     savedItemId !== null ||
-    imageUpload !== null || videoPreparing || documentReading || folderImportBusy || bookmarksImportBusy || fileResults.length > 0;
-  const composeLocked = state.status === "reading" || bulkImportLocked;
+    // Only the clipboard's image is prepared while reading, and the person's own input replaces it.
+    imageUpload !== null && state.status !== "reading" ||
+    videoPreparing || documentReading || folderImportBusy || bookmarksImportBusy || fileResults.length > 0;
+  const composeLocked = bulkImportLocked;
   const saved = state.status === "saved";
   const batchSavedSome = fileResults.some((result) => result.status === "saved");
-  const orgLocked = state.status === "saving" || state.status === "reading" || documentReading || folderImportBusy || bookmarksImportBusy || batchSavedSome;
+  const orgLocked = state.status === "saving" || documentReading || folderImportBusy || bookmarksImportBusy || batchSavedSome;
   const dismissLocked = shouldBlockDialogDismiss(state.status) || folderImportBusy || bookmarksImportBusy || bulkImagesPreparing;
 
   function dismiss() {
@@ -270,6 +273,7 @@ export function CaptureHost() {
     draftCollectionName !== baseline.collection || videoDraft !== null || documentDraft !== null || hasFileBatch ||
     JSON.stringify(imageDrafts.map((draft) => draft.previewUrl)) !== JSON.stringify(baseline.images)
   );
+  const clipboardFilled = baseline !== null && (baseline.input !== "" || baseline.images.length > 0) && state.input === baseline.input;
   const dismissal = useDirtyDismissal(dirty && state.status !== "saved", dismiss, dismissLocked);
   // Clipboard content nobody changed isn't dirty, but a reload would still cut its save short.
   useReloadWarning(state.status === "saving");
@@ -281,6 +285,8 @@ export function CaptureHost() {
   /** `trigger` says how the dialog was opened, for the capture_opened analytics event. */
   function openCapture(trigger: "shortcut" | "button" | "bulk_import" | "extension_bulk_import") {
       if (state.status === "reading" || state.status === "open" || state.status === "saving") return;
+      // Opened again before the last save's drawer closed by itself, which would have cleared it.
+      if (state.status === "saved") resetSession();
       trackEvent("capture_opened", { trigger });
       defaultCollectionNameRef.current = getCaptureCollectionName();
       savedItemIdRef.current = null;
@@ -298,11 +304,27 @@ export function CaptureHost() {
 
   useAppShortcuts({ capture: () => openCapture("shortcut") });
 
+  function stopClipboardRead() {
+    clipboardReadGenerationRef.current += 1;
+    imageReadGenerationRef.current += 1;
+    imageUploadInFlightRef.current = false;
+    setImageUpload(null);
+    clipboardTextUntouchedRef.current = false;
+    establishBaseline("");
+    dispatch({ type: "clipboardUnavailable" });
+  }
+
+  /** The drawer can be used while the clipboard is read. The person's first input ends the read, so nothing they enter is lost or mixed with it. */
+  function startComposing(): typeof state.status {
+    if (state.status !== "reading") return state.status;
+    stopClipboardRead();
+    return "open";
+  }
+
   function openBulkImport() {
     if (bulkImportLocked) return;
-    clipboardReadGenerationRef.current += 1;
-    dispatch({ type: "clipboardUnavailable" });
-    if (state.status === "reading" || state.status === "idle") establishBaseline("");
+    // Opened by the same event, the drawer isn't reading yet in this render.
+    if (state.status !== "open" && state.status !== "failed") stopClipboardRead();
     setBulkImportOpen(true);
   }
 
@@ -347,8 +369,8 @@ export function CaptureHost() {
     let timeout: number | undefined;
     const generation = clipboardReadGenerationRef.current;
     // navigator.clipboard.read can wait indefinitely for focus or a permission
-    // prompt, which would leave every control locked. Skip it without focus and
-    // give up after a short wait; a late result is ignored.
+    // prompt. Skip it without focus and give up after a short wait; a late
+    // result is ignored.
     const read = document.hasFocus()
       ? readClipboardImageAndText()
       : Promise.reject(new Error("Document is not focused"));
@@ -378,9 +400,13 @@ export function CaptureHost() {
   }, [state.status]);
 
   useEffect(() => {
-    if (state.status === "open" || state.status === "failed") {
-      inputRef.current?.focus();
-    }
+    const wasReading = previousStatusRef.current === "reading";
+    previousStatusRef.current = state.status;
+    if (state.status !== "open" && state.status !== "failed") return;
+    // The person may have moved on to another field, such as tags, before the clipboard answered.
+    const dialog = inputRef.current?.closest('[role="dialog"]');
+    if (wasReading && document.activeElement !== dialog && dialog?.contains(document.activeElement)) return;
+    inputRef.current?.focus();
   }, [state.status]);
 
   useEffect(() => {
@@ -508,6 +534,7 @@ export function CaptureHost() {
   }
 
   function changeInput(text: string) {
+    startComposing();
     clipboardTextUntouchedRef.current = false;
     if (!linkNoteDraft.trim()) setLinkNoteOpen(false);
     dispatch({ type: "input", text });
@@ -643,12 +670,13 @@ export function CaptureHost() {
         ? new File([file], file.name, { type: mimeType }) : file;
     });
     if (!selected.length) return;
+    const status = startComposing();
     setImportNotice(null);
     if (selected.every((file) => classifyCaptureFile(file).kind === "image") && !videoDraft && !hasFileBatch) {
       const generation = imageReadGenerationRef.current;
       if (bulk) setBulkImagesPreparing(true);
       let added;
-      try { added = await setDraftFromFiles(selected, state.input, state.status); }
+      try { added = await setDraftFromFiles(selected, state.input, status); }
       finally { if (bulk && generation === imageReadGenerationRef.current) setBulkImagesPreparing(false); }
       if (added && (selected.length > 1 || imageDrafts.length > 0)) {
         if (!imageLayoutRequired) setImageLayout(null);
@@ -755,7 +783,7 @@ export function CaptureHost() {
       }
       event.preventDefault();
       if (videoDraft) return;
-      await setDraftFromBlob(file, state.input, state.status);
+      await setDraftFromBlob(file, state.input, startComposing());
       return;
     }
   }
@@ -1122,7 +1150,7 @@ export function CaptureHost() {
     <SideDrawer
       open={isActive}
       side={captureSide}
-      initialFocus={() => inputRef.current?.disabled ? inputRef.current.closest<HTMLElement>('[role="dialog"]') : inputRef.current}
+      initialFocus={inputRef}
       title={t("title")}
       description={t("description")}
       widthClassName="w-[min(30rem,100vw)]"
@@ -1156,6 +1184,7 @@ export function CaptureHost() {
           viewportClassName="scroll-fade overscroll-contain"
           data-testid="capture-scroll-region"
         >
+        <p role="status" className="sr-only">{clipboardFilled ? t("clipboardAdded") : null}</p>
         <div className={captureStyles["body"]}>
         {documentReading ? <p role="status" className="text-sm text-text-secondary">{t("readingText")}</p> : null}
         {importSavedCount > 0 ? <p role="status" className="text-sm text-text-secondary">{t("filesSavedDraftKept", { count: importSavedCount })}</p> : null}
@@ -1257,7 +1286,9 @@ export function CaptureHost() {
           onChange={changeInput}
           onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "image" : null)} /> : null}
         {kind === "note" && !savingImage && !videoDraft && !hasFileBatch ? (
-          <NoteEditorControls format={noteFormat} preview={previewKind === "note"} disabled={composeLocked} onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "note" : null)} />
+          <NoteEditorControls format={noteFormat} preview={previewKind === "note"} disabled={composeLocked}
+            onFormatChange={(format) => { startComposing(); setNoteFormat(format); }}
+            onPreviewChange={(preview) => { startComposing(); setPreviewKind(preview ? "note" : null); }} />
         ) : null}
         {imageControlsShown && !imageLayoutRequired && !hasFileBatch ? (
           <NoteEditorControls format={noteFormat} preview={previewKind === "image"} disabled={composeLocked} onFormatChange={setNoteFormat} onPreviewChange={(preview) => setPreviewKind(preview ? "image" : null)} />
@@ -1283,6 +1314,7 @@ export function CaptureHost() {
                   : kind === "link" ? "https://example.com/page" : t("pasteAnything")
               }
               value={state.input}
+              onCompositionStart={startComposing}
               onChange={(event) => changeInput(event.target.value)}
               disabled={composeLocked}
             />

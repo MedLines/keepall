@@ -344,6 +344,7 @@ export const en = {
     title: "Save to Keepall",
     description: "Paste a link, write a note, or add files.",
     readingText: "Reading text file…",
+    clipboardAdded: "Added from your clipboard.",
     filesSavedDraftKept: "{count, plural, one {# file saved. Your draft is still here.} other {# files saved. Your draft is still here.}}",
     imagesAndTextOneItem: "Images and text save as one item.",
     videoAndTextOneItem: "Video and text save as one item.",

@@ -42,21 +42,23 @@ describe("CaptureHost", () => {
     vi.useRealTimers();
   });
 
-  test("a clipboard read that never settles unlocks the drawer after the timeout and ignores a late result", async () => {
+  test("a clipboard read that never settles leaves the drawer usable, allows Save after the timeout and ignores a late result", async () => {
     const clipboard = deferred<{ image: Blob | null; text: string }>();
     vi.mocked(readClipboardImageAndText).mockReturnValue(clipboard.promise);
     vi.useFakeTimers();
     render(<CaptureHost />);
     act(() => openCaptureDialog());
     const input = screen.getByLabelText("Link, note, or image");
-    expect(input).toBeDisabled();
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(input).toBeEnabled();
+    expect(save).toBeDisabled();
     expect(readClipboardImageAndText).toHaveBeenCalledOnce();
     await act(() => vi.advanceTimersByTimeAsync(CLIPBOARD_READ_TIMEOUT_MS - 1));
-    expect(input).toBeDisabled();
+    expect(save).toBeDisabled();
     await act(() => vi.advanceTimersByTimeAsync(1));
     expect(input).toBeEnabled();
     expect(screen.getByRole("button", { name: "Add files" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(save).toBeEnabled();
     await act(async () => clipboard.resolve({ image: null, text: "Late clipboard" }));
     expect(input).toHaveValue("");
     fireEvent.change(input, { target: { value: "Typed note" } });

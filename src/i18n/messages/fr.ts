@@ -341,6 +341,7 @@ export const fr: Messages = {
     title: "Enregistrer dans Keepall",
     description: "Collez un lien, écrivez une note ou ajoutez des fichiers.",
     readingText: "Lecture du fichier texte…",
+    clipboardAdded: "Ajouté depuis votre presse-papiers.",
     filesSavedDraftKept: "{count, plural, one {# fichier enregistré. Votre brouillon est toujours là.} other {# fichiers enregistrés. Votre brouillon est toujours là.}}",
     imagesAndTextOneItem: "Les images et le texte sont enregistrés en un seul élément.",
     videoAndTextOneItem: "La vidéo et le texte sont enregistrés en un seul élément.",
