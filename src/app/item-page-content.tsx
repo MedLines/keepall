@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getItem } from "@/persistence/items";
 import { ImageItemPage } from "./image-item-page";
 import { LinkItemPage } from "./link-item-page";
@@ -27,6 +27,14 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
   const [loadedItemId, setLoadedItemId] = useState(itemId);
   const type = loadedItemId === itemId ? loadedType : "loading";
 
+  // Swapping views unmounts an open editor and its draft, so a new type waits until the editor closes.
+  const editorOpen = useRef(false);
+  const followTypeRef = useRef<(() => void) | null>(null);
+  const onEditorOpenChange = useCallback((open: boolean) => {
+    editorOpen.current = open;
+    if (!open) followTypeRef.current?.();
+  }, []);
+
   useEffect(() => {
     let active = true;
     void getItem(itemId)
@@ -34,7 +42,7 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
         if (active) {
           if (item) trackEvent("item_opened", { item_type: item.type, from: openedFrom });
           setLoadedItemId(itemId);
-          setType(
+          if (!editorOpen.current) setType(
             item?.type === "image" || item?.type === "link" || item?.type === "note" || item?.type === "video" || item?.type === "document"
               ? item.type
               : "missing",
@@ -47,19 +55,21 @@ export function ItemPageContent({ itemId, returnHref }: { itemId: string; return
     // A link saved without its URL becomes a note; follow the new type.
     const followType = () => {
       void getItem(itemId).then((item) => {
-        if (active && (item?.type === "link" || item?.type === "note")) setType((current) => current === "link" || current === "note" ? item.type : current);
+        if (active && !editorOpen.current && (item?.type === "link" || item?.type === "note")) setType((current) => current === "link" || current === "note" ? item.type : current);
       }).catch(() => {});
     };
+    followTypeRef.current = followType;
     window.addEventListener(ITEMS_CHANGED_EVENT, followType);
     return () => {
       active = false;
+      followTypeRef.current = null;
       window.removeEventListener(ITEMS_CHANGED_EVENT, followType);
     };
   }, [itemId, loadAttempt, openedFrom]);
 
   if (type === "image") return <ImageItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
-  if (type === "link") return <LinkItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
-  if (type === "note") return <NoteItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
+  if (type === "link") return <LinkItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} onEditorOpenChange={onEditorOpenChange} />;
+  if (type === "note") return <NoteItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} onEditorOpenChange={onEditorOpenChange} />;
   if (type === "video") return <VideoItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
   if (type === "document") return <DocumentItemPage key={itemId} itemId={itemId} returnHref={returnHref} initialSnapshot={initialSnapshot} />;
   if (type === "loading") return <ItemPageLoading returnHref={returnHref} />;

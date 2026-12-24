@@ -3,6 +3,8 @@ import { listCollections, resolveItemCollectionIds } from "./collections";
 import { deleteUnreferencedDocuments, getDocumentRevision } from "./documents";
 import { getLibraryPreferences } from "./library-preferences";
 import { normalizeItem, type Item } from "@/domain/item";
+import { itemText, mergeItemText, type ItemText } from "@/domain/item-text";
+import type { RecordChange } from "@/domain/agent-changes";
 import { articleAssetIds } from "@/domain/article";
 import { addLinkScreenshot, linkScreenshotAssetIds, removeLinkScreenshot, setLinkCover } from "@/domain/link-screenshot";
 import {
@@ -418,12 +420,12 @@ export async function restoreItems(ids: string[]): Promise<string[]> {
 
 export async function permanentlyDeleteItem(id: string): Promise<void> {
   const db = getDb();
-  await db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections], async () => {
+  await db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections, db.agentChanges], async () => {
     const existing = await db.items.get(id);
     if (!existing) return;
     if (existing.deletedAt === undefined) throw new Error("Move the item to Trash first");
     const item = normalizeItem(existing);
-    const assetIds = itemAssetIds(item);
+    const assetIds = [...itemAssetIds(item), ...await undoPictureIds((itemId) => itemId === id)];
     await db.items.delete(id);
     await db.collections.filter((collection) => collection.pinnedItemIds?.includes(id) ?? false)
       .modify((collection) => { collection.pinnedItemIds = collection.pinnedItemIds.filter((pinnedId) => pinnedId !== id); });
@@ -439,7 +441,7 @@ export async function permanentlyDeleteItem(id: string): Promise<void> {
 /** Delete only the confirmed ids that are still in Trash, as one transaction. */
 export async function emptyTrash(ids: string[]): Promise<void> {
   const db = getDb();
-  await db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections], async () => {
+  await db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections, db.agentChanges], async () => {
     const rows = await db.items.bulkGet([...new Set(ids)]);
     const items = rows.filter((item): item is Item => item !== undefined && item.deletedAt !== undefined);
     const deletedIds = new Set(items.map((item) => item.id));
@@ -450,7 +452,7 @@ export async function emptyTrash(ids: string[]): Promise<void> {
     await db.videoAssets.bulkDelete(videoIds);
     await db.thumbnails.bulkDelete(videoIds);
     await deleteUnreferencedDocuments(items.filter((item) => item.type === "document").map((item) => item.assetId));
-    await deleteUnreferencedAssets(items.flatMap((item) => itemAssetIds(normalizeItem(item))));
+    await deleteUnreferencedAssets([...items.flatMap((item) => itemAssetIds(normalizeItem(item))), ...await undoPictureIds((id) => deletedIds.has(id))]);
   });
 }
 
@@ -461,12 +463,32 @@ export function itemAssetIds(item: Item): string[] {
   return [];
 }
 
+/** The pictures an agent's change took out of notes. Undo puts the old text back, which needs them again. */
+export function replacedPictureIds(records: readonly RecordChange[]): string[] {
+  return records.flatMap((record) => record.table === "items" && record.before?.type === "note" ? noteImageAssetIds(record.before.content) : []);
+}
+
+/** The pictures Undo of an agent's change would need for the items `isWanted` picks. */
+async function undoPictureIds(isWanted: (itemId: string) => boolean): Promise<string[]> {
+  const undoable = (await getDb().agentChanges.toArray()).filter((change) => change.undoneAt === undefined);
+  return undoable.flatMap((change) => replacedPictureIds(change.records.filter((record) => isWanted(record.id))));
+}
+
+/**
+ * Deletes the pictures among `assetIds` that no item shows and no agent change could put back. Inside a transaction,
+ * the transaction must include `agentChanges`.
+ */
 export async function deleteUnreferencedAssets(assetIds: string[]): Promise<void> {
   if (!assetIds.length) return;
   const db = getDb();
   const items = await db.items.toArray();
   const used = new Set(items.flatMap((item) => itemAssetIds(normalizeItem(item))));
-  const unused = [...new Set(assetIds)].filter((assetId) => !used.has(assetId));
+  const unshown = [...new Set(assetIds)].filter((assetId) => !used.has(assetId));
+  if (!unshown.length) return;
+  // Undo changes nothing for an item that was deleted permanently, so that item's pictures go with it.
+  const itemIds = new Set(items.map((item) => item.id));
+  const undoable = new Set(await undoPictureIds((id) => itemIds.has(id)));
+  const unused = unshown.filter((assetId) => !undoable.has(assetId));
   await db.assets.bulkDelete(unused);
   await db.thumbnails.bulkDelete(unused);
 }
@@ -500,7 +522,7 @@ export async function saveNoteWithImages(
     contentHash: await hashAssetBytes(upload.bytes),
   })));
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const existing = await db.items.get(id);
     if (!existing || existing.deletedAt !== undefined || existing.type !== "note") throw new Error("Note not found");
     const previous = normalizeItem(existing);
@@ -532,7 +554,7 @@ async function mutateLink(
   expectedUrl?: string,
 ): Promise<LinkItem> {
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "link") throw new Error("Link not found");
     if (expectedUrl !== undefined && row.url !== expectedUrl) throw new LinkPreviewStaleError();
@@ -552,34 +574,50 @@ export class LinkPreviewStaleError extends Error {
   }
 }
 
-/** Save link details. Clearing the URL saves the link as a note with the same id. */
+/**
+ * Save link details. Clearing the URL saves the link as a note with the same id. Pass `base`, the text the edit started
+ * from, so newer text saved in between is never overwritten: see `mergeItemText`.
+ */
 export async function updateLink(
   id: string,
   input: { url: string; title?: string; noteContent?: string; noteFormat?: "plain" | "markdown" },
+  base?: ItemText,
 ): Promise<LinkItem | NoteItem> {
-  if (!isLinkToNoteEdit(input)) return mutateLink(id, current => applyLinkEdit(current, input));
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "link") throw new Error("Link not found");
     const current = normalizeItem(row);
-    const next = { ...linkToNote(current, input), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
+    let edit = input;
+    if (base) {
+      const { title, url = "", notes } = mergeItemText(base, itemText({ type: "link", ...input }), itemText(current));
+      edit = { title, url, noteContent: notes.content, noteFormat: notes.format };
+    }
+    const next = { ...(isLinkToNoteEdit(edit) ? linkToNote(current, edit) : applyLinkEdit(current, edit)), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
     await db.items.put(next);
-    await deleteUnreferencedAssets(itemAssetIds(current));
+    const kept = new Set(itemAssetIds(next));
+    await deleteUnreferencedAssets(itemAssetIds(current).filter((assetId) => !kept.has(assetId)));
     return next;
   });
 }
 
+/** Save image details. `base` works as in `updateLink`. */
 export async function updateImage(
   id: string,
   input: { title?: string; sourceUrl?: string; caption?: string; captionFormat?: "plain" | "markdown" },
+  base?: ItemText,
 ): Promise<ImageItem> {
   const db = getDb();
   return db.transaction("rw", db.items, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "image") throw new Error("Image not found");
     const current = normalizeItem(row);
-    const next = { ...applyImageEdit(current, input), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
+    let edit = input;
+    if (base) {
+      const { title, url = "", notes } = mergeItemText(base, itemText({ type: "image", ...input }), itemText(current));
+      edit = { title, sourceUrl: url, caption: notes.content, captionFormat: notes.format };
+    }
+    const next = { ...applyImageEdit(current, edit), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
     await db.items.put(next);
     return next;
   });
@@ -645,7 +683,7 @@ export async function replaceImageAssetAtIndex(
   const mimeType = assertLocalImageBytes(input.bytes, input.mimeType);
   const contentHash = await hashAssetBytes(input.bytes);
   const thumbnail = await imageThumbnail(input.bytes, mimeType);
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "image") throw new Error("Image not found");
     const current = normalizeItem(row);
@@ -666,7 +704,7 @@ export async function removeImageAssetAtIndex(
   slideIndex: number,
 ): Promise<ImageItem> {
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const existing = await db.items.get(id);
     if (!existing || existing.deletedAt !== undefined || existing.type !== "image") {
       throw new Error("Image not found");
@@ -725,7 +763,7 @@ export async function saveLinkPreviewImage(
 ): Promise<LinkItem> {
   const contentHash = await hashAssetBytes(input.bytes);
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "link") throw new Error("Link not found");
     if (row.url !== expectedUrl) throw new LinkPreviewStaleError();
@@ -750,7 +788,7 @@ export async function addLinkScreenshotImage(
   const contentHash = await hashAssetBytes(input.bytes);
   const thumbnail = await imageThumbnail(input.bytes, mimeType);
   const db = getDb();
-  return db.transaction("rw", db.items, db.assets, db.thumbnails, async () => {
+  return db.transaction("rw", db.items, db.assets, db.thumbnails, db.agentChanges, async () => {
     const row = await db.items.get(id);
     if (!row || row.deletedAt !== undefined || row.type !== "link") throw new Error("Link not found");
     if (normalizeLinkUrl(row.url) !== expectedKey) throw new LinkPreviewStaleError();

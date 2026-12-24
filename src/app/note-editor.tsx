@@ -82,6 +82,9 @@ export function NoteEditor({
   // Unique per editor, so two editors for one item (a held-open copy beside a live one) never share an id.
   const fieldId = useId();
   const [preview, setPreview] = useState(false);
+  // The dialog gives the field its first focus: a field that takes it while mounting hides the button that opened
+  // the dialog, and closing then has nothing to give focus back to. Coming back from Preview, the field takes it.
+  const [previewed, setPreviewed] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const selectionRef = useRef({ start: content.length, end: content.length });
@@ -92,7 +95,7 @@ export function NoteEditor({
     <div className="mt-3 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="text-sm font-medium" htmlFor={fieldId}>{t("content")}</label>
-        <NoteEditorControls format={format} preview={preview} disabled={busy} onFormatChange={onFormatChange} onPreviewChange={setPreview} />
+        <NoteEditorControls format={format} preview={preview} disabled={busy} onFormatChange={onFormatChange} onPreviewChange={(next) => { setPreview(next); setPreviewed(true); }} />
       </div>
       {onAddImages ? (
         <div>
@@ -156,7 +159,7 @@ export function NoteEditor({
             textareaRef.current = node;
             setFirstEditField(node);
           }}
-          autoFocus
+          autoFocus={previewed}
           className="ui-field h-64 min-h-40 w-full resize-none rounded-input [scrollbar-gutter:stable] px-4 py-3 text-sm disabled:opacity-60"
           value={content}
           disabled={busy}

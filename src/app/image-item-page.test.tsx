@@ -452,7 +452,7 @@ describe("ImageItemPage", () => {
         caption: "A much longer design note.",
         captionFormat: "plain",
         sourceUrl: "https://example.com/new",
-      });
+      }, { url: "https://example.com/old", title: "Checkout references", notes: { content: "Old notes", format: "plain" } });
       expect(screen.getByRole("article", { name: "Notes" })).toHaveTextContent(
         "A much longer design note.",
       );

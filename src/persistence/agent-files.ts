@@ -254,7 +254,7 @@ async function discardCopy(copy: Item) {
  */
 async function replaceTrashed(id: string, copy: Item): Promise<RecordChange | undefined> {
   const db = getDb();
-  return db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections], async () => {
+  return db.transaction("rw", [db.items, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.collections, db.agentChanges], async () => {
     const row = await db.items.get(id);
     if (row && row.deletedAt === undefined) {
       await discardCopy(copy);

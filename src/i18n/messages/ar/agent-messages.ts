@@ -68,6 +68,7 @@ export const agentMessages: CatalogueOf<typeof english> = {
     tagInUse: "تم الإبقاء على الوسم الجديد «{name}» لأن هناك عناصر تستخدمه",
     collectionGone: "أُعيد العنصر «{title}» إلى «غير مصنّفة» لأن مجموعته السابقة لم تعد موجودة",
     tagsGone: "أُعيد العنصر «{title}» من دون {count, plural, one {وسم واحد لم يعد موجودًا} two {وسمين لم يعودا موجودين} few {# وسوم لم تعد موجودة} many {# وسمًا لم تعد موجودة} other {# وسم لم تعد موجودة}}",
+    picturesGone: "أُعيد العنصر «{title}» من دون {count, plural, one {صورة واحدة لم تعد موجودة} two {صورتين لم تعودا موجودتين} few {# صور لم تعد موجودة} many {# صورة لم تعد موجودة} other {# صورة لم تعد موجودة}}",
   },
   /** Headings for the review's groups of changes. */
   AgentReviewGroups: {

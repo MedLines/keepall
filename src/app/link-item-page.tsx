@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { linkCardHost } from "@/domain/card-display";
 import { CollectionValidationError, type Collection } from "@/domain/collection";
 import { resolveItemCollections, resolveItemTags } from "@/domain/item";
+import { ItemConflictError, type ItemText, type NewerItemText } from "@/domain/item-text";
 import { LinkValidationError, type LinkItem } from "@/domain/link";
 import { linkCoverAssetId } from "@/domain/link-screenshot";
 import { TagValidationError, type Tag } from "@/domain/tag";
@@ -47,7 +48,13 @@ type LoadState =
   | { status: "loading" | "missing" | "error" }
   | { status: "ready"; link: LinkItem; tags: Tag[]; collections: Collection[] };
 
-export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: string; returnHref: string; initialSnapshot?: ItemNavigationSnapshot }) {
+export function LinkItemPage({ itemId, returnHref, initialSnapshot, onEditorOpenChange }: {
+  itemId: string;
+  returnHref: string;
+  initialSnapshot?: ItemNavigationSnapshot;
+  /** Called as the editor opens and closes, so the page around it doesn't swap views under a draft. */
+  onEditorOpenChange?: (open: boolean) => void;
+}) {
   const titles = useItemTitles();
   const t = useTranslations("LinkItemPage");
   const itemError = useItemErrorMessage();
@@ -56,6 +63,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [itemMutation, setItemMutation] = useState<"save" | "delete" | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
+  const [editConflict, setEditConflict] = useState<NewerItemText | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [state, setState] = useState<LoadState>(() => initialSnapshot?.item.id === itemId && initialSnapshot.item.type === "link"
     ? { status: "ready", link: initialSnapshot.item, tags: initialSnapshot.tags, collections: initialSnapshot.collections }
@@ -76,6 +84,15 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
   });
 
   useEffect(() => {
+    if (!editing) return;
+    onEditorOpenChange?.(true);
+    return () => onEditorOpenChange?.(false);
+  }, [editing, onEditorOpenChange]);
+
+  // Reads the link when the page opens, when it may have changed, and when an edit ends. While the editor is open the
+  // page stays as it is, so a link trashed elsewhere never takes the draft off screen.
+  useEffect(() => {
+    if (editing) return;
     let active = true;
     const reload = () => {
       void Promise.all([getItem(itemId), listTags(), listCollections()])
@@ -93,7 +110,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
       active = false;
       window.removeEventListener(ITEMS_CHANGED_EVENT, reload);
     };
-  }, [itemId]);
+  }, [itemId, editing]);
 
   if (state.status !== "ready") {
     return <LinkPageUnavailable status={state.status} returnHref={returnHref} />;
@@ -179,18 +196,20 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
     }
   }
 
-  async function saveDetails(draft: LinkDetailsDraft) {
+  async function saveDetails(draft: LinkDetailsDraft, base: ItemText) {
     if (busy) return;
     setItemMutation("save");
     setEditError(null);
+    setEditConflict(null);
     try {
-      const updated = await updateLink(itemId, draft);
+      const updated = await updateLink(itemId, draft, base);
       setEditing(false);
       // Without a URL the link became a note; the event lets the item page swap views.
       if (updated.type === "link") applyLinkUpdate(updated);
       else window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (error) {
-      setEditError(error instanceof LinkValidationError ? error.message : t("saveFailed"));
+      if (error instanceof ItemConflictError) setEditConflict(error.newer);
+      else setEditError(error instanceof LinkValidationError ? error.message : t("saveFailed"));
     } finally {
       setItemMutation(null);
     }
@@ -257,6 +276,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
             deleteLabel={t("moveToTrash")}
             onEdit={() => {
               setEditError(null);
+              setEditConflict(null);
               setEditing(true);
             }}
             onOrganize={() => {
@@ -273,7 +293,7 @@ export function LinkItemPage({ itemId, returnHref, initialSnapshot }: { itemId: 
         </div>
       </ScrollPanel>
 
-      {editing ? <LinkItemEditDialog item={link} open busy={busy} error={editError} onSave={(draft) => void saveDetails(draft)} onOpenChange={setEditing} /> : null}
+      {editing ? <LinkItemEditDialog item={link} open busy={busy} error={editError} conflict={editConflict} onSave={(draft, base) => void saveDetails(draft, base)} onOpenChange={setEditing} /> : null}
       <ConfirmDialog open={deleteOpen} title={t("trashTitle")} description={t("trashDescription", { label: isolate(titles.actionLabel(link)) })} confirmLabel={t("trashConfirm")} pendingLabel={t("trashPending")} busy={itemMutation === "delete"} error={deleteError} onConfirm={() => void confirmDelete()} onOpenChange={(open) => {
         setDeleteOpen(open);
         if (!open) setDeleteError(null);

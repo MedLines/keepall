@@ -27,7 +27,6 @@ export const itemDomainMessages = {
       unavailable: "This document is no longer available.",
       "pdf-unchanged": "The PDF file stays unchanged. Edit its title or personal note instead.",
       "original-missing": "The saved file is missing. Restore it from a backup before editing.",
-      "changed-while-editing": "This file changed while you were editing. Reopen it before saving.",
       "pdf-too-many-pages": "PDFs must have {max, number} pages or fewer.",
       "pdf-too-much-text": "This PDF has too much text to import. Split it into smaller files.",
       "pdf-password": "This PDF needs a password. Add an unlocked copy instead.",

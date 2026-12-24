@@ -5,6 +5,7 @@ import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ItemConflictError, type ItemText, type NewerItemText } from "@/domain/item-text";
 import { clampImageSlideIndex, assertLocalImageFile, ImageValidationError, type ImageItem } from "@/domain/image";
 import {
   resolveItemCollections,
@@ -106,6 +107,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     "edit" | "tag" | "collection" | "delete" | null
   >(null);
   const [editError, setEditError] = useState<string | null>(null);
+  const [editConflict, setEditConflict] = useState<NewerItemText | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
   const [collectionError, setCollectionError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -126,7 +128,9 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     }
   }, [itemId]);
 
+  // While the editor is open the page stays as it is, so an image trashed elsewhere never takes the draft off screen.
   useEffect(() => {
+    if (editOpen) return;
     let cancelled = false;
     const applySnapshot = (next: LoadState) => {
       if (cancelled) return;
@@ -142,7 +146,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
       cancelled = true;
       window.removeEventListener(ITEMS_CHANGED_EVENT, reload);
     };
-  }, [readSnapshot]);
+  }, [readSnapshot, editOpen]);
 
   useLayoutEffect(() => {
     if (
@@ -256,16 +260,18 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
     window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
   }
 
-  async function saveDetails(draft: ImageDetailsDraft) {
+  async function saveDetails(draft: ImageDetailsDraft, base: ItemText) {
     if (actionMutation) return;
     setActionMutation("edit");
     setEditError(null);
+    setEditConflict(null);
     try {
-      const updated = await updateImage(itemId, draft);
+      const updated = await updateImage(itemId, draft, base);
       applyItemUpdate(updated);
       setEditOpen(false);
     } catch (caught) {
-      setEditError(
+      if (caught instanceof ItemConflictError) setEditConflict(caught.newer);
+      else setEditError(
         caught instanceof ImageValidationError
           ? itemError(caught)
           : t("saveDetailsFailed"),
@@ -435,6 +441,7 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
         }}
         onEdit={() => {
           setEditError(null);
+          setEditConflict(null);
           setEditOpen(true);
         }}
         onOrganize={() => {
@@ -457,7 +464,8 @@ export function ImageItemPage({ itemId, returnHref, initialSnapshot }: Props) {
           open
           busy={actionMutation === "edit"}
           error={editError}
-          onSave={(draft) => void saveDetails(draft)}
+          conflict={editConflict}
+          onSave={(draft, base) => void saveDetails(draft, base)}
           onOpenChange={setEditOpen}
         />
       ) : null}

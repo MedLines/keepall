@@ -59,6 +59,7 @@ const kept: UndoKept[] = [
   { kind: "collectionRenamed", name: "Jobs" }, { kind: "nameTaken", name: "Inbox", previous: "Misc" }, { kind: "tagInUse", name: "career" },
   { kind: "collectionGone", title: "Hero ideas", itemId: "i1" }, { kind: "collectionGone", title: null, itemId: "i1" },
   { kind: "tagsGone", title: "Hero ideas", count: 1, itemId: "i1" }, { kind: "tagsGone", title: "Hero ideas", count: 3, itemId: "i1" },
+  { kind: "picturesGone", title: "Hero ideas", count: 1, itemId: "i1" }, { kind: "picturesGone", title: "Hero ideas", count: 3, itemId: "i1" },
 ];
 
 const failures: FileSaveFailure[] = [

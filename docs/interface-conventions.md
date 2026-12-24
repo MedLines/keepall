@@ -122,6 +122,12 @@ Searchable collection and tag menus use natural content height with a viewport c
 
 Dialog and drawer backdrops all blur what's behind them, the jump palette included, so every overlay separates from the page the same way. A plain (unblurred) scrim barely separates a dark dialog from a dark page.
 
+## Editing an item in two tabs
+
+An item's editor passes the text it opened with to the save, as `base`. The save merges field by field (`mergeItemText` in `src/domain/item-text.ts`) and writes nothing when both sides changed the same field: newer notes and file text are added below the draft with a button, and a newer title or address shows as its field's hint. A new editor uses `useNewerItemText` and `NewerItemTextNotice` for this. While an editor is open, the page under it doesn't reload, so the draft stays when the item is moved to Trash or changes type elsewhere.
+
+A dialog gets its first focus through `initialFocus`, never `autoFocus` on a field: a field that takes focus while mounting hides the button that opened the dialog, and closing then leaves focus on the page.
+
 ## Scrolling panels
 
 Every scrolling box in the app is a `ScrollArea`, `ScrollPanel` or `ScrollTextarea`, so the browser never draws its own scrollbar where Keepall's thin overlay track belongs. Use the registry `ScrollArea` for capture and organizer drawer bodies, organization browsing, and shared dialog content. Constrain the outer box, put `scroll-fade` on `viewportClassName`, and put padding on its content. Keep headers and action footers outside the scrolling box. Compose the installed component without editing it.
