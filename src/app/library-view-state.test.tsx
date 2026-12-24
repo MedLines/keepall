@@ -514,7 +514,8 @@ describe("Library view state", () => {
       const items = ["n1", "n2"].map((id) => ({ ...buildNote({ title: id, content: id }, { id, now: 1 }), collectionIds: ["c1"] }));
       vi.mocked(listItems).mockResolvedValue(items);
       vi.mocked(listCollections).mockResolvedValue([{ id: "c1", name: "Inspo", createdAt: 1, pinnedItemIds: [] }]);
-      vi.mocked(pinItemInCollection).mockRejectedValue(new Error("Storage is busy"));
+      // Cleared, because calls from earlier tests stay on the mock and would answer the wait for this test's call.
+      vi.mocked(pinItemInCollection).mockClear().mockRejectedValue(new Error("Storage is busy"));
       mockNavigation.push("/?collection=c1");
       render(<Library />);
       return screen.findByRole("listitem", { name: "n1" });
@@ -549,6 +550,8 @@ describe("Library view state", () => {
       const undo = await screen.findByRole("button", { name: /^Undo/ });
       // Focus holds the offer open, so its own timer can't end it during the test.
       fireEvent.focusIn(undo);
+      // The trashed note's menu is still closing on a slow machine, and its own Pin would take the click.
+      await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
       await clickItemAction("Pin", card);
       await waitFor(() => expect(pinItemInCollection).toHaveBeenCalled());
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
