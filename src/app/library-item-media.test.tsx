@@ -51,10 +51,10 @@ test("keeps the loaded thumbnail visible until the full image URL resolves", () 
   const item = buildImageFromAssetIds({ assetIds: ["image-asset"] });
   vi.mocked(useAssetObjectUrl).mockReturnValue(null);
   vi.mocked(useThumbnailObjectUrl).mockReturnValue("blob:thumbnail");
-  const { container, rerender } = render(<LibraryItemMedia item={item} variant="inspect" />);
+  const { container, rerender } = render(<LibraryItemMedia item={item} variant="viewer" />);
   expect(container.querySelector("img")).toHaveAttribute("src", "blob:thumbnail");
   vi.mocked(useAssetObjectUrl).mockReturnValue("blob:original");
-  rerender(<LibraryItemMedia item={item} variant="inspect" />);
+  rerender(<LibraryItemMedia item={item} variant="viewer" />);
   expect(container.querySelector("img")).toHaveAttribute("src", "blob:original");
   vi.mocked(useAssetObjectUrl).mockReturnValue(null);
   vi.mocked(useThumbnailObjectUrl).mockReturnValue(null);
@@ -63,7 +63,7 @@ test("keeps the loaded thumbnail visible until the full image URL resolves", () 
 test("video previews use small posters in every layout and recover when a broken poster is replaced", () => {
   const item = buildVideo({ assetId: "video-asset", fileName: "clip.webm" });
   vi.mocked(useThumbnailObjectUrl).mockReturnValue("blob:old-poster");
-  const { container, rerender } = render(<LibraryItemMedia item={item} variant="inspect" />);
+  const { container, rerender } = render(<LibraryItemMedia item={item} variant="card" />);
   expect(useAssetObjectUrl).toHaveBeenLastCalledWith("video-asset", { enabled: false });
   fireEvent.error(container.querySelector("img")!);
   expect(container.querySelector("img")).toBeNull();

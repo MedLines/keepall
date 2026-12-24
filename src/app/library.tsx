@@ -1662,7 +1662,6 @@ function LibraryView() {
         trashActions={view.trash ? { onRestore: () => trashActions.restore(item), onDelete: () => trashActions.requestDelete(item) } : undefined}
         searchQuery={resultQuery}
         searchExcerpt={documentSearch.matches?.get(item.id)?.excerpt}
-        inspected={false}
         layoutMode={browseLayout}
         openHref={
           item.type === "image" || item.type === "note" || item.type === "link" || item.type === "video" || item.type === "document"

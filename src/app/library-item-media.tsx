@@ -16,14 +16,14 @@ import { LibraryThumbnailImage } from "./library-thumbnail-image";
 import { useItemTitles } from "./use-item-titles";
 import { useLibraryFixture } from "./library-fixture";
 
-type MediaVariant = "card" | "grid" | "inspect" | "canvas" | "viewer" | "preview";
+type MediaVariant = "card" | "grid" | "canvas" | "viewer" | "preview";
 
 type Props = {
   item: Item;
-  /** Grid preserves proportions, cards crop, inspect fits, canvas fits without upscaling, viewer keeps natural height, and preview contains without upscaling. */
+  /** Grid preserves proportions, cards crop, canvas fits without upscaling, viewer keeps natural height, and preview contains without upscaling. */
   variant?: MediaVariant;
   onImageLoad?: (ratio: number, dimensions: { width: number; height: number }) => void;
-  /** Inspect gallery: show this asset instead of the cover. */
+  /** Show this asset instead of the cover. */
   assetId?: string | null;
   /** Smaller favicon for list-row thumbs. */
   compact?: boolean;
@@ -35,7 +35,7 @@ type Props = {
   deferLoading?: boolean;
 };
 
-/** Renders link/image preview or note letter. No links; inspect owns outbound. */
+/** Renders link/image preview or note letter. No links. */
 export function LibraryItemMedia({
   item,
   variant = "card",
@@ -89,8 +89,8 @@ export function LibraryItemMedia({
         }}
       />
     );
-    return sharedTransition && item.type === "image" && assetIdForDisplay && ["card", "grid", "inspect", "preview"].includes(variant)
-      ? <ItemViewTransition itemId={item.id} assetId={assetIdForDisplay} source={variant !== "inspect"} preview={variant === "preview"}>{image}</ItemViewTransition>
+    return sharedTransition && item.type === "image" && assetIdForDisplay && ["card", "grid", "preview"].includes(variant)
+      ? <ItemViewTransition itemId={item.id} assetId={assetIdForDisplay} source preview={variant === "preview"}>{image}</ItemViewTransition>
       : image;
   }
 
@@ -159,9 +159,6 @@ function imageClassName(
   if (variant === "canvas") {
     return `media-outline block h-auto w-auto max-h-full max-w-full rounded-none object-contain ${className}`;
   }
-  if (variant === "inspect") {
-    return `media-outline media-squircle-inset mx-auto block h-auto max-h-[min(78vh,56rem)] w-auto max-w-full object-contain ${className}`;
-  }
   if (compact) {
     return `media-outline size-full rounded-[inherit] object-cover ${className}`;
   }
@@ -178,9 +175,6 @@ function fallbackClassName(
   }
   if (variant === "canvas" || variant === "viewer") {
     return `flex min-h-48 items-center justify-center bg-bg-image-viewer text-5xl font-semibold text-text-primary ${className}`;
-  }
-  if (variant === "inspect") {
-    return `flex min-h-48 items-center justify-center bg-bg-media text-5xl font-semibold text-text-on-media ${className}`;
   }
   if (compact) {
     return `flex size-full items-center justify-center bg-bg-raised text-sm font-semibold text-text-primary ${className}`;

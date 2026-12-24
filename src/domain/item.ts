@@ -103,15 +103,6 @@ export function itemHasTag(item: Item, tagId: string): boolean {
   return item.tagIds.includes(tagId);
 }
 
-export function resolveItemCollectionNames(
-  item: Item,
-  collectionsById: Map<string, { name: string }>,
-): string[] {
-  return item.collectionIds
-    .map((id) => collectionsById.get(id)?.name)
-    .filter((name): name is string => Boolean(name));
-}
-
 export function resolveItemCollections(
   item: Item,
   collectionsById: Map<string, { name: string }>,
