@@ -1,4 +1,4 @@
-import { normalizeItem, type Item } from "@/domain/item";
+import { normalizeItem } from "@/domain/item";
 import { buildLink, normalizeLinkUrl, type LinkItem } from "@/domain/link";
 import { buildCollection } from "@/domain/collection";
 import { buildTag } from "@/domain/tag";
@@ -49,16 +49,6 @@ export type ExtensionOrganizationOptions = {
   existingLink?: ExtensionLinkSnapshot;
   existingNoteHasImages?: boolean;
 };
-
-function matchingLink(items: Item[], normalizedUrl: string): LinkItem | null {
-  for (const raw of items) {
-    const item = normalizeItem(raw);
-    if (item.deletedAt === undefined && item.type === "link" && normalizeLinkUrl(item.url) === normalizedUrl) {
-      return item;
-    }
-  }
-  return null;
-}
 
 async function selectedOrganization(db: KeepallDB, input: ExtensionLinkCapture) {
   const drafts = captureOrgDrafts(input.tagNames ?? [], input.collectionName);
@@ -247,7 +237,7 @@ export async function getExtensionOrganizationOptions(url: string): Promise<Exte
     getLibraryPreferences(),
   ]);
   const normalizedUrl = normalizeLinkUrl(url);
-  const existing = normalizedUrl ? matchingLink(items, normalizedUrl) : null;
+  const existing = normalizedUrl ? await findActiveLinkByUrlKey(db, normalizedUrl) : null;
   return {
     collections: rankCaptureOrganizations(collections, items, "collection", preferences.pinnedCollectionIds).map(({ id, name }) => ({ id, name })),
     tags: rankCaptureOrganizations(tags, items, "tag").map(({ id, name }) => ({ id, name })),
@@ -311,7 +301,9 @@ export async function saveExtensionLink(
 
     const organization = await selectedOrganization(db, input);
 
-    const existing = await findActiveLinkByUrlKey(db, normalizedUrl);
+    // Several links can share the address; an edit belongs to the one the drawer showed.
+    const shownId = input.existingLink?.id;
+    const existing = await findActiveLinkByUrlKey(db, normalizedUrl, (link) => shownId === undefined || link.id === shownId);
     if (existing) return reuseLink(db, existing, input, organization);
     if (input.existingLink) throw new CaptureLinkChangedError();
 

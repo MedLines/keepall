@@ -160,6 +160,29 @@ describe("saveExtensionLink", () => {
     })]);
   });
 
+  test.each([["older", "a", "b"], ["newer", "b", "a"]])("saves an edit when two links share the address and the lowest ID is the %s one", async (_name, olderId, newerId) => {
+    const url = "https://example.com/twice";
+    await createLink({ url, title: "Older" }, { id: olderId, now: 1 });
+    await createLink({ url, title: "Newer" }, { id: newerId, now: 2 });
+    const { existingLink } = await getExtensionOrganizationOptions(url);
+    expect(await saveExtensionLink({
+      captureId: "0f6f1c0e-58a5-4a52-8c53-0c7b8a1f2d11", url, title: "Edited", noteContent: "My note", noteFormat: "plain", existingLink,
+    })).toMatchObject({ itemId: existingLink!.id, outcome: "updated" });
+    expect((await listItems()).filter((item) => item.title === "Edited").map((item) => item.id)).toEqual([existingLink!.id]);
+    // A save without the drawer finds the same link.
+    expect(await saveExtensionLink({ captureId: "0f6f1c0e-58a5-4a52-8c53-0c7b8a1f2d12", url, title: "" })).toMatchObject({ itemId: existingLink!.id });
+  });
+
+  test("an edit still saves to the link the drawer showed when another link to the address arrives", async () => {
+    const url = "https://example.com/twice";
+    await createLink({ url, title: "Shown" }, { id: "m" });
+    const { existingLink } = await getExtensionOrganizationOptions(url);
+    await createLink({ url, title: "Arrived since" }, { id: "a" });
+    expect(await saveExtensionLink({
+      captureId: "0f6f1c0e-58a5-4a52-8c53-0c7b8a1f2d13", url, title: "Edited", noteContent: "", noteFormat: "plain", existingLink,
+    })).toMatchObject({ itemId: "m", outcome: "updated" });
+  });
+
   test("clears a saved note only from a current editor snapshot", async () => {
     const existing = await createLink({ url: "https://example.com/clear-note", noteContent: "Keep this note" });
     const options = await getExtensionOrganizationOptions(existing.url);
