@@ -414,16 +414,22 @@ test("an agent saves a Markdown note and files, and the user sees each one befor
     const items = await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
       const rows = await new Promise<Array<Record<string, unknown>>>((resolve) => { const request = db.transaction("items").objectStore("items").getAll(); request.onsuccess = () => resolve(request.result); });
-      const waiting = await new Promise<number>((resolve) => { const request = db.transaction("agentFiles").objectStore("agentFiles").count(); request.onsuccess = () => resolve(request.result); });
       db.close();
-      return { rows: rows.map(({ id, type, format, title, sourceFileName }) => ({ id, type, format, title, sourceFileName })), waiting };
+      return rows.map(({ id, type, format, title, sourceFileName }) => ({ id, type, format, title, sourceFileName }));
     });
-    expect(items.rows).toEqual(expect.arrayContaining([
+    expect(items).toEqual(expect.arrayContaining([
       { id: note.item_id_after_approval, type: "note", format: "markdown", title: "Job search to-do", sourceFileName: undefined },
       { id: files.item_ids_after_approval[0], type: "document", format: "markdown", title: "plan", sourceFileName: "plan.md" },
       expect.objectContaining({ id: files.item_ids_after_approval[1], type: "image", sourceFileName: "pixel.png" }),
     ]));
-    expect(items.waiting).toBe(0);
+    // The review keeps the agent's copies while it is on screen, for its Undo; the library clears them when it opens.
+    await page.goto(`${origin}/`);
+    await expect.poll(() => page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
+      const waiting = await new Promise<number>((resolve) => { const request = db.transaction("agentFiles").objectStore("agentFiles").count(); request.onsuccess = () => resolve(request.result); });
+      db.close();
+      return waiting;
+    })).toBe(0);
 
     // A PDF, a video in many relay pieces, and a two-image gallery, applied all at once from the overview.
     const media = json(await mcp.call("save_file", { path: [path.resolve("public/marketing/demos/field-notes.pdf"), path.resolve("public/marketing/demos/abstract-silk.mp4")], tags: ["media"] }));
