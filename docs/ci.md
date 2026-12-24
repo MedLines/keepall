@@ -3,7 +3,7 @@
 | Workflow | Runs | Blocks a merge |
 | --- | --- | --- |
 | `ci.yml` | Every pull request and every push to `main` | Yes |
-| `e2e-extension-backup.yml` | Pull requests that touch the extension, its bridge, `src/persistence`, `src/domain`, or the specs that cover them | No |
+| `e2e-extension-backup.yml` | Pull requests that touch the extension, its bridge, the backup screens, `packages`, `src/persistence`, `src/domain`, the app's config and dependencies, or the specs that cover them | No |
 | `e2e-nightly.yml` | Every night at 02:23 UTC, on `main`, and when you start it | No |
 
 A newer push to a pull request cancels its older run. The jobs in `ci.yml`:
