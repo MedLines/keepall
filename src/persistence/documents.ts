@@ -80,7 +80,7 @@ export async function updateDocument(id: string, input: { title: string; noteCon
     if (item?.type !== "document" || item.deletedAt !== undefined) throw new Error("This document is no longer available.");
     if (expectedAssetId && item.assetId !== expectedAssetId) throw new DocumentValidationError("changed-while-editing", "This file changed while you were editing. Reopen it before saving.");
     const next: DocumentItem = { ...normalizeItem(item), title: input.title.trim() || item.sourceFileName,
-      noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Date.now() };
+      noteContent: input.noteContent.trim(), noteFormat: input.noteFormat === "markdown" ? "markdown" : undefined, updatedAt: Math.max(Date.now(), item.updatedAt + 1) };
     if (replacement) {
       let asset = await db.documentAssets.where("contentHash").equals(replacement.contentHash).first();
       if (!asset) {

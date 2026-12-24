@@ -53,7 +53,7 @@ export async function updateVideoDetails(id: string, details: { title: string; n
   const next: VideoItem = {
     ...normalizeItem(current), title: trimmed, noteContent: details.noteContent.trim(),
     noteFormat: details.noteFormat === "markdown" ? "markdown" : undefined,
-    updatedAt: Date.now(),
+    updatedAt: Math.max(Date.now(), current.updatedAt + 1),
   };
   await putActiveItem(next);
   return next;

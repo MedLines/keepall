@@ -170,6 +170,22 @@ test("an item saved without another text says that this release keeps lists", as
   expect(await historyOf(note.id)).toHaveLength(1);
 });
 
+test("saving an image again under its ID returns it without its list", async () => {
+  const input = { id: "file", assets: [png("one")], sourceFileName: "one.png", caption: "First" };
+  await createImage(input);
+  const edited = await updateImage("file", { caption: "Second" });
+  expect(await historyOf("file")).toHaveLength(1);
+  expect(await createImage(input)).toEqual(edited);
+});
+
+test("an edit is always newer than the copy it changes, also when the clock went back", async () => {
+  const { video, document } = await editedItems();
+  const ahead = Date.now() + 60_000;
+  for (const { id } of [video, document]) await getDb().items.update(id, { updatedAt: ahead });
+  expect((await updateVideoDetails(video.id, { title: "Clip", noteContent: "Third", noteFormat: "plain" })).updatedAt).toBe(ahead + 1);
+  expect((await updateDocument(document.id, { title: "a", noteContent: "Third" })).updatedAt).toBe(ahead + 1);
+});
+
 test("a write that fails leaves the list as it was", async () => {
   const { note } = await editedItems();
   const before = await row(note.id);

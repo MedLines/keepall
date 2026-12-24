@@ -202,7 +202,7 @@ export async function createImage(input: {
         if (existing.type !== "image" || existing.deletedAt !== undefined || existing.sourceFileName !== input.sourceFileName || existing.assetIds.length !== preparedAssets.length) throw new Error("This file ID belongs to another item or an item in Trash.");
         const originals = await db.assets.bulkGet(existing.assetIds);
         if (originals.some((asset, index) => asset?.contentHash !== preparedAssets[index].contentHash)) throw new Error("This file ID belongs to different image content.");
-        return existing;
+        return normalizeItem(existing) as ImageItem;
       }
     }
     const collectionIds = await resolveItemCollectionIds(input.collectionIds, input.collectionName);
