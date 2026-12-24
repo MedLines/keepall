@@ -102,6 +102,60 @@ for (const name of ["a slow, filled", "a never-answering"] as const) {
   }
 }
 
+test("text pasted with the keyboard right after the shortcut arrives once, and undo takes it back", async ({ page }) => {
+  await openLibrary(page, CLIPBOARDS["a slow, filled"]);
+  // Put real text on the browser's clipboard. Only the page's own reads are replaced.
+  await page.evaluate(() => {
+    const source = document.body.appendChild(document.createElement("textarea"));
+    source.id = "copy-source";
+    source.value = "Copied elsewhere";
+    source.select();
+  });
+  await page.keyboard.press("ControlOrMeta+c");
+  await page.evaluate(() => document.querySelector("#copy-source")?.remove());
+  await page.keyboard.press("Alt+k");
+  await page.keyboard.press("ControlOrMeta+v");
+  await expect(field(page)).toHaveValue("Copied elsewhere");
+  await clipboardSettles(page);
+  await expect(field(page)).toHaveValue("Copied elsewhere");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(field(page)).toHaveValue("");
+  await page.keyboard.type("typed after undo");
+  await expect(field(page)).toHaveValue("typed after undo");
+});
+
+test("undoing text typed right after the shortcut empties the field, without the clipboard's text", async ({ page }) => {
+  await openLibrary(page, CLIPBOARDS["a slow, filled"]);
+  await page.keyboard.press("Alt+k");
+  await page.keyboard.type("first");
+  await clipboardSettles(page);
+  // How many letters one undo takes back is up to the browser.
+  for (const _letter of "first") await page.keyboard.press("ControlOrMeta+z");
+  await expect(field(page)).toHaveValue("");
+  await page.keyboard.type("second");
+  await expect(field(page)).toHaveValue("second");
+});
+
+for (const [language, steps, committed] of [
+  ["Japanese", ["n", "に", "にh", "にほ", "にほn", "にほん", "日本"], "日本"],
+  ["Arabic", ["م", "مر", "مرح", "مرحب", "مرحبا"], "مرحبا"],
+] as const) {
+  test(`${language} text composed right after the shortcut has no lost or doubled letters`, async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Only Chromium lets a test compose text as an input method does.");
+    await openLibrary(page, CLIPBOARDS["a slow, filled"]);
+    const keyboard = await page.context().newCDPSession(page);
+    const compose = (text: string) => keyboard.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+    await page.keyboard.press("Alt+k");
+    await compose(steps[0]);
+    // The clipboard answers in the middle of the word.
+    await clipboardSettles(page);
+    for (const step of steps.slice(1)) await compose(step);
+    await keyboard.send("Input.insertText", { text: committed });
+    await page.keyboard.type(" ok");
+    await expect(field(page)).toHaveValue(`${committed} ok`);
+  });
+}
+
 test("without input the clipboard still fills the field, and typing follows it", async ({ page }) => {
   await openLibrary(page, CLIPBOARDS["a fast, filled"]);
   await page.keyboard.press("Alt+k");

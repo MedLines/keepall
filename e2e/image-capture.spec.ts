@@ -267,6 +267,11 @@ for (const width of [320, 1024]) {
     await review.screenshot({ path: testInfo.outputPath(`image-import-complete-${entry}.png`) });
     expect(await storedRecordCounts(page)).toEqual([2, 2]);
     await review.getByRole("button", { name: "Done", exact: true }).click();
+    // The note typed before the import isn't thrown away with the finished files.
+    await expect(review).toContainText("2 files saved. Your draft is still here.");
+    await expect(review.getByLabel("Link, note, or image")).toHaveValue("Unfinished note");
+    await review.getByLabel("Link, note, or image").fill("");
+    await page.keyboard.press("Escape");
     await expect(review).toBeHidden();
     await page.goto("/");
     if (width < 768) {
