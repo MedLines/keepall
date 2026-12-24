@@ -180,6 +180,15 @@ function replaceWritings(writings: Writings, before: Written, after: Written, fo
 /** A new writing's ID. Random, so that putting a text back on two devices gives two writings. */
 const newWriting = () => shortHash(`writing:${crypto.randomUUID()}`);
 
+/** Gives each part that is here although its last known writing was replaced a writing of its own. */
+function recordPutBack(writings: Writings, parts: readonly Named[], mayBeBack: (part: Named) => boolean = () => false) {
+  for (const part of parts) {
+    if (idsIn(writings, part.names).length || !(part.names.some((name) => writings.replaced.has(name)) || mayBeBack(part))) continue;
+    const id = newWriting();
+    writings.putBack.push(...part.names.map((name): [string, string] => [name, id]));
+  }
+}
+
 /**
  * The list after one save. A text that was replaced before and is here again becomes a new writing.
  * `fromMerge`: the list the save brings, which already covers what the merge changed.
@@ -193,10 +202,7 @@ export function historyAfterSave(stored: readonly string[] | undefined, fromMerg
     for (const { key, names } of namesOf(before)) if (!kept.has(key)) for (const name of names) if (writings.replaced.delete(name)) writings.replaced.add(name);
   }
   replaceWritings(writings, before, after);
-  for (const { key, names: [name] } of namesOf(after)) {
-    const cameBack = writings.replaced.has(name) || (writings.partial && !fromMerge && !already.has(key));
-    if (cameBack && !idsIn(writings, [name]).length) writings.putBack.push([name, newWriting()]);
-  }
+  recordPutBack(writings, namesOf(after), ({ key }) => writings.partial && !fromMerge && !already.has(key));
   return writeList(writings);
 }
 
@@ -204,6 +210,8 @@ export function historyAfterSave(stored: readonly string[] | undefined, fromMerg
 export function historyAfterMerge(newer: Written & TextHistory, older: Written & TextHistory, result: Written, forms?: TextForms): string[] {
   const writings = joinLists(newer.earlierTexts, older.earlierTexts);
   for (const side of [newer, older]) replaceWritings(writings, side, result, forms);
+  // Such as the newer text when each side had replaced all the other one holds.
+  recordPutBack(writings, namesOf(result, forms));
   return writeList(writings);
 }
 

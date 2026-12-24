@@ -5,6 +5,7 @@ import { expectNoDanglingOrOrphanedRows } from "../../test-support/library-integ
 import type { Item } from "@/domain/item";
 import { noteImageAssetIds } from "@/domain/note";
 import { writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { submitAgentChange, undoAgentChange } from "./agent-changes";
 import { getDb } from "./db";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
 import { assignTagToItem, createImage, createLink, createNote, saveNoteWithImages, updateImage, updateLink, updateNote } from "./items";
@@ -13,12 +14,14 @@ import { createVideo, updateVideoDetails } from "./videos";
 
 /**
  * Random edits, deletions and merges on three devices, checked against a model that knows what really happened. The
- * model never looks at a list of earlier texts: it remembers which texts each device has seen, and which it shows.
+ * model never looks at a list of earlier texts. It tracks writings, not texts: typing an old text again is a new writing,
+ * and a device knows which writings it has seen and which it shows.
  *
  * `MERGE_SEEDS=1-2000 pnpm vitest run src/persistence/backup-merge-random.test.ts` runs more than the usual few.
  */
 const [firstSeed, lastSeed] = (process.env.MERGE_SEEDS ?? "1-6").split("-").map(Number);
 const JOIN = "\n\n---\n\n";
+const pairing = { id: "pairing", relayUrl: "x", agentName: "Agent", pairKey: new Uint8Array(32), createdAt: 1, access: "change" } as const;
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 /** mulberry32 */
@@ -67,20 +70,44 @@ async function write(item: Item, text: string, attach?: string): Promise<Item> {
   return updateDocument(item.id, { title: "a", noteContent: text });
 }
 
-/** What one device shows and has ever seen, of one text. */
-type Known = { live: Set<string>; seen: Set<string> };
-const known = (...live: string[]): Known => ({ live: new Set(live), seen: new Set(live) });
+/** What one device shows, by writing, and every writing it has ever seen. */
+type Known = { live: Map<number, string>; seen: Map<number, string> };
+let writings = 0;
+const known = (...texts: string[]): Known => {
+  const live = new Map(texts.map((text) => [writings += 1, text]));
+  return { live, seen: new Map(live) };
+};
+const copyOf = ({ live, seen }: Known): Known => ({ live: new Map(live), seen: new Map(seen) });
+const textsIn = (part: Known["live"]) => [...new Set(part.values())];
 
-/** A text stays unless the other side saw it and no longer shows it. */
-function mergeKnown(here: Known, there: Known, thereIsNewer: boolean): Known {
-  const live = [...here.live, ...there.live].filter((text) =>
-    (here.live.has(text) || !here.seen.has(text)) && (there.live.has(text) || !there.seen.has(text)));
-  // Each side removed all the other shows: something has to stay, and it is the newer side's.
-  const kept = live.length || !here.live.size || !there.live.size ? live : [...(thereIsNewer ? there : here).live];
-  return { live: new Set(kept), seen: new Set([...here.seen, ...there.seen]) };
+/** A device replaces what it shows with these texts. The ones it already shows stay the same writings. */
+function recordWrite(state: Known, texts: readonly string[]) {
+  for (const [id, text] of state.live) if (!texts.includes(text)) state.live.delete(id);
+  const shown = new Set(state.live.values());
+  for (const text of texts) if (!shown.has(text)) {
+    writings += 1;
+    state.live.set(writings, text);
+    state.seen.set(writings, text);
+  }
 }
 
-type Library = { device: Device; skew: number; texts: Map<Name, Known>; file: Known; exact: boolean };
+/** A writing stays unless the other side saw it and no longer shows it. */
+function mergeKnown(here: Known, there: Known, thereIsNewer: boolean): Known {
+  const seen = new Map([...here.seen, ...there.seen]);
+  const live = new Map([...here.live, ...there.live].filter(([id]) =>
+    (here.live.has(id) || !here.seen.has(id)) && (there.live.has(id) || !there.seen.has(id))));
+  if (live.size || !here.live.size || !there.live.size) return { live, seen };
+  // Each side replaced all the other one shows: something has to stay. It is the newer side's, as a new writing.
+  const next = { live, seen };
+  recordWrite(next, textsIn((thereIsNewer ? there : here).live));
+  return next;
+}
+
+type Library = {
+  device: Device; skew: number; texts: Map<Name, Known>; file: Known; exact: boolean;
+  /** Each item's text before its last edit here, and the last agent change, to undo them. */
+  before: Map<Name, string>; agentChange?: { name: Name; id: string };
+};
 
 async function run(seed: number) {
   const random = randomFrom(seed);
@@ -91,8 +118,9 @@ async function run(seed: number) {
   let count = 0;
   const token = () => `t${count += 1}x`;
   const attached = new Map<string, string>();
+  const firstFile = known("f0x");
   const libraries: Library[] = Array.from({ length: 3 }, () => ({
-    device: createDevice(), skew: random.chance(0.5) ? 0 : (random.below(21) - 10) * 86_400_000, texts: new Map(), file: known("f0x"), exact: true,
+    device: createDevice(), skew: random.chance(0.5) ? 0 : (random.below(21) - 10) * 86_400_000, texts: new Map(), file: copyOf(firstFile), exact: true, before: new Map(),
   }));
   const ids = new Map<Name, string>();
   const at = (library: Library) => vi.setSystemTime((clock += 1 + random.below(60_000)) + library.skew);
@@ -121,9 +149,9 @@ async function run(seed: number) {
       const shown = text.match(/t\d+x/g) ?? [];
       const where = `seed ${seed}, ${label}, ${name}: ${text}`;
       expect(shown.length, where).toBe(new Set(shown).size);
-      if (library.exact && name !== "pictures") expect(shown.toSorted(), where).toEqual([...live].toSorted());
-      for (const wanted of live) expect(shown, where).toContain(wanted);
-      for (const one of shown) expect(seen.has(one), where).toBe(true);
+      if (library.exact && name !== "pictures") expect(shown.toSorted(), where).toEqual(textsIn(live).toSorted());
+      for (const wanted of textsIn(live)) expect(shown, where).toContain(wanted);
+      for (const one of shown) expect(textsIn(seen), where).toContain(one);
       if (name !== "pictures") continue;
       for (const version of text.split(JOIN)) {
         const [tokenHere] = version.match(/t\d+x/) ?? [];
@@ -135,10 +163,10 @@ async function run(seed: number) {
     }
     const documents = items.filter((item) => item.type === "document");
     const files = await Promise.all(documents.map(async ({ id }) => new TextDecoder().decode((await getDocumentOriginal(id))?.bytes)));
-    for (const wanted of library.file.live) expect(files, `seed ${seed}, ${label}`).toContain(wanted);
-    // Without the lists, a file can stay both as the document and as its older version.
-    if (library.exact) expect(files.length, `seed ${seed}, ${label}: ${files}`).toBe(new Set(files).size);
-    if (library.exact && library.file.live.size === 1 && !diverged) expect(files, `seed ${seed}, ${label}`).toEqual([...library.file.live]);
+    for (const wanted of textsIn(library.file.live)) expect(files, `seed ${seed}, ${label}`).toContain(wanted);
+    // A file can be typed again while an older version holds it, or stay as both once the lists were dropped.
+    if (library.exact && !diverged) expect(files.length, `seed ${seed}, ${label}: ${files}`).toBe(new Set(files).size);
+    if (library.exact && !diverged) expect(files, `seed ${seed}, ${label}`).toEqual(textsIn(library.file.live));
   });
 
   let diverged = false;
@@ -153,11 +181,11 @@ async function run(seed: number) {
     await here.device.mergeFile(file);
     for (const [name, other] of there.texts) {
       const own = here.texts.get(name);
-      here.texts.set(name, own ? mergeKnown(own, other, theirs.get(name)! > mine.get(name)!) : { live: new Set(other.live), seen: new Set(other.seen) });
+      here.texts.set(name, own ? mergeKnown(own, other, theirs.get(name)! > mine.get(name)!) : copyOf(other));
     }
     if (here.texts.has("document") && there.texts.has("document")) {
       const next = mergeKnown(here.file, there.file, theirs.get("document")! > mine.get("document")!);
-      if (next.live.size > 1) diverged = true;
+      if (textsIn(next.live).length > 1) diverged = true;
       here.file = next;
     }
     here.exact &&= there.exact;
@@ -193,40 +221,63 @@ async function run(seed: number) {
     }
     const name = NAMES[random.below(NAMES.length)];
     const text = library.texts.get(name)!;
+    /** A text this device has seen and no longer shows, now and then. The released version can't tell those apart. */
+    const typedAgain = (state: Known) => {
+      const gone = textsIn(state.seen).filter((one) => !textsIn(state.live).includes(one) && !attached.has(one));
+      return !passesReleasedVersion && gone.length && random.chance(0.4) ? gone[random.below(gone.length)] : undefined;
+    };
     if (name === "document" && random.chance(0.5)) {
-      const next = `f${count += 1}x`;
-      await library.device.on(async () => {
+      const next = typedAgain(library.file) ?? `f${count += 1}x`;
+      const old = await library.device.on(async () => {
         const item = await find(name, ids);
-        const old = new TextDecoder().decode((await getDocumentOriginal(item.id))!.bytes);
+        const content = new TextDecoder().decode((await getDocumentOriginal(item.id))!.bytes);
         await updateDocument(item.id, { title: "a", noteContent: writtenTextOf(item), content: next });
-        library.file.live.delete(old);
+        return content;
       });
-      library.file.live.add(next);
-      library.file.seen.add(next);
+      recordWrite(library.file, [...textsIn(library.file.live).filter((one) => one !== old && one !== next), next]);
       continue;
     }
     await library.device.on(async () => {
       const item = await find(name, ids);
+      const current = writtenTextOf(item);
+      const save = async (next: string, attach?: string) => {
+        await write(item, next, attach);
+        library.before.set(name, current);
+        recordWrite(text, next.match(/t\d+x/g) ?? []);
+      };
       if (random.chance(0.2)) {
         const tag = await createTag({ name: `Tag ${random.below(3)}` });
         await assignTagToItem(item.id, tag.id);
         return;
       }
-      const versions = writtenTextOf(item) ? writtenTextOf(item).split(JOIN) : [];
+      if (library.agentChange && !passesReleasedVersion && random.chance(0.5)) {
+        const { name: changed, id } = library.agentChange;
+        library.agentChange = undefined;
+        await undoAgentChange(id);
+        recordWrite(library.texts.get(changed)!, writtenTextOf(await find(changed, ids)).match(/t\d+x/g) ?? []);
+        return;
+      }
+      if (name !== "pictures" && random.chance(0.15)) {
+        const added = token();
+        const result = await submitAgentChange(pairing, `request ${added}`, "add_note", { item_id: item.id, text: added, replace: true }) as { changeId: string };
+        library.agentChange = { name, id: result.changeId };
+        recordWrite(text, [added]);
+        return;
+      }
+      const undone = library.before.get(name);
+      if (undone && undone !== current && name !== "pictures" && !passesReleasedVersion && random.chance(0.2)) return save(undone);
+
+      const versions = current ? current.split(JOIN) : [];
       const index = random.below(Math.max(1, versions.length));
       const removes = random.chance(0.25);
-      const isNote = item.type === "note";
-      if (removes && versions.length <= 1 && isNote) return;
+      if (removes && versions.length <= 1 && item.type === "note") return;
       const adds = !removes && random.chance(0.25);
-      const added = token();
-      const attach = name === "pictures" && !removes && random.chance(0.6) ? `p${random.below(3)}` : undefined;
+      const added = typedAgain(text) ?? token();
+      const attach = name === "pictures" && !removes && !textsIn(text.seen).includes(added) && random.chance(0.6) ? `p${random.below(3)}` : undefined;
       if (attach) attached.set(added, attach);
       const body = attach ? `${added}\n\n![Image](keepall-image:upload)` : added;
-      const gone = adds ? undefined : versions[index]?.match(/t\d+x/)?.[0];
       const next = removes ? versions.toSpliced(index, 1) : versions.toSpliced(index, adds ? 0 : 1, body);
-      await write(item, next.join(JOIN), attach);
-      if (gone) text.live.delete(gone);
-      if (!removes) { text.live.add(added); text.seen.add(added); }
+      await save(next.join(JOIN), attach);
     });
   }
   for (let turn = 0; turn < 4; turn += 1) await merge(libraries[turn % 3], libraries[(turn + 1) % 3], `end ${turn}`);
