@@ -72,7 +72,8 @@ test("gallery videos autoplay, restart on selection, advance, and respect manual
   const videos = gallery.locator("video");
   expect(await videos.evaluateAll(elements => elements.every(video => (video as HTMLVideoElement).paused))).toBe(true);
   await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery.getByRole("button", { name: "Pause Your library demo" })).toBeVisible();
+  // The first video starts once the page's code and the recording have loaded: up to 4.9 s measured at a load average of about 50.
+  await expect(gallery.getByRole("button", { name: "Pause Your library demo" })).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => videos.first().evaluate(video => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(.1);
   await videos.first().evaluate(video => { (video as HTMLVideoElement).currentTime = 4; });
   await gallery.getByRole("button", { name: "Collections", exact: true }).click();
@@ -86,6 +87,10 @@ test("gallery videos autoplay, restart on selection, advance, and respect manual
   await videos.first().evaluate(element => { const video = element as HTMLVideoElement; video.currentTime = video.duration - .1; });
   await expect(gallery.getByRole("button", { name: "Collections", exact: true })).toHaveAttribute("aria-pressed", "true");
   const selectedVideo = gallery.locator('.ka-gallery-content[aria-hidden="false"] video');
+  // The video pauses while it is out of view, so scroll the button into view first and wait for it to play again.
+  // Otherwise the click's own scrolling can turn the button into "Resume" under the pointer.
+  await gallery.getByRole("button", { name: /Collections demo$/ }).scrollIntoViewIfNeeded();
+  await expect.poll(() => selectedVideo.evaluate(video => (video as HTMLVideoElement).paused)).toBe(false);
   await gallery.getByRole("button", { name: "Pause Collections demo" }).click();
   expect(await selectedVideo.evaluate(video => (video as HTMLVideoElement).paused)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
