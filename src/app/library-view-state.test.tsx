@@ -381,7 +381,7 @@ describe("Library view state", () => {
     expect(vi.mocked(deleteItem).mock.calls.map(([id]) => id)).toEqual(expect.arrayContaining(["n1", "n2"]));
   });
 
-  test("clear selection with Escape when inspect is closed", async () => {
+  test("clear selection with Escape", async () => {
     vi.mocked(listItems).mockResolvedValue([note]);
     render(<Library />);
 
@@ -543,22 +543,6 @@ describe("Library inspect", () => {
     vi.mocked(listCollections).mockResolvedValue([]);
     vi.mocked(createCollection).mockReset();
     vi.mocked(assignCollectionToItem).mockReset();
-  });
-
-  test("legacy item details open the shared organizer instead of separate add forms", async () => {
-    const link = buildLink({ title: "Reference link", url: "https://example.com" }, { id: "legacy-link", now: 1 });
-    vi.mocked(listItems).mockResolvedValue([link]);
-    mockNavigation.push("/?item=legacy-link");
-    render(<Library />);
-    const detail = await screen.findByRole("dialog", { name: "Reference link" });
-    expect(within(detail).queryByRole("combobox")).not.toBeInTheDocument();
-    fireEvent.click(within(detail).getByRole("button", { name: "Organize" }));
-    const organizer = await screen.findByRole("dialog", { name: "Organize Reference link" });
-    expect(within(organizer).getByRole("textbox", { name: "Add tag" })).toBeVisible();
-    expect(within(organizer).getByRole("textbox", { name: "Move to collection" })).toBeVisible();
-    fireEvent.click(within(organizer).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Organize Reference link" })).not.toBeInTheDocument());
-    expect(detail).toBeVisible();
   });
 
   test("toolbar and item menus share a preview of the current results", async () => {

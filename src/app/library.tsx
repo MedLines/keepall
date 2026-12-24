@@ -36,6 +36,7 @@ import {
 import {
   libraryViewHref,
   mergeLibraryViewState,
+  parseLibraryItemLink,
   parseLibraryViewState,
   sortLibraryItems,
   type LibraryViewState,
@@ -147,6 +148,7 @@ import {
 import { ImageValidationError, clampImageSlideIndex } from "@/domain/image";
 import { isPreviewEnrichPaused } from "./preview-enrich-pause";
 import { itemPageHref } from "./item-page-navigation";
+import { LibraryItemLinkRedirect } from "./library-item-link";
 import type { ImageDetailsDraft, LinkDetailsDraft, NoteDetailsDraft, VideoDetailsDraft, DocumentDetailsDraft } from "./item-edit-dialog";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";
@@ -193,6 +195,13 @@ function libraryViewTitle(
 type LibraryData = { items: Item[]; trashedItems: Item[]; tags: Tag[]; collections: Collection[]; pinnedCollectionIds: string[] };
 
 export function Library() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const itemLink = pathname.startsWith("/items/") ? null : parseLibraryItemLink(searchParams);
+  return itemLink ? <LibraryItemLinkRedirect link={itemLink} search={searchParams.toString()} /> : <LibraryView />;
+}
+
+function LibraryView() {
   const titles = useItemTitles();
   const t = useTranslations("Library");
   const tView = useTranslations("LibraryView");

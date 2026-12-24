@@ -90,6 +90,14 @@ export function parseLibrarySlide(value: string | null): number {
   return parsed;
 }
 
+/** An address from before items had their own pages: `/?item=<id>`, with `slide` for a picture in an image item. */
+export type LibraryItemLink = { id: string; slide: number };
+
+export function parseLibraryItemLink(params: URLSearchParams): LibraryItemLink | null {
+  const id = params.get("item")?.trim();
+  return id ? { id, slide: parseLibrarySlide(params.get("slide")) } : null;
+}
+
 export function parseLibraryViewState(
   params: URLSearchParams,
 ): LibraryViewState {
