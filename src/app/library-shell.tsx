@@ -11,6 +11,7 @@ import {
   type DragEvent,
   type ReactNode,
   type ReactElement,
+  use,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -23,6 +24,7 @@ import type { LibraryTypeSelection } from "@/domain/library-view";
 import type { Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import { useTranslations } from "@/i18n/use-translations";
+import { ItemOverLibraryContext } from "./item-open-in-place";
 import { useSitePath } from "./use-site-path";
 import { JumpPalette, type JumpFilter } from "./jump-palette";
 import type { LibrarySidebarCounts } from "./library-sidebar-counts";
@@ -108,7 +110,7 @@ type Props = {
 export function LibraryShell({
   panelOpen: expanded,
   panelReady,
-  previewOpen = false,
+  previewOpen: ownPreviewOpen = false,
   onPanelOpenChange,
   browseCollectionId,
   browseUnsorted,
@@ -141,6 +143,8 @@ export function LibraryShell({
   recentItems,
 }: Props) {
   const t = useTranslations("LibraryShell");
+  const itemOpen = use(ItemOverLibraryContext);
+  const previewOpen = ownPreviewOpen || itemOpen;
   const [jumpOpen, setJumpOpen] = useState(false);
   const [jumpFilter, setJumpFilter] = useState<JumpFilter>("all");
   const isMobile = useShellMobile();

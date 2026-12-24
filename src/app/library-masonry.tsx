@@ -20,6 +20,7 @@ import {
   rememberCardHeight,
   verifyCardHeightGroup,
 } from "./card-heights";
+import { LibraryCell } from "./library-cell";
 import {
   gridColumnCount,
   LIBRARY_GRID_GAP_PX,
@@ -165,16 +166,17 @@ export function LibraryMasonry({ items, label, scrollRef, scopeKey, heightScope 
   return (
     <>
       <ul ref={setGridRef} aria-label={label} data-masonry-scope={scopeKey} className="relative w-full">
-        {width > 0 ? virtualizer.getVirtualItems().map(cell => renderItem(items[cell.index], {
-          index: cell.index,
-          measureElement: virtualizer.measureElement,
-          style: {
-            position: "absolute",
-            top: 0,
-            insetInlineStart: cell.lane * (columnWidth + LIBRARY_GRID_GAP_PX),
-            width: width ? columnWidth : "100%",
-          },
-        })) : null}
+        {width > 0 ? virtualizer.getVirtualItems().map(cell => (
+          <LibraryCell
+            key={items[cell.index].id}
+            item={items[cell.index]}
+            index={cell.index}
+            measureElement={virtualizer.measureElement}
+            insetInlineStart={cell.lane * (columnWidth + LIBRARY_GRID_GAP_PX)}
+            width={columnWidth}
+            renderItem={renderItem}
+          />
+        )) : null}
       </ul>
       {virtualized && width > 0 ? (
         <CardHeightMeasurer

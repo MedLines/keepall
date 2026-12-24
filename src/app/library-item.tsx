@@ -9,8 +9,8 @@ import {
   useState,
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { ItemOpenLink } from "./item-open-link";
+import { itemOpensInPlace } from "./item-open-in-place";
 import type { Item } from "@/domain/item";
 import type { ItemText, NewerItemText } from "@/domain/item-text";
 import type { NoteItem } from "@/domain/note";
@@ -82,6 +82,8 @@ export type LibraryItemProps = {
   openHref?: string;
   onOpenInspect: () => void;
   onPrepareOpen?: (animate: boolean) => void;
+  /** Fetches the item's route ahead. A prop, because a useRouter call here would redraw every card on a new address. */
+  onPrefetchRoute?: (href: string) => void;
   onPreview?: (animate?: boolean) => void;
   tagNames: { id: string; name: string }[];
   tagError: string | null;
@@ -138,6 +140,7 @@ export function LibraryItem({
   openHref,
   onOpenInspect,
   onPrepareOpen,
+  onPrefetchRoute,
   onPreview,
   tagNames,
   tagError,
@@ -191,13 +194,10 @@ export function LibraryItem({
   const stopVideoPreview = useCallback(() => setVideoHovered(false), []);
   const actionsRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
-  const router = useRouter();
-  const [prefetchOnIntent, setPrefetchOnIntent] = useState(false);
   const prepareRoute = () => {
     if (!selectionActive && !trashActions && openHref?.startsWith("/items/")) {
-      setPrefetchOnIntent(true);
       if (item.type === "document") prepareDocumentNavigationPreview(item);
-      if (item.type === "note") router.prefetch(openHref);
+      if (item.type === "note" && !itemOpensInPlace()) onPrefetchRoute?.(openHref);
     }
   };
 
@@ -526,28 +526,26 @@ export function LibraryItem({
             {mediaSlot}
           </a>
         ) : openHref ? (
-          <Link
+          <ItemOpenLink
             href={openHref}
-            prefetch={prefetchOnIntent}
             aria-label={t("open", { title })}
             className="library-list-media-open shrink-0"
           >
             {mediaSlot}
-          </Link>
+          </ItemOpenLink>
         ) : (
           // oxlint-disable-next-line design-system/no-rebuilt-primitives -- the list row's media is the preview hit area
           <button type="button" onClick={onOpenInspect} aria-label={t("preview", { title })} className="library-list-media-open shrink-0">{mediaSlot}</button>
         )
       ) : null : hasMedia ? (
         !trashActions && openHref && item.type !== "link" ? (
-          <Link
+          <ItemOpenLink
             href={openHref}
-            prefetch={prefetchOnIntent}
             aria-label={t("open", { title })}
             className="library-card-open block"
           >
             {mediaSlot}
-          </Link>
+          </ItemOpenLink>
         ) : mediaSlot
       ) : null}
       <motion.div

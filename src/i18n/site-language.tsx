@@ -5,7 +5,13 @@ import { usePathname } from "next/navigation";
 import { useLayoutEffect, type ReactNode } from "react";
 import { syncDocumentLanguage } from "./locale-preference";
 import { languageDirection } from "./locales";
-import { useLanguage } from "./use-translations";
+import { siteLanguageOf } from "@/app/website-routes";
+import { RouteLanguageContext, useLanguage } from "./use-translations";
+
+/** Gives every component below the language of the route's URL. Rendered once, in the root layout. */
+export function RouteLanguageProvider({ children }: { children: ReactNode }) {
+  return <RouteLanguageContext value={siteLanguageOf(usePathname())}>{children}</RouteLanguageContext>;
+}
 
 /**
  * Keeps <html lang> on the current route's language across client-side navigations, for example

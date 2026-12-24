@@ -106,6 +106,9 @@ export function LibraryBulkToolbar({
   const [preferredWidth, setPreferredWidth] = useState<number>();
   const t = useTranslations("LibraryBulkBar");
 
+  // Which buttons show, not the handlers: those are new on every library redraw, and measuring makes the browser lay
+  // out the whole page.
+  const buttons = [onOpenPanel, onDelete, onDeletePermanently, onRestoreSelected, onExport].map(Boolean).join();
   useLayoutEffect(() => {
     const container = containerRef.current;
     const actions = actionsRef.current;
@@ -123,7 +126,7 @@ export function LibraryBulkToolbar({
     if (slot) observer.observe(slot);
     measure();
     return () => observer.disconnect();
-  }, [count, hiddenCount, allVisibleSelected, onOpenPanel, onDelete, onDeletePermanently, onRestoreSelected, deleteLabel, onExport]);
+  }, [count, hiddenCount, allVisibleSelected, buttons, deleteLabel, t]);
 
   const destructiveAction = onDelete ?? onDeletePermanently ?? (() => onOpenPanel?.("delete"));
   const destructiveLabel = deleteLabel ?? (onDeletePermanently ? t("deletePermanently") : t("moveToTrash"));

@@ -377,35 +377,103 @@ test("browser Back shares the image back into its library card", async ({ page }
   await expect(page.getByRole("dialog", { name: "Full item view" })).toBeVisible();
 });
 
-test("pointer intent prepares the viewer route before clicking", async ({ page }, testInfo) => {
-  // Pointer intent prefetches the viewer's route trees and then its full data; a click alone fetches the full data.
-  // Count only full-data requests: the tree prefetches arrive in an order and number the router decides.
-  const viewerDataRequests: string[] = [];
+test("a double-click opens an item once, so one Escape returns to the library", async ({ page }) => {
+  const viewer = page.getByRole("dialog", { name: "Full item view" });
+  const entries = await page.evaluate(() => {
+    const link = document.querySelector<HTMLElement>('[data-item-id="handoff-image"] a[href^="/items/"]')!;
+    const other = document.querySelector<HTMLElement>('[data-item-id="handoff-note"] a[href^="/items/"]')!;
+    const before = history.length;
+    // Clicks in one task: the address has moved and the viewer is not on screen yet.
+    other.click();
+    link.click();
+    link.click();
+    return history.length - before;
+  });
+  expect(entries).toBe(1);
+  await expect(viewer).toBeVisible();
+  await expect(page).toHaveURL(/\/items\/handoff-image/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("a library filter that clears while an item is open leaves the item's address alone", async ({ page }) => {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const change = (write: (tags: IDBObjectStore, items: IDBObjectStore) => void) => new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["tags", "items"], "readwrite");
+      write(tx.objectStore("tags"), tx.objectStore("items"));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await change((tags, items) => {
+      tags.put({ id: "short-lived", name: "Short lived", createdAt: 1, updatedAt: 1 });
+      const read = items.get("handoff-image");
+      read.onsuccess = () => items.put({ ...read.result, tagIds: ["short-lived"] });
+    });
+    db.close();
+  });
+  await page.goto("/?tag=short-lived");
+  await page.getByRole("link", { name: "Open Handoff image", exact: true }).first().click();
+  const viewer = page.getByRole("dialog", { name: "Full item view" });
+  await expect(viewer).toBeVisible();
+  // Another tab deletes the tag.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["tags", "items"], "readwrite");
+      tx.objectStore("tags").delete("short-lived");
+      const read = tx.objectStore("items").get("handoff-image");
+      read.onsuccess = () => tx.objectStore("items").put({ ...read.result, tagIds: [] });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    window.dispatchEvent(new Event("keepall:items-changed"));
+  });
+  // The library behind drops the filter, then writes its address 100 ms later.
+  await expect(page.locator('[data-item-id="handoff-note"]')).toBeAttached();
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/items\/handoff-image/);
+  await expect(viewer).toBeVisible();
+});
+
+test("opening and closing an item asks the server for nothing and leaves the other cards alone", async ({ page }) => {
+  const routeRequests: string[] = [];
   page.on("request", request => {
-    const headers = request.headers();
-    if (request.url().includes("/items/handoff-image") && headers["rsc"] && !headers["next-router-prefetch"]) viewerDataRequests.push(request.url());
+    const headers = request.headers(), { pathname } = new URL(request.url());
+    if (headers["rsc"] && !headers["next-router-prefetch"] && (pathname === "/" || pathname.startsWith("/items/"))) routeRequests.push(request.url());
   });
-  const link = page.getByRole("link", { name: "Open Handoff image", exact: true }).first();
-  await link.hover();
-  await expect.poll(() => viewerDataRequests.length).toBe(1);
-  await page.evaluate(() => {
-    const state = window as typeof window & { openingDelay: number | null };
-    state.openingDelay = null;
-    let clickedAt = 0;
-    document.addEventListener("click", () => { clickedAt = performance.now(); }, { capture: true, once: true });
-    const original = document.startViewTransition.bind(document);
-    document.startViewTransition = (...args: Parameters<typeof document.startViewTransition>) => {
-      const transition = original(...args);
-      void transition.ready.then(() => { state.openingDelay = performance.now() - clickedAt; });
-      return transition;
-    };
-  });
-  await link.click();
-  await expect(page.getByRole("dialog", { name: "Full item view" })).toBeVisible();
-  expect(viewerDataRequests).toHaveLength(1);
-  await expect.poll(() => page.evaluate(() => (window as typeof window & { openingDelay: number | null }).openingDelay)).not.toBeNull();
-  const openingDelay = await page.evaluate(() => (window as typeof window & { openingDelay: number }).openingDelay);
-  await testInfo.attach("click-to-animation", { body: `${openingDelay.toFixed(1)}ms`, contentType: "text/plain" });
+  // Marks go on the images themselves: one that was rebuilt comes back without its mark.
+  const others = page.locator('[data-item-id]:not([data-item-id="handoff-image"]) img');
+  await expect(others.first()).toBeVisible();
+  const marked = await others.evaluateAll(images => images.map(image => image.setAttribute("data-kept", "")).length);
+  const kept = page.locator("[data-item-id] img[data-kept]");
+  const viewer = page.getByRole("dialog", { name: "Full item view" });
+
+  await page.getByRole("link", { name: "Open Handoff image", exact: true }).first().click();
+  await expect(viewer).toBeVisible();
+  await expect(page).toHaveURL(/\/items\/handoff-image/);
+  await expect(kept).toHaveCount(marked);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(kept).toHaveCount(marked);
+  // Forward opens it again from the same history entry.
+  await page.goForward();
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole("link", { name: "Back to library" }).click();
+  await expect(viewer).toHaveCount(0);
+  await expect(kept).toHaveCount(marked);
+  expect(routeRequests).toEqual([]);
+  await page.goBack();
+  await expect(viewer).toBeVisible();
+
+  // A reload is a direct visit, which gets the item's own page, and closing that returns to the library.
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Title" }).or(page.getByRole("heading", { name: "Handoff image" })).first()).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Open Handoff image", exact: true }).first()).toBeVisible();
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {

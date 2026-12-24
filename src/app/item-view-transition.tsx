@@ -98,7 +98,9 @@ function BrowserItemViewTransition({ itemId, assetId, source, preview = false, k
   const previewItemId = React.useContext(ItemPreviewSourceContext);
   const snapshot = readItemNavigation(itemId);
   if (source && !preview && (previewItemId === "*" || previewItemId === itemId)) return children;
-  if (source && pathname?.startsWith("/items/")) return children;
+  // Only the opened item's card steps aside, which is what pairs its image with the viewer's. Any other card would
+  // rebuild its image for nothing.
+  if (source && pathname === `/items/${encodeURIComponent(itemId)}`) return children;
   if (!source && !snapshot?.animate) return children;
   return <React.ViewTransition name={`item-${kind}-${itemId}-${assetId}`} share={{ "library-layout": "none", default: "item-image-morph" }} default="none">{children}</React.ViewTransition>;
 }

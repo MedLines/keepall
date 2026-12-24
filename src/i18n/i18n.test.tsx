@@ -11,12 +11,12 @@ import { en } from "./messages/en";
 import { fr } from "./messages/fr";
 import { getTranslations } from "./server";
 import { pseudoCatalogue, pseudoMessage, pseudoRtlMessage } from "./pseudo";
-import { LanguageDirectionProvider } from "./site-language";
+import { LanguageDirectionProvider, RouteLanguageProvider } from "./site-language";
 import { IsolatedText, USER_TEXT } from "./isolated-text";
 import { LanguageOverrideContext, useFormatLocale, useTranslations } from "./use-translations";
 import { Button } from "@/components/ui/primitives/button";
 
-const navigation = vi.hoisted(() => ({ pathname: null as string | null }));
+const navigation = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...await importOriginal<typeof import("next/navigation")>(),
   usePathname: () => navigation.pathname,
@@ -35,10 +35,10 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   window.history.replaceState(null, "", "/");
-  navigation.pathname = null;
+  navigation.pathname = "/";
 });
 
-/** Puts the test on a route, for the init script (location) and for components (usePathname). */
+/** Puts the test on a route, for the init script (location) and for components (usePathname, through RouteLanguageProvider). */
 function visit(pathname: string) {
   window.history.replaceState(null, "", pathname);
   navigation.pathname = pathname;
@@ -256,7 +256,7 @@ function BaseUiDirection() {
 
 describe("LanguageDirectionProvider", () => {
   it("gives Base UI the interface direction", () => {
-    render(<LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider>);
+    render(<RouteLanguageProvider><LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider></RouteLanguageProvider>);
     expect(screen.getByRole("status")).toHaveTextContent("ltr");
     act(() => setLanguagePreference("ar-XB"));
     expect(screen.getByRole("status")).toHaveTextContent("rtl");
@@ -265,7 +265,7 @@ describe("LanguageDirectionProvider", () => {
   it("keeps a website page left to right whatever the app language", () => {
     visit("/about");
     localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar-XB");
-    render(<LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider>);
+    render(<RouteLanguageProvider><LanguageDirectionProvider><BaseUiDirection /></LanguageDirectionProvider></RouteLanguageProvider>);
     expect(screen.getByRole("status")).toHaveTextContent("ltr");
   });
 });
@@ -279,7 +279,7 @@ describe("website pages", () => {
     visit("/fr/about");
     localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
     document.documentElement.lang = "fr";
-    render(<><Probe /><HelpLink /></>);
+    render(<RouteLanguageProvider><Probe /><HelpLink /></RouteLanguageProvider>);
     expect(screen.getByText(fr.ThemeControl.switchToDark)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "help" })).toHaveAttribute("href", "/fr/help/notes#write");
     expect(document.documentElement.lang).toBe("fr");
@@ -293,9 +293,9 @@ describe("website pages", () => {
     visit("/fr/about");
     localStorage.setItem(LANGUAGE_STORAGE_KEY, "ar-XB");
     document.documentElement.lang = "fr";
-    const { rerender } = render(<Probe />);
+    const { rerender } = render(<RouteLanguageProvider><Probe /></RouteLanguageProvider>);
     visit("/");
-    rerender(<Probe />);
+    rerender(<RouteLanguageProvider><Probe /></RouteLanguageProvider>);
     act(() => syncDocumentLanguage("/"));
     expect(document.documentElement.lang).toBe("ar-XB");
     expect(document.documentElement.dir).toBe("rtl");

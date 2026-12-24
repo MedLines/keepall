@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { returnInPlace } from "./item-open-in-place";
 import { readItemNavigation } from "./item-navigation-snapshot";
 import { ItemPreviewTransition } from "./item-view-transition";
 import { holdPageOnBack } from "./use-unsaved-changes-guard";
@@ -20,7 +21,7 @@ export function ItemNavigationHistory() {
       event.stopImmediatePropagation();
       const href = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       // Leave popstate's eager React commit, preserving the selected history entry.
-      timer = setTimeout(() => router.replace(href, { scroll: false }), 0);
+      timer = setTimeout(() => { if (!returnInPlace(href)) router.replace(href, { scroll: false }); }, 0);
     };
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -30,6 +31,9 @@ export function ItemNavigationHistory() {
   }, [router]);
   return null;
 }
+
+/** Longer than the 200ms the shared image takes to grow (.item-image-morph in transitions.css). */
+const INERT_AFTER_MS = 400;
 
 /** The item page an old item address is being replaced with, until the viewer opens on it. */
 let redirect: { href: string; returnHref: string } | null = null;
@@ -43,10 +47,10 @@ export function returnToLibraryOnEscape(href: string, returnHref: string) {
 }
 
 /**
- * The full item over the library, opened by the intercepted /items/[id] route; the URL is its open state, so Escape
- * and Back both go back in history, except after an old item address (see returnToLibraryOnEscape). Built by hand
- * rather than on Dialog: it must render in the route commit so shared images exist when React captures the new view,
- * and Dialog.Portal only mounts its popup in a later commit.
+ * The full item over the library, opened by LibraryItemViewer or the intercepted /items/[id] route; the URL is its open
+ * state, so Escape and Back both go back in history, except after an old item address (see returnToLibraryOnEscape).
+ * Built by hand rather than on Dialog: it must render in the route commit so shared images exist when React captures
+ * the new view, and Dialog.Portal only mounts its popup in a later commit.
  */
 export function ItemRouteViewer({ itemId, children }: { itemId: string; children: ReactNode }) {
   const t = useTranslations("ItemRouteViewer");
@@ -59,7 +63,9 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
     const background = document.getElementById("route-content");
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const wasInert = background?.inert ?? false;
-    if (background) background.inert = true;
+    // Focus is already in the viewer and Tab stays there. Marking the library inert restyles every card, so that waits
+    // until the opening animation is over.
+    const inertTimer = setTimeout(() => { if (background) background.inert = true; }, INERT_AFTER_MS);
     // An attribute, not a saved and restored style: a drawer that closes meanwhile restores its own. Base UI watches
     // body's attributes too, so a dialog that outlives the viewer takes the lock over.
     document.body.toggleAttribute("data-item-viewer-open", true);
@@ -70,6 +76,7 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
     }
     redirect = null;
     return () => {
+      clearTimeout(inertTimer);
       if (background) background.inert = wasInert;
       document.body.toggleAttribute("data-item-viewer-open", false);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });

@@ -4,6 +4,7 @@ import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, type ReactNode, type RefObject } from "react";
 import type { Item } from "@/domain/item";
 import { LIBRARY_LIST_GAP_PX, LIBRARY_LIST_ROW_ESTIMATE_PX } from "./library-scale";
+import { LibraryCell } from "./library-cell";
 import type { MasonryPlacement } from "./library-masonry";
 
 type Props = {
@@ -49,15 +50,17 @@ export function LibraryVirtualItems({
       className="library-list relative w-full"
       aria-label={label}
     >
-      {rowVirtualizer.getVirtualItems().map(row => renderItem(items[row.index], {
-        index: row.index,
-        measureElement: rowVirtualizer.measureElement,
-        style: {
-          position: "absolute", top: 0,
-          insetInlineStart: `calc(${row.lane} * ((100% - ${(columns - 1) * LIBRARY_LIST_GAP_PX}px) / ${columns} + ${LIBRARY_LIST_GAP_PX}px))`,
-          width: `calc((100% - ${(columns - 1) * LIBRARY_LIST_GAP_PX}px) / ${columns})`,
-        },
-      }))}
+      {rowVirtualizer.getVirtualItems().map(row => (
+        <LibraryCell
+          key={items[row.index].id}
+          item={items[row.index]}
+          index={row.index}
+          measureElement={rowVirtualizer.measureElement}
+          insetInlineStart={`calc(${row.lane} * ((100% - ${(columns - 1) * LIBRARY_LIST_GAP_PX}px) / ${columns} + ${LIBRARY_LIST_GAP_PX}px))`}
+          width={`calc((100% - ${(columns - 1) * LIBRARY_LIST_GAP_PX}px) / ${columns})`}
+          renderItem={renderItem}
+        />
+      ))}
     </ul>
   );
 }

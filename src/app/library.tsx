@@ -10,6 +10,7 @@ import { LibraryLayoutTransition, transitionLibraryLayout } from "./item-view-tr
 import { BackupStatusNotice } from "./backup-status-notice";
 import {
   type DragEvent,
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -18,7 +19,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams, type ReadonlyURLSearchParams } from "next/navigation";
 import {
   CollectionValidationError,
   isItemPinnedInCollection,
@@ -142,6 +143,7 @@ import {
 } from "./library-drag";
 import { ImageValidationError } from "@/domain/image";
 import { isPreviewEnrichPaused } from "./preview-enrich-pause";
+import { ItemOverLibraryContext, navigateInPlace } from "./item-open-in-place";
 import { itemPageHref } from "./item-page-navigation";
 import { LibraryItemLinkRedirect } from "./library-item-link";
 import type { ImageDetailsDraft, LinkDetailsDraft, NoteDetailsDraft, VideoDetailsDraft, DocumentDetailsDraft } from "./item-edit-dialog";
@@ -192,11 +194,21 @@ type LibraryData = { items: Item[]; trashedItems: Item[]; tags: Tag[]; collectio
 export function Library() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const itemLink = pathname.startsWith("/items/") ? null : parseLibraryItemLink(searchParams);
-  return itemLink ? <LibraryItemLinkRedirect link={itemLink} search={searchParams.toString()} /> : <LibraryView />;
+  const router = useRouter();
+  const itemOpen = pathname.startsWith("/items/");
+  // The library's own address, kept while an item is open over it, so opening and closing one redraws no cards. The
+  // router is asked for here and handed down for the same reason: useRouter redraws its caller on every new address.
+  const [address, setAddress] = useState({ pathname, searchParams });
+  // Next hands out a new searchParams object for every address, so compare what it says.
+  if (!itemOpen && (address.pathname !== pathname || address.searchParams.toString() !== searchParams.toString())) setAddress({ pathname, searchParams });
+  const itemLink = itemOpen ? null : parseLibraryItemLink(searchParams);
+  if (itemLink) return <LibraryItemLinkRedirect link={itemLink} search={searchParams.toString()} />;
+  return <ItemOverLibraryContext value={itemOpen}><LibraryView {...address} router={router} /></ItemOverLibraryContext>;
 }
 
-function LibraryView() {
+const LibraryView = memo(function LibraryView({ pathname, searchParams, router }: {
+  pathname: string; searchParams: ReadonlyURLSearchParams; router: ReturnType<typeof useRouter>;
+}) {
   const titles = useItemTitles();
   const t = useTranslations("Library");
   const tView = useTranslations("LibraryView");
@@ -204,9 +216,6 @@ function LibraryView() {
   const itemError = useItemErrorMessage();
   const typeLabel = useLibraryTypeLabel();
   const typeAlternatives = useLibraryTypeAlternatives();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const urlSearchKey = searchParams.toString();
   /** Local view is the source of truth so folder clicks update the sidebar immediately. */
   const [view, setView] = useState(() => parseLibraryViewState(searchParams));
@@ -225,7 +234,6 @@ function LibraryView() {
   const heldReloadRef = useRef(false);
 
   useEffect(() => {
-    if (pathname.startsWith("/items/")) return;
     if (urlSearchKey === lastWrittenSearchRef.current) {
       ignoreUrlSyncRef.current = false;
       return;
@@ -235,7 +243,7 @@ function LibraryView() {
       return;
     }
     setView(parseLibraryViewState(searchParams));
-  }, [urlSearchKey, searchParams, pathname]);
+  }, [urlSearchKey, searchParams]);
 
   useEffect(() => {
     function onPopState() {
@@ -891,6 +899,8 @@ function LibraryView() {
       }
       urlWriteTimerRef.current = window.setTimeout(() => {
         urlWriteTimerRef.current = null;
+        // An item opened meanwhile owns the address; writing the library's over it would lose the item on reload.
+        if (window.location.pathname.startsWith("/items/")) return;
         if (history === "push") {
           window.history.pushState(window.history.state, "", href);
         } else {
@@ -996,7 +1006,8 @@ function LibraryView() {
 
   function openInspect(item: Item, animate = false, fromPreview = false) {
     prepareItemNavigation({ item, tags, collections, animate, fromPreview });
-    router.push(itemPageHref(item.id, libraryViewHref(pathname, viewRef.current)));
+    const href = itemPageHref(item.id, libraryViewHref(pathname, viewRef.current));
+    if (!navigateInPlace(href)) router.push(href);
   }
 
   async function moveItemToTrash(id: string) {
@@ -1682,6 +1693,7 @@ function LibraryView() {
               )
             : undefined
         }
+        onPrefetchRoute={router.prefetch}
         onPrepareOpen={animate => prepareItemNavigation({ item, tags, collections, animate })}
         onOpenInspect={() => openInspect(item)}
         onPreview={!view.trash ? animate => libraryGridRef.current?.openPreview(item.id, animate) : undefined}
@@ -1901,7 +1913,7 @@ function LibraryView() {
       <div className="relative flex h-full min-h-0 overflow-hidden bg-bg-shell py-2.5 pe-2.5 max-md:ps-2.5">
         <LibraryShell
           panelOpen={panelOpen}
-          previewOpen={reviewOpen || previewOpen || pathname.startsWith("/items/")}
+          previewOpen={reviewOpen || previewOpen}
           panelReady={panelReady}
           onPanelOpenChange={onPanelOpenChange}
           browseCollectionId={browseCollectionId}
@@ -2129,4 +2141,4 @@ function LibraryView() {
       </div>
     </LibraryNavigationProvider>
   );
-}
+});

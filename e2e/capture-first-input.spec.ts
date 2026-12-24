@@ -84,6 +84,29 @@ test("Ctrl+Enter right after typing saves while the clipboard hasn't answered", 
   await expect(page.locator("main")).toContainText("quick");
 });
 
+test("the drawer opens at once while the item page's code is still downloading", async ({ page }) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => { release = resolve; });
+  const held: string[] = [];
+  let loaded = false;
+  page.once("load", () => { loaded = true; });
+  await page.route(/\/_next\/static\//, async (route) => {
+    if (loaded) {
+      held.push(route.request().url());
+      await released;
+    }
+    await route.continue();
+  });
+  await openLibrary(page, CLIPBOARDS["a fast, empty"]);
+  // The library fetches that code by itself a second after it opens.
+  await page.waitForTimeout(1_200);
+  await expect.poll(() => held.some((url) => url.includes(".js"))).toBe(true);
+  await page.keyboard.press("Alt+k");
+  await page.keyboard.type("not lost");
+  await expect(field(page)).toHaveValue("not lost");
+  release();
+});
+
 for (const name of ["a slow, filled", "a never-answering"] as const) {
   for (const kind of ["text", "image"] as const) {
     test(`${kind} pasted right after the shortcut is kept with ${name} clipboard`, async ({ page }) => {
