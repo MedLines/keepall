@@ -324,6 +324,14 @@ const isOriginal = (older: WithTextHistory<Item>, newer: Item) =>
   newer.updatedAt > older.updatedAt && !older.earlierTexts?.length;
 
 /**
+ * The newer copy once it holds something of the older one. Its dates must not say that nobody edited it, or the next
+ * merge would take it for the original and drop what it gained. The list alone can't tell: a text that was only added
+ * to records nothing, and the release before the lists drops them.
+ */
+const notOriginal = <T extends Item>(item: T): T =>
+  item.updatedAt === item.createdAt ? { ...item, updatedAt: item.createdAt + 1 } : item;
+
+/**
  * The text to keep from two copies of an item, and the list of earlier texts that goes with it: both lists, plus
  * what each side has that the result does not, so later merges see this item as what came after them.
  */
@@ -391,10 +399,11 @@ async function mergeDocuments(
     const resultFile = takeOlderFile ? olderFile : newerFile;
     const history = addEntries(noteHistory, replacedFiles.filter((entry) => !resultFile || entry !== fileEntry(resultFile)));
     const noteChanged = !sameText(note, noteOf(newer));
+    const merged = noteChanged ? withNote(newer, note) : newer;
+    const next = withHistory(noteChanged || takeOlderFile ? notOriginal(merged) : merged, history);
     const localAsset = filesDiffer && useIncoming ? await db.documentAssets.get(local.assetId) : undefined;
 
     if (useIncoming) {
-      const next = withHistory(noteChanged ? withNote(incoming, note) : incoming, history);
       if (takeOlderFile && localAsset) {
         const id = crypto.randomUUID();
         assets.push({ ...localAsset, id });
@@ -403,7 +412,6 @@ async function mergeDocuments(
       items.push(next);
     } else {
       items.push(incoming);
-      const next = withHistory(noteChanged ? withNote(local, note) : local, history);
       if (takeOlderFile && incomingAsset) next.assetId = await restoreOriginal(incomingAsset);
       if (noteChanged || takeOlderFile) {
         updatedRows += 1;
@@ -653,7 +661,7 @@ async function mergeValidatedBackup(
       summary.unchanged += 1;
       return newHistoryOnly(local, history, (note) => notesById.set(id, note));
     }
-    const next = withHistory<NoteItem>({ ...newer, ...org }, history);
+    const next = withHistory<NoteItem>({ ...(textChanged ? notOriginal(newer) : newer), ...org }, history);
     if (textChanged) {
       next.content = text.text ?? "";
       if (text.format === "markdown") next.format = "markdown";
@@ -710,7 +718,7 @@ async function mergeValidatedBackup(
     }
 
     const next = withScreenshots({
-      ...withHistory(noteChanged ? withNote(newer, note) : newer, history),
+      ...withHistory(noteChanged ? notOriginal(withNote(newer, note)) : newer, history),
       ...org,
       ...filled,
       id: local.id,
@@ -770,7 +778,7 @@ async function mergeValidatedBackup(
       return newHistoryOnly(local, history, images.put);
     }
 
-    const next = withHistory<ImageItem>({ ...newer, ...org, ...filled, id: local.id, sourceUrl, assetIds }, history);
+    const next = withHistory<ImageItem>({ ...(captionChanged ? notOriginal(newer) : newer), ...org, ...filled, id: local.id, sourceUrl, assetIds }, history);
     if (analysis) next.analysis = analysis;
     else delete next.analysis;
     if (captionChanged) {
@@ -815,7 +823,9 @@ async function mergeValidatedBackup(
           if (!sameHistory(history, local)) await db.items.put(withHistory(local, history));
           continue;
         }
-        await db.items.put({ ...withHistory(withNote(local, note), history), tagIds, updatedAt: Math.max(local.updatedAt, incoming.updatedAt) });
+        const newer = isIncomingNewer(local.updatedAt, incoming.updatedAt) ? incoming : local;
+        const next = { ...withHistory(withNote(local, note), history), tagIds, updatedAt: newer.updatedAt };
+        await db.items.put(sameText(note, noteOf(newer)) ? next : notOriginal(next));
         summary.updated += 1;
         continue;
       }

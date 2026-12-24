@@ -230,6 +230,31 @@ test("a part edited on one device and another part edited on the other don't bri
   for (const device of [one, two]) expect((await versionsOn(device))[0].toSorted()).toEqual(["First, better", "Other"]);
 });
 
+test.each([
+  ["", (rows: WithTextHistory<Item>[]) => rows],
+  [", also after a trip through the released version", (rows: WithTextHistory<Item>[]) => rows.map((item) => ({ ...item, earlierTexts: undefined }))],
+])("a text a merge added to an item nobody edited isn't dropped by the next merge%s", async (_name, trip) => {
+  const link = (noteContent: string) => createLink({ url: "https://example.com/", noteContent });
+  const [one, two, three] = [createDevice(), createDevice(), createDevice()];
+  await two.on(() => link("Theirs"));
+  later();
+  const { id } = await one.on(() => link("Mine"));
+  await three.merge(one);
+  // Both saved the same link, so the note on the first device now holds both texts.
+  await one.merge(two);
+  expect(await versionsOn(one)).toEqual([["Mine", "Theirs"]]);
+  await one.on(async () => {
+    const rows = trip(await storedItems());
+    await getDb().items.clear();
+    await getDb().items.bulkAdd(rows);
+  });
+  later();
+  await three.on(() => updateLink(id, { url: "https://example.com/", noteContent: "Mine, better" }));
+  await three.merge(one);
+  await one.merge(three);
+  for (const device of [one, three]) expect((await versionsOn(device)).flat()).toEqual(expect.arrayContaining(["Mine, better", "Theirs"]));
+});
+
 test("your own backup, merged later, changes no note that was only edited since", async () => {
   const device = createDevice();
   const ids = await device.on(async () => {
