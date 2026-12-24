@@ -1,7 +1,7 @@
 import type { SavedArticle } from "./article";
 import type { ImageAnalysis } from "./image-analysis";
 import { joinNoteVersions } from "./note";
-import { joinVersions, textEntry, unixLines, versionEntry, versionsOf } from "./text-history";
+import { joinVersions, replacedVersions, unixLines, versionKeys, versionsOf, type TextForms } from "./text-history";
 
 /**
  * Pure rules for merging what two copies of one item hold. "Newer" is the side with the later `updatedAt`. That
@@ -56,70 +56,78 @@ function includesWhole(whole: string, part: string): boolean {
 }
 
 /** What is known about where two copies' texts come from. */
-export type TextPast = {
+export type TextPast = TextForms & {
   /** The lists of earlier texts (see text-history.ts). */
   newer?: readonly string[];
   older?: readonly string[];
   /** The older copy is the item as it was created, from before there were lists. */
   olderIsOriginal?: boolean;
-  /** Another form a list can hold the text in: image IDs inside a note can differ between libraries. */
-  alias?: (text: string) => string;
 };
 
 /**
- * The text two copies of an item leave. When one side's text is an earlier version of the other's, the later one
- * stays as it is, deletions included. When both were written since, nothing is lost: the versions only the older text
- * has go under the newer text, except those the newer side had and replaced, and the same the other way round.
- * Returns `newer` or `older` itself when it already is the result. `comparable` maps a text to the form used for
- * comparing.
+ * The versions each side can drop, because the other side had and replaced them. One that came back after it was
+ * replaced is dropped only when the other side has nothing this side replaced; when both sides have such a version,
+ * nothing but the date can tell, and the older side's goes.
  */
-export function mergeWrittenText(
-  newer: WrittenText,
-  older: WrittenText,
-  { comparable = (text) => text, ...past }: TextPast & { comparable?: (text: string) => string } = {},
-): WrittenText {
-  const normalize = (text = "") => unixLines(comparable(text)).trim();
-  const newerText = normalize(newer.text);
-  const olderText = normalize(older.text);
-  if (newerText === olderText) return newer;
+function droppedVersions(newer: string, older: string, past: TextPast) {
+  const goneFrom = (text: string, other: string, history: readonly string[] | undefined) => {
+    const held = new Set(versionKeys(other, past.comparable));
+    return [...replacedVersions(history, text, past)].filter((version) => !held.has(versionKeys(version, past.comparable)[0]));
+  };
+  const goneNewer = goneFrom(newer, older, past.older);
+  const goneOlder = goneFrom(older, newer, past.newer);
+  const backInNewer = goneOlder.length ? replacedVersions(past.newer, newer, past) : new Set<string>();
+  const backInOlder = goneNewer.length ? replacedVersions(past.older, older, past) : new Set<string>();
+  const dropNewer = goneNewer.filter((version) => !backInNewer.has(version));
+  const dropOlder = goneOlder.filter((version) => !backInOlder.has(version));
+  const dateDecides = dropNewer.length < goneNewer.length && dropOlder.length < goneOlder.length;
+  return { newer: dropNewer, older: dateDecides ? goneOlder : dropOlder };
+}
 
-  const had = (history: readonly string[] | undefined, text: string, entries: ((text: string) => string)[]) =>
-    Boolean(history?.length) && [text, ...(past.alias ? [past.alias(text)] : [])].some((form) => entries.some((entry) => history!.includes(entry(form))));
-  // When each had the other's text, the later date decides.
-  if (past.olderIsOriginal || had(past.newer, older.text ?? "", [textEntry])) return newer;
-  if (had(past.older, newer.text ?? "", [textEntry])) return older;
-  if (!olderText) return newer;
-  if (!newerText) return older;
+/** The text without some of its versions, or undefined when none is left. */
+function without(written: WrittenText, dropped: readonly string[]): WrittenText | undefined {
+  if (!dropped.length) return written;
+  const left = versionsOf(written.text ?? "").filter((version) => !dropped.includes(version));
+  return left.some((version) => version.trim()) ? { ...written, text: joinVersions(left) } : undefined;
+}
+
+/**
+ * The text two copies of an item leave. When one side's text is an earlier version of the other's, the later one
+ * stays as it is, deletions included, whatever the dates say. When both were written since, nothing is lost: the
+ * versions only the older text has go under the newer text, except those the other side replaced. Returns `newer` or
+ * `older` itself when that already is the result.
+ */
+export function mergeWrittenText(newer: WrittenText, older: WrittenText, past: TextPast = {}): WrittenText {
+  const { comparable = (text) => text } = past;
+  const normalize = (text = "") => unixLines(comparable(text)).trim();
+  if (past.olderIsOriginal || normalize(newer.text) === normalize(older.text)) return newer;
+
+  const dropped = droppedVersions(newer.text ?? "", older.text ?? "", past);
+  const newerLeft = without(newer, dropped.newer);
+  const olderLeft = without(older, dropped.older);
+  // Each side removed all the other has. A note can't be empty, so the newer one stays.
+  if (!newerLeft) return olderLeft ?? newer;
+  if (!olderLeft || !normalize(olderLeft.text)) return newerLeft;
+  if (!normalize(newerLeft.text)) return olderLeft;
 
   let searched = 0;
-  const lackedBy = (whole: string, text: string) => {
-    const held = new Set(versionsOf(whole).map((version) => version.trim()));
-    return versionsOf(text).filter((raw) => {
+  const onlyIn = (written: WrittenText, other: WrittenText) => {
+    const whole = normalize(other.text);
+    const held = new Set(versionKeys(whole));
+    return versionsOf(written.text!).filter((raw) => {
       const version = normalize(raw);
       if (!version || held.has(version)) return false;
       searched += whole.length + version.length;
       return searched > SEARCH_LIMIT || !includesWhole(whole, version);
     });
   };
-  const replacedBy = (history: readonly string[] | undefined) => (version: string) => had(history, version, [textEntry, versionEntry]);
-  const onlyOlder = lackedBy(newerText, older.text!);
-  const onlyNewer = lackedBy(olderText, newer.text!);
-  const newerKept = without(newer, onlyNewer.filter(replacedBy(past.older)));
-  const olderReplaced = onlyOlder.filter(replacedBy(past.newer));
-  const added = onlyOlder.filter((version) => !olderReplaced.includes(version));
-  if (!added.length) return newerKept;
-  if (onlyNewer.every(replacedBy(past.older))) return without(older, olderReplaced);
+  const added = onlyIn(olderLeft, newerLeft);
+  if (!added.length) return newerLeft;
+  if (!onlyIn(newerLeft, olderLeft).length) return olderLeft;
   return {
-    text: joinNoteVersions(newerKept.text!, added.length === versionsOf(older.text!).length ? older.text! : joinVersions(added)),
+    text: joinNoteVersions(newerLeft.text!, added.length === versionsOf(olderLeft.text!).length ? olderLeft.text! : joinVersions(added)),
     ...(newer.format === "markdown" || older.format === "markdown" ? { format: "markdown" as const } : {}),
   };
-}
-
-/** The text without some of its versions, or as it is when nothing would be left. */
-function without(written: WrittenText, versions: readonly string[]): WrittenText {
-  if (!versions.length) return written;
-  const text = joinVersions(versionsOf(written.text!).filter((version) => !versions.includes(version)));
-  return text.trim() ? { ...written, text } : written;
 }
 
 /** The saved article to keep: the only one, or the one captured last. The newer side wins a tie. */

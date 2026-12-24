@@ -6,14 +6,15 @@ import { joinNoteVersions } from "./note";
  * if the older copy's text is one the newer copy used to have, the older copy is only an earlier version. The database
  * keeps the list (persistence/text-history.ts), backups carry it, and `normalizeItem` hides it from everything else.
  *
- * A hash that is missing makes a merge keep both texts, so anything unsure is left out rather than guessed.
+ * A text that merges joined is a set of versions, and each one is recorded on its own when it goes, so replacing one
+ * says nothing about the others. A missing entry makes a merge keep both texts, so anything unsure is left out.
  */
 export type TextHistory = { earlierTexts?: string[] };
 export type WithTextHistory<T> = T & TextHistory;
 
 /** About 700 bytes for an item changed this often. Each entry is 11 characters. */
 export const TEXT_HISTORY_LIMIT = 50;
-/** A text with more parts than this records only itself, so one save can't push out the whole list. */
+/** Losing more versions than this at once records the whole text instead, so one save can't push out the list. */
 const MAX_RECORDED_VERSIONS = 10;
 const ENTRY = /^[0-9a-z]{11}$/;
 
@@ -40,10 +41,10 @@ function shortHash(text: string): string {
   return (4294967296 * (2097151 & low) + (high >>> 0)).toString(36).padStart(11, "0");
 }
 
-const comparable = (text: string) => unixLines(text).trim();
-export const textEntry = (text: string) => shortHash(`text:${comparable(text)}`);
-/** One version of a joined text. Kept apart from whole texts: losing a version doesn't make the rest an earlier text. */
-export const versionEntry = (version: string) => shortHash(`version:${comparable(version)}`);
+const trimmed = (text: string) => unixLines(text).trim();
+/** One version of a text, which for most texts is all of it. A note that was empty counts as one too. */
+export const versionEntry = (version: string) => shortHash(`version:${trimmed(version)}`);
+export const wholeEntry = (text: string) => shortHash(`text:${trimmed(text)}`);
 /** A document's file, by its content hash. */
 export const fileEntry = (contentHash: string) => shortHash(`file:${contentHash}`);
 
@@ -81,11 +82,37 @@ export function writtenTextOf(item: Partial<Item>): string {
   return (item as { noteContent?: string }).noteContent ?? "";
 }
 
-/** The entries for a text that `next` replaces: the versions it no longer has, then the whole text. */
-export function replacedEntries(previous: string, next: string): string[] {
-  if (comparable(previous) === comparable(next)) return [];
-  const versions = versionsOf(previous);
-  const kept = new Set(versionsOf(next).map((version) => version.trim()));
-  const gone = versions.length > 1 ? versions.filter((version) => version.trim() && !kept.has(version.trim())) : [];
-  return [...gone.length <= MAX_RECORDED_VERSIONS ? gone.map(versionEntry) : [], textEntry(previous)];
+/** How to compare and look up texts whose image IDs differ between two libraries. */
+export type TextForms = {
+  /** The form in which the same text is equal in both. */
+  comparable?: (text: string) => string;
+  /** The text as the other library writes it. */
+  alias?: (text: string) => string;
+};
+
+/** The versions of a text, trimmed and in the form to compare: one empty version for an empty text. */
+export function versionKeys(text: string, comparable: (text: string) => string = (form) => form): string[] {
+  const versions = versionsOf(comparable(text)).map((version) => version.trim());
+  return versions.some(Boolean) ? versions.filter(Boolean) : [""];
+}
+
+/** The entries for what a text loses when `next` replaces it. */
+export function replacedEntries(previous: string, next: string, { comparable = (text) => text, alias = (text) => text }: TextForms = {}): string[] {
+  if (previous === next) return [];
+  const kept = new Set(versionKeys(next, comparable));
+  const versions = trimmed(previous) ? versionsOf(previous).filter((version) => version.trim()) : [""];
+  const gone = versions.filter((version) => !kept.has(trimmed(comparable(version))));
+  const entries = gone.length <= MAX_RECORDED_VERSIONS
+    ? gone.flatMap((version) => [versionEntry(version), versionEntry(alias(version))])
+    : [wholeEntry(previous), wholeEntry(alias(previous))];
+  return [...new Set(entries)];
+}
+
+/** The versions of `text` that a list says were replaced. */
+export function replacedVersions(history: readonly string[] | undefined, text: string, { alias = (form) => form }: TextForms = {}): ReadonlySet<string> {
+  const versions = trimmed(text) ? versionsOf(text).filter((version) => version.trim()) : [""];
+  if (!history?.length) return new Set();
+  const known = new Set(history);
+  const has = (entry: (text: string) => string, form: string) => known.has(entry(form)) || known.has(entry(alias(form)));
+  return new Set(has(wholeEntry, text) ? versions : versions.filter((version) => has(versionEntry, version)));
 }

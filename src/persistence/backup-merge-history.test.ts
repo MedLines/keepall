@@ -1,0 +1,352 @@
+import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { createDevice, type Device } from "../../test-support/devices";
+import { expectNoDanglingOrOrphanedRows } from "../../test-support/library-integrity";
+import type { Item } from "@/domain/item";
+import { TEXT_HISTORY_LIMIT, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { getDb } from "./db";
+import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
+import { assignTagToItem, createImage, createLink, createNote, deleteItem, saveNoteWithImages, updateImage, updateLink, updateNote } from "./items";
+import { createTag } from "./tags";
+import { createVideo, updateVideoDetails } from "./videos";
+
+const JOIN = "\n\n---\n\n";
+const bytes = (text: string) => new TextEncoder().encode(text);
+
+const BASE = [
+  "Weekend plan", "", "- [ ] Buy milk", "- [ ] Call Sam", "", "We meet at teh station.", "", "Bring a coat, and a warm ha",
+].join("\n");
+
+/** What people do to a note all day. */
+const EDITS: [string, (text: string) => string][] = [
+  ["add a line at the start", (text) => `Read this first\n${text}`],
+  ["add a line at the end", (text) => `${text}\nThat is all`],
+  ["continue the last sentence", (text) => `${text} and gloves`],
+  ["make the first line a heading", (text) => `# ${text}`],
+  ["fix a typo", (text) => text.replace("teh", "the")],
+  ["tick a task", (text) => text.replace("[ ] Buy", "[x] Buy")],
+  ["add a list item in the middle", (text) => text.replace("- [ ] Call", "- [ ] Feed the cat\n- [ ] Call")],
+  ["delete a middle line", (text) => text.replace("- [ ] Call Sam\n", "")],
+  ["make a word bold", (text) => text.replace("station", "**station**")],
+  ["finish the last word", (text) => `${text}t`],
+  ["delete the last paragraph", (text) => text.slice(0, text.lastIndexOf("\n\n"))],
+];
+
+type Kind = { name: string; create: (text: string) => Promise<{ id: string }>; write: (id: string, text: string) => Promise<unknown> };
+const KINDS: Kind[] = [
+  { name: "a note", create: (content) => createNote({ content }), write: (id, content) => updateNote(id, { content }) },
+  {
+    name: "the note on a link", create: (noteContent) => createLink({ url: "https://example.com/", noteContent }),
+    write: (id, noteContent) => updateLink(id, { url: "https://example.com/", noteContent }),
+  },
+  {
+    name: "an image's caption", create: (caption) => createImage({ assets: [{ bytes: bytes("picture"), mimeType: "image/png" }], caption }),
+    write: (id, caption) => updateImage(id, { caption }),
+  },
+  {
+    name: "the note on a video",
+    create: (content) => createVideo(new File([bytes("clip")], "clip.mp4", { type: "video/mp4" }), null, "Clip", { content, format: "plain" }),
+    write: (id, noteContent) => updateVideoDetails(id, { title: "Clip", noteContent, noteFormat: "plain" }),
+  },
+  {
+    name: "the note on a document", create: (noteContent) => createDocument({ fileName: "a.md", bytes: bytes("file"), noteContent }),
+    write: (id, noteContent) => updateDocument(id, { title: "a", noteContent }),
+  },
+];
+
+let now = Date.UTC(2026, 0, 1);
+const later = (by = 60_000) => vi.setSystemTime(now += by);
+
+beforeEach(() => {
+  vi.stubGlobal("Blob", NodeBlob);
+  vi.stubGlobal("File", NodeFile);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  later();
+});
+afterEach(async () => {
+  await expectNoDanglingOrOrphanedRows();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const storedItems = async () => await getDb().items.toArray() as WithTextHistory<Item>[];
+const textsOn = (device: Device) => device.use(async () => (await storedItems()).map(writtenTextOf));
+const versionsOn = async (device: Device) => (await textsOn(device)).map((text) => text.split(JOIN));
+
+/** Two devices with the same item: one made it and the other merged its backup. */
+async function pair(kind: Kind, text = BASE) {
+  const [one, two] = [createDevice(), createDevice()];
+  const { id } = await one.use(() => kind.create(text));
+  await two.merge(one);
+  later();
+  const edit = (device: Device, change: (text: string) => string) => device.use(async () => {
+    later();
+    const item = (await getDb().items.get(id))!;
+    await kind.write(id, change(writtenTextOf(item)));
+  });
+  return { one, two, id, edit };
+}
+
+/** Both devices merge each other's backup until nothing is left to exchange. */
+async function sync(one: Device, two: Device) {
+  await two.merge(one);
+  await one.merge(two);
+  for (const [to, from] of [[two, one], [one, two]]) expect(await to.merge(from)).toMatchObject({ added: 0, updated: 0 });
+}
+
+describe.each(KINDS)("$name", (kind) => {
+  test.each(EDITS)("an edit on one device wins as it is: %s", async (_name, change) => {
+    const { one, two, edit } = await pair(kind);
+    await edit(one, change);
+    const edited = change(BASE);
+    expect(edited).not.toBe(BASE);
+    // The device that was edited reads the older copy first, then the other one reads the edit.
+    expect(await one.merge(two)).toMatchObject({ added: 0, updated: 0, unchanged: 1 });
+    expect(await textsOn(one)).toEqual([edited]);
+    expect(await two.merge(one)).toMatchObject({ added: 0, updated: 1 });
+    expect(await textsOn(two)).toEqual([edited]);
+  });
+
+  test("texts edited on both devices join once, and a cleaned-up note stays clean", async () => {
+    const { one, two, edit } = await pair(kind);
+    await edit(one, (text) => text.replace("milk", "bread"));
+    await edit(two, (text) => text.replace("Sam", "Alex"));
+    await sync(one, two);
+    const joined = [BASE.replace("Sam", "Alex"), BASE.replace("milk", "bread")];
+    expect(await versionsOn(one)).toEqual([joined]);
+    expect(await versionsOn(two)).toEqual([joined]);
+
+    const clean = BASE.replace("Sam", "Alex").replace("milk", "bread");
+    await edit(two, () => clean);
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([[clean], [clean]]);
+  });
+
+  test("a clock that runs ahead can't bring an old text back", async () => {
+    const { one, two, id, edit } = await pair(kind);
+    await two.use(async () => {
+      vi.setSystemTime(now + 86_400_000);
+      await assignTagToItem(id, (await createTag({ name: "Later" })).id);
+      vi.setSystemTime(now);
+    });
+    await edit(one, (text) => text.replace("milk", "bread"));
+    await sync(one, two);
+    for (const device of [one, two]) {
+      expect(await textsOn(device)).toEqual([BASE.replace("milk", "bread")]);
+      expect(await device.use(async () => (await storedItems())[0].tagIds.length)).toBe(1);
+    }
+  });
+
+  test("when a text went back to an earlier one, the later date decides", async () => {
+    const { one, two, edit } = await pair(kind);
+    await edit(one, () => "Second");
+    await two.merge(one);
+    await edit(one, () => BASE);
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([[BASE], [BASE]]);
+  });
+
+  test("an item from before the lists: the untouched copy gives way, a changed one joins once", async () => {
+    const forget = (device: Device) => device.use(async () => {
+      const rows = (await storedItems()).map((item) => { const row = { ...item }; delete row.earlierTexts; return row; });
+      await getDb().items.clear();
+      await getDb().items.bulkAdd(rows);
+    });
+    const { one, two, edit } = await pair(kind);
+    await edit(one, (text) => text.replace("milk", "bread"));
+    await forget(one);
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([[BASE.replace("milk", "bread")], [BASE.replace("milk", "bread")]]);
+
+    await edit(one, (text) => text.replace("bread", "tea"));
+    await forget(one);
+    await forget(two);
+    await sync(one, two);
+    expect(await versionsOn(two)).toEqual([[BASE.replace("milk", "tea"), BASE.replace("milk", "bread")]]);
+    await edit(one, () => "Clean");
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([["Clean"], ["Clean"]]);
+  });
+
+  test("a trip through the released version, which drops or keeps an old list, loses no text", async () => {
+    for (const keep of [0, 1]) {
+      const { one, two, edit } = await pair(kind);
+      for (const text of ["One", "Two", "Three"]) await edit(one, () => text);
+      await edit(two, () => "Other");
+      // The released version stores the row without the list, or, for videos, with the list as it was.
+      await one.use(async () => {
+        const rows = (await storedItems()).map((item) => ({ ...item, earlierTexts: item.earlierTexts?.slice(0, keep) }));
+        await getDb().items.clear();
+        await getDb().items.bulkAdd(rows);
+      });
+      await sync(one, two);
+      for (const device of [one, two]) expect((await versionsOn(device)).flat().sort()).toEqual(["Other", "Three"]);
+    }
+  });
+});
+
+test("a cleared note stays cleared, and a note added since stays", async () => {
+  const link = KINDS[1];
+  const cleared = await pair(link);
+  await cleared.edit(cleared.one, () => "");
+  await sync(cleared.one, cleared.two);
+  expect([await textsOn(cleared.one), await textsOn(cleared.two)]).toEqual([[""], [""]]);
+
+  const added = await pair(link, "");
+  await added.edit(added.one, () => "Why I kept this");
+  await added.two.use(async () => { later(); await updateLink(added.id, { url: "https://example.com/", title: "A title" }); });
+  await sync(added.one, added.two);
+  expect(await textsOn(added.two)).toEqual(["Why I kept this"]);
+});
+
+test("edits on each device between merges leave one version per device at most", async () => {
+  const [note] = KINDS;
+  const { one, two, edit } = await pair(note, "Zero");
+  const three = createDevice();
+  await three.merge(one);
+  const devices = [one, two, three];
+  // Each person edits their own part of the note.
+  const editOwn = (index: number, line: string) => (text: string) => {
+    const versions = text.split(JOIN);
+    const own = Math.max(0, versions.findIndex((version) => version.endsWith(`device ${index}`)));
+    return versions.toSpliced(own, 1, line).join(JOIN);
+  };
+  for (let round = 0; round < 5; round += 1) {
+    for (const [index, device] of devices.entries()) await edit(device, editOwn(index, `Round ${round}, device ${index}`));
+    for (const [index, device] of devices.entries()) await device.merge(devices[(index + 1) % 3]);
+    for (const device of devices) expect((await versionsOn(device))[0].length).toBeLessThanOrEqual(3);
+  }
+  for (let turn = 0; turn < 6; turn += 1) await devices[turn % 3].merge(devices[(turn + 1) % 3]);
+  const settled = await versionsOn(one);
+  expect(settled[0].toSorted()).toEqual([0, 1, 2].map((index) => `Round 4, device ${index}`));
+  for (const device of devices) expect((await versionsOn(device))[0].toSorted()).toEqual(settled[0].toSorted());
+});
+
+test("a part edited on one device and another part edited on the other don't bring the old parts back", async () => {
+  const { one, two, edit } = await pair(KINDS[0], `First${JOIN}Second`);
+  await edit(one, (text) => text.replace("First", "First, better"));
+  await edit(two, (text) => text.replace("Second", "Other"));
+  await sync(one, two);
+  for (const device of [one, two]) expect((await versionsOn(device))[0].toSorted()).toEqual(["First, better", "Other"]);
+});
+
+test("your own backup, merged later, changes no note that was only edited since", async () => {
+  const device = createDevice();
+  const ids = await device.use(async () => {
+    const made: string[] = [];
+    for (const kind of KINDS) for (const text of ["", " again"]) {
+      if (kind.name === "an image's caption" && text || kind.name === "the note on a link" && text) continue;
+      made.push((await kind.create(`${kind.name}${text}: ${BASE}`)).id);
+    }
+    return made;
+  });
+  later();
+  const backup = await device.backup();
+  await device.use(async () => {
+    for (const id of ids) {
+      const item = (await getDb().items.get(id))!;
+      const kind = KINDS.find(({ name }) => writtenTextOf(item).startsWith(name))!;
+      for (const [, change] of EDITS) { later(); await kind.write(id, change(writtenTextOf((await getDb().items.get(id))!))); }
+    }
+  });
+  const before = await device.use(storedItems);
+  expect(await device.mergeFile(backup)).toEqual({ added: 0, updated: 0, unchanged: ids.length, addedLinkIds: [] });
+  expect(await device.use(storedItems)).toEqual(before);
+});
+
+describe("pictures in a note", () => {
+  const picture = (id: string) => ({ id, bytes: bytes("photo"), mimeType: "image/png" });
+  const withPicture = (id: string) => `Look\n\n![Image](keepall-image:${id})`;
+
+  test.each(["the same ID", "another ID"])("an edit wins when both libraries hold the picture under %s", async (ids) => {
+    const [one, two] = [createDevice(), createDevice()];
+    // The other device saved the same picture before, so it has its own ID there.
+    if (ids === "another ID") await two.use(() => createImage({ assets: [picture("")] }));
+    const id = await one.use(async () => {
+      const note = await createNote({ content: "Look" });
+      await saveNoteWithImages(note.id, { content: withPicture("upload") }, [picture("upload")]);
+      return note.id;
+    });
+    await two.merge(one);
+    const edit = (device: Device, change: (text: string) => string) => device.use(async () => {
+      later();
+      await updateNote(id, { content: change(writtenTextOf((await getDb().items.get(id))!)) });
+    });
+    const noteOn = (device: Device) => device.use(async () => writtenTextOf((await getDb().items.get(id))!).replace(/keepall-image:[\w-]+/, "keepall-image:x"));
+    await edit(one, (text) => text.replace("Look", "Look at this"));
+    await one.merge(two);
+    await two.merge(one);
+    expect([await noteOn(one), await noteOn(two)]).toEqual([withPicture("x").replace("Look", "Look at this"), withPicture("x").replace("Look", "Look at this")]);
+    await edit(two, (text) => text.replace("Look at this", "See"));
+    await two.merge(one);
+    await one.merge(two);
+    expect([await noteOn(one), await noteOn(two)]).toEqual([withPicture("x").replace("Look", "See"), withPicture("x").replace("Look", "See")]);
+  });
+
+  test("another picture at the same place on each device keeps both", async () => {
+    const { one, two, id } = await pair(KINDS[0], "Look");
+    const add = (device: Device, name: string) => device.use(async () => {
+      later();
+      await saveNoteWithImages(id, { content: withPicture("upload") }, [{ id: "upload", bytes: bytes(name), mimeType: "image/png" }]);
+    });
+    await add(one, "photo one");
+    await add(two, "photo two");
+    await sync(one, two);
+    for (const device of [one, two]) expect(await device.use(() => getDb().assets.count())).toBe(2);
+  });
+});
+
+describe("a document's file", () => {
+  const kind = KINDS[4];
+  const write = (device: Device, id: string, content: string) => device.use(async () => { later(); await updateDocument(id, { title: "a", noteContent: BASE, content }); });
+  const filesOn = (device: Device) => device.use(async () => Promise.all((await storedItems()).map(async ({ id, deletedAt }) =>
+    `${new TextDecoder().decode((await getDocumentOriginal(id))?.bytes)}${deletedAt === undefined ? "" : " (Trash)"}`)));
+
+  test("five edits, each merged across, leave one item", async () => {
+    const { one, two, id } = await pair(kind);
+    for (let edit = 1; edit <= 5; edit += 1) {
+      await write(edit % 2 ? one : two, id, `Edit ${edit}`);
+      await sync(one, two);
+      expect([await filesOn(one), await filesOn(two)]).toEqual([[`Edit ${edit}`], [`Edit ${edit}`]]);
+      for (const device of [one, two]) expect(await device.use(() => getDb().documentAssets.count())).toBe(1);
+    }
+  });
+
+  test("a file edited on both devices keeps the other version once, and a deleted version stays deleted", async () => {
+    const { one, two, id } = await pair(kind);
+    await write(one, id, "One");
+    await write(two, id, "Two");
+    await sync(one, two);
+    for (const device of [one, two]) expect((await filesOn(device)).toSorted()).toEqual(["One", "Two"]);
+    await one.use(async () => {
+      const [version] = (await storedItems()).filter((item) => item.id !== id);
+      later();
+      await deleteItem(version.id);
+    });
+    await write(one, id, "One and two");
+    await sync(one, two);
+    for (const device of [one, two]) expect((await filesOn(device)).toSorted()).toEqual(["One (Trash)", "One and two"]);
+  });
+
+  test.each(["one", "two"])("a clock that runs ahead can't bring an old file back (read first by %s)", async (first) => {
+    const { one, two, id } = await pair(kind);
+    await two.use(async () => {
+      vi.setSystemTime(now + 86_400_000);
+      await assignTagToItem(id, (await createTag({ name: "Later" })).id);
+      vi.setSystemTime(now);
+    });
+    await write(one, id, "Edited");
+    await (first === "one" ? sync(two, one) : sync(one, two));
+    expect([await filesOn(one), await filesOn(two)]).toEqual([["Edited"], ["Edited"]]);
+  });
+});
+
+test("a note with more edits than the list holds keeps both texts rather than losing one", async () => {
+  const { one, two, edit } = await pair(KINDS[0], "Start");
+  await edit(two, () => "Other");
+  await one.merge(two);
+  for (let index = 0; index <= TEXT_HISTORY_LIMIT; index += 1) await edit(one, () => `Edit ${index}`);
+  await sync(one, two);
+  expect((await versionsOn(two))[0]).toEqual([`Edit ${TEXT_HISTORY_LIMIT}`, "Other"]);
+  for (const list of await one.use(async () => (await storedItems()).map((item) => item.earlierTexts))) expect(list!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT);
+});

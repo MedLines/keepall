@@ -1,33 +1,36 @@
 import { expect, test } from "vitest";
-import { addEntries, fileEntry, joinHistories, parseTextHistory, replacedEntries, TEXT_HISTORY_LIMIT, textEntry, versionEntry } from "./text-history";
+import { addEntries, fileEntry, joinHistories, parseTextHistory, replacedEntries, replacedVersions, TEXT_HISTORY_LIMIT, versionEntry, wholeEntry } from "./text-history";
 
 const JOIN = "\n\n---\n\n";
-const entries = (count: number, name = "text") => Array.from({ length: count }, (_, index) => textEntry(`${name} ${index}`));
+const entries = (count: number, name = "text") => Array.from({ length: count }, (_, index) => versionEntry(`${name} ${index}`));
 
 test("an entry is 11 characters, ignores line breaks and outer spaces, and differs by text and kind", () => {
   const many = entries(20_000);
   expect(new Set(many).size).toBe(many.length);
   for (const entry of many) expect(entry).toMatch(/^[0-9a-z]{11}$/);
-  expect(textEntry(" One\r\nTwo\n")).toBe(textEntry("One\nTwo"));
-  expect(new Set([textEntry("a"), versionEntry("a"), fileEntry("a"), textEntry("A")]).size).toBe(4);
+  expect(versionEntry(" One\r\nTwo\n")).toBe(versionEntry("One\nTwo"));
+  expect(new Set([versionEntry("a"), wholeEntry("a"), fileEntry("a"), versionEntry("A")]).size).toBe(4);
   // Stored lists hold these: another result would make every list useless.
-  expect([textEntry(""), textEntry("Buy milk"), versionEntry("Buy milk"), fileEntry("abc")]).toMatchInlineSnapshot(`
+  expect([versionEntry(""), versionEntry("Buy milk"), wholeEntry("Buy milk"), fileEntry("abc")]).toMatchInlineSnapshot(`
     [
-      "0k9vy4rpi20",
-      "0xosjiq48jf",
+      "249qmqdqu4d",
       "17tmwe77vd8",
+      "0xosjiq48jf",
       "04pm3ovw02p",
     ]
   `);
 });
 
-test("a replaced text is recorded whole, with the versions that are gone", () => {
+test("a replaced text records the versions it loses, and nothing for what stays", () => {
   expect(replacedEntries("Same", " Same\r\n")).toEqual([]);
-  expect(replacedEntries("Old", "New")).toEqual([textEntry("Old")]);
-  expect(replacedEntries("", "New")).toEqual([textEntry("")]);
-  expect(replacedEntries(`A${JOIN}B`, `A2${JOIN}B`)).toEqual([versionEntry("A"), textEntry(`A${JOIN}B`)]);
+  expect(replacedEntries("Old", "New")).toEqual([versionEntry("Old")]);
+  expect(replacedEntries("", "New")).toEqual([versionEntry("")]);
+  expect(replacedEntries(`A${JOIN}B`, `A2${JOIN}B`)).toEqual([versionEntry("A")]);
+  expect(replacedEntries("A", `B${JOIN}A`)).toEqual([]);
   const long = Array.from({ length: 30 }, (_, index) => `Part ${index}`).join(JOIN);
-  expect(replacedEntries(long, "New")).toEqual([textEntry(long)]);
+  expect(replacedEntries(long, "New")).toEqual([wholeEntry(long)]);
+  expect(replacedVersions([wholeEntry(long)], long).size).toBe(30);
+  expect([...replacedVersions([versionEntry("A")], `A${JOIN}B`)]).toEqual(["A"]);
 });
 
 test("a list from a backup is cut to size, and what is damaged is left out", () => {
