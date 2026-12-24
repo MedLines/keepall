@@ -9,7 +9,7 @@ import type { Collection } from "@/domain/collection";
 import type { DocumentAsset, DocumentItem } from "@/domain/document";
 import { buildImage, type ImageItem } from "@/domain/image";
 import { normalizeItem, type Item } from "@/domain/item";
-import { buildLink, type LinkItem } from "@/domain/link";
+import { applyLinkEdit, buildLink, type LinkItem } from "@/domain/link";
 import { buildNote, type NoteItem } from "@/domain/note";
 import type { Tag } from "@/domain/tag";
 import { buildVideo, type VideoItem } from "@/domain/video";
@@ -307,6 +307,53 @@ describe("links", () => {
     await merge({ items: [linkWith("incoming", { text: "Theirs", capturedAt: 2 }, 20)], assets: [await picture("new", "incoming-picture")] });
     expect((await getItem("link", "link")).article?.text).toBe("Theirs");
     expect(await getDb().assets.get(shared.id)).toBeDefined();
+  });
+
+  describe("a copy whose address was edited", () => {
+    const shot = (assetId: string) => ({ assetId, capturedAt: 1, width: 2, height: 2 });
+    // The older copy's article is the one captured last, so the dates alone would keep it.
+    const captured = (url: string, name: string, now: number): LinkItem => ({
+      ...buildLink({ url }, { id: "link", now }), article: article(name, 100 - now, `${name}-picture`), screenshots: [shot(`${name}-shot`)], coverAssetId: `${name}-shot`,
+    });
+    const pictures = (name: string) => Promise.all([`${name}-picture`, `${name}-shot`].map((file) => picture(file, file)));
+    /** Merged pictures get IDs of their own, so they are named by their bytes. */
+    const storedNames = async () => new Map((await getDb().assets.toArray()).map((asset) => [asset.id, new TextDecoder().decode(asset.bytes)]));
+    const cases = [["edited", "local"], ["edited", "incoming"], ["old", "local"], ["old", "incoming"]] as const;
+
+    test.each(cases)("keeps only the captures of the page it shows (newer: %s, %s)", async (newer, side) => {
+      for (const recaptured of [false, true]) {
+        const [oldTime, editTime] = newer === "edited" ? [10, 20] : [20, 10];
+        const old: Library = { items: [captured(URL, "old", oldTime)], assets: await pictures("old") };
+        const moved = "https://example.com/moved";
+        const edited: Library = recaptured
+          ? { items: [captured(moved, "edited", editTime)], assets: await pictures("edited") }
+          : { items: [applyLinkEdit(old.items[0] as LinkItem, { url: moved }, { now: editTime })] };
+        const [first, second] = newer === "edited" ? [edited, old] : [old, edited];
+        const [local, incoming] = side === "local" ? [first, second] : [second, first];
+        await load(local);
+        await merge(incoming);
+        const link = await getItem("link", "link");
+        const names = await storedNames();
+        const shown = newer === "edited" ? recaptured ? "edited" : undefined : "old";
+        expect([link.url, link.article?.text, link.screenshots?.map((one) => names.get(one.assetId)), names.get(link.coverAssetId ?? "")])
+          .toEqual([newer === "edited" ? moved : URL, shown, shown && [`${shown}-shot`], shown && `${shown}-shot`]);
+        expect([...names.values()].sort()).toEqual(shown ? [`${shown}-picture`, `${shown}-shot`] : []);
+        await expectNoDanglingOrOrphanedRows();
+        await expectSecondMergeChangesNothing(incoming);
+      }
+    });
+
+    test.each(["local", "incoming"] as const)("still gets the other copy's captures when it is the same page (newer: %s)", async (newer) => {
+      const old: Library = { items: [captured(URL, "old", 10)], assets: await pictures("old") };
+      const edited: Library = { items: [applyLinkEdit(old.items[0] as LinkItem, { url: "https://www.example.com/page/" }, { now: 20 })] };
+      const [local, incoming] = newer === "local" ? [edited, old] : [old, edited];
+      await load(local);
+      await merge(incoming);
+      const link = await getItem("link", "link");
+      const names = await storedNames();
+      expect([link.article?.text, link.screenshots?.map((one) => names.get(one.assetId))]).toEqual(["old", ["old-shot"]]);
+      await expectSecondMergeChangesNothing(incoming);
+    });
   });
 
   test.each(["local", "incoming"] as const)("a copy whose preview was being fetched again keeps the other side's image (newer: %s)", async (newer) => {

@@ -706,14 +706,15 @@ async function mergeValidatedBackup(
     const org = mergeOrg(local, incoming);
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
     const [newer, older] = useIncoming ? [imported, local] : [local, imported];
-    const localUrlKey = normalizeLinkUrl(local.url);
+    const samePage = normalizeLinkUrl(local.url) === urlKey;
     const { text: note, history } = mergeTexts<LinkItem>(local, imported, noteOf);
     const noteChanged = !sameText(note, noteOf(newer));
-    const article = mergeArticle(newer.article, older.article);
+    // Editing an address drops what was captured of the old page, so the older copy adds only captures of the same page.
+    const article = samePage ? mergeArticle(newer.article, older.article) : newer.article;
     // Fetching a preview again clears the stored image first, so a newer copy can lack the one the other side has.
-    const keepOlderPreview = !newer.previewAssetId && Boolean(older.previewAssetId) && localUrlKey === urlKey;
+    const keepOlderPreview = !newer.previewAssetId && Boolean(older.previewAssetId) && samePage;
     const newerScreenshots = linkScreenshots(newer);
-    const screenshots = unionScreenshots(newerScreenshots, linkScreenshots(older));
+    const screenshots = samePage ? unionScreenshots(newerScreenshots, linkScreenshots(older)) : newerScreenshots;
     const filled = fieldsNewerLacks(local, incoming, org);
     // The same picture can have another ID in the newer copy's screenshots.
     const olderCover = local.id !== id && !newer.coverAssetId && older.coverAssetId
@@ -732,7 +733,7 @@ async function mergeValidatedBackup(
       ...org,
       ...filled,
       id: local.id,
-      url: useIncoming && localUrlKey !== urlKey ? incoming.url : local.url,
+      url: useIncoming && !samePage ? incoming.url : local.url,
       ...(article ? { article } : {}),
       ...(keepOlderPreview ? coerceLinkPreviewFields(older) : {}),
     }, screenshots, newer.coverAssetId ?? olderCover ?? null);
