@@ -21,7 +21,7 @@ async function prepareSlide({ id, slide }: LibraryItemLink) {
 /** Sends an address from before item pages (`/?item=<id>&slide=<n>`) to the item's page, in place of its history entry. */
 export function LibraryItemLinkRedirect({ link: { id, slide }, search }: { link: LibraryItemLink; search: string }) {
   const router = useRouter();
-  const returnHref = libraryViewHref("/", { ...parseLibraryViewState(new URLSearchParams(search)), item: null, slide: 0 });
+  const returnHref = libraryViewHref("/", parseLibraryViewState(new URLSearchParams(search)));
   useEffect(() => {
     let cancelled = false;
     async function redirect() {

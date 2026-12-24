@@ -44,10 +44,6 @@ export type LibraryViewState = {
   /** List column limit; omitted for automatic sizing. */
   listColumns?: LibraryListColumns;
   sort: LibrarySort;
-  /** Open library item id for inspect overlay; null when closed. */
-  item: string | null;
-  /** Zero-based image gallery index in inspect; omitted from URL when 0. */
-  slide: number;
 };
 
 export const DEFAULT_LIBRARY_SORT: LibrarySort = "newest";
@@ -103,8 +99,6 @@ export function parseLibraryViewState(
 ): LibraryViewState {
   const collection = params.get("collection")?.trim() || null;
   const tag = params.get("tag")?.trim() || null;
-  const item = params.get("item")?.trim() || null;
-  const slide = item ? parseLibrarySlide(params.get("slide")) : 0;
   const unsorted = collection
     ? false
     : params.get("unsorted") === "1";
@@ -126,8 +120,6 @@ export function parseLibraryViewState(
     layout: parseLibraryLayout(params.get("layout")),
     ...(listColumns !== "auto" ? { listColumns } : {}),
     sort: parseLibrarySort(params.get("sort")),
-    item,
-    slide,
   };
 }
 
@@ -168,13 +160,6 @@ export function libraryViewStateToSearchParams(
 
   if (state.sort !== DEFAULT_LIBRARY_SORT) {
     params.set("sort", state.sort);
-  }
-
-  if (state.item) {
-    params.set("item", state.item);
-    if (state.slide > 0) {
-      params.set("slide", String(state.slide));
-    }
   }
 
   return params;
@@ -265,8 +250,6 @@ export function mergeLibraryViewState(
     layout: patch.layout !== undefined ? patch.layout : current.layout,
     ...((patch.listColumns ?? current.listColumns) ? { listColumns: patch.listColumns ?? current.listColumns } : {}),
     sort: patch.sort !== undefined ? patch.sort : current.sort,
-    item: patch.item !== undefined ? patch.item : current.item,
-    slide: patch.slide !== undefined ? patch.slide : current.slide,
   };
 }
 

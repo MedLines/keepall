@@ -2,12 +2,10 @@ import { note, link, clickItemAction, sidebar, openJumpPalette } from "./library
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { buildLink, LinkValidationError } from "@/domain/link";
-import { buildImage } from "@/domain/image";
 import { buildNote, NoteValidationError } from "@/domain/note";
 import {
   assignCollectionToItem,
   assignTagToItem,
-  appendImageAssetsToItem,
   deleteItem,
   listItems,
   listTrashedItems,

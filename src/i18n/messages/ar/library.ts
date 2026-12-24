@@ -40,9 +40,6 @@ export const libraryMessages: CatalogueOf<typeof english> = {
     saveVideoFailed: "تعذّر حفظ تفاصيل الفيديو. تحقق من العنوان وأعد المحاولة.",
     saveDocumentFailed: "تعذّر حفظ المستند. أعد المحاولة.",
     /** {reason} is an image validation message such as "That file is too large." */
-    addImagesInvalid: "{reason} لم تُضف أي صور.",
-    addImagesFailed: "تعذّر إضافة الصور. لم تُضف أي صور.",
-    replaceImageFailed: "تعذّر استبدال الصورة.",
     addTagFailed: "تعذّر إضافة الوسم.",
     removeTagFailed: "تعذّر إزالة الوسم.",
     addToCollectionFailed: "تعذّر الإضافة إلى المجموعة.",

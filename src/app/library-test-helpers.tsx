@@ -55,8 +55,6 @@ vi.mock("@/persistence/items", () => ({
   saveNoteWithImages: vi.fn(),
   updateLink: vi.fn(),
   updateImage: vi.fn(),
-  appendImageAssetsToItem: vi.fn(),
-  replaceImageAssetAtIndex: vi.fn(),
   assignTagToItem: vi.fn(),
   unassignTagFromItem: vi.fn(),
   assignCollectionToItem: vi.fn(),

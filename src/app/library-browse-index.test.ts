@@ -95,7 +95,7 @@ describe("library-browse-index", () => {
     collectionMap.set("c1", { ...collectionsById.get("c1")!, pinnedItemIds: [older.id] });
     const view: LibraryViewState = {
       collection: "c1", unsorted: false, type: "link", tag: "t1", q: "quartz",
-      layout: "grid", sort: "newest", item: null, slide: 0,
+      layout: "grid", sort: "newest",
     };
     const result = filterAndSortLibraryItems(candidates, tags, view, collectionMap, buildLibraryBrowseIndexes(candidates));
     expect(result.map(item => item.id)).toEqual([older.id, newer.id]);
@@ -110,8 +110,6 @@ describe("library-browse-index", () => {
       q: "",
       layout: "grid",
       sort: "newest",
-      item: null,
-      slide: 0,
     };
     const filtered = filterAndSortLibraryItems(
       items,
@@ -132,8 +130,6 @@ describe("library-browse-index", () => {
       q: "",
       layout: "grid",
       sort: "newest",
-      item: null,
-      slide: 0,
     };
     const filtered = filterAndSortLibraryItems(
       items,
@@ -162,8 +158,6 @@ describe("library-browse-index", () => {
       q: "",
       layout: "grid",
       sort: "newest",
-      item: null,
-      slide: 0,
     };
     const filtered = filterAndSortLibraryItems(
       items,

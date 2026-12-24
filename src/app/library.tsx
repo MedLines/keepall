@@ -10,7 +10,6 @@ import { LibraryLayoutTransition, transitionLibraryLayout } from "./item-view-tr
 import { BackupStatusNotice } from "./backup-status-notice";
 import {
   type DragEvent,
-  type KeyboardEvent,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -28,7 +27,6 @@ import {
 import { buildOrganizationPreviews } from "@/domain/organization-preview";
 import {
   itemInCollection,
-  resolveItemCollectionNames,
   resolveItemCollections,
   resolveItemTags,
   type Item,
@@ -42,8 +40,7 @@ import {
   type LibraryViewState,
 } from "@/domain/library-view";
 import { LinkValidationError } from "@/domain/link";
-import { assertLocalImageFile } from "@/domain/image";
-import { NoteConflictError, NoteImageMissingError, NoteValidationError, type NoteItem, type NoteText } from "@/domain/note";
+import { NoteConflictError, NoteImageMissingError, NoteValidationError, type NoteItem } from "@/domain/note";
 import { normalizeSearchQuery } from "@/domain/search";
 import { SEARCH_SCOPE_MARKER } from "./card-heights";
 import { TagValidationError, normalizeTagName, type Tag } from "@/domain/tag";
@@ -59,7 +56,6 @@ import {
   type CollectionDeleteDestination,
 } from "@/persistence/collections";
 import {
-  appendImageAssetsToItem,
   assignCollectionToItem,
   clearCollectionOnItem,
   clearCollectionsOnItems,
@@ -69,7 +65,6 @@ import {
   getItem,
   getLibraryRevision,
   loadLibrary,
-  replaceImageAssetAtIndex,
   unassignTagFromItem,
   updateImage,
   updateLink,
@@ -119,7 +114,6 @@ import {
 import { Button, buttonClassName } from "@/components/ui/primitives/button";
 import { wakeLinkPreviewRetries } from "./wake-link-preview-retries";
 import { LibraryItem, type PendingMutation } from "./library-item";
-import { LibraryInspect } from "./library-inspect";
 import { type BulkPanel } from "./library-bulk-bar";
 import { LibraryTopBar } from "./library-top-bar";
 import { useDocumentTitle } from "./document-title";
@@ -145,7 +139,7 @@ import {
   LIBRARY_ITEM_DRAG_MIME,
   resolveLibraryDragIds,
 } from "./library-drag";
-import { ImageValidationError, clampImageSlideIndex } from "@/domain/image";
+import { ImageValidationError } from "@/domain/image";
 import { isPreviewEnrichPaused } from "./preview-enrich-pause";
 import { itemPageHref } from "./item-page-navigation";
 import { LibraryItemLinkRedirect } from "./library-item-link";
@@ -300,13 +294,7 @@ function LibraryView() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState("");
-  const [noteFormatDraft, setNoteFormatDraft] = useState<"plain" | "markdown">("plain");
-  const [linkNoteDraft, setLinkNoteDraft] = useState("");
-  const [editTitleDraft, setEditTitleDraft] = useState("");
-  const [editImageTitleDraft, setEditImageTitleDraft] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
-  const [noteBaseDraft, setNoteBaseDraft] = useState<NoteText>({ content: "" });
   const [editConflict, setEditConflict] = useState<NoteItem | null>(null);
   const [editMissingImageId, setEditMissingImageId] = useState<string | null>(null);
   const [tagErrorItemId, setTagErrorItemId] = useState<string | null>(null);
@@ -318,7 +306,6 @@ function LibraryView() {
   const [collectionManageError, setCollectionManageError] = useState<
     string | null
   >(null);
-  const [galleryError, setGalleryError] = useState<string | null>(null);
   const [pendingMutation, setPendingMutation] = useState<PendingMutation | null>(
     null,
   );
@@ -369,9 +356,6 @@ function LibraryView() {
   const [browseIndexEpoch, setBrowseIndexEpoch] = useState(0);
   const navigationGenerationRef = useRef(0);
   const [navigationGeneration, setNavigationGeneration] = useState(0);
-  const firstEditFieldRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(
-    null,
-  );
   const restoreFocusRef = useRef<RestoreFocus | null>(null);
 
   useEffect(() => {
@@ -600,7 +584,6 @@ function LibraryView() {
 
   useLayoutEffect(() => {
     if (editingId) {
-      firstEditFieldRef.current?.focus();
       return;
     }
 
@@ -851,7 +834,6 @@ function LibraryView() {
   const bulkCollectionMixed = selectedCollectionIds.size > 1;
   const bulkCollectionId = bulkCollectionMixed ? null : selectedOrganizationItems[0]?.collectionIds[0];
   const bulkCollectionName = bulkCollectionId ? collectionsById.get(bulkCollectionId)?.name ?? null : null;
-  const inspectId = view.item;
 
   const updateView = useCallback(
     (
@@ -910,7 +892,7 @@ function LibraryView() {
 
   const clearFilters = useCallback(() => {
     document.getElementById("library-search")?.focus();
-    updateView({ q: "", type: null, tag: null, item: null, slide: 0 }, "push");
+    updateView({ q: "", type: null, tag: null }, "push");
   }, [updateView]);
 
   const searchEntireLibrary = entireSearch ? () => {
@@ -935,11 +917,6 @@ function LibraryView() {
     }
     prevBrowseScopeRef.current = browseScopeKey;
   }, [browseScopeKey, clearSelection]);
-
-  const inspectedItem =
-    inspectId === null || view.trash
-      ? null
-      : (items.find((entry) => entry.id === inspectId) ?? null);
 
   useEffect(() => {
     if (
@@ -972,32 +949,8 @@ function LibraryView() {
   }, [view.tag, tagsById, loadState]);
 
   useEffect(() => {
-    if (inspectId !== null && loadState === "ready" && inspectedItem === null) {
-      updateView({ item: null, slide: 0 });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear stale item once after load
-  }, [inspectId, inspectedItem, loadState]);
-
-  useEffect(() => {
-    if (loadState !== "ready") {
-      return;
-    }
-    if (!inspectedItem || inspectedItem.type !== "image") {
-      return;
-    }
-    const clamped = clampImageSlideIndex(inspectedItem.assetIds, view.slide);
-    if (clamped !== view.slide) {
-      updateView({ slide: clamped });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- clamp when assets or slide drift
-  }, [inspectedItem, view.slide, loadState]);
-
-  useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented || trashActions.confirming || pendingMutation) {
-        return;
-      }
-      if (inspectId !== null) {
         return;
       }
       if (bulkPanel) {
@@ -1013,17 +966,13 @@ function LibraryView() {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [bulkPanel, clearSelection, inspectId, panelOpen, pendingMutation, selectedIds.size, trashActions.confirming]);
+  }, [bulkPanel, clearSelection, panelOpen, pendingMutation, selectedIds.size, trashActions.confirming]);
 
   function clearEdit(options?: { restoreFocus?: boolean }) {
     if (options?.restoreFocus && editingId) {
       restoreFocusRef.current = { id: editingId, action: "edit" };
     }
     setEditingId(null);
-    setEditDraft("");
-    setNoteFormatDraft("plain");
-    setEditTitleDraft("");
-    setEditImageTitleDraft("");
     clearEditErrors();
   }
 
@@ -1033,35 +982,9 @@ function LibraryView() {
     setEditMissingImageId(null);
   }
 
-  function closeInspect() {
-    updateView({ item: null, slide: 0 }, "push");
-    clearEdit();
-    setGalleryError(null);
-  }
-
   function openInspect(item: Item, animate = false, fromPreview = false) {
     prepareItemNavigation({ item, tags, collections, animate, fromPreview });
-    const returnView = mergeLibraryViewState(viewRef.current, {
-      item: null,
-      slide: 0,
-    });
-    router.push(itemPageHref(item.id, libraryViewHref(pathname, returnView)));
-  }
-
-  function setInspectSlide(slide: number) {
-    updateView({ slide });
-  }
-
-  function onEditSaveShortcut(
-    event: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>,
-    save: () => void,
-  ) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      if (!mutationBusy) {
-        save();
-      }
-    }
+    router.push(itemPageHref(item.id, libraryViewHref(pathname, viewRef.current)));
   }
 
   async function moveItemToTrash(id: string) {
@@ -1079,9 +1002,6 @@ function LibraryView() {
     try {
       await deleteItem(id);
       restoreFocusRef.current = null;
-      if (startedNavigation === navigationGenerationRef.current && viewRef.current.item === id) {
-        updateView({ item: null, slide: 0 });
-      }
       setTrashUndoItems(previous => [...previous.filter(entry => entry.id !== id), item].slice(-5));
       setPinError(null);
       sampleItems.clearNotice();
@@ -1152,7 +1072,7 @@ function LibraryView() {
     }
   }
 
-  async function saveLinkEdit(id: string, draft?: LinkDetailsDraft) {
+  async function saveLinkEdit(id: string, draft: LinkDetailsDraft) {
     if (pendingMutation) {
       return;
     }
@@ -1164,12 +1084,7 @@ function LibraryView() {
       const previous = items.find((item) => item.id === id);
       const previousUrl =
         previous?.type === "link" ? previous.url : undefined;
-      const updated = await updateLink(id, draft ?? {
-        url: editDraft,
-        title: editTitleDraft,
-        noteContent: linkNoteDraft,
-        noteFormat: noteFormatDraft,
-      });
+      const updated = await updateLink(id, draft);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
       if (updated.type === "link" && previousUrl !== undefined && previousUrl !== updated.url) {
@@ -1186,7 +1101,7 @@ function LibraryView() {
     }
   }
 
-  async function saveImageEdit(id: string, draft?: ImageDetailsDraft) {
+  async function saveImageEdit(id: string, draft: ImageDetailsDraft) {
     if (pendingMutation) {
       return;
     }
@@ -1195,14 +1110,7 @@ function LibraryView() {
     setEditError(null);
 
     try {
-      await updateImage(
-        id,
-        draft ?? {
-          title: editImageTitleDraft,
-          caption: editDraft,
-          sourceUrl: editTitleDraft,
-        },
-      );
+      await updateImage(id, draft);
       clearEdit();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) {
@@ -1241,69 +1149,6 @@ function LibraryView() {
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
     } catch (caught) { setEditError(caught instanceof DocumentValidationError ? itemError(caught) : tView("saveDocumentFailed")); }
     finally { setPendingMutation(null); }
-  }
-
-  async function addImagesToItem(itemId: string, files: File[]) {
-    if (pendingMutation || files.length === 0) {
-      return;
-    }
-
-    setPendingMutation({ op: "append-image", id: itemId });
-    setGalleryError(null);
-
-    try {
-      const uploads = [];
-      for (const file of files) {
-        assertLocalImageFile(file);
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        uploads.push({
-          bytes,
-          mimeType: file.type || "application/octet-stream",
-        });
-      }
-      const updated = await appendImageAssetsToItem(itemId, uploads);
-      setItems((previous) =>
-        previous.map((entry) => (entry.id === itemId ? updated : entry)),
-      );
-      updateView({ item: itemId, slide: updated.assetIds.length - 1 });
-      window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch (caught) {
-      if (caught instanceof ImageValidationError) {
-        setGalleryError(tView("addImagesInvalid", { reason: itemError(caught) }));
-      } else {
-        setGalleryError(tView("addImagesFailed"));
-      }
-    } finally {
-      setPendingMutation(null);
-    }
-  }
-
-  async function replaceInspectSlide(itemId: string, file: File) {
-    if (pendingMutation || inspectedItem?.type !== "image") {
-      return;
-    }
-
-    const slideIndex = clampImageSlideIndex(inspectedItem.assetIds, view.slide);
-    setPendingMutation({ op: "replace-image-slide", id: itemId });
-    setGalleryError(null);
-
-    try {
-      assertLocalImageFile(file);
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      await replaceImageAssetAtIndex(itemId, slideIndex, {
-        bytes,
-        mimeType: file.type || "application/octet-stream",
-      });
-      window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
-    } catch (caught) {
-      if (caught instanceof ImageValidationError) {
-        setGalleryError(itemError(caught));
-      } else {
-        setGalleryError(tView("replaceImageFailed"));
-      }
-    } finally {
-      setPendingMutation(null);
-    }
   }
 
   async function addTagToItem(itemId: string, name: string) {
@@ -1404,9 +1249,6 @@ function LibraryView() {
     try {
       for (const id of ids) {
         await deleteItem(id);
-      }
-      if (ids.some((id) => view.item === id)) {
-        updateView({ item: null, slide: 0 });
       }
       clearSelection();
       window.dispatchEvent(new Event(ITEMS_CHANGED_EVENT));
@@ -1811,16 +1653,13 @@ function LibraryView() {
         trashActions={view.trash ? { onRestore: () => trashActions.restore(item), onDelete: () => trashActions.requestDelete(item) } : undefined}
         searchQuery={resultQuery}
         searchExcerpt={documentSearch.matches?.get(item.id)?.excerpt}
-        inspected={!view.trash && inspectId === item.id}
+        inspected={false}
         layoutMode={browseLayout}
         openHref={
           item.type === "image" || item.type === "note" || item.type === "link" || item.type === "video" || item.type === "document"
             ? itemPageHref(
                 item.id,
-                libraryViewHref(
-                  pathname,
-                  mergeLibraryViewState(view, { item: null, slide: 0 }),
-                ),
+                libraryViewHref(pathname, view),
               )
             : undefined
         }
@@ -1842,7 +1681,7 @@ function LibraryView() {
         }
         onBrowseTag={(tagId) => updateView({ tag: tagId }, "push")}
         onRemoveTag={(tagId: string) => void removeTagFromItem(item.id, tagId)}
-        editing={editingId === item.id && inspectId !== item.id}
+        editing={editingId === item.id}
         pendingDelete={false}
         mutationBusy={mutationBusy}
         pendingMutation={pendingMutation}
@@ -1867,20 +1706,6 @@ function LibraryView() {
           setCollectionError(null);
           setCollectionErrorItemId(null);
           setEditingId(item.id);
-          if (item.type === "note") {
-            setEditDraft(item.content);
-            setNoteFormatDraft(item.format === "markdown" ? "markdown" : "plain");
-            setEditTitleDraft("");
-          } else if (item.type === "image") {
-            setEditDraft(item.caption);
-            setEditImageTitleDraft(item.title);
-            setEditTitleDraft(item.sourceUrl);
-          } else if (item.type === "link") {
-            setEditDraft(item.url);
-            setEditTitleDraft(item.title);
-            setLinkNoteDraft(item.noteContent ?? "");
-            setNoteFormatDraft(item.noteFormat === "markdown" ? "markdown" : "plain");
-          }
         }}
         onStartDelete={() => {
           clearEdit();
@@ -1898,8 +1723,7 @@ function LibraryView() {
         collectionSuggestions={collectionSuggestions}
         dragEnabled={
           !view.trash && !mutationBusy &&
-          editingId !== item.id &&
-          inspectId !== item.id
+          editingId !== item.id
         }
         isDragging={draggingIds.has(item.id)}
         onItemDragStart={(event) => handleItemDragStart(item.id, event)}
@@ -2062,14 +1886,14 @@ function LibraryView() {
           browseUnsorted={browseUnsorted}
           browseTrash={Boolean(view.trash)}
           trashCount={trashedItems.length}
-          onGoTrash={() => updateView({ trash: true, collection: null, tag: null, type: null, unsorted: false, item: null, slide: 0, q: "" }, "push")}
+          onGoTrash={() => updateView({ trash: true, collection: null, tag: null, type: null, unsorted: false, q: "" }, "push")}
           onEmptyTrash={() => trashActions.requestEmpty(trashedItems)}
           browseType={browseType}
           browseTagId={browseTagId}
           collectionsView={Boolean(view.collections)}
           tagsView={Boolean(view.tags)}
-          onGoCollections={() => updateView({ collections: true, tags: false, collection: null, unsorted: false, type: null, tag: null, trash: false, item: null, slide: 0, q: "" }, "push")}
-          onGoTags={() => updateView({ tags: true, collections: false, collection: null, unsorted: false, type: null, tag: null, trash: false, item: null, slide: 0, q: "" }, "push")}
+          onGoCollections={() => updateView({ collections: true, tags: false, collection: null, unsorted: false, type: null, tag: null, trash: false, q: "" }, "push")}
+          onGoTags={() => updateView({ tags: true, collections: false, collection: null, unsorted: false, type: null, tag: null, trash: false, q: "" }, "push")}
           collections={orderedCollections}
           pinnedCollectionIds={pinnedCollectionIds}
           tags={tags}
@@ -2081,7 +1905,7 @@ function LibraryView() {
           libraryLoading={loadState === "loading"}
           onGoHome={() =>
             updateView(
-              { collections: false, tags: false, trash: false, collection: null, unsorted: false, type: null, tag: null, q: "", item: null, slide: 0 },
+              { collections: false, tags: false, trash: false, collection: null, unsorted: false, type: null, tag: null, q: "" },
               "push",
             )
           }
@@ -2172,7 +1996,7 @@ function LibraryView() {
                   busy={mutationBusy}
                   onToggleSelect={toggleItemSelected}
                   onDelete={requestOrganizationDelete}
-                  hrefFor={(id) => libraryViewHref(pathname, mergeLibraryViewState(view, view.collections ? { collection: id, q: "", item: null, slide: 0 } : { tag: id, q: "", item: null, slide: 0 }))}
+                  hrefFor={(id) => libraryViewHref(pathname, mergeLibraryViewState(view, view.collections ? { collection: id, q: "" } : { tag: id, q: "" }))}
                   onOpen={(id) => updateView(view.collections ? { collection: id, q: "" } : { tag: id, q: "" }, "push")}
                 />
               ) : visibleItems.length === 0 && documentSearch.pending ? null : visibleItems.length === 0 ? (
@@ -2221,153 +2045,6 @@ function LibraryView() {
           )}
         </ScrollPanel>
         </main>
-        <LibraryInspect
-                item={inspectedItem}
-                slide={view.slide}
-                galleryError={galleryError}
-                tagNames={
-                  inspectedItem
-                    ? resolveItemTags(inspectedItem, tagsById)
-                    : []
-                }
-                collectionNames={
-                  inspectedItem
-                    ? resolveItemCollectionNames(inspectedItem, collectionsById)
-                    : []
-                }
-                tagError={
-                  inspectedItem && tagErrorItemId === inspectedItem.id
-                    ? tagError
-                    : null
-                }
-                collectionError={
-                  inspectedItem && collectionErrorItemId === inspectedItem.id
-                    ? collectionError
-                    : null
-                }
-                onBrowseTag={(tagId) => updateView({ tag: tagId }, "push")}
-                editing={
-                  inspectedItem !== null && editingId === inspectedItem.id
-                }
-                pendingDelete={false}
-                mutationBusy={mutationBusy}
-                pendingMutation={pendingMutation}
-                editDraft={editDraft}
-                noteFormatDraft={noteFormatDraft}
-                linkNoteDraft={linkNoteDraft}
-                editTitleDraft={editTitleDraft}
-                editImageTitleDraft={editImageTitleDraft}
-                editError={editError ?? (editConflict || editMissingImageId ? tView("saveNoteFailed") : null)}
-                setFirstEditField={(node) => {
-                  firstEditFieldRef.current = node;
-                }}
-                onClose={closeInspect}
-                onSlideChange={setInspectSlide}
-                onAddImages={(files) => {
-                  if (inspectedItem?.type === "image") {
-                    void addImagesToItem(inspectedItem.id, files);
-                  }
-                }}
-                onReplaceSlide={(file) => {
-                  if (inspectedItem?.type === "image") {
-                    void replaceInspectSlide(inspectedItem.id, file);
-                  }
-                }}
-                onEditDraftChange={setEditDraft}
-                onNoteFormatChange={setNoteFormatDraft}
-                onLinkNoteChange={setLinkNoteDraft}
-                onEditTitleChange={setEditTitleDraft}
-                onEditImageTitleChange={setEditImageTitleDraft}
-                onEditSaveShortcut={onEditSaveShortcut}
-                onSaveNote={() => {
-                  if (inspectedItem) {
-                    void saveNoteEdit(inspectedItem.id, { content: editDraft, format: noteFormatDraft, base: noteBaseDraft });
-                  }
-                }}
-                onSaveLink={() => {
-                  if (inspectedItem) {
-                    void saveLinkEdit(inspectedItem.id);
-                  }
-                }}
-                onSaveImage={() => {
-                  if (inspectedItem) {
-                    void saveImageEdit(inspectedItem.id);
-                  }
-                }}
-                onCancelEdit={() => clearEdit()}
-                onAddTag={(name: string) => {
-                  if (inspectedItem) {
-                    void addTagToItem(inspectedItem.id, name);
-                  }
-                }}
-                onRemoveTag={(tagId: string) => {
-                  if (inspectedItem) {
-                    void removeTagFromItem(inspectedItem.id, tagId);
-                  }
-                }}
-                onAddCollection={(name: string) => {
-                  if (inspectedItem) {
-                    void addCollectionToItem(inspectedItem.id, name);
-                  }
-                }}
-                onClearCollection={() => {
-                  if (inspectedItem) void clearItemCollection(inspectedItem.id);
-                }}
-                onStartEdit={() => {
-                  if (!inspectedItem) {
-                    return;
-                  }
-                  const target = inspectedItem;
-                  setDeleteError(null);
-                  clearEditErrors();
-                  setTagError(null);
-                  setTagErrorItemId(null);
-                  setCollectionError(null);
-                  setCollectionErrorItemId(null);
-                  setEditingId(target.id);
-                  if (target.type === "note") {
-                    setEditDraft(target.content);
-                    setNoteBaseDraft({ content: target.content, format: target.format });
-                    setNoteFormatDraft(target.format === "markdown" ? "markdown" : "plain");
-                    setEditTitleDraft("");
-                  } else if (target.type === "image") {
-                    setEditDraft(target.caption);
-                    setEditImageTitleDraft(target.title);
-                    setEditTitleDraft(target.sourceUrl);
-                  } else if (target.type === "link") {
-                    setEditDraft(target.url);
-                    setEditTitleDraft(target.title);
-                    setLinkNoteDraft(target.noteContent ?? "");
-                    setNoteFormatDraft(target.noteFormat === "markdown" ? "markdown" : "plain");
-                  }
-                }}
-                onStartDelete={() => {
-                  if (!inspectedItem) {
-                    return;
-                  }
-                  clearEdit();
-                  setDeleteError(null);
-                  setTagError(null);
-                  setTagErrorItemId(null);
-                  setCollectionError(null);
-                  setCollectionErrorItemId(null);
-                  void moveItemToTrash(inspectedItem.id);
-                }}
-                tagSuggestions={tagSuggestions}
-                collectionSuggestions={collectionSuggestions}
-                pinVisible={
-                  inspectedItem !== null && itemPinVisible(inspectedItem)
-                }
-                pinned={
-                  inspectedItem !== null ? itemIsPinned(inspectedItem) : false
-                }
-                pinError={pinError}
-                onTogglePin={() => {
-                  if (inspectedItem) {
-                    void togglePinItem(inspectedItem.id);
-                  }
-                }}
-        />
         </div>
         {trashActions.dialog}
         {contextPackRequest ? <ContextPackDialog request={contextPackRequest} onClose={() => setContextPackRequest(null)} /> : null}

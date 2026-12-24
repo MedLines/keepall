@@ -40,9 +40,6 @@ export const libraryMessages: CatalogueOf<typeof english> = {
     saveVideoFailed: "No se pudieron guardar los datos del video. Revise el título y vuelva a intentarlo.",
     saveDocumentFailed: "No se pudo guardar el documento. Vuelva a intentarlo.",
     /** {reason} is an image validation message such as "That file is too large." */
-    addImagesInvalid: "{reason} No se añadió ninguna imagen.",
-    addImagesFailed: "No se pudieron añadir las imágenes. No se añadió ninguna imagen.",
-    replaceImageFailed: "No se pudo reemplazar la imagen.",
     addTagFailed: "No se pudo añadir la etiqueta.",
     removeTagFailed: "No se pudo quitar la etiqueta.",
     addToCollectionFailed: "No se pudo añadir a la colección.",

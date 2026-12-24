@@ -55,8 +55,6 @@ export type PendingMutation =
   | { op: "save-image"; id: string }
   | { op: "save-video"; id: string }
   | { op: "save-document"; id: string }
-  | { op: "append-image"; id: string }
-  | { op: "replace-image-slide"; id: string }
   | { op: "delete"; id: string }
   | { op: "assign-tag"; id: string }
   | { op: "unassign-tag"; id: string }
@@ -98,8 +96,8 @@ export type LibraryItemProps = {
   /** The note's image the last save couldn't find in the library. */
   editMissingImageId?: string | null;
   onSaveNote: (draft: NoteDetailsDraft) => void;
-  onSaveLink: (draft?: LinkDetailsDraft) => void;
-  onSaveImage: (draft?: ImageDetailsDraft) => void;
+  onSaveLink: (draft: LinkDetailsDraft) => void;
+  onSaveImage: (draft: ImageDetailsDraft) => void;
   onSaveVideo: (draft: VideoDetailsDraft) => void;
   onSaveDocument: (draft: DocumentDetailsDraft) => void;
   onCancelEdit: () => void;
