@@ -10,6 +10,7 @@ import { LibraryLayoutTransition, transitionLibraryLayout } from "./item-view-tr
 import { BackupStatusNotice } from "./backup-status-notice";
 import {
   type DragEvent,
+  type RefObject,
   memo,
   useCallback,
   useEffect,
@@ -201,13 +202,21 @@ export function Library() {
   const [address, setAddress] = useState({ pathname, searchParams });
   // Next hands out a new searchParams object for every address, so compare what it says.
   if (!itemOpen && (address.pathname !== pathname || address.searchParams.toString() !== searchParams.toString())) setAddress({ pathname, searchParams });
+  // Next never hears of the library's own address changes, so the kept address can already read like the new one while
+  // the library shows something else. Hand it down again then.
+  const shownSearchRef = useRef(searchParams.toString());
+  useEffect(() => {
+    if (!itemOpen && searchParams.toString() !== shownSearchRef.current) setAddress({ pathname, searchParams });
+  }, [itemOpen, pathname, searchParams]);
   const itemLink = itemOpen ? null : parseLibraryItemLink(searchParams);
   if (itemLink) return <LibraryItemLinkRedirect link={itemLink} search={searchParams.toString()} />;
-  return <ItemOverLibraryContext value={itemOpen}><LibraryView {...address} router={router} /></ItemOverLibraryContext>;
+  return <ItemOverLibraryContext value={itemOpen}><LibraryView {...address} router={router} shownSearchRef={shownSearchRef} /></ItemOverLibraryContext>;
 }
 
-const LibraryView = memo(function LibraryView({ pathname, searchParams, router }: {
+const LibraryView = memo(function LibraryView({ pathname, searchParams, router, shownSearchRef }: {
   pathname: string; searchParams: ReadonlyURLSearchParams; router: ReturnType<typeof useRouter>;
+  /** The search part of the address for the view on screen. */
+  shownSearchRef: RefObject<string>;
 }) {
   const titles = useItemTitles();
   const t = useTranslations("Library");
@@ -221,10 +230,10 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
   const [view, setView] = useState(() => parseLibraryViewState(searchParams));
   const viewRef = useRef(view);
   useLayoutEffect(() => { viewRef.current = view; }, [view]);
-  /** Ignore stale Next.js URL updates from older router.push while clicking fast. */
+  /** On from a local change until its address is written, so an older navigation that ends meanwhile cannot undo it. */
   const ignoreUrlSyncRef = useRef(false);
-  const lastWrittenSearchRef = useRef(urlSearchKey);
   const urlWriteTimerRef = useRef<number | null>(null);
+  const writeUrlRef = useRef<(() => void) | null>(null);
   const browseIdleTimerRef = useRef<number | null>(null);
   const pendingEnrichPatchIdsRef = useRef<Set<string>>(new Set());
   const flushEnrichPatchesRef = useRef<((ids: string[]) => void) | null>(null);
@@ -234,7 +243,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
   const heldReloadRef = useRef(false);
 
   useEffect(() => {
-    if (urlSearchKey === lastWrittenSearchRef.current) {
+    if (urlSearchKey === shownSearchRef.current) {
       ignoreUrlSyncRef.current = false;
       return;
     }
@@ -242,20 +251,25 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
       // Older navigation finished after a newer click — do not stomp local view.
       return;
     }
+    shownSearchRef.current = urlSearchKey;
     setView(parseLibraryViewState(searchParams));
-  }, [urlSearchKey, searchParams]);
+  }, [urlSearchKey, searchParams, shownSearchRef]);
 
   useEffect(() => {
     function onPopState() {
       if (window.location.pathname.startsWith("/items/")) return;
+      // Back or Forward came after the last local change; an address still waiting to be written would undo it.
+      if (urlWriteTimerRef.current !== null) window.clearTimeout(urlWriteTimerRef.current);
+      urlWriteTimerRef.current = null;
+      writeUrlRef.current = null;
       ignoreUrlSyncRef.current = false;
       const params = new URLSearchParams(window.location.search);
-      lastWrittenSearchRef.current = params.toString();
+      shownSearchRef.current = params.toString();
       setView(parseLibraryViewState(params));
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [shownSearchRef]);
 
   useEffect(() => {
     return () => {
@@ -882,7 +896,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
 
       const href = libraryViewHref(pathname, next);
       const search = href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
-      lastWrittenSearchRef.current = search;
+      shownSearchRef.current = search;
       ignoreUrlSyncRef.current = true;
 
       if (process.env.NODE_ENV === "test") {
@@ -897,8 +911,12 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
       if (urlWriteTimerRef.current !== null) {
         window.clearTimeout(urlWriteTimerRef.current);
       }
-      urlWriteTimerRef.current = window.setTimeout(() => {
+      const writeUrl = () => {
+        if (urlWriteTimerRef.current !== null) window.clearTimeout(urlWriteTimerRef.current);
         urlWriteTimerRef.current = null;
+        writeUrlRef.current = null;
+        // Next never reports this write (its own history state goes with it), so the next address it reports is a new navigation.
+        ignoreUrlSyncRef.current = false;
         // An item opened meanwhile owns the address; writing the library's over it would lose the item on reload.
         if (window.location.pathname.startsWith("/items/")) return;
         if (history === "push") {
@@ -906,10 +924,18 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
         } else {
           window.history.replaceState(window.history.state, "", href);
         }
-      }, 100);
+      };
+      writeUrlRef.current = writeUrl;
+      urlWriteTimerRef.current = window.setTimeout(writeUrl, 100);
     },
-    [pathname, router, scheduleBrowseIdle],
+    [pathname, router, scheduleBrowseIdle, shownSearchRef],
   );
+
+  function prepareToOpenItem(snapshot: Parameters<typeof prepareItemNavigation>[0]) {
+    // Back from the item returns to this address, so it must already name the view on screen.
+    writeUrlRef.current?.();
+    prepareItemNavigation(snapshot);
+  }
 
   const clearFilters = useCallback(() => {
     document.getElementById("library-search")?.focus();
@@ -1005,7 +1031,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
   }
 
   function openInspect(item: Item, animate = false, fromPreview = false) {
-    prepareItemNavigation({ item, tags, collections, animate, fromPreview });
+    prepareToOpenItem({ item, tags, collections, animate, fromPreview });
     const href = itemPageHref(item.id, libraryViewHref(pathname, viewRef.current));
     if (!navigateInPlace(href)) router.push(href);
   }
@@ -1694,7 +1720,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router }
             : undefined
         }
         onPrefetchRoute={router.prefetch}
-        onPrepareOpen={animate => prepareItemNavigation({ item, tags, collections, animate })}
+        onPrepareOpen={animate => prepareToOpenItem({ item, tags, collections, animate })}
         onOpenInspect={() => openInspect(item)}
         onPreview={!view.trash ? animate => libraryGridRef.current?.openPreview(item.id, animate) : undefined}
         tagNames={resolveItemTags(item, tagsById)}
