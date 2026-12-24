@@ -219,8 +219,8 @@ function LibraryView() {
   const pendingEnrichPatchIdsRef = useRef<Set<string>>(new Set());
   const flushEnrichPatchesRef = useRef<((ids: string[]) => void) | null>(null);
   const flushSoftReloadRef = useRef<(() => void) | null>(null);
-  /** An open editor lives in its card, so a reload that moves or drops the card would lose the draft. */
-  const editorOpenRef = useRef(false);
+  /** Editors on screen. One lives in its card, so a reload that moves or drops the card would lose the draft. */
+  const openEditorsRef = useRef(0);
   const heldReloadRef = useRef(false);
 
   useEffect(() => {
@@ -379,7 +379,7 @@ function LibraryView() {
           documentRevision: nextDocumentRevision, revision,
         } = await loadLibrary();
         await loadPreviewLayouts([...nextItems, ...nextTrash]).catch(() => {});
-        if (!cancelled && generation === requestGeneration && soft && editorOpenRef.current) {
+        if (!cancelled && generation === requestGeneration && soft && openEditorsRef.current > 0) {
           heldReloadRef.current = true;
         } else if (!cancelled && generation === requestGeneration) {
           // Cards whose media never loaded would otherwise grow on first decode and shift their column.
@@ -437,7 +437,7 @@ function LibraryView() {
         const { items: shownItems, trashedItems: shownTrash } = shownDataRef.current;
         await loadPreviewLayouts([...shownItems, ...shownTrash]).catch(() => {});
         void backfillPreviewLayouts(shownItems, () => cancelled || generation !== requestGeneration).catch(() => {});
-      } else if (editorOpenRef.current) heldReloadRef.current = true;
+      } else if (openEditorsRef.current > 0) heldReloadRef.current = true;
       else void reload({ soft: true });
     }
 
@@ -452,7 +452,7 @@ function LibraryView() {
         softReloadTimer = null;
         const onlyIfChanged = !reloadAnyway;
         reloadAnyway = false;
-        if (editorOpenRef.current) heldReloadRef.current = true;
+        if (openEditorsRef.current > 0) heldReloadRef.current = true;
         else if (onlyIfChanged) void reloadIfChanged();
         else void reload({ soft: true });
       }, 150);
@@ -511,7 +511,7 @@ function LibraryView() {
     };
 
     function scheduleEnrichItemPatch(itemId: string) {
-      if (editorOpenRef.current) {
+      if (openEditorsRef.current > 0) {
         heldReloadRef.current = true;
         return;
       }
@@ -579,6 +579,22 @@ function LibraryView() {
     window.addEventListener(PREVIEW_WELCOME_EVENT, onPreviewWelcome);
     return () => {
       window.removeEventListener(PREVIEW_WELCOME_EVENT, onPreviewWelcome);
+    };
+  }, []);
+
+  /** A card calls this as its editor mounts, and the result as the editor goes, whether closed or taken off screen. */
+  const trackEditor = useCallback((itemId: string) => {
+    openEditorsRef.current += 1;
+    return () => {
+      openEditorsRef.current -= 1;
+      // StrictMode, or a card changing layout, mounts the editor again within the same update.
+      queueMicrotask(() => {
+        if (openEditorsRef.current > 0) return;
+        setEditingId((current) => current === itemId ? null : current);
+        if (!heldReloadRef.current) return;
+        heldReloadRef.current = false;
+        flushSoftReloadRef.current?.();
+      });
     };
   }, []);
 
@@ -727,13 +743,6 @@ function LibraryView() {
     )),
     [visibleItems, browseItems, tags, resultView, collectionsById, typeCountIndexes, documentSearch.matches],
   );
-  const editorOpen = editingId !== null && !view.collections && !view.tags && visibleItems.some((item) => item.id === editingId);
-  useLayoutEffect(() => {
-    editorOpenRef.current = editorOpen;
-    if (editorOpen || !heldReloadRef.current) return;
-    heldReloadRef.current = false;
-    flushSoftReloadRef.current?.();
-  }, [editorOpen]);
   const browseScopeKey = `${Boolean(view.tags)}|${Boolean(view.collections)}|${Boolean(view.trash)}|${browseCollectionId ?? ""}|${browseUnsorted}|${browseType ?? ""}|${browseTagId ?? ""}`;
   const selectionEntries = view.collections || view.tags
     ? visibleOverviewEntries.map(entry => entry.organization)
@@ -1681,7 +1690,9 @@ function LibraryView() {
         }
         onBrowseTag={(tagId) => updateView({ tag: tagId }, "push")}
         onRemoveTag={(tagId: string) => void removeTagFromItem(item.id, tagId)}
-        editing={editingId === item.id}
+        // A copy that only measures the card must not open a second editor.
+        editing={editingId === item.id && !placement?.measureOnly}
+        trackEditor={trackEditor}
         pendingDelete={false}
         mutationBusy={mutationBusy}
         pendingMutation={pendingMutation}

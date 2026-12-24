@@ -4,6 +4,7 @@ import { useTranslations } from "@/i18n/use-translations";
 import {
   type DragEvent,
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -101,6 +102,8 @@ export type LibraryItemProps = {
   onSaveVideo: (draft: VideoDetailsDraft) => void;
   onSaveDocument: (draft: DocumentDetailsDraft) => void;
   onCancelEdit: () => void;
+  /** Told while this card's editor is mounted. */
+  trackEditor?: (itemId: string) => () => void;
   onAddTag: (name: string) => void;
   onAddCollection: (name: string) => void;
   onClearCollection: () => void;
@@ -152,6 +155,7 @@ export function LibraryItem({
   onSaveVideo,
   onSaveDocument,
   onCancelEdit,
+  trackEditor,
   onAddTag,
   onAddCollection,
   onClearCollection,
@@ -221,6 +225,7 @@ export function LibraryItem({
     measureElement?.(node);
   }, [measureElement]);
   const measureOnly = placement?.measureOnly === true;
+  useLayoutEffect(() => editing ? trackEditor?.(item.id) : undefined, [editing, item.id, trackEditor]);
   usePreviewEnrichViewport(
     rowRef,
     !measureOnly && !trashActions && item.type === "link" ? item : null,
