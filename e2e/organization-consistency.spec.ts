@@ -131,10 +131,17 @@ test("the item page and its nested pickers use the shared organizer and preserve
 });
 
 test.describe("addresses from before item pages", () => {
+  const itemHeading = (page: Page) => page.getByTestId("item-page-scroll").getByRole("heading", { name: "Legacy link", exact: true });
+
   /** Every address the page went through, and whether library cards were ever on screen before the item. */
   async function watch(page: Page) {
     const addresses: string[] = [];
-    page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) addresses.push(new URL(frame.url()).pathname + new URL(frame.url()).search); });
+    page.on("framenavigated", (frame) => {
+      if (frame !== page.mainFrame()) return;
+      const { pathname, search } = new URL(frame.url());
+      // Next rewrites the history entry with the same address when it starts; that is not a move.
+      if (addresses.at(-1) !== pathname + search) addresses.push(pathname + search);
+    });
     await page.addInitScript(() => {
       const seen = { library: false };
       Object.assign(window, { seen });
@@ -147,13 +154,15 @@ test.describe("addresses from before item pages", () => {
 
   test("a hard load with filters goes to the item once, and its way back keeps the filters", async ({ page }) => {
     const addresses = await watch(page);
+    await page.goto("/help");
+    addresses.length = 0;
     await page.goto("/?q=legacy&collection=reading&layout=list&item=link");
-    await expect(page.getByRole("heading", { name: "Legacy link", exact: true })).toBeVisible();
+    await expect(itemHeading(page)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { seen: { library: boolean } }).seen.library)).toBe(false);
     const way = `/items/link?from=${encodeURIComponent("/?q=legacy&collection=reading&layout=list")}`;
     await page.waitForTimeout(500);
     expect(addresses).toEqual(["/?q=legacy&collection=reading&layout=list&item=link", way]);
-    await page.getByRole("link", { name: /Library/ }).first().click();
+    await page.getByRole("link", { name: /^Back to/ }).click();
     await expect(page).toHaveURL("/?q=legacy&collection=reading&layout=list");
     await expect(page.locator('[data-item-id="link"]')).toBeVisible();
   });
@@ -162,12 +171,12 @@ test.describe("addresses from before item pages", () => {
     await page.goto("/help");
     await page.goto("/?item=link");
     await expect(page).toHaveURL(/\/items\/link/);
-    await expect(page.getByRole("heading", { name: "Legacy link", exact: true })).toBeVisible();
+    await expect(itemHeading(page)).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/help");
     await page.goForward();
     await expect(page).toHaveURL(/\/items\/link/);
-    await expect(page.getByRole("heading", { name: "Legacy link", exact: true })).toBeVisible();
+    await expect(itemHeading(page)).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/help");
   });
