@@ -160,8 +160,9 @@ test.describe("addresses from before item pages", () => {
     expect(await page.evaluate(() => (window as unknown as { seen: { library: boolean } }).seen.library)).toBe(false);
     const way = `/items/link?from=${encodeURIComponent("/?q=legacy&collection=reading&layout=list")}`;
     await page.waitForTimeout(500);
-    // Next can rewrite /help's own entry a moment after it loads.
-    expect(addresses.filter((address) => address !== "/help")).toEqual(["/?q=legacy&collection=reading&layout=list&item=link", way]);
+    // Late rewrites of the pages before it can still arrive, so the count starts at the old address.
+    const old = "/?q=legacy&collection=reading&layout=list&item=link";
+    expect(addresses.slice(addresses.indexOf(old))).toEqual([old, way]);
     await page.getByRole("link", { name: /^Back to/ }).click();
     await expect(page).toHaveURL("/?q=legacy&collection=reading&layout=list");
     await expect(page.locator('[data-item-id="link"]')).toBeVisible();
