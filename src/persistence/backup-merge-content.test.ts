@@ -8,7 +8,7 @@ import { bytesToBase64 } from "@/domain/backup-encoding";
 import type { Collection } from "@/domain/collection";
 import type { DocumentAsset, DocumentItem } from "@/domain/document";
 import { buildImage, type ImageItem } from "@/domain/image";
-import type { Item } from "@/domain/item";
+import { normalizeItem, type Item } from "@/domain/item";
 import { buildLink, type LinkItem } from "@/domain/link";
 import { buildNote, type NoteItem } from "@/domain/note";
 import type { Tag } from "@/domain/tag";
@@ -398,7 +398,7 @@ describe("links", () => {
     const incoming: Library = { items: [{ ...link, ...trashed(deletedAt) }] };
     await merge(incoming);
     const [added] = (await getDb().items.toArray()).filter((item) => item.id !== note.id);
-    expect(await getDb().items.get(note.id)).toEqual(note);
+    expect(normalizeItem((await getDb().items.get(note.id))!)).toEqual(note);
     expect(added).toMatchObject({ type: "link", url: URL, noteContent: "Why I kept this" });
     await expectSecondMergeChangesNothing(incoming);
 

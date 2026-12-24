@@ -1,7 +1,7 @@
 import type { SavedArticle } from "./article";
 import type { ImageAnalysis } from "./image-analysis";
 import { joinNoteVersions } from "./note";
-import { joinVersions, replacedVersions, unixLines, versionKeys, versionsOf, type TextForms } from "./text-history";
+import { joinVersions, unixLines, versionKeys, versionsOf, type TextForms } from "./text-history";
 
 /**
  * Pure rules for merging what two copies of one item hold. "Newer" is the side with the later `updatedAt`. That
@@ -56,33 +56,13 @@ function includesWhole(whole: string, part: string): boolean {
 }
 
 /** What is known about where two copies' texts come from. */
-export type TextPast = TextForms & {
-  /** The lists of earlier texts (see text-history.ts). */
-  newer?: readonly string[];
-  older?: readonly string[];
+export type TextPast = Pick<TextForms, "comparable"> & {
+  /** The versions of each side that the other one had and replaced (see text-history.ts). */
+  newerGaveWay?: readonly string[];
+  olderGaveWay?: readonly string[];
   /** The older copy is the item as it was created, from before there were lists. */
   olderIsOriginal?: boolean;
 };
-
-/**
- * The versions each side can drop, because the other side had and replaced them. One that came back after it was
- * replaced is dropped only when the other side has nothing this side replaced; when both sides have such a version,
- * nothing but the date can tell, and the older side's goes.
- */
-function droppedVersions(newer: string, older: string, past: TextPast) {
-  const goneFrom = (text: string, other: string, history: readonly string[] | undefined) => {
-    const held = new Set(versionKeys(other, past.comparable));
-    return [...replacedVersions(history, text, past)].filter((version) => !held.has(versionKeys(version, past.comparable)[0]));
-  };
-  const goneNewer = goneFrom(newer, older, past.older);
-  const goneOlder = goneFrom(older, newer, past.newer);
-  const backInNewer = goneOlder.length ? replacedVersions(past.newer, newer, past) : new Set<string>();
-  const backInOlder = goneNewer.length ? replacedVersions(past.older, older, past) : new Set<string>();
-  const dropNewer = goneNewer.filter((version) => !backInNewer.has(version));
-  const dropOlder = goneOlder.filter((version) => !backInOlder.has(version));
-  const dateDecides = dropNewer.length < goneNewer.length && dropOlder.length < goneOlder.length;
-  return { newer: dropNewer, older: dateDecides ? goneOlder : dropOlder };
-}
 
 /** The text without some of its versions, or undefined when none is left. */
 function without(written: WrittenText, dropped: readonly string[]): WrittenText | undefined {
@@ -102,9 +82,8 @@ export function mergeWrittenText(newer: WrittenText, older: WrittenText, past: T
   const normalize = (text = "") => unixLines(comparable(text)).trim();
   if (past.olderIsOriginal || normalize(newer.text) === normalize(older.text)) return newer;
 
-  const dropped = droppedVersions(newer.text ?? "", older.text ?? "", past);
-  const newerLeft = without(newer, dropped.newer);
-  const olderLeft = without(older, dropped.older);
+  const newerLeft = without(newer, past.newerGaveWay ?? []);
+  const olderLeft = without(older, past.olderGaveWay ?? []);
   // Each side removed all the other has. A note can't be empty, so the newer one stays.
   if (!newerLeft) return olderLeft ?? newer;
   if (!olderLeft || !normalize(olderLeft.text)) return newerLeft;

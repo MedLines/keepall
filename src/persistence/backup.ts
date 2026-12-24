@@ -14,7 +14,9 @@ import { normalizeItem, normalizeStoredItem, type Item } from "@/domain/item";
 import { articleAssetIds, mapArticleImages, type SavedArticle } from "@/domain/article";
 import type { DocumentAsset, DocumentItem } from "@/domain/document";
 import { isUuid } from "@/domain/extension-file-capture";
-import { addEntries, fileEntry, joinHistories, replacedEntries, type TextForms, type WithTextHistory } from "@/domain/text-history";
+import {
+  DROPPED_LIST, gaveWay, historyAfterMerge, KEPT_LIST, lacksList, type TextForms, type WithTextHistory,
+} from "@/domain/text-history";
 import { mergeDocumentBackup, restoreOriginal } from "./document-backup";
 import { deleteUnreferencedDocuments } from "./documents";
 import type { VideoItem } from "@/domain/video";
@@ -332,21 +334,36 @@ const notOriginal = <T extends Item>(item: T): T =>
   item.updatedAt === item.createdAt ? { ...item, updatedAt: item.createdAt + 1 } : item;
 
 /**
- * The text to keep from two copies of an item, and the list of earlier texts that goes with it: both lists, plus
- * what each side has that the result does not, so later merges see this item as what came after them.
+ * The text and file to keep from two copies of an item, and the list of earlier texts that goes with them: both
+ * lists, plus what each side has that the result does not, so later merges see this item as what came after them.
  */
 function mergeTexts<T extends Item>(
   local: WithTextHistory<T>,
   incoming: WithTextHistory<T>,
   textOf: (item: T) => WrittenText,
   forms: TextForms = {},
-): { text: WrittenText; history: string[] } {
+  files: { local?: string; incoming?: string } = {},
+) {
+  const written = (item: WithTextHistory<T>) =>
+    ({ text: textOf(item).text ?? "", file: item === incoming ? files.incoming : files.local, earlierTexts: item.earlierTexts });
   const [newer, older]: WithTextHistory<T>[] = isIncomingNewer(local.updatedAt, incoming.updatedAt) ? [incoming, local] : [local, incoming];
+  const [newerWritten, olderWritten] = [written(newer), written(older)];
+  const olderIsOriginal = isOriginal(older, newer);
+  // Its lists were dropped, so a text it holds may have been put back since the other side replaced it.
+  const newerGaveWay = lacksList(newer) ? { versions: [], file: false } : gaveWay(newerWritten, olderWritten, forms);
+  const olderGaveWay = gaveWay(olderWritten, newerWritten, forms);
   const text = mergeWrittenText(textOf(newer), textOf(older), {
-    ...forms, newer: newer.earlierTexts, older: older.earlierTexts, olderIsOriginal: isOriginal(older, newer),
+    comparable: forms.comparable, olderIsOriginal, newerGaveWay: newerGaveWay.versions, olderGaveWay: olderGaveWay.versions,
   });
-  const replaced = [local, incoming].flatMap((item) => replacedEntries(textOf(item).text ?? "", text.text ?? "", forms));
-  return { text, history: addEntries(joinHistories(local.earlierTexts, incoming.earlierTexts), replaced) };
+  const olderFileGaveWay = olderIsOriginal || olderGaveWay.file;
+  const takeOlderFile = newerGaveWay.file && !olderFileGaveWay;
+  const result = { text: text.text ?? "", file: takeOlderFile ? olderWritten.file : newerWritten.file };
+  let history = historyAfterMerge(newerWritten, olderWritten, result, forms);
+  if (!history.length) {
+    const unchanged = result.text === newerWritten.text && !(newer === incoming && lacksList(newer));
+    history = unchanged ? [...newerWritten.earlierTexts ?? []] : [...lacksList(newer) ? DROPPED_LIST : KEPT_LIST];
+  }
+  return { text, history, takeOlderFile, olderFileGaveWay };
 }
 
 /**
@@ -384,20 +401,13 @@ async function mergeDocuments(
     }
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
     const [newer, older]: WithTextHistory<DocumentItem>[] = useIncoming ? [incoming, local] : [local, incoming];
-    const { text: note, history: noteHistory } = mergeTexts<DocumentItem>(local, incoming, noteOf);
     const localHash = localHashes.get(local.assetId);
     const incomingAsset = incomingAssets.get(incoming.assetId);
     const filesDiffer = incomingAsset && localHash !== incomingAsset.contentHash;
-    const replacedFiles = filesDiffer ? [localHash, incomingAsset.contentHash].flatMap((hash) => hash ? [fileEntry(hash)] : []) : [];
-    const [newerFile, olderFile] = useIncoming ? [incomingAsset?.contentHash, localHash] : [localHash, incomingAsset?.contentHash];
-    const had = (item: WithTextHistory<DocumentItem>, hash: string | undefined) => Boolean(hash && item.earlierTexts?.includes(fileEntry(hash)));
-    // The file follows the same rule as a text: an earlier version of the other one gives way, whatever the dates say.
-    // When each replaced the other's, the one that never went back to an earlier file is the one that is behind.
-    const newerReplaced = isOriginal(older, newer) || had(newer, olderFile);
-    const olderReplaced = had(older, newerFile);
-    const takeOlderFile = Boolean(filesDiffer) && olderReplaced && (!newerReplaced || (had(older, olderFile) && !had(newer, newerFile)));
-    const resultFile = takeOlderFile ? olderFile : newerFile;
-    const history = addEntries(noteHistory, replacedFiles.filter((entry) => !resultFile || entry !== fileEntry(resultFile)));
+    // The file follows the same rule as a text: one the other side had and replaced gives way, whatever the dates say.
+    const { text: note, history, takeOlderFile, olderFileGaveWay } = mergeTexts<DocumentItem>(local, incoming, noteOf, {}, {
+      local: localHash, incoming: incomingAsset?.contentHash ?? localHash,
+    });
     const noteChanged = !sameText(note, noteOf(newer));
     const merged = noteChanged ? withNote(newer, note) : newer;
     const next = withHistory(noteChanged || takeOlderFile ? notOriginal(merged) : merged, history);
@@ -421,7 +431,7 @@ async function mergeDocuments(
       if (takeOlderFile) replacedAssetIds.push(local.assetId);
     }
     const olderAsset = useIncoming ? localAsset : incomingAsset;
-    if (filesDiffer && olderAsset && !newerReplaced && !takeOlderFile) olderVersions.push({ item: older, asset: olderAsset });
+    if (filesDiffer && olderAsset && !olderFileGaveWay && !takeOlderFile) olderVersions.push({ item: older, asset: olderAsset });
   }
 
   await mergeDocumentBackup({ items, assets }, remapTagIds, remapCollectionIds, itemIdMap, summary, onItemProcessed);

@@ -3,7 +3,7 @@ import { BlobReader, TextReader, TextWriter, Uint8ArrayReader, Uint8ArrayWriter,
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { itemFingerprint } from "@/domain/agent-changes";
 import { normalizeItem, type Item } from "@/domain/item";
-import { fileEntry, TEXT_HISTORY_LIMIT, versionEntry, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { fileEntry, isPutBack, TEXT_HISTORY_LIMIT, versionEntry, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
 import { matchesSearchQuery } from "@/domain/search";
 import { submitAgentChange, undoAgentChange } from "./agent-changes";
 import { runAgentTool } from "./agent-tools";
@@ -66,10 +66,10 @@ test("an edit records the text it replaces, and a new item has no list", async (
   expect("earlierTexts" in await row(added.id)).toBe(false);
   const { all, document } = await editedItems();
   for (const { id, type } of all) {
-    expect(await historyOf(id), type).toEqual(id === document.id ? [fileEntry((await firstFile())), versionEntry("First")] : [versionEntry("First")]);
+    expect(await historyOf(id), type).toEqual(id === document.id ? [versionEntry("First"), fileEntry(await firstFile())] : [versionEntry("First")]);
   }
   await updateNote(added.id, { content: "New " });
-  expect(await historyOf(added.id)).toEqual([]);
+  expect(await historyOf(added.id)).not.toContain(versionEntry("New"));
 });
 
 async function firstFile() {
@@ -154,15 +154,20 @@ describe("no write shortens the list", () => {
 test("the list stops growing at its limit and keeps the latest texts", async () => {
   const note = await createNote({ content: "Edit 0" });
   for (let edit = 1; edit <= TEXT_HISTORY_LIMIT + 5; edit += 1) await updateNote(note.id, { content: `Edit ${edit}` });
-  const history = await historyOf(note.id);
-  expect(history).toHaveLength(TEXT_HISTORY_LIMIT);
-  expect(history.at(-1)).toBe(versionEntry(`Edit ${TEXT_HISTORY_LIMIT + 4}`));
-  expect(history[0]).toBe(versionEntry("Edit 5"));
-  // A text that comes back counts as recent, not twice.
-  await updateNote(note.id, { content: "Edit 5" });
-  await updateNote(note.id, { content: "Edit 6" });
-  expect((await historyOf(note.id)).at(-1)).toBe(versionEntry("Edit 5"));
-  expect(JSON.stringify(await historyOf(note.id)).length).toBeLessThan(750);
+  // The list was cut, so the current text has an entry of its own, in case it was here before.
+  const replaced = async () => (await historyOf(note.id)).slice(1).filter((entry) => !isPutBack(entry));
+  expect(await replaced()).toHaveLength(TEXT_HISTORY_LIMIT);
+  expect(await replaced()).toContain(versionEntry(`Edit ${TEXT_HISTORY_LIMIT}`));
+  expect(await replaced()).not.toContain(versionEntry("Edit 4"));
+  expect(JSON.stringify(await historyOf(note.id)).length).toBeLessThan(800);
+});
+
+test("an item saved without another text says that this release keeps lists", async () => {
+  const note = await createNote({ content: "Same" });
+  await getDb().items.put({ ...note, title: "Named", updatedAt: note.updatedAt + 5 });
+  expect(await historyOf(note.id)).toHaveLength(1);
+  await getDb().items.put({ ...note, title: "Again", updatedAt: note.updatedAt + 9 });
+  expect(await historyOf(note.id)).toHaveLength(1);
 });
 
 test("a write that fails leaves the list as it was", async () => {
@@ -283,7 +288,7 @@ describe("backups", () => {
     await validateKeepallArchive(archive);
     const prepared = await prepareBackupFile(new File([await archive.arrayBuffer()], "a.keepall.zip"));
     await prepared.merge();
-    for (const { id } of all) expect(await historyOf(id)).toEqual(id === all[4].id ? [fileEntry(await firstFile()), versionEntry("First")] : [versionEntry("First")]);
+    for (const { id } of all) expect(await historyOf(id)).toEqual(id === all[4].id ? [versionEntry("First"), fileEntry(await firstFile())] : [versionEntry("First")]);
     await prepared.replace();
     for (const { id } of all) expect("earlierTexts" in await row(id)).toBe(false);
   });
@@ -293,6 +298,6 @@ describe("backups", () => {
     const long = Array.from({ length: 5_000 }, (_, index) => versionEntry(`Text ${index}`));
     const archive = await withLists(await readable(), () => long);
     await importKeepallArchiveReplace(archive);
-    for (const { id } of all) expect(await historyOf(id)).toEqual(long.slice(-TEXT_HISTORY_LIMIT));
+    for (const { id } of all) expect((await historyOf(id)).slice(-TEXT_HISTORY_LIMIT)).toEqual(long.slice(-TEXT_HISTORY_LIMIT));
   });
 });

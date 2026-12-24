@@ -2,21 +2,62 @@ import type { Item } from "./item";
 import { joinNoteVersions } from "./note";
 
 /**
- * Which texts an item had before, as short hashes. It tells an edit from a real difference when two libraries merge:
- * if the older copy's text is one the newer copy used to have, the older copy is only an earlier version. The database
- * keeps the list (persistence/text-history.ts), backups carry it, and `normalizeItem` hides it from everything else.
+ * Which texts an item had before, so that two libraries that merge can tell an edit from a real difference: if one
+ * copy's text is one the other copy had and replaced, it is only an earlier version. The database keeps the list
+ * (persistence/text-history.ts), backups carry it, and `normalizeItem` hides it from everything else.
  *
- * A text that merges joined is a set of versions, and each one is recorded on its own when it goes, so replacing one
- * says nothing about the others. A missing entry makes a merge keep both texts, so anything unsure is left out.
+ * Every time a text is written counts as its own writing, because a text can be deleted and put back. The first
+ * writing is known by the text's hash; each later one gets an ID of its own. The list says which writings were
+ * replaced, and which one a text that was put back is. A text gives way only when the other side replaced all of its
+ * writings. So a deletion never reaches a text that someone put back without having seen it deleted there.
+ *
+ * A text that merges joined is a set of versions, each with its own writings, so replacing one says nothing about the
+ * others. What the list doesn't know makes a merge keep both texts.
  */
 export type TextHistory = { earlierTexts?: string[] };
 export type WithTextHistory<T> = T & TextHistory;
 
-/** About 700 bytes for an item changed this often. Each entry is 11 characters. */
+/** Replaced writings a list remembers. Each is 11 characters, so an item changed this often carries about 700 bytes. */
 export const TEXT_HISTORY_LIMIT = 50;
+/** Texts now in the item that were put back, 23 characters each. Dropping one could lose it, so the limit is wide. */
+const PUT_BACK_LIMIT = 200;
 /** Losing more versions than this at once records the whole text instead, so one save can't push out the list. */
 const MAX_RECORDED_VERSIONS = 10;
-const ENTRY = /^[0-9a-z]{11}$/;
+
+/** `hash` or `id`: a replaced writing. `hash:id`: the item holds the text with that hash, put back as writing `id`. */
+const ENTRY = /^(?:[0-9a-z]{11}:)?[0-9a-z]{11}$/;
+/** The list keeps no single record of something it lost, so a text that is added may be one that was put back. */
+const PARTIAL = "00000000000";
+/** Nothing to remember, but the item was last saved by a release that keeps lists. Earlier releases drop them. */
+const KEPT = "00000000001";
+/** The opposite: a merge took the item from such an earlier release. */
+const DROPPED = "00000000002";
+const MARKS = [PARTIAL, KEPT, DROPPED];
+
+type Writings = {
+  /** Oldest first. */
+  replaced: Set<string>;
+  /** Text hash and writing ID. */
+  putBack: [hash: string, id: string][];
+  partial: boolean;
+};
+
+function readList(list: readonly string[] = []): Writings {
+  const replaced = new Set(list.filter((entry) => entry.length === 11 && !MARKS.includes(entry)));
+  const putBack = list.filter((entry) => entry.length > 11).map((entry): [string, string] => [entry.slice(0, 11), entry.slice(12)]);
+  return { replaced, putBack: putBack.filter(([, id]) => !replaced.has(id)), partial: list.includes(PARTIAL) };
+}
+
+/** Whether an entry says that something in the item was put back. */
+export const isPutBack = (entry: string) => entry.length > 11;
+
+function writeList({ replaced, putBack, partial }: Writings): string[] {
+  return [
+    ...(partial || replaced.size > TEXT_HISTORY_LIMIT ? [PARTIAL] : []),
+    ...[...replaced].slice(-TEXT_HISTORY_LIMIT),
+    ...new Set(putBack.slice(-PUT_BACK_LIMIT).map((entry) => entry.join(":"))),
+  ];
+}
 
 const VERSION_BREAK = joinNoteVersions("", "");
 export const unixLines = (text: string) => text.replaceAll("\r\n", "\n");
@@ -51,28 +92,34 @@ export const fileEntry = (contentHash: string) => shortHash(`file:${contentHash}
 /** The usable part of a list from a backup. Damaged entries are dropped, which can only make a merge keep more. */
 export function parseTextHistory(raw: unknown): TextHistory {
   if (!Array.isArray(raw)) return {};
-  const entries = raw.slice(-TEXT_HISTORY_LIMIT).filter((entry): entry is string => typeof entry === "string" && ENTRY.test(entry));
-  return entries.length ? { earlierTexts: [...new Set(entries)] } : {};
+  const usable = raw.slice(-(TEXT_HISTORY_LIMIT + PUT_BACK_LIMIT + 1)).filter((entry): entry is string => typeof entry === "string" && ENTRY.test(entry));
+  const list = writeList(readList(usable));
+  if (list.length) return { earlierTexts: list };
+  const mark = usable.find((entry) => entry === KEPT || entry === DROPPED);
+  return mark ? { earlierTexts: [mark] } : {};
 }
 
 /**
- * Both lists in one. When they don't fit, each side keeps its latest half. Joining the same list again changes
- * nothing, so neither does merging the same backup again.
+ * Both sides' replaced writings in one. When they don't fit, each side keeps its latest half. Joining the same list
+ * again changes nothing, so neither does merging the same backup again.
  */
-export function joinHistories(kept: readonly string[] = [], added: readonly string[] = []): string[] {
-  const all = [...new Set([...kept, ...added])];
-  if (all.length <= TEXT_HISTORY_LIMIT) return all;
+function joinReplaced(kept: ReadonlySet<string>, added: ReadonlySet<string>): Set<string> {
+  const all = new Set([...kept, ...added]);
+  if (all.size <= TEXT_HISTORY_LIMIT) return all;
   const half = TEXT_HISTORY_LIMIT / 2;
-  const latest = added.slice(-half);
-  if (latest.every((entry) => kept.includes(entry))) return [...kept];
-  return [...new Set([...kept.slice(-half), ...latest])];
+  const latest = [...added].slice(-half);
+  if (latest.every((entry) => kept.has(entry))) return new Set(kept);
+  return new Set([...[...kept].slice(-half), ...latest]);
 }
 
-/** The list with entries it lacks. The oldest make room. */
-export function addEntries(history: readonly string[], entries: readonly string[]): string[] {
-  const known = new Set(history);
-  const missing = [...new Set(entries)].filter((entry) => !known.has(entry));
-  return missing.length ? [...history, ...missing].slice(-TEXT_HISTORY_LIMIT) : [...history];
+function joinLists(kept: readonly string[] | undefined, added: readonly string[] | undefined): Writings {
+  const [a, b] = [readList(kept), readList(added)];
+  const replaced = joinReplaced(a.replaced, b.replaced);
+  const cut = replaced.size < new Set([...a.replaced, ...b.replaced]).size;
+  return {
+    replaced, partial: a.partial || b.partial || cut,
+    putBack: [...a.putBack, ...b.putBack].filter(([, id]) => !a.replaced.has(id) && !b.replaced.has(id)),
+  };
 }
 
 /** The text a person wrote on an item. */
@@ -96,23 +143,98 @@ export function versionKeys(text: string, comparable: (text: string) => string =
   return versions.some(Boolean) ? versions.filter(Boolean) : [""];
 }
 
-/** The entries for what a text loses when `next` replaces it. */
-export function replacedEntries(previous: string, next: string, { comparable = (text) => text, alias = (text) => text }: TextForms = {}): string[] {
-  if (previous === next) return [];
-  const kept = new Set(versionKeys(next, comparable));
-  const versions = trimmed(previous) ? versionsOf(previous).filter((version) => version.trim()) : [""];
-  const gone = versions.filter((version) => !kept.has(trimmed(comparable(version))));
-  const entries = gone.length <= MAX_RECORDED_VERSIONS
-    ? gone.flatMap((version) => [versionEntry(version), versionEntry(alias(version))])
-    : [wholeEntry(previous), wholeEntry(alias(previous))];
-  return [...new Set(entries)];
+const partsOf = (text: string) => trimmed(text) ? versionsOf(text).filter((version) => version.trim()) : [];
+
+/** What an item holds that has writings: the versions of its text, and a document's file. */
+export type Written = { text: string; file?: string };
+
+/** The names under which a part can be in a list: its hash, also as the other library writes it. */
+type Named = { key: string; names: string[] };
+
+function namesOf({ text, file }: Written, { comparable = (form) => form, alias = (form) => form }: TextForms = {}): Named[] {
+  const parts = partsOf(text);
+  const named = parts.map((part) => ({ key: trimmed(comparable(part)), names: [...new Set([versionEntry(part), versionEntry(alias(part))])] }));
+  if (parts.length > MAX_RECORDED_VERSIONS) named.push({ key: `whole:${trimmed(comparable(text))}`, names: [...new Set([wholeEntry(text), wholeEntry(alias(text))])] });
+  if (file) named.push({ key: `file:${file}`, names: [fileEntry(file)] });
+  return named;
 }
 
-/** The versions of `text` that a list says were replaced. */
-export function replacedVersions(history: readonly string[] | undefined, text: string, { alias = (form) => form }: TextForms = {}): ReadonlySet<string> {
-  const versions = trimmed(text) ? versionsOf(text).filter((version) => version.trim()) : [""];
-  if (!history?.length) return new Set();
-  const known = new Set(history);
-  const has = (entry: (text: string) => string, form: string) => known.has(entry(form)) || known.has(entry(alias(form)));
-  return new Set(has(wholeEntry, text) ? versions : versions.filter((version) => has(versionEntry, version)));
+const idsIn = ({ putBack }: Writings, names: readonly string[]) => putBack.filter(([hash]) => names.includes(hash)).map(([, id]) => id);
+
+/** Records what `before` holds and `after` does not as replaced, and drops the IDs of what is gone. */
+function replaceWritings(writings: Writings, before: Written, after: Written, forms?: TextForms) {
+  const held = namesOf(after, forms);
+  const keys = new Set(held.map(({ key }) => key));
+  const lost = namesOf(before, forms).filter(({ key }) => !keys.has(key));
+  const lostParts = lost.filter(({ key }) => !key.startsWith("file:") && !key.startsWith("whole:"));
+  const tooMany = lostParts.length > MAX_RECORDED_VERSIONS;
+  const gone = tooMany ? lost.filter((part) => !lostParts.includes(part)) : lost.filter(({ key }) => !key.startsWith("whole:"));
+  for (const { names } of gone) {
+    const ids = idsIn(writings, names);
+    for (const entry of ids.length ? ids : names) writings.replaced.add(entry);
+  }
+  if (tooMany) writings.partial = true;
+  writings.putBack = writings.putBack.filter(([hash, id]) => !writings.replaced.has(id) && held.some(({ names }) => names.includes(hash)));
+}
+
+/** A new writing's ID. Random, so that putting a text back on two devices gives two writings. */
+const newWriting = () => shortHash(`writing:${crypto.randomUUID()}`);
+
+/**
+ * The list after one save. A text that was replaced before and is here again becomes a new writing.
+ * `fromMerge`: the list the save brings, which already covers what the merge changed.
+ */
+export function historyAfterSave(stored: readonly string[] | undefined, fromMerge: readonly string[] | undefined, before: Written, after: Written): string[] {
+  const writings = joinLists(stored, fromMerge);
+  const already = new Set(namesOf(before).map(({ key }) => key));
+  if (!fromMerge) {
+    // What goes now is the latest to go, also when it went before.
+    const kept = new Set(namesOf(after).map(({ key }) => key));
+    for (const { key, names } of namesOf(before)) if (!kept.has(key)) for (const name of names) if (writings.replaced.delete(name)) writings.replaced.add(name);
+  }
+  replaceWritings(writings, before, after);
+  for (const { key, names: [name] } of namesOf(after)) {
+    const cameBack = writings.replaced.has(name) || (writings.partial && !fromMerge && !already.has(key));
+    if (cameBack && !idsIn(writings, [name]).length) writings.putBack.push([name, newWriting()]);
+  }
+  return writeList(writings);
+}
+
+/** The list after a merge: both lists, with what each side has and the result has not as replaced. */
+export function historyAfterMerge(newer: Written & TextHistory, older: Written & TextHistory, result: Written, forms?: TextForms): string[] {
+  const writings = joinLists(newer.earlierTexts, older.earlierTexts);
+  for (const side of [newer, older]) replaceWritings(writings, side, result, forms);
+  return writeList(writings);
+}
+
+/** Whether a release without lists saved this item last, so nothing tells which of its texts were put back. */
+export const lacksList = (item: { createdAt: number; updatedAt: number } & TextHistory) =>
+  item.updatedAt !== item.createdAt && (!item.earlierTexts?.length || item.earlierTexts[0] === DROPPED);
+
+export const KEPT_LIST: readonly string[] = [KEPT];
+export const DROPPED_LIST: readonly string[] = [DROPPED];
+
+/**
+ * What `side` holds that the other one had and replaced: the versions of its text, and whether its file. A text that
+ * came back in a release without lists has no writing ID, so it never gives way.
+ */
+export function gaveWay(side: Written & TextHistory, other: Written & TextHistory, forms?: TextForms): { versions: string[]; file: boolean } {
+  const [mine, theirs] = [readList(side.earlierTexts), readList(other.earlierTexts)];
+  if (!theirs.replaced.size) return { versions: [], file: false };
+  const held = new Set(namesOf(other, forms).map(({ key }) => key));
+  const replaced = ({ names }: Named) => {
+    const ids = idsIn(mine, names);
+    if (ids.length) return ids.every((id) => theirs.replaced.has(id));
+    return !names.some((name) => mine.replaced.has(name)) && names.some((name) => theirs.replaced.has(name));
+  };
+  const parts = partsOf(side.text);
+  const named = namesOf(side, forms);
+  const whole = named.find(({ key }) => key.startsWith("whole:"));
+  const wholeReplaced = whole !== undefined && !held.has(whole.key) && replaced(whole);
+  const versions = parts.filter((_part, index) => {
+    const part = named[index];
+    return !held.has(part.key) && (replaced(part) || (wholeReplaced && !idsIn(mine, part.names).length && !part.names.some((name) => mine.replaced.has(name))));
+  });
+  const file = named.find(({ key }) => key.startsWith("file:"));
+  return { versions, file: file !== undefined && !held.has(file.key) && replaced(file) };
 }

@@ -4,6 +4,7 @@ import { createDevice, type Device } from "../../test-support/devices";
 import { expectNoDanglingOrOrphanedRows } from "../../test-support/library-integrity";
 import type { Item } from "@/domain/item";
 import { TEXT_HISTORY_LIMIT, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { submitAgentChange, undoAgentChange } from "./agent-changes";
 import { getDb } from "./db";
 import { createDocument, getDocumentOriginal, updateDocument } from "./documents";
 import { assignTagToItem, createImage, createLink, createNote, deleteItem, saveNoteWithImages, updateImage, updateLink, updateNote } from "./items";
@@ -11,6 +12,7 @@ import { createTag } from "./tags";
 import { createVideo, updateVideoDetails } from "./videos";
 
 const JOIN = "\n\n---\n\n";
+const pairing = { id: "pairing", relayUrl: "x", agentName: "Agent", pairKey: new Uint8Array(32), createdAt: 1, access: "change" } as const;
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 const BASE = [
@@ -183,6 +185,97 @@ describe.each(KINDS)("$name", (kind) => {
       for (const device of [one, two]) expect((await versionsOn(device)).flat().sort()).toEqual(["Other", "Three"]);
     }
   });
+
+  test("a part that was deleted and put back stays, against your own backup and across two devices", async () => {
+    const { one, two, edit } = await pair(kind, `Ideas${JOIN}Buy milk`);
+    await edit(one, () => "Ideas");
+    const old = await one.backup();
+    await sync(one, two);
+    await edit(one, () => `Ideas${JOIN}Buy milk`);
+    await one.mergeFile(old);
+    expect(await versionsOn(one)).toEqual([["Ideas", "Buy milk"]]);
+    await sync(one, two);
+    expect([await versionsOn(one), await versionsOn(two)]).toEqual([[["Ideas", "Buy milk"]], [["Ideas", "Buy milk"]]]);
+
+    // Another edit doesn't change that, and neither does deleting it again for good.
+    await edit(two, () => `Ideas, better${JOIN}Buy milk`);
+    await two.mergeFile(old);
+    expect(await versionsOn(two)).toEqual([["Ideas, better", "Buy milk"]]);
+    await edit(two, () => "Ideas, better");
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([["Ideas, better"], ["Ideas, better"]]);
+  });
+
+  test("a part kept after all when cleaning up a joined text stays", async () => {
+    const { one, two, edit } = await pair(kind, "Start");
+    await edit(one, () => "One");
+    await edit(two, () => "Two");
+    await sync(one, two);
+    await edit(one, () => "One");
+    await sync(one, two);
+    await edit(one, () => `One${JOIN}Two`);
+    await sync(one, two);
+    expect([await versionsOn(one), await versionsOn(two)]).toEqual([[["One", "Two"]], [["One", "Two"]]]);
+  });
+
+  test("ticking and unticking leaves one clean text, whoever does it and however often devices sync", async () => {
+    const { one, two, edit } = await pair(kind, "- [ ] Milk");
+    const [open, done] = ["- [ ] Milk", "- [x] Milk"];
+    const backups: Blob[] = [];
+    for (let turn = 0; turn < 8; turn += 1) {
+      backups.push(await one.backup());
+      const text = turn % 2 ? open : done;
+      await edit(turn % 3 ? one : two, () => text);
+      await sync(one, two);
+      expect([await textsOn(one), await textsOn(two)]).toEqual([[text], [text]]);
+    }
+    // Several turns on one device before the next sync, and every old backup.
+    for (const text of [done, open, done]) await edit(one, () => text);
+    for (const file of backups) await one.mergeFile(file);
+    await sync(one, two);
+    expect([await textsOn(one), await textsOn(two)]).toEqual([[done], [done]]);
+  });
+
+  test("a part one device put back survives another device that put it back and deleted it again", async () => {
+    const { one, two, edit } = await pair(kind, `Ideas${JOIN}Buy milk`);
+    await edit(one, () => "Ideas");
+    await sync(one, two);
+    await edit(two, () => `Ideas${JOIN}Buy milk`);
+    for (const text of [`Ideas${JOIN}Buy milk`, "Ideas"]) await edit(one, () => text);
+    await sync(one, two);
+    expect([await versionsOn(one), await versionsOn(two)]).toEqual([[["Ideas", "Buy milk"]], [["Ideas", "Buy milk"]]]);
+  });
+
+  test("a text put back in the released version isn't lost", async () => {
+    // It keeps no lists on most items, and on videos the list as it was.
+    const released = kind.name === "the note on a video" ? (item: WithTextHistory<Item>) => item.earlierTexts : () => undefined;
+    const { one, two, id, edit } = await pair(kind, "First");
+    await edit(one, () => "Second");
+    await sync(one, two);
+    await two.on(async () => {
+      later();
+      await kind.write(id, "First");
+      const rows = (await storedItems()).map((item) => ({ ...item, earlierTexts: released(item) }));
+      await getDb().items.clear();
+      await getDb().items.bulkAdd(rows);
+    });
+    await sync(one, two);
+    for (const device of [one, two]) expect((await versionsOn(device)).flat()).toContain("First");
+  });
+
+  test("an agent's change that was undone isn't merged back from a backup", async () => {
+    const { one, two, id } = await pair(kind, `Ideas${JOIN}Buy milk`);
+    const changeId = await one.on(async () => {
+      later();
+      return (await submitAgentChange(pairing, "one", "add_note", { item_id: id, text: "Ideas", replace: true }) as { changeId: string }).changeId;
+    });
+    const old = await one.backup();
+    await two.merge(one);
+    await one.on(async () => { later(); await undoAgentChange(changeId); });
+    await one.mergeFile(old);
+    await sync(one, two);
+    expect([await versionsOn(one), await versionsOn(two)]).toEqual([[["Ideas", "Buy milk"]], [["Ideas", "Buy milk"]]]);
+  });
 });
 
 test("a cleared note stays cleared, and a note added since stays", async () => {
@@ -353,6 +446,25 @@ describe("a document's file", () => {
     for (const device of [one, two]) expect((await filesOn(device)).toSorted()).toEqual(["One (Trash)", "One and two"]);
   });
 
+  test("a file that went back to an earlier one stays, and ends as one item", async () => {
+    const { one, two, id } = await pair(kind);
+    await write(one, id, "Two");
+    const old = await one.backup();
+    await sync(one, two);
+    await write(one, id, "file");
+    await one.mergeFile(old);
+    await sync(one, two);
+    expect([await filesOn(one), await filesOn(two)]).toEqual([["file"], ["file"]]);
+    for (const [turn, device] of [one, two, one, one].entries()) {
+      await write(device, id, turn % 2 ? "file" : "Two");
+      await sync(one, two);
+    }
+    for (const content of ["Two", "file", "Two"]) await write(two, id, content);
+    await sync(one, two);
+    await two.mergeFile(old);
+    expect([await filesOn(one), await filesOn(two)]).toEqual([["Two"], ["Two"]]);
+  });
+
   test.each(["one", "two"])("a clock that runs ahead can't bring an old file back (read first by %s)", async (first) => {
     const { one, two, id } = await pair(kind);
     await two.on(async () => {
@@ -373,5 +485,6 @@ test("a note with more edits than the list holds keeps both texts rather than lo
   for (let index = 0; index <= TEXT_HISTORY_LIMIT; index += 1) await edit(one, () => `Edit ${index}`);
   await sync(one, two);
   expect((await versionsOn(two))[0]).toEqual([`Edit ${TEXT_HISTORY_LIMIT}`, "Other"]);
-  for (const list of await one.on(async () => (await storedItems()).map((item) => item.earlierTexts))) expect(list!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT);
+  // The limit, the text itself as one that may have been put back, and the mark that the list was cut.
+  for (const list of await one.on(async () => (await storedItems()).map((item) => item.earlierTexts))) expect(list!.length).toBeLessThanOrEqual(TEXT_HISTORY_LIMIT + 2);
 });

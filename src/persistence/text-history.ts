@@ -2,31 +2,42 @@ import type Dexie from "dexie";
 import type { DBCoreTable, DBCoreTransaction } from "dexie";
 import type { DocumentAsset } from "@/domain/document";
 import type { Item } from "@/domain/item";
-import { fileEntry, joinHistories, replacedEntries, TEXT_HISTORY_LIMIT, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
+import { historyAfterSave, isPutBack, KEPT_LIST, lacksList, writtenTextOf, type WithTextHistory } from "@/domain/text-history";
 
 type StoredItem = WithTextHistory<Item>;
 
-/** The row to store: `next` with the stored row's list, its own list and what this write replaces. */
-function withHistory(previous: StoredItem | undefined, next: StoredItem, replacedFile: string | undefined): StoredItem {
+type Files = { before?: string; after?: string };
+
+const mergeList = (item: StoredItem) => item.earlierTexts?.length ? item.earlierTexts : undefined;
+
+/** The row to store: `next` with the stored row's list, its own list and what this write replaces or puts back. */
+function withHistory(previous: StoredItem | undefined, next: StoredItem, files: Files | undefined): StoredItem {
   if (!previous) return next;
-  const replaced = [
-    ...(replacedFile === undefined ? [] : [fileEntry(replacedFile)]),
-    ...replacedEntries(writtenTextOf(previous), writtenTextOf(next)),
-  ];
-  if (!previous.earlierTexts?.length && !replaced.length) return next;
-  const history = joinHistories(previous.earlierTexts, next.earlierTexts).filter((entry) => !replaced.includes(entry));
-  return { ...next, earlierTexts: [...history, ...replaced].slice(-TEXT_HISTORY_LIMIT) };
+  const [before, after] = [writtenTextOf(previous), writtenTextOf(next)];
+  let earlierTexts = previous.earlierTexts ?? [];
+  if (before !== after || files || mergeList(next)) {
+    earlierTexts = historyAfterSave(previous.earlierTexts, mergeList(next), { text: before, file: files?.before }, { text: after, file: files?.after });
+    if (!earlierTexts.length) earlierTexts = mergeList(next) ?? previous.earlierTexts ?? [];
+  }
+  // An item from a release without lists has none either, and those are merged with more care.
+  if (!mergeList(next) && next.updatedAt !== previous.updatedAt && next.updatedAt !== next.createdAt && lacksList({ ...next, earlierTexts })) earlierTexts = [...KEPT_LIST];
+  return earlierTexts.length ? { ...next, earlierTexts } : next;
 }
 
-/** Content hashes of the files that these document writes replace, by position. */
-function replacedFiles(files: DBCoreTable, trans: DBCoreTransaction, previous: readonly (StoredItem | undefined)[], values: readonly StoredItem[]) {
-  const changed = values.flatMap((next, index) => {
+/**
+ * Content hashes of the files before and after these document writes, by position. Read only when a file changes or
+ * its record in the list may, because a file can be large.
+ */
+function filesOf(files: DBCoreTable, trans: DBCoreTransaction, previous: readonly (StoredItem | undefined)[], values: readonly StoredItem[]) {
+  const wanted = values.flatMap((next, index) => {
     const before = previous[index];
-    return before?.type === "document" && next.type === "document" && before.assetId !== next.assetId ? [{ index, id: before.assetId }] : [];
+    if (before?.type !== "document" || next.type !== "document") return [];
+    const recorded = [...before.earlierTexts ?? [], ...next.earlierTexts ?? []].some(isPutBack);
+    return before.assetId !== next.assetId || recorded ? [{ index, ids: [before.assetId, next.assetId] }] : [];
   });
-  if (!changed.length) return Promise.resolve(new Map<number, string>());
-  return files.getMany({ trans, keys: changed.map(({ id }) => id) }).then((rows: (DocumentAsset | undefined)[]) =>
-    new Map(rows.flatMap((row, at) => row ? [[changed[at].index, row.contentHash] as const] : [])));
+  if (!wanted.length) return Promise.resolve(new Map<number, Files>());
+  return files.getMany({ trans, keys: wanted.flatMap(({ ids }) => ids) }).then((rows: (DocumentAsset | undefined)[]) =>
+    new Map(wanted.map(({ index }, at) => [index, { before: rows[at * 2]?.contentHash, after: rows[at * 2 + 1]?.contentHash }] as const)));
 }
 
 /**
@@ -58,8 +69,8 @@ export function keepTextHistory(db: Dexie) {
               const { trans } = request;
               const values = request.values as StoredItem[];
               return table.getMany({ trans, keys: values.map((value) => value.id) }).then((previous: (StoredItem | undefined)[]) =>
-                replacedFiles(files, trans, previous, values).then((replaced) =>
-                  table.mutate({ ...request, values: values.map((value, index) => withHistory(previous[index], value, replaced.get(index))) })));
+                filesOf(files, trans, previous, values).then((written) =>
+                  table.mutate({ ...request, values: values.map((value, index) => withHistory(previous[index], value, written.get(index))) })));
             },
           };
         },
