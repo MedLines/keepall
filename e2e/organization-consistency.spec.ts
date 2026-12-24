@@ -155,13 +155,13 @@ test.describe("addresses from before item pages", () => {
   test("a hard load with filters goes to the item once, and its way back keeps the filters", async ({ page }) => {
     const addresses = await watch(page);
     await page.goto("/help");
-    addresses.length = 0;
     await page.goto("/?q=legacy&collection=reading&layout=list&item=link");
     await expect(itemHeading(page)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { seen: { library: boolean } }).seen.library)).toBe(false);
     const way = `/items/link?from=${encodeURIComponent("/?q=legacy&collection=reading&layout=list")}`;
     await page.waitForTimeout(500);
-    expect(addresses).toEqual(["/?q=legacy&collection=reading&layout=list&item=link", way]);
+    // Next can rewrite /help's own entry a moment after it loads.
+    expect(addresses.filter((address) => address !== "/help")).toEqual(["/?q=legacy&collection=reading&layout=list&item=link", way]);
     await page.getByRole("link", { name: /^Back to/ }).click();
     await expect(page).toHaveURL("/?q=legacy&collection=reading&layout=list");
     await expect(page.locator('[data-item-id="link"]')).toBeVisible();
@@ -179,6 +179,42 @@ test.describe("addresses from before item pages", () => {
     await expect(itemHeading(page)).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL("/help");
+  });
+
+  for (const way of ["/", "/?q=legacy&layout=list"]) {
+    test(`Escape goes to the library view in the address: ${way}`, async ({ page }) => {
+      const viewer = page.locator("[data-item-route-viewer]");
+      await page.goto("/help");
+      await page.goto(`${way}${way === "/" ? "?" : "&"}item=link`);
+      // The second time, Back returned to the item from the library.
+      for (let visit = 0; visit < 2; visit += 1) {
+        await expect(viewer).toBeVisible();
+        await expect(itemHeading(page)).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page).toHaveURL(way);
+        await expect(viewer).toHaveCount(0);
+        await expect(page.locator('[data-item-id="link"]')).toBeVisible();
+        if (visit === 0) await page.goBack();
+      }
+    });
+  }
+
+  test("Escape still goes back from an item opened from its card after an old address", async ({ page }) => {
+    await page.goto("/help");
+    await page.goto("/?item=link");
+    await expect(itemHeading(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    const entries = await page.evaluate(() => history.length);
+    await page.locator('[data-item-id="link"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(itemHeading(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    // Going back leaves the item ahead: Forward opens it again.
+    expect(await page.evaluate(() => history.length)).toBe(entries + 1);
+    await page.goForward();
+    await expect(itemHeading(page)).toBeVisible();
   });
 
   test("missing and trashed items say so, and odd IDs never leave the page looping", async ({ page }) => {

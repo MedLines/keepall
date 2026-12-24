@@ -9,6 +9,7 @@ import { getItem } from "@/persistence/items";
 import { listTags } from "@/persistence/tags";
 import { prepareItemNavigation } from "./item-navigation-snapshot";
 import { itemPageHref } from "./item-page-navigation";
+import { returnToLibraryOnEscape } from "./item-route-viewer";
 import { ItemPageLoading } from "./library-loading-content";
 
 /** Item pages take the picture to open from the navigation handoff, not from their address. */
@@ -28,7 +29,9 @@ export function LibraryItemLinkRedirect({ link: { id, slide }, search }: { link:
       if (slide > 0) await prepareSlide({ id, slide }).catch(() => {});
       if (cancelled) return;
       // A browser resolves these two as folders, so they can't name a page.
-      router.replace(id === "." || id === ".." ? returnHref : itemPageHref(id, returnHref), { scroll: false });
+      const href = id === "." || id === ".." ? returnHref : itemPageHref(id, returnHref);
+      returnToLibraryOnEscape(href, returnHref);
+      router.replace(href, { scroll: false });
     }
     void redirect();
     return () => { cancelled = true; };
