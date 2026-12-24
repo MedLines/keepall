@@ -106,7 +106,9 @@ test("mixed ZIP merge rolls back native storage on quota failure and retries suc
   await expect(page.locator('div.sr-only[role="status"][aria-atomic="true"]')).toContainText("Merged: 2 added, 2 updated, 0 unchanged.");
   const restored = await snapshot(page);
   expect(restored.items).toHaveLength(4);
-  expect(restored.assets).toHaveLength(2);
+  // The imported picture has the same bytes as the one saved here before content hashes, so one original stays.
+  expect(restored.assets).toEqual([expect.objectContaining({ id: "legacy-image", bytes: Array.from(png) })]);
+  expect(restored.items).toContainEqual(expect.objectContaining({ id: "local-image", assetIds: ["legacy-image"] }));
   expect(restored.documentAssets).toHaveLength(1);
   expect(restored.videoAssets).toHaveLength(1);
   expect(restored.thumbnails).toHaveLength(1);

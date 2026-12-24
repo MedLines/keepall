@@ -20,7 +20,7 @@ import type { ImageItem } from "@/domain/image";
 import type { LinkItem } from "@/domain/link";
 import { coerceLinkPreviewFields, normalizeLinkUrl } from "@/domain/link";
 import { coerceLinkScreenshotFields, linkScreenshotAssetIds, linkScreenshots, withoutLinkScreenshotFields, type LinkScreenshot } from "@/domain/link-screenshot";
-import { deleteUnreferencedAssets } from "./items";
+import { deleteUnreferencedAssets, itemAssetIds } from "./items";
 import { noteImageAssetIds, replaceNoteImageAssetIds, type NoteItem } from "@/domain/note";
 import { alternateItemId, mergeArticle, mergeGallery, mergeImageAnalysis, mergeWrittenText, type WrittenText } from "@/domain/merge-content";
 import { coerceAsset } from "./assets";
@@ -220,7 +220,7 @@ export async function importKeepallBackupMerge(
   const db = getDb();
   onProgress?.({ phase: "saving-library" });
   return cancellableWrite(db,
-    [db.items, db.tags, db.collections, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.preferences],
+    [db.items, db.tags, db.collections, db.assets, db.thumbnails, db.videoAssets, db.documentAssets, db.preferences, db.agentChanges],
     signal,
     async () => mergeValidatedBackup(backup, assets, oldAssetHashes, media, documents, onProgress),
   );
@@ -361,14 +361,14 @@ async function mergeDocuments(
   const stored = new Map((await db.items.where("type").equals("document").toArray())
     .flatMap((item) => item.type === "document" ? [[item.id, item] as const] : []));
   const hashes = await hashDocuments();
-  const keptFiles = new Set([...stored.values()].map((item) => hashes.get(item.assetId)));
+  // A copy in Trash can be deleted for good any day, so it doesn't keep a version.
+  const keptFiles = new Set([...stored.values()].flatMap((item) => item.deletedAt === undefined ? [hashes.get(item.assetId)] : []));
   let added = 0;
   for (const { item, asset } of olderVersions) {
-    if (keptFiles.has(asset.contentHash)) continue;
+    // The version's own ID is taken once a merge added it. In Trash means the user deleted it, so it stays there.
+    const id = alternateItemId(item.id, asset.contentHash);
+    if (keptFiles.has(asset.contentHash) || await db.items.get(id)) continue;
     keptFiles.add(asset.contentHash);
-    let id = item.id;
-    do id = alternateItemId(id, asset.contentHash);
-    while (await db.items.get(id));
     const existing = await db.documentAssets.where("contentHash").equals(asset.contentHash).first();
     const assetId = existing?.id ?? crypto.randomUUID();
     if (!existing) await db.documentAssets.add({ ...asset, id: assetId });
@@ -429,23 +429,28 @@ async function mergeValidatedBackup(
   for (const [id, hash] of assetHashes) if (!assetIdsByHash.has(hash)) assetIdsByHash.set(hash, id);
   const assetKey = (id: string) => assetHashes.get(id) ?? id;
 
+  // An archive names every file by one ID, so a picture can't take one that a video or document has here.
+  const takenIds = new Set([
+    ...storedAssetIds, ...await db.videoAssets.toCollection().primaryKeys(), ...await db.documentAssets.toCollection().primaryKeys(),
+  ]);
+  // Originals this merge stores, and later those an item stops using. The unused ones are deleted at the end.
+  const cleanupIds = new Set<string>();
   const assetIdMap = new Map<string, string>();
   for (const { sourceId, input, thumbnail } of assets) {
     const hash = input.contentHash!;
     let assetId = assetIdsByHash.get(hash);
     if (!assetId) {
       // Its own ID when that is free, so an item here that lost this original finds it again.
-      const asset = buildAsset(input, isUuid(sourceId) && !storedAssetIds.has(sourceId) ? { id: sourceId } : undefined);
+      const asset = buildAsset(input, isUuid(sourceId) && !takenIds.has(sourceId) ? { id: sourceId } : undefined);
       await db.assets.put(asset);
       assetId = asset.id;
+      cleanupIds.add(assetId);
       assetHashes.set(assetId, hash);
       assetIdsByHash.set(hash, assetId);
     }
     assetIdMap.set(sourceId, assetId);
     if (thumbnail) await putThumbnail(assetId, thumbnail);
   }
-  // Originals an item may have stopped using, or that no imported item uses. The unused ones are deleted at the end.
-  const cleanupIds = new Set(assetIdMap.values());
 
   const remapTagIds = (ids: string[]) =>
     unionIds(ids.map((id) => tagIdMap.get(id)).filter((id): id is string => !!id));
@@ -510,10 +515,7 @@ async function mergeValidatedBackup(
   const incomingIds = resolveIncomingIds([...backup.items, ...media?.items ?? [], ...documents?.items ?? []], [...localItems.values()]);
   const localIdOf = (item: Item) => incomingIds.get(item.id)!;
 
-  function mergeOrg(
-    local: { tagIds: string[]; collectionIds: string[]; updatedAt: number },
-    incoming: { tagIds: string[]; collectionIds: string[]; updatedAt: number },
-  ): { tagIds: string[]; collectionIds: string[] } {
+  function mergeOrg(local: Item, incoming: Item): Pick<Item, "tagIds" | "collectionIds"> {
     const incomingTags = remapTagIds(incoming.tagIds);
     const tagIds = unionIds(local.tagIds, incomingTags);
     const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
@@ -521,6 +523,23 @@ async function mergeValidatedBackup(
       ? remapCollectionIds(incoming.collectionIds)
       : local.collectionIds;
     return { tagIds, collectionIds };
+  }
+
+  /**
+   * What an older copy with another ID still adds. Two copies saved separately, and matched by their address or
+   * files, know nothing of each other, so what the newer one lacks was never cleared. Copies that share an ID are one
+   * item: an empty newer field is one the user cleared, and it stands.
+   */
+  function fieldsNewerLacks(local: Item, incoming: Item, org: Pick<Item, "collectionIds">): Partial<Pick<Item, "title" | "collectionIds" | "collectionAddedAt">> {
+    if (local.id === localIdOf(incoming)) return {};
+    const useIncoming = isIncomingNewer(local.updatedAt, incoming.updatedAt);
+    const [newer, older] = useIncoming ? [incoming, local] : [local, incoming];
+    const collectionIds = useIncoming ? local.collectionIds : remapCollectionIds(incoming.collectionIds);
+    return {
+      ...(!newer.title && older.title ? { title: older.title } : {}),
+      ...(!org.collectionIds.length && collectionIds.length
+        ? { collectionIds, collectionAddedAt: older.collectionAddedAt ?? older.createdAt } : {}),
+    };
   }
 
   const totalItems = backup.items.length + (media?.items.length ?? 0) + (documents?.items.length ?? 0);
@@ -597,7 +616,13 @@ async function mergeValidatedBackup(
     const keepOlderPreview = !newer.previewAssetId && Boolean(older.previewAssetId) && localUrlKey === urlKey;
     const newerScreenshots = linkScreenshots(newer);
     const screenshots = unionScreenshots(newerScreenshots, linkScreenshots(older));
-    const unchanged = !useIncoming && !noteChanged && !keepOlderPreview && article === local.article &&
+    const filled = fieldsNewerLacks(local, incoming, org);
+    // The same picture can have another ID in the newer copy's screenshots.
+    const olderCover = local.id !== id && !newer.coverAssetId && older.coverAssetId
+      ? [...screenshots.map((shot) => shot.assetId), ...(newer.previewAssetId ? [newer.previewAssetId] : [])]
+        .find((assetId) => assetKey(assetId) === assetKey(older.coverAssetId!))
+      : undefined;
+    const unchanged = !useIncoming && !noteChanged && !keepOlderPreview && !olderCover && !Object.keys(filled).length && article === local.article &&
       screenshots.length === newerScreenshots.length && org.tagIds.length === local.tagIds.length;
     if (unchanged) {
       summary.unchanged += 1;
@@ -607,11 +632,12 @@ async function mergeValidatedBackup(
     const next = withScreenshots({
       ...(noteChanged ? withNote(newer, note) : newer),
       ...org,
+      ...filled,
       id: local.id,
       url: useIncoming && localUrlKey !== urlKey ? incoming.url : local.url,
       ...(article ? { article } : {}),
       ...(keepOlderPreview ? coerceLinkPreviewFields(older) : {}),
-    }, screenshots, newer.coverAssetId ?? null);
+    }, screenshots, newer.coverAssetId ?? olderCover ?? null);
     for (const assetId of [local.previewAssetId, ...articleAssetIds(local.article), ...linkScreenshotAssetIds(local)]) if (assetId) cleanupIds.add(assetId);
     links.put(next);
     summary.updated += 1;
@@ -656,14 +682,15 @@ async function mergeValidatedBackup(
     const [newerAnalysis, olderAnalysis] = useIncoming ? [importedAnalysis, local.analysis] : [local.analysis, importedAnalysis];
     const analysis = mergeImageAnalysis(assetIds, newerAnalysis, olderAnalysis, assetKey);
     const analysisChanged = JSON.stringify(analysis) !== JSON.stringify(mergeImageAnalysis(local.assetIds, local.analysis, undefined, assetKey));
-    const unchanged = !useIncoming && !captionChanged && !analysisChanged && sourceUrl === local.sourceUrl &&
+    const filled = fieldsNewerLacks(local, incoming, org);
+    const unchanged = !useIncoming && !Object.keys(filled).length && !captionChanged && !analysisChanged && sourceUrl === local.sourceUrl &&
       assetIds.length === local.assetIds.length && org.tagIds.length === local.tagIds.length;
     if (unchanged) {
       summary.unchanged += 1;
       return;
     }
 
-    const next: ImageItem = { ...newer, ...org, id: local.id, sourceUrl, assetIds };
+    const next: ImageItem = { ...newer, ...org, ...filled, id: local.id, sourceUrl, assetIds };
     if (analysis) next.analysis = analysis;
     else delete next.analysis;
     if (captionChanged) {
@@ -772,6 +799,13 @@ async function mergeValidatedBackup(
     );
   }
 
+  // Undo of an agent's change puts the old text back, which needs the pictures it had.
+  for (const { records, undoneAt } of await db.agentChanges.toArray()) {
+    if (undoneAt !== undefined) continue;
+    for (const record of records) {
+      if (record.table === "items" && record.before) for (const id of itemAssetIds(record.before)) cleanupIds.delete(id);
+    }
+  }
   await deleteUnreferencedAssets([...cleanupIds]);
   return { backup, summary };
 }

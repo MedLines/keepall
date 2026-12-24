@@ -639,26 +639,33 @@ describe("documents and videos", () => {
 describe("Undo after a merge", () => {
   const pairing = { id: "pairing", relayUrl: "x", agentName: "Agent", pairKey: new Uint8Array(32), createdAt: 1, access: "change" } as const;
   const replaceNote = (id: string) => submitAgentChange(pairing, "request", "add_note", { item_id: id, text: "Agent text", replace: true }) as Promise<{ changeId: string }>;
+  const nodeArchive = async () => new NodeBlob([new Uint8Array(await (await exportKeepallArchive()).arrayBuffer())]) as unknown as Blob;
+  const png = { id: "upload", bytes: bytesOf("one"), mimeType: "image/png" };
+  const addPicture = (id: string) => saveNoteWithImages(id, { content: "Look\n\n![Image](keepall-image:upload)" }, [png]);
 
-  test.each(["the note's own backup", "a backup that replaces the only other note with the picture"])("the picture of a note an agent replaced is still there: %s", async (scenario) => {
-    const png = await picture("one", crypto.randomUUID());
-    const text = `Look\n\n![Image](keepall-image:${png.id})`;
-    const addPicture = (id: string) => saveNoteWithImages(id, { content: text }, [{ id: png.id, bytes: png.bytes, mimeType: png.mimeType }]);
+  test("the picture of a note an agent replaced is still there after merging a backup made since", async () => {
     const note = await createNote({ content: "Look" });
-    const other = await createNote({ content: "Look" });
-    await addPicture(note.id);
-    const shared = scenario.startsWith("a backup");
-    if (shared) await addPicture(other.id);
+    const { content } = await addPicture(note.id);
     const { changeId } = await replaceNote(note.id);
-    const incoming = await takeLibrary();
-    if (shared) {
-      incoming.items = [{ ...other, content: "Look: no picture now", updatedAt: Date.now() + 1000 }];
-      incoming.assets = [];
-    }
-    await merge(incoming);
+    await importKeepallArchiveMerge(await nodeArchive());
     expect(await undoAgentChange(changeId)).toMatchObject({ restored: 1, kept: [] });
-    expect((await getItem(note.id, "note")).content).toBe(text);
+    expect((await getItem(note.id, "note")).content).toBe(content);
     expect(await getDb().assets.count()).toBe(1);
+    await exportKeepallArchive();
+  });
+
+  test("the picture is still there when the merge replaces the last item that shows it", async () => {
+    const note = await createNote({ content: "Look" });
+    const { content } = await addPicture(note.id);
+    const [{ id: pictureId }] = await getDb().assets.toArray();
+    // A page's preview with the same bytes is stored once, so the link and the note share it.
+    const link = (previewAssetId: string, now: number): LinkItem => ({ ...buildLink({ url: URL }, { id: "link", now }), previewStatus: "ready", previewAssetId });
+    await getDb().items.add(link(pictureId, 10));
+    const { changeId } = await replaceNote(note.id);
+    await merge({ items: [link("new", 20)], assets: [await picture("new preview", "new")] });
+    expect(await undoAgentChange(changeId)).toMatchObject({ restored: 1, kept: [] });
+    expect((await getItem(note.id, "note")).content).toBe(content);
+    expect(await getDb().assets.count()).toBe(2);
     await exportKeepallArchive();
   });
 

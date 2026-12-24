@@ -423,7 +423,7 @@ export async function emptyTrash(ids: string[]): Promise<void> {
   });
 }
 
-function itemAssetIds(item: Item): string[] {
+export function itemAssetIds(item: Item): string[] {
   if (item.type === "image") return item.assetIds;
   if (item.type === "link") return [...(item.previewAssetId ? [item.previewAssetId] : []), ...articleAssetIds(item.article), ...linkScreenshotAssetIds(item)];
   if (item.type === "note") return noteImageAssetIds(item.content);
