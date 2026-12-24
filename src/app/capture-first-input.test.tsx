@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createNote, listItems } from "@/persistence/items";
-import { createCollection } from "@/persistence/collections";
+import { createCollection, listCollections } from "@/persistence/collections";
+import { listTags } from "@/persistence/tags";
+import { Button } from "@/components/ui/primitives/button";
 import { CLIPBOARD_READ_TIMEOUT_MS, CaptureHost } from "./capture-host";
 import { OPEN_CAPTURE_EVENT } from "./capture-events";
 import { readClipboardImageAndText } from "./read-clipboard-capture";
@@ -178,6 +180,27 @@ test("a tag typed during the read keeps its text and focus when the clipboard fi
   expect(tags).toHaveFocus();
 });
 
+test("a tag and a collection chosen during the read are saved with what the clipboard brings", async () => {
+  open();
+  const save = screen.getByRole("button", { name: "Save" });
+  await waitFor(() => expect(field()).toHaveFocus());
+  fireEvent.change(screen.getByRole("textbox", { name: "Tags" }), { target: { value: "Reference" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Tags" }), { key: "Enter" });
+  fireEvent.change(screen.getByRole("textbox", { name: "Collection" }), { target: { value: "Reading" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Collection" }), { key: "Enter" });
+  expect(save).toBeDisabled();
+  await answer(TEXT);
+  expect(save).toBeEnabled();
+  fireEvent.keyDown(field(), { key: "Escape" });
+  fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+  fireEvent.click(save);
+  expect(await savedNotes()).toEqual(["Clipboard text"]);
+  const [item] = await listItems();
+  const named = async (list: Promise<{ id: string; name: string }[]>, ids: string[]) => (await list).filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+  expect(await named(listTags(), item.tagIds)).toEqual(["Reference"]);
+  expect(await named(listCollections(), item.collectionIds)).toEqual(["Reading"]);
+});
+
 test("bulk import opens while a clipboard image is still being prepared, and drops it", async () => {
   const image = slowImage();
   open();
@@ -216,7 +239,7 @@ test("a drawer opened again right after a save starts empty", async () => {
 });
 
 test("the field has focus before the next frame, and closing still returns it to where it was", async () => {
-  render(<><button type="button">Opener</button><CaptureHost /></>);
+  render(<><Button>Opener</Button><CaptureHost /></>);
   const opener = screen.getByRole("button", { name: "Opener" });
   opener.focus();
   const frames = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(0);
