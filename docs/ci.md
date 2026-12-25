@@ -11,14 +11,14 @@ A newer push to a pull request cancels its older run. The jobs in `ci.yml`:
 | Job | Required on `main` | Runs | Typical time |
 | --- | --- | --- | --- |
 | CI checks | Yes | `pnpm lint`, `pnpm check:extension`, `pnpm typecheck`, `pnpm test`, and typecheck and tests for `@keepall/relay` and `@keepall/mcp` | about 5 min |
-| Button spec | Yes | After CI checks: `pnpm build`, `pnpm build-storybook`, then `pnpm test:buttons` (rendered button sizes and ink across every story and the main routes) | about 3.5 min |
+| Button spec | Yes | Alongside CI checks: `pnpm build`, `pnpm build-storybook`, then `pnpm test:buttons` (rendered button sizes and ink across every story and the main routes) | about 3.5 min |
 | E2E smoke | Yes | Alongside CI checks: `pnpm build`, then `pnpm test:e2e:smoke` | about 6.5 min (4 min of it is `playwright install-deps`; the tests take about 1 min) |
 
 Branch protection also requires the Vercel deployment. It names the jobs "CI checks", "Button spec" and "E2E smoke", so renaming any of them blocks every merge until the protection rule is updated too.
 
 ## CI checks
 
-- **Extension build.** The extension ships files generated from `src/`: `extension/drawer-styles.js`, `extension/note-preview.js` and `extension/THIRD_PARTY_NOTICES.txt`. `pnpm check:extension` rebuilds them in memory and fails when the committed copies differ. To fix it, run `pnpm build:extension` and commit the result.
+- **Extension build.** The extension ships files generated from `src/`: `extension/drawer-styles.js`, `extension/note-preview.js` and `extension/THIRD_PARTY_NOTICES.txt`. `pnpm check:extension` rebuilds them in memory and fails when the committed copies differ. To fix it, run `pnpm build:extension` and commit the result. A pre-push hook, installed by `pnpm install`, does this check first: when the copies are out of date it regenerates them and stops the push, so you commit them and push again. It skips the check when `src/` or `extension/` has uncommitted changes.
 - The rest is lint, types and unit tests, the same commands you run locally.
 
 ### Unit tests locally
@@ -102,7 +102,6 @@ Rerun these alone before you treat a failure as real. The list comes from local 
 - "List: search highlights hidden notes and preview fields" (`library-cards`). The Grid version is stable and in the smoke set.
 - "gallery videos autoplay, restart on selection, advance, and respect manual pause" (`about`): on a slow page the video can stay on "Play" while it is in view. `recorded-demo.tsx` reads the first entry of an IntersectionObserver batch, and when the page scrolls before that batch arrives, the first entry still says "out of view". Remove this line when the component reads the last entry.
 - "extension uses actual app controls and styles" (`extension-design-parity`), which can reach its 90 s limit.
-- "blog articles are linked, show actual screenshots, and link to valid Help anchors" (`website-preparation`), which opens every link in the blog and can reach its 30 s limit.
 
 ### Known failures
 
