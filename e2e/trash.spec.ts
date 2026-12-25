@@ -120,6 +120,8 @@ test("detail deletion is recoverable and a stale detail URL offers Trash", { tag
   await expect(page.getByText("Item not found. It may be in Trash.")).toBeVisible();
   await page.getByRole("link", { name: "Open Trash" }).click();
   await page.getByRole("button", { name: "Restore", exact: true }).click();
+  // Leaving the page earlier would cut off the write.
+  await expect(page.getByText("Trash is empty.", { exact: true })).toBeVisible();
   await page.goto("/items/note");
   await expect(page.getByRole("heading", { name: "Saved note", exact: true })).toBeVisible();
   await expect(page.getByText("Keep this note", { exact: true })).toBeVisible();
@@ -139,7 +141,10 @@ for (const layout of ["Grid", "List"]) {
       db.close();
     });
     await page.goto("/?trash=1");
-    await page.getByRole("button", { name: `${layout} view` }).click();
+    const layoutButton = page.getByRole("button", { name: `${layout} view` });
+    await layoutButton.click();
+    // The address changes before the cards do, and React drops text typed while it swaps the layouts.
+    await expect(layoutButton).toHaveAttribute("aria-pressed", "true");
     if (layout === "List") await expect(page).toHaveURL(/layout=list/);
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
     await search.fill("Chosen");

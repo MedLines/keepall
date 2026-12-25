@@ -45,6 +45,31 @@ async function probe(page: Page) {
   return page.evaluate(() => (window as unknown as { previewProbe: { reads: number; videoUrls: string[]; revoked: string[] } }).previewProbe);
 }
 
+test("passing over a card does not load its video", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedLibrary(page);
+  await page.mouse.move(0, 0);
+  const card = page.locator('[data-item-id="hover-0"]');
+  // The preview waits 150 ms. A busy machine can stretch a short hover past that, so time each one and judge only a short one.
+  let hovered = Infinity;
+  let loaded = 0;
+  for (let attempt = 0; attempt < 6 && hovered >= 140; attempt++) {
+    const before = (await probe(page)).reads;
+    hovered = await card.evaluate(element => new Promise<number>(resolve => {
+      const start = performance.now();
+      element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      setTimeout(() => {
+        element.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: document.body }));
+        setTimeout(() => resolve(performance.now() - start), 0);
+      }, 50);
+    }));
+    await page.waitForTimeout(550);
+    loaded = (await probe(page)).reads - before;
+  }
+  expect(hovered).toBeLessThan(140);
+  expect(loaded).toBe(0);
+});
+
 test("card previews stay idle while browsing, sample silently, refresh the poster, and release on scroll", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -57,10 +82,6 @@ test("card previews stay idle while browsing, sample silently, refresh the poste
   await page.mouse.move(0, 0);
   expect((await probe(page)).reads).toBe(0);
   await expect(page.locator("video")).toHaveCount(0);
-  await first.hover();
-  await page.mouse.move(0, 0);
-  await page.waitForTimeout(550);
-  expect((await probe(page)).reads).toBe(0);
   const poster = first.locator("img");
   const initialPoster = await poster.getAttribute("src");
   const initialSize = await first.boundingBox();
@@ -98,7 +119,7 @@ test("card previews stay idle while browsing, sample silently, refresh the poste
   await expect(missing.locator("img")).toBeVisible();
   await page.mouse.move(0, 0);
   await first.getByRole("link", { name: "Open Video 0", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Video 0", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Video 0", level: 1, exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

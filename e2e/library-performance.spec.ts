@@ -7,6 +7,8 @@ type SidebarMotionMeasurements = {
   copyScaleRatios: number[];
   panelWidths: number[];
   transforms: string[];
+  /** Set by the test once the motion is over, however long a busy machine takes. */
+  finished: boolean;
 };
 
 declare global {
@@ -131,13 +133,13 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
       copyScaleRatios: [copy.getBoundingClientRect().width / copy.offsetWidth],
       panelWidths: [panel.getBoundingClientRect().width],
       transforms: [] as string[],
+      finished: false,
     };
     const resizeObserver = new ResizeObserver(([entry]) => {
       measurements.sidebarWidths.push(entry.contentRect.width);
     });
     resizeObserver.observe(element);
 
-    let stopAt = 0;
     const sampleFrame = () => {
       const currentPanel = element.querySelector<HTMLElement>("[data-sidebar-panel]");
       const currentCopy = element.querySelector<HTMLElement>("[data-sidebar-copy]");
@@ -149,15 +151,14 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
         measurements.panelWidths.push(currentPanel.getBoundingClientRect().width);
         measurements.transforms.push(getComputedStyle(currentPanel).transform);
       }
-      if (performance.now() < stopAt) {
-        requestAnimationFrame(sampleFrame);
-      } else {
+      if (measurements.finished) {
         resizeObserver.disconnect();
+      } else {
+        requestAnimationFrame(sampleFrame);
       }
     };
     // Sample from the collapse press, so a slow click cannot miss the motion.
     document.addEventListener("pointerdown", () => {
-      stopAt = performance.now() + 400;
       requestAnimationFrame(sampleFrame);
     }, { capture: true, once: true });
     window.__sidebarMotionMeasurements = measurements;
@@ -171,9 +172,10 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
   )).toBe(true);
 
   await page.waitForTimeout(350);
-  const collapseMeasurements = await page.evaluate(() =>
-    window.__sidebarMotionMeasurements,
-  );
+  const collapseMeasurements = await page.evaluate(() => {
+    if (window.__sidebarMotionMeasurements) window.__sidebarMotionMeasurements.finished = true;
+    return window.__sidebarMotionMeasurements;
+  });
   expect(collapseMeasurements).toBeDefined();
   const sidebarWidths = (collapseMeasurements?.sidebarWidths ?? []).map(Math.round);
   expect(Math.max(...sidebarWidths)).toBe(256);
@@ -422,6 +424,7 @@ test("cards load only a favicon when local preview bytes are missing", async ({ 
 });
 
 test("sidebar dragging keeps a populated library virtualized and its cards within the grid", async ({ page }) => {
+  test.slow(); // Drags across a full library, which lays out again at each step.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();

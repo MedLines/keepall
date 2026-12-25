@@ -33,6 +33,7 @@ test("library menus and item pages use the same short labels", async ({ page }) 
   const article = page.locator('[data-item-id="article"]');
   for (const layout of ["Grid", "List"]) {
     await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `${layout} view`, exact: true })).toHaveAttribute("aria-pressed", "true");
     for (const entry of ["menu", "context"]) {
       if (entry === "context") await article.click({ button: "right" });
       else {

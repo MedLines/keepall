@@ -44,6 +44,7 @@ for (const layout of ["Grid", "List"]) {
     test(`${layout} card clicks toggle selection in ${scope || "All items"}`, async ({ page, context }) => {
       await page.goto(`/${scope}`);
       await page.getByRole("button", { name: `${layout} view` }).click();
+      await expect(page.getByRole("button", { name: `${layout} view` })).toHaveAttribute("aria-pressed", "true");
       if (layout === "List") await expect(page).toHaveURL(/layout=list/);
       const originalUrl = page.url();
       const note = page.locator('[data-item-id="note"]');
@@ -159,6 +160,7 @@ for (const entry of ["sidebar", "overview", "bulk"]) {
 for (const layout of ["Grid", "List"]) {
   test(`${layout} embedded folder, tag and Trash controls select the card without acting or hovering`, async ({ page }) => {
     await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `${layout} view`, exact: true })).toHaveAttribute("aria-pressed", "true");
     const note = page.locator('[data-item-id="note"]');
     await note.hover();
     await note.locator("label:has([data-selection-indicator])").click();
