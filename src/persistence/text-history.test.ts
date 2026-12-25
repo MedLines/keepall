@@ -273,7 +273,7 @@ describe("backups", () => {
   }
 
   test("a backup carries the list of every type, and both ways of importing keep it", async () => {
-    const { all, link } = await editedItems();
+    const { all } = await editedItems();
     const lists = new Map(await Promise.all(all.map(async ({ id }) => [id, await historyOf(id)] as const)));
     const archive = await readable();
     await importKeepallArchiveReplace(archive);
@@ -281,8 +281,16 @@ describe("backups", () => {
     await Promise.all(getDb().tables.map((table) => table.clear()));
     await importKeepallArchiveMerge(archive);
     for (const [id, list] of lists) expect(await historyOf(id)).toEqual(list);
-    const exported = await exportKeepallBackup().catch(() => undefined);
-    if (exported) expect(JSON.stringify(exported)).toContain(lists.get(link.id)![0]);
+  });
+
+  // A JSON backup can't hold video or documents, so this library has neither.
+  test("a JSON backup carries the lists", async () => {
+    const note = await createNote({ content: "First" });
+    const link = await createLink({ url: URL_ONE, noteContent: "First" });
+    await updateNote(note.id, { content: "Second" });
+    await updateLink(link.id, { url: URL_ONE, noteContent: "Second" });
+    const { items } = await exportKeepallBackup();
+    for (const { id } of [note, link]) expect(items.find((item) => item.id === id)).toMatchObject({ earlierTexts: [versionEntry("First")] });
   });
 
   test("a backup without lists restores and merges", async () => {

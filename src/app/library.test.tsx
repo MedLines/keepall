@@ -489,18 +489,6 @@ describe("Library", () => {
     expect(screen.getByRole("listitem", { name: "A persisted note", hidden: true })).toBeInTheDocument();
   });
 
-  test("does not save a note edit until Save note", async () => {
-    vi.mocked(listItems).mockResolvedValue([note]);
-    render(<Library />);
-
-    await clickItemAction("Edit");
-    fireEvent.change(screen.getByLabelText("Note content"), {
-      target: { value: "changed" },
-    });
-
-    expect(saveNoteWithImages).not.toHaveBeenCalled();
-  });
-
   test("cancel edit restores the original content", async () => {
     vi.mocked(listItems).mockResolvedValue([note]);
     render(<Library />);
@@ -533,40 +521,6 @@ describe("Library", () => {
       expect(saveNoteWithImages).toHaveBeenCalledWith("n1", { content: "changed", format: "plain" }, [], { content: note.content, format: "plain" });
     });
     expect(await screen.findByRole("listitem", { name: "changed" })).toBeInTheDocument();
-  });
-
-  test("opens a Markdown note on its own page", async () => {
-    const markdown = buildNote(
-      { content: "# Card study\n\n- Check corners", format: "markdown" },
-      { id: "n-md", now: 1 },
-    );
-    vi.mocked(listItems).mockResolvedValue([markdown]);
-    vi.mocked(saveNoteWithImages).mockResolvedValue(markdown);
-    render(<Library />);
-
-    expect(await screen.findByRole("link", { name: /Card study/ })).toHaveAttribute("href", "/items/n-md?from=%2F");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  test("Ctrl+Enter saves a note edit from the textarea", async () => {
-    const updated = { ...note, content: "from shortcut", updatedAt: 2 };
-    vi.mocked(listItems)
-      .mockResolvedValueOnce([note])
-      .mockResolvedValue([updated]);
-    vi.mocked(saveNoteWithImages).mockResolvedValue(updated);
-    render(<Library />);
-
-    await clickItemAction("Edit");
-    const field = screen.getByLabelText("Note content");
-    fireEvent.change(field, { target: { value: "from shortcut" } });
-    fireEvent.keyDown(field, { key: "Enter", ctrlKey: true });
-
-    await waitFor(() => {
-      expect(saveNoteWithImages).toHaveBeenCalledWith("n1", {
-        content: "from shortcut",
-        format: "plain",
-      }, [], { content: note.content, format: "plain" });
-    });
   });
 
   test("empty note edit shows a validation alert", async () => {

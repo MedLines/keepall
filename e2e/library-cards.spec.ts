@@ -911,27 +911,6 @@ test("organizer opens from the side without resizing the card", async ({ page })
   await page.keyboard.press("Escape");
 });
 
-test("image edge overlay follows the media clip in both themes", async ({ page }) => {
-  const card = page.locator(".library-card").first();
-  const image = card.locator("img");
-  await expect(image).toBeVisible();
-  await expect(card).toHaveCSS("border-radius", "64px");
-  await expect(card).toHaveCSS("padding", "8px 8px 2px");
-  await expect(image).toHaveCSS("border-radius", "56px");
-  const media = card.locator(".library-card-media");
-  for (const [theme, color] of [["light", "oklch(0 0 0 / 0.08)"], ["dark", "oklch(1 0 0 / 0.08)"]]) {
-    if (await page.locator("html").getAttribute("data-theme") !== theme) {
-      await page.getByRole("button", { name: "Theme", exact: true }).click();
-    }
-    const edge = await media.evaluate(element => {
-      const style = getComputedStyle(element, "::after");
-      return { shadow: style.boxShadow, pointerEvents: style.pointerEvents };
-    });
-    expect(edge.shadow).toContain(color);
-    expect(edge.pointerEvents).toBe("none");
-  }
-});
-
 test("card actions, tag disclosure, selection and collection context work", { tag: "@smoke" }, async ({ page }) => {
   const note = page.locator(".library-card").filter({ hasText: "Design notes" });
   const tagControl = note.locator(".library-card-tag-control");

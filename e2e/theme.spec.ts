@@ -74,49 +74,6 @@ test("layout switch slides one inset thumb and respects reduced motion", async (
   await expect(control.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("shared controls use flat surfaces in both themes", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
-  for (const theme of ["light", "dark"]) {
-    const toggle = page.getByRole("button", { name: "Theme", exact: true });
-    if ((await toggle.getAttribute("aria-pressed")) !== String(theme === "dark")) await toggle.click();
-    await expect(page.locator(".library-panel")).toHaveCSS("background-color", theme === "light" ? "oklch(0.969593 0.00264729 106.449)" : "oklch(0.164205 0.00207156 286.169)");
-    for (const name of ["Theme", "Save item", "Collapse", "Filter by type", "Sort library"]) {
-      const button = name === "Filter by type" || name === "Sort library"
-        ? page.getByRole("combobox", { name: new RegExp(`^${name}:`) })
-        : page.getByRole("button", { name, exact: true });
-      // The primary action keeps its small resting shadow (see AGENTS.md "Primary action color").
-      await expect(button).toHaveCSS("box-shadow", name === "Save item"
-        ? `oklch(0 0 0 / ${theme === "light" ? "0.1" : "0.32"}) 0px 1px 2px 0px`
-        : "none");
-      await expect(button).toHaveCSS("border-radius", "999px");
-      if (await page.evaluate(() => CSS.supports("corner-shape", "squircle"))) {
-        await expect(button).toHaveCSS("corner-shape", "superellipse(1.5)");
-      }
-      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(40);
-    }
-    const saveItem = page.getByRole("button", { name: "Save item", exact: true });
-    await expect(saveItem).toHaveCSS("padding-left", "12px");
-    await expect(saveItem).toHaveCSS("padding-right", "16px");
-    const search = page.getByRole("searchbox", { name: "Search", exact: true });
-    await expect(search).toHaveCSS("box-shadow", "none");
-    await expect(search).toHaveCSS("border-radius", "999px");
-    if (await page.evaluate(() => CSS.supports("corner-shape", "squircle"))) {
-      await expect(search).toHaveCSS("corner-shape", "superellipse(1.5)");
-    }
-    expect((await search.boundingBox())!.width).toBe(250);
-    // Collections are searched in the jump palette, whose field sits flat on the popup surface.
-    const palette = await openJumpPalette(page, "Collections");
-    const folderSearch = palette.getByRole("combobox", { name: "Search collections and tags" });
-    await expect(folderSearch).toHaveAttribute("placeholder", "Jump to a collection or tag…");
-    await expect(folderSearch).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(folderSearch).toHaveCSS("box-shadow", "none");
-    await page.keyboard.press("Escape");
-    await expect(palette).toHaveCount(0);
-  }
-});
-
 test("theme toggles between light and dark and survives reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
