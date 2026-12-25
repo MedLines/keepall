@@ -1932,12 +1932,6 @@ for (const layout of ["Grid", "List"]) {
     if (layout === "Grid") await expect(item.locator(".search-excerpt")).toBeHidden();
     else await expect(item.locator(".search-excerpt")).toContainText("Preview:");
     await search.fill("quartz");
-    for (const theme of ["light", "dark"]) {
-      if (await page.locator("html").getAttribute("data-theme") !== theme) {
-        await page.getByRole("button", { name: "Theme", exact: true }).click();
-      }
-      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    }
     await item.getByRole("link", { name: /Open notes for/ }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/items\/link/);

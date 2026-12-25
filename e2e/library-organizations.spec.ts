@@ -122,7 +122,6 @@ test("tags show item previews in cards and open their matching items", async ({ 
   await expect(tags.getByRole("link", { name: /^Open / })).toHaveCount(1);
   await page.getByRole("searchbox", { name: "Search", exact: true }).fill("");
   await expect(tags.getByRole("link", { name: /^Open / })).toHaveCount(4);
-  await page.getByRole("searchbox", { name: "Search", exact: true }).blur();
   await tags.getByRole("link", { name: "Open reading, 1 item", exact: true }).click();
   await expect(page).toHaveURL(/tag=tag-reading/);
   await expect(page.getByRole("main")).toContainText("Saved Reading content");

@@ -336,7 +336,9 @@ description, toolbar title and shortcut names from it as `__MSG_key__`.
   element with `data-i18n` (text), `data-i18n-html` (text with `<strong>`/`<code>`)
   or `data-i18n-title`, `data-i18n-aria-label`, `data-i18n-alt`. `options.js`
   replaces them at load. Wrap a bare text node beside other content in a `<span>`.
-- **Tests**: scripts under test need `i18n: chromeI18n()` from
+- **Tests**: a test of `worker.js` builds its fake `chrome` with `workerChrome()` and
+  runs the worker with `runWorker()`, both from `src/app/extension-test-worker.ts`.
+  Other scripts under test need `i18n: chromeI18n()` from
   `src/app/extension-test-i18n.ts` in their fake `chrome`. It reads the English
   catalogue and substitutes exactly as Chrome does; pass `{ uiLanguage, messages }`
   to stand in another language. A Playwright spec that loads content scripts into a

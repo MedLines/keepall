@@ -13,7 +13,6 @@ function worker() {
       set: vi.fn(async (values: object) => Object.assign(session, values)),
     } },
     runtime: { sendMessage: vi.fn(async (_message: unknown): Promise<unknown> => ({ success: true, stage: "receiving" })) },
-    windows: { update: vi.fn(async () => {}) },
   });
   const context = runWorker<{ saveContext: (info: object, tab: object) => Promise<void> }>(chrome);
   const editorId = crypto.randomUUID();

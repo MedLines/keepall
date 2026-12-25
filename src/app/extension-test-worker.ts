@@ -33,20 +33,25 @@ const defaults = () => ({
   contextMenus: { onClicked: event(), removeAll: vi.fn(), create: vi.fn(), update: resolves() },
   permissions: { contains: vi.fn(async () => true), request: vi.fn(async () => true) },
   tabs: {
-    query: vi.fn(async (): Promise<object[]> => []), create: resolves(), update: resolves(), sendMessage: resolves(),
+    query: vi.fn(async (): Promise<object[]> => []), get: resolves(), create: resolves(), update: resolves(), sendMessage: resolves(),
+    captureVisibleTab: resolves(),
     onUpdated: event(), onRemoved: event(),
   },
+  windows: { update: resolves() },
+  offscreen: { createDocument: resolves() },
   scripting: { executeScript: resolves() },
   action: { onClicked: event(), setBadgeText: resolves(), setBadgeBackgroundColor: resolves(), setTitle: resolves() },
   commands: { getAll: vi.fn(async (): Promise<object[]> => []), onCommand: event() },
 });
 
-function merge(base: Record<string, unknown>, changes: Record<string, unknown>): Record<string, unknown> {
+function merge(base: Record<string, unknown>, changes: Record<string, unknown>, path = "chrome"): Record<string, unknown> {
   const merged = { ...base };
   for (const [key, value] of Object.entries(changes)) {
+    // A misspelled name would leave the default in place, and the test could pass for the wrong reason.
+    if (!(key in base)) throw new Error(`${path}.${key} is not in the fake chrome. Check the name, or add it to the defaults.`);
     const current = merged[key];
     merged[key] = value && current && typeof value === "object" && typeof current === "object"
-      ? merge(current as Record<string, unknown>, value as Record<string, unknown>)
+      ? merge(current as Record<string, unknown>, value as Record<string, unknown>, `${path}.${key}`)
       : value;
   }
   return merged;
