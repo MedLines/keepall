@@ -55,9 +55,12 @@ test("card deletion moves to Trash and restore preserves search, tags and collec
   await page.reload();
   await expect(page.locator('[data-item-id="link"]')).toBeVisible();
   await card.hover();
-  await page.getByRole("button", { name: "Actions for Saved reference", exact: true }).click();
+  const actions = page.getByRole("button", { name: "Actions for Saved reference", exact: true });
+  await actions.click();
   await expect(page.getByRole("menuitem")).toHaveText(["Restore", "Delete permanently"]);
   await page.keyboard.press("Escape");
+  // The closing menu hands focus back; moving it earlier would send Enter to the wrong button.
+  await expect(actions).toBeFocused();
   await page.getByRole("button", { name: "Restore", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Trash is empty.", { exact: true })).toBeVisible();
