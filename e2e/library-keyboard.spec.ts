@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const layout of ["grid", "list"]) {
-  test(`${layout}: filtered keyboard selection, continuous preview, and virtualized focus`, async ({ page }, testInfo) => {
+  test(`${layout}: filtered keyboard selection, continuous preview, and virtualized focus`, async ({ page }) => {
     test.setTimeout(90_000);
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -60,7 +60,6 @@ for (const layout of ["grid", "list"]) {
     }
     await expect(dialog).toHaveCount(1);
     expect(await page.locator("main[aria-labelledby='library-heading']").evaluate(node => node.scrollTop)).toBe(initialScroll);
-    await page.screenshot({ path: testInfo.outputPath(`${layout}-continuous-preview.png`) });
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(card(35)).toBeFocused();
@@ -108,7 +107,7 @@ test("search, nested actions, and editing keep their normal keyboard behavior", 
   await expect(dialog).not.toContainText("Quick preview");
 });
 
-test("preview adapts to mobile width and respects reduced motion", async ({ page }, testInfo) => {
+test("preview adapts to mobile width and respects reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?layout=list&q=Batch%20000");
@@ -119,12 +118,11 @@ test("preview adapts to mobile width and respects reduced motion", async ({ page
   const dialog = page.getByRole("dialog", { name: "Batch 000" });
   await expect(dialog).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("mobile-quick-preview.png") });
   await dialog.getByRole("button", { name: "Close preview" }).click();
   await expect(page.locator('[data-item-id="note-0"]')).toBeFocused();
 });
 
-test("gallery controls stay separate from item navigation and Markdown remains readable", async ({ page }, testInfo) => {
+test("gallery controls stay separate from item navigation and Markdown remains readable", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => {
       const request = indexedDB.open("keepall");
@@ -161,13 +159,12 @@ test("gallery controls stay separate from item navigation and Markdown remains r
   await page.keyboard.press("ArrowLeft");
   await expect(dialog).toHaveAccessibleName("Gallery reference");
   await expect(dialog).toContainText("Image 1 of 2");
-  await page.screenshot({ path: testInfo.outputPath("image-quick-preview.png") });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-item-id="gallery"]')).toBeFocused();
 });
 
 for (const layout of ["grid", "list"]) {
-  test(`${layout}: toolbar, right-click, and action-menu preview share current collection results`, async ({ page }, testInfo) => {
+  test(`${layout}: toolbar, right-click, and action-menu preview share current collection results`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(`/?layout=${layout}&collection=reading&q=Batch`);
@@ -203,7 +200,6 @@ for (const layout of ["grid", "list"]) {
     await expect(dialog).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(fifth).toBeFocused();
-    await page.screenshot({ path: testInfo.outputPath(`${layout}-preview-toolbar.png`) });
     expect(errors).toEqual([]);
   });
 }
@@ -241,7 +237,7 @@ test("toolbar preview stays within a tag and search and handles empty results an
   }
 });
 
-test("preview toolbar fits narrow screens and is usable without a keyboard", async ({ page }, testInfo) => {
+test("preview toolbar fits narrow screens and is usable without a keyboard", async ({ page }) => {
   await page.goto("/?layout=list&q=Batch%20000");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -255,6 +251,5 @@ test("preview toolbar fits narrow screens and is usable without a keyboard", asy
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Close preview" }).click();
     await expect(page.locator('[data-item-id="note-0"]')).toBeFocused();
-    await page.screenshot({ path: testInfo.outputPath(`preview-entry-${width}.png`) });
   }
 });

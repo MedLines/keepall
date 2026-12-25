@@ -88,9 +88,7 @@ for (const scenario of [
 
     for (const [index, mode] of (["Scroll", "Pages", "Scroll"] as const).entries()) {
       const name = `${index + 1}-switch-to-${mode.toLowerCase()}`;
-      await page.screenshot({ path: testInfo.outputPath(`before-${name}.png`) });
       const frames: ModeFrame[] = await recordModeSwitch(page, mode, pageNumber);
-      await page.screenshot({ path: testInfo.outputPath(`after-${name}.png`) });
       const framePath = testInfo.outputPath(`${name}-frames.json`);
       await writeFile(framePath, JSON.stringify(frames, null, 2));
       await testInfo.attach(`${name}-frames`, {

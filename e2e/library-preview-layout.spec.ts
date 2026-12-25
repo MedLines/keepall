@@ -59,7 +59,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-item-id="short"]')).toBeVisible();
 });
 
-test("preview frame and controls stay fixed across media, captions, long notes, and missing files", async ({ page }, testInfo) => {
+test("preview frame and controls stay fixed across media, captions, long notes, and missing files", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.getByRole("button", { name: "Preview", exact: true }).click();
@@ -102,7 +102,6 @@ test("preview frame and controls stay fixed across media, captions, long notes, 
     expect(box!.y + box!.height).toBeLessThanOrEqual(noteBox!.y + 1);
     expect(noteBox!.y + noteBox!.height).toBeLessThanOrEqual(footer!.y);
     await assertFrame();
-    await page.screenshot({ path: testInfo.outputPath(`gallery-fit-${slide}.png`) });
     if (slide < 4) await dialog.getByRole("button", { name: "Next gallery image" }).click();
   }
   await expect(dialog.getByRole("button", { name: "Next gallery image" })).toBeDisabled();
@@ -125,7 +124,6 @@ test("preview frame and controls stay fixed across media, captions, long notes, 
   await page.keyboard.press("ArrowDown");
   await expect(dialog).toHaveAccessibleName("Image");
   await assertFrame();
-  await page.screenshot({ path: testInfo.outputPath("long-image-scroll.png") });
   await dialog.getByRole("button", { name: "Fit image", exact: true }).click();
   expect(await imageViewport.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
   await notes.evaluate(node => node.scrollTop = node.scrollHeight);
@@ -137,7 +135,6 @@ test("preview frame and controls stay fixed across media, captions, long notes, 
   await expect(page.getByRole("tooltip")).toHaveText(/A deliberately long title.*whole title/);
   await title.focus();
   await expect(page.getByRole("tooltip")).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("long-title-tooltip.png") });
   await dialog.getByRole("button", { name: "Next item" }).focus();
   await dialog.getByRole("button", { name: "Next item" }).hover();
   await expect(page.getByRole("tooltip")).toHaveCount(0);
@@ -164,7 +161,7 @@ test("preview frame and controls stay fixed across media, captions, long notes, 
   expect(errors).toEqual([]);
 });
 
-test("preview keeps media and actions visible at narrow, wide, landscape, and zoom-equivalent widths", async ({ page }, testInfo) => {
+test("preview keeps media and actions visible at narrow, wide, landscape, and zoom-equivalent widths", async ({ page }) => {
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   const dialog = page.locator(".library-quick-preview[role=dialog]");
   await dialog.getByRole("button", { name: "Next item" }).click();
@@ -179,11 +176,10 @@ test("preview keeps media and actions visible at narrow, wide, landscape, and zo
     const media = await dialog.locator("[data-preview-media] img").boundingBox();
     expect(media!.height).toBeGreaterThan(20);
     expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`preview-fit-${viewport.width}-${viewport.height}.png`) });
   }
 });
 
-test("preview survives RTL and expanded labels while title tooltips remain conditional", async ({ page }, testInfo) => {
+test("preview survives RTL and expanded labels while title tooltips remain conditional", async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 844 });
   const sidebar = page.getByRole("dialog", { name: "Sidebar navigation" });
   if (await sidebar.isVisible()) await sidebar.getByRole("button", { name: "Close navigation" }).click();
@@ -197,5 +193,4 @@ test("preview survives RTL and expanded labels while title tooltips remain condi
   await expect(dialog.getByRole("button", { name: "Vollständigen Eintrag öffnen" })).toBeInViewport();
   await dialog.getByRole("button", { name: "Next item" }).click();
   await expect(dialog).toHaveAccessibleName("Image");
-  await page.screenshot({ path: testInfo.outputPath("preview-rtl.png") });
 });

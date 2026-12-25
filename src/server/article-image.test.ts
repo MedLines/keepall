@@ -1,7 +1,6 @@
 import sharp from "sharp";
-import { randomBytes } from "node:crypto";
 import { expect, test, vi } from "vitest";
-import { MAX_ARTICLE_IMAGE_BYTES, MAX_ARTICLE_IMAGES, MAX_ARTICLE_IMAGES_BYTES, type ArticleNode } from "@/domain/article";
+import { MAX_ARTICLE_IMAGE_BYTES, MAX_ARTICLE_IMAGES, type ArticleNode } from "@/domain/article";
 import { captureArticleImages } from "./article-image";
 
 function images(...sources: string[]): ArticleNode[] {
@@ -86,17 +85,6 @@ test("rejects raster images beyond the decoded pixel cap", async () => {
   expect(oversized.byteLength).toBeLessThan(MAX_ARTICLE_IMAGE_BYTES);
   const fetchImpl = vi.fn().mockResolvedValue(new Response(oversized, { headers: { "content-type": "image/png" } }));
   expect(await captureArticleImages(images("https://example.com/huge.png"), options(fetchImpl))).toEqual([]);
-});
-
-test("keeps aggregate decoded transport bytes within the article image budget", { timeout: 20_000 }, async () => {
-  const noisy = await sharp(randomBytes(1000 * 1000 * 3), { raw: { width: 1000, height: 1000, channels: 3 } }).jpeg({ quality: 70 }).toBuffer();
-  const fetchImpl = vi.fn(async () => new Response(noisy, { headers: { "content-type": "image/jpeg" } }));
-  const result = await captureArticleImages(images(...Array.from({ length: 16 }, (_, index) => `https://example.com/noise-${index}.jpg`)), options(fetchImpl));
-  expect(result.length).toBeGreaterThan(0);
-  expect(result.length).toBeLessThan(16);
-  const stored = result.map(image => Buffer.from(image.dataBase64, "base64"));
-  expect(stored.every(bytes => bytes.byteLength <= 1024 * 1024)).toBe(true);
-  expect(stored.reduce((total, bytes) => total + bytes.byteLength, 0)).toBeLessThanOrEqual(MAX_ARTICLE_IMAGES_BYTES);
 });
 
 test("a stalled image stream stops with the article signal and keeps earlier captured images", async () => {

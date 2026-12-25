@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("manually enriches links from both card menus and searches the saved metadata", async ({ page }, testInfo) => {
+test("manually enriches links from both card menus and searches the saved metadata", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   let previewRequests = 0;
@@ -63,7 +63,6 @@ test("manually enriches links from both card menus and searches the saved metada
   await search.fill("");
   await card.getByRole("button", { name: "Actions for Saved reference" }).click();
   await expect(page.getByRole("menuitem", { name: "Refresh preview", exact: true })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("manual-preview-menu.png") });
   await page.getByRole("menuitem", { name: "Refresh preview", exact: true }).click();
   await search.fill("kerning");
   await expect(card.locator("mark").filter({ hasText: /^kerning$/ }).first()).toBeVisible();

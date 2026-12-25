@@ -27,7 +27,7 @@ async function expectPaletteFillsCard(tools: Locator) {
   expect(Math.min(...layout.iconGaps)).toBeGreaterThanOrEqual(4);
 }
 
-test("extracts local palettes and real screenshot text with cancellation, retry, and searchable gallery results", async ({ page, context, baseURL }, testInfo) => {
+test("extracts local palettes and real screenshot text with cancellation, retry, and searchable gallery results", async ({ page, context, baseURL }) => {
   test.setTimeout(120_000);
   const externalRequests: string[] = [];
   context.on("request", request => { if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(baseURL!).origin && !request.url().startsWith("https://va.vercel-scripts.com/")) externalRequests.push(request.url()); });
@@ -105,16 +105,13 @@ test("extracts local palettes and real screenshot text with cancellation, retry,
   await expect(tools.getByRole("region", { name: "Extracted text from image 1" })).toContainText(/Invoice 4823/);
   await page.reload();
   await expect(tools.getByRole("region", { name: "Extracted text from image 1" })).toContainText(/Invoice 4823/);
-  await page.screenshot({ path: testInfo.outputPath("image-tools-desktop.png"), fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await expectPaletteFillsCard(tools);
   await tools.getByRole("heading", { name: "Palette" }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("image-tools-mobile.png"), fullPage: false });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize({ width: 320, height: 740 });
   await expectPaletteFillsCard(tools);
   await tools.getByRole("heading", { name: "Palette" }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("image-tools-small-mobile.png"), fullPage: false });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1280, height: 900 });
   const secondImage = await sharp({ create: { width: 50, height: 50, channels: 3, background: "#0000FF" } }).png().toBuffer();
@@ -132,7 +129,6 @@ test("extracts local palettes and real screenshot text with cancellation, retry,
   await expect(scrollGallery.getByRole("region", { name: "Image 2 tools" }).getByRole("button", { name: "Copy color #0000FF", exact: true })).toBeVisible();
   await chooseImageTool(page, "Refresh palette", "Image 2 actions");
   await expect(scrollGallery.getByRole("region", { name: "Image 2 tools" }).getByRole("status")).toContainText("Palette saved");
-  await page.screenshot({ path: testInfo.outputPath("image-tools-scroll-gallery.png"), fullPage: false });
   await scrollGallery.getByRole("button", { name: "Copy color #0000FF", exact: true }).click({ button: "right" });
   await page.getByRole("menu", { name: "Color #0000FF", exact: true }).getByRole("menuitem", { name: "Search library for nearby colors" }).click();
   await expect(page).toHaveURL(/\?q=color%3A%230000FF$/);

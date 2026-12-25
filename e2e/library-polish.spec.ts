@@ -90,7 +90,7 @@ async function expectReadableBadges(page: Page) {
   for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(3);
 }
 
-test("document cards show bounded reading previews and explicit local note actions", async ({ page }, testInfo) => {
+test("document cards show bounded reading previews and explicit local note actions", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const md = page.locator('[data-item-id="md"]');
   await expect(md.locator(".library-text-preview")).toContainText("Check the narrow layout");
@@ -127,15 +127,12 @@ test("document cards show bounded reading previews and explicit local note actio
   await expect(page.locator('[data-item-id="link"]')).toContainText("Try the quieter layout");
   await expect(page.getByText(/Read my note|Read note →|Add a note/)).toHaveCount(0);
   await expect(page.locator("[data-item-id] canvas")).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("library-reading-cards-light.png") });
   await expectReadableBadges(page);
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
   await expectReadableBadges(page);
-  await page.screenshot({ path: testInfo.outputPath("library-reading-cards-dark.png") });
   const preview = await previewItem(page, "md");
   await expect(preview.getByRole("heading", { name: "Before shipping" })).toBeVisible();
   await expect(preview.getByText("design-checklist.md", { exact: false })).toHaveCount(1);
-  await preview.screenshot({ path: testInfo.outputPath("markdown-preview-dark.png") });
   await preview.getByRole("button", { name: "Close preview" }).click();
   await page.getByRole("button", { name: "List view", exact: true }).click();
   await expect(page.locator('[data-item-id="pdf"] .library-list-thumbnail img')).toBeVisible();
@@ -143,7 +140,7 @@ test("document cards show bounded reading previews and explicit local note actio
 });
 
 for (const width of [1440, 768, 320]) {
-  test(`image and PDF display controls stay in the same toolbar at ${width}px`, async ({ page }, testInfo) => {
+  test(`image and PDF display controls stay in the same toolbar at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     const image = await previewItem(page, "image");
     const imageMode = image.getByRole("group", { name: "Image sizing" });
@@ -153,7 +150,6 @@ for (const width of [1440, 768, 320]) {
     await expect(image.getByRole("button", { name: "Scroll image" })).toHaveAttribute("aria-pressed", "true");
     const imageSurface = image.getByRole("region", { name: "Image viewport" });
     expect((await imageSurface.boundingBox())!.y).toBeGreaterThan(first.y + first.height);
-    await image.screenshot({ path: testInfo.outputPath(`image-controls-${width}.png`) });
     await image.getByRole("button", { name: "Close preview" }).click();
     const pdf = await previewItem(page, "pdf");
     await expect(pdf.getByRole("img", { name: "PDF page 1", exact: true })).toBeVisible();
@@ -166,6 +162,5 @@ for (const width of [1440, 768, 320]) {
     await pdf.getByRole("button", { name: "Pages", exact: true }).click();
     await pdf.getByRole("button", { name: "Next page", exact: true }).click();
     await expect(pdf.getByRole("img", { name: "PDF page 2", exact: true })).toBeVisible();
-    await pdf.screenshot({ path: testInfo.outputPath(`pdf-controls-${width}.png`) });
   });
 }

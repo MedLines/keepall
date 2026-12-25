@@ -6,7 +6,7 @@ import { articleContentText, type ArticleNode } from "../src/domain/article";
 
 test.use({ serviceWorkers: "allow" });
 
-test("right-click article capture retries, prevents duplicate requests and persists the saved copy", async ({ page }, testInfo) => {
+test("right-click article capture retries, prevents duplicate requests and persists the saved copy", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -56,7 +56,6 @@ test("right-click article capture retries, prevents duplicate requests and persi
   await expect(row.getByRole("status")).toHaveText("Article saved for offline reading.");
   await row.getByRole("button", { name: "Actions for Reading from the menu", exact: true }).click();
   await expect(page.getByRole("menuitem", { name: "Update saved article", exact: true })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("article-context-menu.png"), animations: "disabled" });
   await page.getByRole("menuitem", { name: "Open full item", exact: true }).click();
   await expect(page).toHaveURL(/\/items\/context-article\?from=%2F$/);
   await expect(page.getByRole("article", { name: "Article text" })).toHaveText(article.text);
@@ -65,7 +64,7 @@ test("right-click article capture retries, prevents duplicate requests and persi
   expect(errors).toEqual([]);
 });
 
-test("article capture retries, persists, reads offline, searches and restores from backup", async ({ page, context }, testInfo) => {
+test("article capture retries, persists, reads offline, searches and restores from backup", async ({ page, context }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -152,7 +151,6 @@ test("article capture retries, persists, reads offline, searches and restores fr
   await context.setOffline(false);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("article", { name: "Article text" }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("article-reader-mobile.png"), animations: "disabled" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.goto("/?q=narwhal");
   await expect(page.locator("[data-item-id]")).toHaveCount(1);

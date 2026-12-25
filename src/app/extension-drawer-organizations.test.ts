@@ -1,35 +1,19 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { chromeI18n } from "./extension-test-i18n";
+import { listenerOf, runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const ORIGIN = "https://www.keepall.app";
 const PAGE = "https://studio.example/work";
 
-type Listener = (message: object, sender: object, respond: (value: unknown) => void) => unknown;
+type Api = { sendEditorOrganizations: (tabId: number, editorId: string, origin: string, url: string) => Promise<void> };
 
 function worker(offscreenResult: object) {
   const session: Record<string, unknown> = { "file-editor:1": { tabId: 1, editorId: "editor", origin: ORIGIN, sourceUrl: PAGE } };
-  let listener: Listener | undefined;
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})), set: vi.fn(async () => {}), remove: vi.fn(async () => {}) }, session: {
-      get: vi.fn(async (key: string) => ({ [key]: session[key] })),
-      set: vi.fn(async () => {}),
-    }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
-    runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: vi.fn((callback: Listener) => { listener = callback; }) },
-      getURL: (path: string) => `chrome-extension://test/${path}`, getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn(async () => offscreenResult) },
-    contextMenus: { onClicked: { addListener: vi.fn() } }, permissions: { contains: vi.fn(async () => true) },
-    tabs: { sendMessage: vi.fn(async () => undefined), query: vi.fn(async () => []), onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() } },
-    scripting: { executeScript: vi.fn(async () => {}) },
-    action: { onClicked: { addListener: vi.fn() }, setBadgeBackgroundColor: vi.fn(async () => {}), setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) }, commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
-  const context = { chrome, crypto, URL, setTimeout, clearTimeout, btoa } as Record<string, unknown>;
-  runInNewContext(workerSource, context);
-  const api = context as unknown as { sendEditorOrganizations: (tabId: number, editorId: string, origin: string, url: string) => Promise<void> };
-  return { chrome, api, listener: () => listener! };
+  const chrome = workerChrome({
+    storage: { session: { get: vi.fn(async (key: string) => ({ [key]: session[key] })) } },
+    runtime: { sendMessage: vi.fn(async () => offscreenResult) },
+  });
+  const api = runWorker<Api>(chrome);
+  return { chrome, api, listener: () => listenerOf(chrome.runtime.onMessage) };
 }
 
 test("an unreachable library tells the drawer to open Keepall and retry", async () => {

@@ -20,7 +20,7 @@ async function same(app: Locator, extension: Locator, name: string, properties =
   }, { message: name }).toEqual({});
 }
 for (const theme of ["light", "dark"] as const) {
-  test(`extension uses actual app controls and styles in ${theme}`, async ({}, info) => {
+  test(`extension uses actual app controls and styles in ${theme}`, async ({}) => {
     test.setTimeout(90_000);
     const profile = await mkdtemp(path.join(tmpdir(), "keepall-parity-"));
     const extensionPath = path.resolve("extension");
@@ -57,8 +57,6 @@ for (const theme of ["light", "dark"] as const) {
       await expect(frame.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
       await frame.getByRole("textbox", { name: "Your note (optional)" }).fill("Preview text");
       await Promise.all([app.evaluate(() => document.fonts.ready), frame.locator("body").evaluate(node => node.ownerDocument.fonts.ready)]);
-      await app.screenshot({ path: `/tmp/keepall-008-app-${theme}.png` });
-      await page.screenshot({ path: `/tmp/keepall-008-extension-${theme}.png` });
       const pairs = [
         ["Save", "Save"], ["Cancel", "Close"], ["Close drawer", "Close drawer"], ["Add files", "Add files"], ["Bulk import", "Bulk import"], ["Plain text", "Plain text"], ["Markdown", "Markdown"], ["Edit", "Edit"], ["Preview", "Preview"],
       ];
@@ -116,11 +114,6 @@ for (const theme of ["light", "dark"] as const) {
       await expect.poll(() => style(extensionTooltip)).toEqual(tooltipStyle);
       expect(await extensionTooltip.evaluate(node => !!node.closest("dialog.keepall-drawer"))).toBe(true);
       await drawer.getByRole("button", { name: "Edit", exact: true }).click(); await frame.getByRole("button", { name: "Edit", exact: true }).click();
-      for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 740 }, { width: 1000, height: 440 }]) {
-        await Promise.all([app.setViewportSize(viewport), page.setViewportSize(viewport)]);
-        await app.screenshot({ path: info.outputPath(`app-${viewport.width}.png`) });
-        await page.screenshot({ path: info.outputPath(`extension-${viewport.width}.png`) });
-      }
       await Promise.all([app.setViewportSize({ width: 1280, height: 900 }), page.setViewportSize({ width: 1280, height: 900 })]);
       const selectedFiles = [
         { name: "first.txt", mimeType: "text/plain", buffer: Buffer.from("First document") },
@@ -134,8 +127,6 @@ for (const theme of ["light", "dark"] as const) {
       await same(appFile, extensionFile, "File row");
       await same(appFile.locator("div").first(), extensionFile.locator(".file-icon"), "File icon container");
       await same(appFile.getByRole("button"), extensionFile.getByRole("button"), "Remove file");
-      await app.screenshot({ path: info.outputPath("app-files.png") });
-      await page.screenshot({ path: info.outputPath("extension-files.png") });
     } finally { await context.close(); await rm(profile, { recursive: true, force: true }); }
   });
 }

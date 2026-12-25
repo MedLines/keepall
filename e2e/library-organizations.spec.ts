@@ -65,7 +65,7 @@ test("sidebar logo returns home and closes mobile navigation", async ({ page }) 
   await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
 });
 
-test("tags show item previews in cards and open their matching items", async ({ page }, testInfo) => {
+test("tags show item previews in cards and open their matching items", async ({ page }) => {
   await page.evaluate(async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 180; canvas.height = 140;
@@ -122,12 +122,6 @@ test("tags show item previews in cards and open their matching items", async ({ 
   await expect(tags.getByRole("link", { name: /^Open / })).toHaveCount(1);
   await page.getByRole("searchbox", { name: "Search", exact: true }).fill("");
   await expect(tags.getByRole("link", { name: /^Open / })).toHaveCount(4);
-  await page.getByRole("searchbox", { name: "Search", exact: true }).blur();
-  await page.mouse.move(0, 0);
-  await page.screenshot({ path: testInfo.outputPath("tags-view.png") });
-  if (await page.locator("html").getAttribute("data-theme") !== "dark") await page.getByRole("button", { name: "Theme", exact: true }).click();
-  await design.hover();
-  await page.screenshot({ path: testInfo.outputPath("tags-dark.png") });
   await tags.getByRole("link", { name: "Open reading, 1 item", exact: true }).click();
   await expect(page).toHaveURL(/tag=tag-reading/);
   await expect(page.getByRole("main")).toContainText("Saved Reading content");
@@ -139,7 +133,6 @@ test("tags show item previews in cards and open their matching items", async ({ 
   await page.setViewportSize({ width: 320, height: 825 });
   await expect(page.getByRole("group", { name: "Library layout", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("tags-mobile.png") });
 });
 
 test("Grid and List remain available and change layout without leaving either overview", async ({ page }) => {
@@ -234,8 +227,7 @@ for (const opener of ["button", "shortcut"] as const) {
   });
 }
 
-
-test("organization selection matches library cards and uses their top-bar actions", async ({ page }, testInfo) => {
+test("organization selection matches library cards and uses their top-bar actions", async ({ page }) => {
   const libraryCard = page.locator('[data-item-id="note-design"] .library-card');
   await libraryCard.getByRole('checkbox').focus();
   await page.keyboard.press('Space');
@@ -278,7 +270,6 @@ test("organization selection matches library cards and uses their top-bar action
     await expect(list.locator('input:checked')).toHaveCount(3);
     await expect(toolbar).toContainText('3 selected');
     await expect(toolbar.getByRole('button', { name: 'Select all', exact: true })).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath(`${kind}-selected.png`) });
     await selectionAction('Deselect all');
     await expect(list.locator('input:checked')).toHaveCount(0);
     await expect(toolbar).toHaveCount(0);
@@ -345,7 +336,7 @@ test("overview deletion and scoped item actions use the right controls at wide a
   }
 });
 
-test("unenriched links show three distinct previews with useful titles and sources", async ({ page }, testInfo) => {
+test("unenriched links show three distinct previews with useful titles and sources", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => {
       const request = indexedDB.open('keepall'); request.onsuccess = () => resolve(request.result);
@@ -376,10 +367,6 @@ test("unenriched links show three distinct previews with useful titles and sourc
   expect(tiles[1].x - tiles[0].right).toBeGreaterThanOrEqual(6);
   expect(tiles[2].y - tiles[1].bottom).toBeGreaterThanOrEqual(6);
   expect(tiles.every(tile => tile.radius !== '0px' && tile.ring !== 'none')).toBe(true);
-  await page.mouse.move(0, 0);
-  await page.screenshot({ path: testInfo.outputPath('tags-links-light.png') });
-  await page.getByRole('button', { name: 'Theme', exact: true }).click();
-  await page.screenshot({ path: testInfo.outputPath('tags-links-dark.png') });
   await page.setViewportSize({ width: 320, height: 825 });
   await expect(card).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

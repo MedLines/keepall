@@ -119,7 +119,7 @@ test("settings animates through intermediate frames without dimming and settles 
   expect(reduced.samples.every((sample: { x: number; y: number }) => sample.x === 0 && sample.y === 0)).toBe(true);
 });
 
-test("settings scrolls the whole page with sticky navigation and fixed Help", async ({ page }, testInfo) => {
+test("settings scrolls the whole page with sticky navigation and fixed Help", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.removeItem("keepall.storage-status-dismissed");
     navigator.storage.persist = async () => false;
@@ -165,12 +165,11 @@ test("settings scrolls the whole page with sticky navigation and fixed Help", as
       } else {
         await expect(page.getByText("Folder backups are not supported in this browser.", { exact: false })).toBeInViewport();
       }
-      await page.screenshot({ path: testInfo.outputPath(`settings-bottom-${width}-${withBanner}.png`) });
     }
   }
 });
 
-test("settings tabs explain storage, connectivity, installation and recovery", { tag: "@smoke" }, async ({ page }, testInfo) => {
+test("settings tabs explain storage, connectivity, installation and recovery", { tag: "@smoke" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/settings");
@@ -190,7 +189,6 @@ test("settings tabs explain storage, connectivity, installation and recovery", {
   await expect(storage).toContainText("Use Import backup");
   await expect(storage.getByRole("button", { name: "Export backup", exact: true })).toBeEnabled();
   await expect(page.getByRole("tabpanel")).toHaveCount(1);
-  await page.screenshot({ path: testInfo.outputPath("storage-desktop.png") });
   await page.reload();
   await expect(storage).toBeVisible();
 
@@ -222,7 +220,7 @@ test("recovery links open backup settings and bulk import opens from capture", {
   await expect(page.getByRole("dialog", { name: "Bulk import", exact: true }).getByRole("button", { name: "Import browser bookmarks", exact: true })).toBeVisible();
 });
 
-test("settings labels and keyboard navigation work on narrow screens in both themes", async ({ page }, testInfo) => {
+test("settings labels and keyboard navigation work on narrow screens in both themes", async ({ page }) => {
   await page.goto("/settings");
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -247,7 +245,6 @@ test("settings labels and keyboard navigation work on narrow screens in both the
       for (const tab of await tabs.getByRole("tab").all()) await expect(tab).toBeVisible();
       expect(await page.getByRole("main").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       await page.mouse.move(0, 0);
-      await page.screenshot({ path: testInfo.outputPath(`settings-${width}-${theme}.png`) });
       await page.keyboard.press("End");
       await expect(page.getByRole("tabpanel", { name: "Agents", exact: true })).toBeVisible();
       await page.keyboard.press("Home");

@@ -1,33 +1,23 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
-import { chromeI18n, extensionCatalogue } from "./extension-test-i18n";
+import { listenerOf, offscreenInterfaceText, runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const offscreenSource = readFileSync("extension/offscreen.js", "utf8");
 afterEach(() => { vi.useRealTimers(); document.body.replaceChildren(); });
 function worker() {
-  let listener!: (message: object, sender: object, reply: (result: unknown) => void) => void;
   const session: Record<string, unknown> = {};
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
+  const chrome = workerChrome({
+    storage: { session: {
       get: vi.fn(async (key: string | null) => key ? { [key]: session[key] } : { ...session }),
-      set: vi.fn(async (values: object) => Object.assign(session, values)), remove: vi.fn(async () => {}),
-    }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
-    runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: (fn: typeof listener) => { listener = fn; } }, getURL: (path: string) => `chrome-extension://test/${path}`,
-      getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn(async () => ({ success: true, stage: "receiving" })) },
-    contextMenus: { onClicked: { addListener: vi.fn() } }, permissions: { contains: vi.fn(async () => true) },
-    tabs: { onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() }, query: vi.fn(async () => [] as object[]), create: vi.fn(async () => {}), update: vi.fn(async () => {}), sendMessage: vi.fn(async () => {}) },
-    windows: { update: vi.fn(async () => {}) }, scripting: { executeScript: vi.fn(async () => {}) },
-    action: { onClicked: { addListener: vi.fn() }, setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) }, commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
-  const context = { chrome, crypto, URL, setTimeout, clearTimeout };
-  runInNewContext(workerSource, context);
+      set: vi.fn(async (values: object) => Object.assign(session, values)),
+    } },
+    runtime: { sendMessage: vi.fn(async (_message: unknown): Promise<unknown> => ({ success: true, stage: "receiving" })) },
+  });
+  const context = runWorker<{ saveContext: (info: object, tab: object) => Promise<void> }>(chrome);
   const editorId = crypto.randomUUID();
   session["file-editor:1"] = { tabId: 1, editorId, origin: "https://www.keepall.app", sourceUrl: "https://example.com/page", createdAt: Date.now() };
-  const request = (operation: string, payload: object = {}, overrides = {}, sender: object = { tab: { id: 1 }, frameId: 0 }) => new Promise<Record<string, unknown>>(resolve => listener({ type: "editor-file-action", editorId, operation, payload, ...overrides }, sender, result => resolve(result as Record<string, unknown>)));
+  const request = (operation: string, payload: object = {}, overrides = {}, sender: object = { tab: { id: 1 }, frameId: 0 }) => new Promise<Record<string, unknown>>(resolve => listenerOf(chrome.runtime.onMessage)({ type: "editor-file-action", editorId, operation, payload, ...overrides }, sender, (result: unknown) => resolve(result as Record<string, unknown>)));
   return { chrome, request, context, session, editorId };
 }
 test("file actions bind editor and sender tab, and always use registered origin/source", async () => {
@@ -100,22 +90,21 @@ test("lost offscreen replies time out with recovery instructions", async () => {
   await vi.advanceTimersByTimeAsync(15001);
   await expect(reply).resolves.toMatchObject({ success: false, error: expect.stringContaining("Check status") });
 });
-// The worker sends the offscreen document the text it may show (offscreen documents have no chrome.i18n).
-const interfaceText = Object.fromEntries(Object.entries(extensionCatalogue()).filter(([key]) => key.startsWith("offscreen")).map(([key, { message }]) => [key, message]));
+const interfaceText = offscreenInterfaceText();
 
 test("selected text keeps the page's line breaks only when the words match Chrome's text", async () => {
   const { chrome, context } = worker();
-  const save = (context as unknown as { saveContext: (info: object, tab: object) => Promise<void> }).saveContext;
+  const save = context.saveContext;
   const tab = { id: 1, url: "https://example.com/page", title: "Page" };
-  chrome.runtime.sendMessage.mockImplementation(async () => ({ error: "stop" }) as never);
+  chrome.runtime.sendMessage.mockImplementation(async () => ({ error: "stop" }));
   const sentText = () => (chrome.runtime.sendMessage.mock.calls.at(-1) as unknown as [{ payload: { text: string } }])[0].payload.text;
 
-  chrome.scripting.executeScript.mockResolvedValueOnce([{ result: "1. One?\r\n2. Two?  \n\n\n\nEnd" }] as never);
+  chrome.scripting.executeScript.mockResolvedValueOnce([{ result: "1. One?\r\n2. Two?  \n\n\n\nEnd" }]);
   await save({ menuItemId: "save-to-keepall", selectionText: "1. One? 2. Two? End", pageUrl: tab.url, frameId: 3 }, tab);
-  expect(chrome.scripting.executeScript).toHaveBeenLastCalledWith(expect.objectContaining({ target: { tabId: 1, frameIds: [3] } }));
+  expect(chrome.scripting.executeScript).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 1, frameIds: [3] } }));
   expect(sentText()).toBe("1. One?\n2. Two?\n\nEnd");
 
-  chrome.scripting.executeScript.mockResolvedValueOnce([{ result: "Different words" }] as never);
+  chrome.scripting.executeScript.mockResolvedValueOnce([{ result: "Different words" }]);
   await save({ menuItemId: "save-to-keepall", selectionText: "1. One? 2. Two?", pageUrl: tab.url }, tab);
   expect(sentText()).toBe("1. One? 2. Two?");
 

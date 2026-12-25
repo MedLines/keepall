@@ -155,7 +155,7 @@ test("a video plays, and a backup exports and imports, under the policy", async 
   await expect(backup).toContainText("Library replaced from backup.");
 });
 
-test("a PDF waiting for review opens in the browser's viewer under the policy", async ({ page }, testInfo) => {
+test("a PDF waiting for review opens in the browser's viewer under the policy", async ({ page }) => {
   await openLibrary(page);
   await page.evaluate(async (bytes) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -179,7 +179,6 @@ test("a PDF waiting for review opens in the browser's viewer under the policy", 
   // Chrome shows a PDF through its built-in extension, in a frame inside the blob's frame.
   await expect.poll(() => page.frames().some((frame) => frame.url().startsWith("chrome-extension://"))).toBe(true);
   await page.waitForTimeout(1_000);
-  await page.screenshot({ path: testInfo.outputPath("pending-pdf.png") });
 });
 
 test("Settings, the website, the design site and Contact load under the policy", async ({ page }) => {

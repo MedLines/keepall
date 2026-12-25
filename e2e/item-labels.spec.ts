@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("library menus and item pages use the same short labels", async ({ page }, testInfo) => {
+test("library menus and item pages use the same short labels", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const article = page.locator('[data-item-id="article"]');
@@ -61,7 +61,6 @@ test("library menus and item pages use the same short labels", async ({ page }, 
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Move note to Trash" }).click();
   await expect(page.getByRole("dialog")).not.toContainText("Long article body");
-  await page.screenshot({ path: testInfo.outputPath("short-trash-label.png") });
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.goto("/?trash=1");
   await page.locator('[data-item-id="trashed"]').getByRole("button", { name: "Delete permanently" }).click();
@@ -70,7 +69,7 @@ test("library menus and item pages use the same short labels", async ({ page }, 
   expect(errors).toEqual([]);
 });
 
-test("unbroken labels keep dialogs and their actions inside a narrow viewport", async ({ page }, testInfo) => {
+test("unbroken labels keep dialogs and their actions inside a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/items/unbroken?from=%2F");
   await page.getByRole("button", { name: "Move note to Trash" }).click();
@@ -78,7 +77,6 @@ test("unbroken labels keep dialogs and their actions inside a narrow viewport", 
   await expect(dialog).toContainText("x".repeat(63) + "…");
   await expect(dialog.getByRole("button", { name: "Move to Trash", exact: true })).toBeInViewport();
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("short-label-mobile.png") });
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Organize", exact: true }).click();
   const organizer = page.getByRole("dialog");
@@ -89,19 +87,17 @@ test("unbroken labels keep dialogs and their actions inside a narrow viewport", 
   expect(await organizer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
-test("an untitled note shows its complete text once on its card and page", async ({ page }, testInfo) => {
+test("an untitled note shows its complete text once on its card and page", async ({ page }) => {
   const opening = "there is a problem with standalone notes, it shows them truncated like a title and there is no way to see the full note";
   await page.goto("/");
   const card = page.locator('[data-item-id="realistic"]');
   await expect(card.locator(".library-text-preview")).toContainText(opening);
   await expect(card.locator(".library-text-preview")).toContainText("Second paragraph.");
   await expect(card.getByRole("heading")).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("untitled-note-card.png") });
   await card.getByRole("link", { name: /^Open / }).click();
   await expect(page).toHaveURL(/\/items\/realistic\?from=/);
   await expect(page.getByRole("heading", { level: 1, name: "Note", exact: true })).toBeVisible();
   await expect(page.locator("article")).toContainText(`${opening} Second paragraph.`);
-  await page.screenshot({ path: testInfo.outputPath("untitled-note-page.png") });
   // A single-line note is fully readable too, not reduced to a shortened title.
   await page.goto("/items/unbroken?from=%2F");
   await expect(page.getByRole("heading", { level: 1, name: "Note", exact: true })).toBeVisible();

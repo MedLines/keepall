@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openOverview } from "./jump-palette";
 
-test("collection folders preview recent items, lift on hover, and open their collection", async ({ page }, testInfo) => {
+test("collection folders preview recent items, lift on hover, and open their collection", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -90,7 +90,6 @@ test("collection folders preview recent items, lift on hover, and open their col
     await expect(content).toHaveCSS('color', 'oklch(1 0 0)');
     await expect(content.locator('svg')).toHaveCSS('color', 'oklch(1 0 0)');
   }
-  await page.screenshot({ path: testInfo.outputPath('collections-rest-light.png'), fullPage: true });
   const stage = (await design.locator('.collection-folder-stage').boundingBox())!;
   const rest = await preview.boundingBox();
   expect(rest!.y - stage.y).toBeLessThan(50);
@@ -107,15 +106,18 @@ test("collection folders preview recent items, lift on hover, and open their col
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await design.hover();
-  const midOpening = await design.locator('.collection-folder-gradient-top').evaluate(element => {
+  // Watch before hovering: on a busy machine the folder can finish opening before a later call reaches the page.
+  const opening = design.locator('.collection-folder-gradient-top').evaluate(async element => {
     const front = element.closest('.collection-folder-front')!;
+    while (!element.getAnimations().length || !front.getAnimations().length) await new Promise(requestAnimationFrame);
     const animations = front.getAnimations({ subtree: true });
     for (const animation of animations) { animation.pause(); animation.currentTime = 130; }
     const state = { opacity: Number(getComputedStyle(element).stopOpacity), transform: getComputedStyle(front).transform };
     for (const animation of animations) animation.play();
     return state;
   });
+  await design.hover();
+  const midOpening = await opening;
   expect(midOpening.opacity).toBeGreaterThan(0.86);
   expect(midOpening.opacity).toBeLessThan(1);
   expect(midOpening.transform).not.toBe('none');
@@ -144,7 +146,6 @@ test("collection folders preview recent items, lift on hover, and open their col
   await expect.poll(async () => (await preview.boundingBox())!.y).toBeLessThan(rest!.y - 38);
   await expect(design.locator('.collection-folder-gradient-bottom')).toHaveCSS('stop-opacity', '1');
   await expect(design.locator('.collection-folder-gradient-bottom')).toHaveCSS('stop-color', 'oklch(0.699261 0 0)');
-  await page.screenshot({ path: testInfo.outputPath('collections-glass-light.png'), fullPage: true });
   if (await page.locator("html").getAttribute("data-theme") !== "dark") await page.getByRole("button", { name: "Theme", exact: true }).click();
   await page.mouse.move(0, 0);
   await expect(design.locator('.collection-folder-gradient-top')).toHaveCSS('stop-opacity', '1');
@@ -182,11 +183,9 @@ test("collection folders preview recent items, lift on hover, and open their col
     const text = luminance(pair.text);
     expect((Math.max(background, text) + 0.05) / (Math.min(background, text) + 0.05)).toBeGreaterThan(4.5);
   }
-  await page.screenshot({ path: testInfo.outputPath('collections-rest-dark.png'), fullPage: true });
   await design.hover();
   await expect.poll(async () => (await preview.boundingBox())!.y).toBeLessThan(rest!.y - 38);
   await expect.poll(async () => (await front.boundingBox())!.width).toBeGreaterThan(frontRest!.width + 10);
-  await page.screenshot({ path: testInfo.outputPath("collections-dark.png"), fullPage: true });
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await session.detach();
 
@@ -241,8 +240,6 @@ test("collection folders preview recent items, lift on hover, and open their col
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.getByRole("group", { name: "Library layout", exact: true })).toBeVisible();
   }
-  await page.getByRole("button", { name: "Theme", exact: true }).click();
-  await page.screenshot({ path: testInfo.outputPath("collections-mobile.png"), fullPage: true });
   await page.getByRole("button", { name: "Expand", exact: true }).click();
   await page.getByRole("button", { name: "All items", exact: true }).click();
   await expect(folders).toBeHidden();

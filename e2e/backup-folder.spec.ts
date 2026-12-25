@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("choose, save, reload, retain three backups, and turn off without deleting files", async ({ page }, testInfo) => {
+test("choose, save, reload, retain three backups, and turn off without deleting files", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/settings#storage");
@@ -76,9 +76,7 @@ test("choose, save, reload, retain three backups, and turn off without deleting 
   expect(files.names.filter((name) => name.endsWith(".keepall.zip"))).toHaveLength(3);
   expect(files.names.filter((name) => name.endsWith(".complete.json"))).toHaveLength(3);
   expect(files.personal).toBe("Unrelated personal file");
-  await backup.screenshot({ path: testInfo.outputPath("folder-connected-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
-  await backup.screenshot({ path: testInfo.outputPath("folder-connected-mobile.png") });
   expect(await backup.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await backup.getByRole("button", { name: "Turn off folder backups" }).click();
   await expect(backup.getByRole("button", { name: "Enable folder backups" })).toBeEnabled();

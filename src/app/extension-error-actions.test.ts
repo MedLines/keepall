@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
-import { chromeI18n, extensionCatalogue, type ExtensionCatalogue } from "./extension-test-i18n";
+import { chromeI18n, type ExtensionCatalogue } from "./extension-test-i18n";
+import { listenerOf, offscreenInterfaceText, runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const offscreenSource = readFileSync("extension/offscreen.js", "utf8");
 afterEach(() => { vi.useRealTimers(); });
-// The worker sends the offscreen document the text it may show (offscreen documents have no chrome.i18n).
-const interfaceText = Object.fromEntries(Object.entries(extensionCatalogue()).filter(([key]) => key.startsWith("offscreen")).map(([key, { message }]) => [key, message]));
+const interfaceText = offscreenInterfaceText();
 
 const ORIGIN = "https://www.keepall.app";
 
@@ -19,26 +18,16 @@ type WorkerApi = {
 };
 
 function worker({ request = true, contains = true, messages = {} as ExtensionCatalogue } = {}) {
-  const listeners: Listener[] = [];
-  const chrome = {
+  const chrome = workerChrome({
     i18n: chromeI18n({ messages }),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
-    runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: (fn: Listener) => { listeners.push(fn); } }, getURL: (path: string) => `chrome-extension://test/${path}`, getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn() },
-    contextMenus: { onClicked: { addListener: vi.fn() }, update: vi.fn(async () => {}) },
     permissions: { contains: vi.fn(async () => contains), request: vi.fn(async () => request) },
-    tabs: { create: vi.fn(async () => ({})), sendMessage: vi.fn(async () => undefined), query: vi.fn(async () => []), onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() } },
-    scripting: { executeScript: vi.fn(async () => {}) },
-    action: { onClicked: { addListener: vi.fn() }, setBadgeText: vi.fn(async () => {}), setBadgeBackgroundColor: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) },
-    commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
-  const context = { chrome, crypto, URL, setTimeout, clearTimeout, btoa } as Record<string, unknown>;
-  runInNewContext(workerSource, context);
+  });
+  const api = runWorker<WorkerApi>(chrome);
   const send = (message: object, sender: object) => new Promise<unknown>((resolve) => {
-    const handled = listeners.some((listener) => listener(message, sender, resolve) === true);
+    const handled = listenerOf(chrome.runtime.onMessage)(message, sender, resolve) === true;
     if (!handled) resolve(undefined);
   });
-  return { chrome, api: context as unknown as WorkerApi, send };
+  return { chrome, api, send };
 }
 
 test("offscreen tells the person how to recover when the bridge never loads", async () => {

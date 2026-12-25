@@ -42,7 +42,7 @@ const test = base.extend<{ browserErrors: string[]; expectedContactRateLimit: bo
 test.use({ serviceWorkers: "block" });
 
 for (const width of [320, 390, 580, 768, 1024, 1440]) {
-  test(`header links fit and Contact works by keyboard at ${width}px`, async ({ page }, testInfo) => {
+  test(`header links fit and Contact works by keyboard at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about");
@@ -68,14 +68,12 @@ for (const width of [320, 390, 580, 768, 1024, 1440]) {
     }
     await expect(contact).toBeFocused();
     await expect(contact).toHaveCSS("outline-style", "solid");
-    await page.screenshot({ path: testInfo.outputPath(`about-header-${width}.png`) });
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/contact$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Let's hear from you.");
     await expect(page.getByRole("form", { name: "Contact Keepall" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Open GitHub draft" })).toHaveAttribute("href", /^https:\/\/github\.com\/MedLines\/keepall\/issues\/new\?/);
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath(`contact-${width}.png`), fullPage: true });
   });
 }
 
@@ -197,7 +195,7 @@ test("every Help guide has a loaded preview image", async ({ page }) => {
 });
 
 for (const width of [320, 1440]) {
-  test(`public pages scroll to their footer without overflow at ${width}px`, async ({ page }, testInfo) => {
+  test(`public pages scroll to their footer without overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const route of publicRoutes) {
@@ -213,7 +211,6 @@ for (const width of [320, 1440]) {
         await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
       }
       await expect(footer.getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
-      await page.screenshot({ path: testInfo.outputPath(`${route.slice(1).replaceAll("/", "-")}-footer-${width}.png`) });
     }
   });
 }

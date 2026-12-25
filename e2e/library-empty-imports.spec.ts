@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("both imports stay available when the active library is empty and Trash has items", async ({ page }, testInfo) => {
+test("both imports stay available when the active library is empty and Trash has items", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Import your bookmarks", exact: true })).toBeVisible();
@@ -25,7 +25,6 @@ test("both imports stay available when the active library is empty and Trash has
   });
   await page.reload();
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("empty-with-trash-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   const closeNavigation = page.getByRole("button", { name: "Close navigation", exact: true });
   if (await closeNavigation.isVisible()) await closeNavigation.click();
@@ -34,7 +33,6 @@ test("both imports stay available when the active library is empty and Trash has
     await choice.scrollIntoViewIfNeeded();
     await expect(choice).toBeInViewport({ ratio: .99 });
   }
-  await page.screenshot({ path: testInfo.outputPath("empty-with-trash-mobile.png") });
   await page.setViewportSize({ width: 1280, height: 720 });
   // The bookmarks card opens the file picker straight away, with no dialog in between.
   const chooser = page.waitForEvent("filechooser");

@@ -92,7 +92,7 @@ for (const kind of ["collections", "tags"]) {
 
 for (const entry of ["sidebar", "overview", "bulk"]) {
   for (const destination of ["Unsorted", "Trash"]) {
-    test(`${entry} folder deletion moves its contents to ${destination}`, async ({ page }, testInfo) => {
+    test(`${entry} folder deletion moves its contents to ${destination}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       await page.addInitScript(() => localStorage.setItem("keepall-shell-panel-open", "closed"));
       // Only pinned collections have sidebar rows; the sidebar entry deletes through the row's menu.
@@ -129,7 +129,6 @@ for (const entry of ["sidebar", "overview", "bulk"]) {
       expect(await dialog.evaluate(element => (element as HTMLElement).offsetHeight)).toBe(initialHeight);
       await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeInViewport();
       await expect(dialog.getByRole("button", { name: /Delete collection|Delete folders/ })).toBeInViewport();
-      await page.screenshot({ path: testInfo.outputPath(`delete-${entry}-${destination.toLowerCase()}.png`) });
       await dialog.getByRole("button", { name: /Delete collection|Delete folders/ }).click();
       await expect(dialog).toBeHidden();
       await page.reload();

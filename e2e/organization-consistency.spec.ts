@@ -56,7 +56,7 @@ async function readItems(page: Page) {
 }
 
 for (const width of [320, 1440]) {
-  test(`selection organizer shares chips and handles mixed and hidden items at ${width}px`, async ({ page }, testInfo) => {
+  test(`selection organizer shares chips and handles mixed and hidden items at ${width}px`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
@@ -92,7 +92,6 @@ for (const width of [320, 1440]) {
     await drawer.getByRole("button", { name: "Create tag “Shared”", exact: true }).click();
     await expect(drawer.getByRole("button", { name: "Remove tag Shared from selection" })).toBeEnabled();
     expect(await drawer.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`shared-organizer-${width}.png`) });
     await drawer.getByRole("button", { name: "Remove all tags", exact: true }).click();
     await expect(drawer.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
     await drawer.getByRole("button", { name: "Unsorted", exact: true }).click();

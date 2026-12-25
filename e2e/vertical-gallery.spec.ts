@@ -69,7 +69,7 @@ async function readImage(page: Page, index: number, offset = 100) {
   })), offset);
 }
 
-test("image header theme control stays on the far right and persists the selected theme", async ({ page }, testInfo) => {
+test("image header theme control stays on the far right and persists the selected theme", async ({ page }) => {
   await seedGallery(page);
   const header = page.getByRole("banner");
   const theme = header.getByRole("button", { name: "Theme", exact: true });
@@ -88,11 +88,10 @@ test("image header theme control stays on the far right and persists the selecte
     await page.reload();
     await expect(theme).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", selected);
-    await page.screenshot({ path: testInfo.outputPath(`image-header-theme-${width}.png`) });
   }
 });
 
-test("image details hold gallery controls and the viewer aligns its menu and image count", async ({ page }, testInfo) => {
+test("image details hold gallery controls and the viewer aligns its menu and image count", async ({ page }) => {
   await seedGallery(page);
   const controls = ["Slides view", "Scroll view", "Add images", "Edit details"];
   for (const width of [1707, 1440, 768, 390, 320, 1024]) {
@@ -123,7 +122,6 @@ test("image details hold gallery controls and the viewer aligns its menu and ima
     const fullScreenIcon = (await fullScreenButton.locator(":scope > span").boundingBox())!;
     const mediaBounds = (await fullScreenButton.boundingBox())!;
     expect(fullScreenIcon.y + fullScreenIcon.height).toBeCloseTo(mediaBounds.y + mediaBounds.height - 12, 0);
-    await page.screenshot({ path: testInfo.outputPath(`gallery-slides-${width}.png`) });
     if (width === 1707) {
       await imageMenu.click();
       const menu = page.getByRole("menu", { name: "Current image actions" });
@@ -131,9 +129,10 @@ test("image details hold gallery controls and the viewer aligns its menu and ima
       await expect(menu.getByRole("menuitem", { name: "Read text", exact: true })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Replace current image" })).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Remove current image" })).toBeVisible();
+      // Until focus is inside the menu, the arrow key belongs to the gallery behind it.
+      await expect.poll(() => menu.evaluate((node) => node.contains(document.activeElement))).toBe(true);
       await page.keyboard.press("ArrowRight");
       await expect(page.getByLabel("Current image", { exact: true })).toHaveAttribute("title", "Image 1 of 10");
-      await page.screenshot({ path: testInfo.outputPath("gallery-image-actions.png") });
       await page.keyboard.press("Escape");
       await expect(imageMenu).toBeFocused();
     }
@@ -161,11 +160,10 @@ test("image details hold gallery controls and the viewer aligns its menu and ima
       await expect(page.getByRole("button", { name: controls[index], exact: true })).toBeInViewport();
     }
     expect(await page.locator("body").evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`gallery-details-${width}.png`) });
   }
 });
 
-test("scroll gallery loads nearby images, preserves reading position, and works offline", async ({ page, context }, testInfo) => {
+test("scroll gallery loads nearby images, preserves reading position, and works offline", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -176,7 +174,6 @@ test("scroll gallery loads nearby images, preserves reading position, and works 
   await expect(list.locator("img").first()).toBeVisible();
   expect(await list.locator("img").count()).toBeLessThan(10);
   await expect(page.locator('[data-gallery-index="9"] img')).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("gallery-scroll-desktop.png") });
 
   await readImage(page, 2, 180);
   await expect(page.getByLabel("Current image", { exact: true })).toHaveAttribute("title", "Image 3 of 10");
@@ -199,7 +196,7 @@ test("scroll gallery loads nearby images, preserves reading position, and works 
   expect(errors).toEqual([]);
 });
 
-test("adding and replacing images in scroll view keeps natural sizes and the affected image in view", async ({ page }, testInfo) => {
+test("adding and replacing images in scroll view keeps natural sizes and the affected image in view", async ({ page }) => {
   await seedGallery(page);
   await page.getByRole("button", { name: "Scroll view" }).click();
   const bytes = await page.evaluate(async () => {
@@ -223,7 +220,6 @@ test("adding and replacing images in scroll view keeps natural sizes and the aff
   await expect(page.locator('[data-gallery-index="10"] img')).toBeInViewport();
   await expect.poll(() => page.locator('[data-gallery-index="10"] img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(180);
   await expect.poll(() => page.locator('[data-gallery-index="10"] img').evaluate(image => ({ width: image.clientWidth, height: image.clientHeight }))).toEqual({ width: 180, height: 120 });
-  await page.screenshot({ path: testInfo.outputPath("gallery-natural-size.png") });
 });
 
 test("scroll gallery opens the chosen original, navigates full screen, and returns to that image", async ({ page }) => {
@@ -244,7 +240,7 @@ test("scroll gallery opens the chosen original, navigates full screen, and retur
   await expect(page.getByRole("button", { name: "Show image 5", exact: true })).toHaveAttribute("aria-current", "true");
 });
 
-test("zoomed originals remain fully reachable in the viewer", async ({ page }, testInfo) => {
+test("zoomed originals remain fully reachable in the viewer", async ({ page }) => {
   await seedGallery(page);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -280,7 +276,6 @@ test("zoomed originals remain fully reachable in the viewer", async ({ page }, t
     expect(end.y + end.height).toBeLessThanOrEqual(844);
     expect(end.y + end.height).toBeGreaterThan(794);
     await expect(viewer.getByLabel("Image 1 of 10", { exact: true })).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: testInfo.outputPath(`zoom-bottom-right-${width}.png`) });
     await scroller.evaluate(element => {
       element.scrollLeft = 0;
       element.scrollTop = 0;
@@ -298,7 +293,7 @@ test("zoomed originals remain fully reachable in the viewer", async ({ page }, t
   }
 });
 
-test("scroll view stays usable at narrow widths and removes only the current image", async ({ page }, testInfo) => {
+test("scroll view stays usable at narrow widths and removes only the current image", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await seedGallery(page);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -314,7 +309,6 @@ test("scroll view stays usable at narrow widths and removes only the current ima
   await expect(confirmation).toBeHidden();
   await expect(page.getByRole("list", { name: "Images in scroll view" }).getByRole("listitem")).toHaveCount(9);
   await expect(page.locator('[data-gallery-asset="gallery-asset-1"]')).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("gallery-scroll-mobile.png") });
   for (const width of [320, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     await readImage(page, 0, 0);

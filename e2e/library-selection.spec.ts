@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const layout of ["Grid", "List"]) {
-  test(`${layout} selection discloses hidden targets and preserves explicit choices through Trash`, async ({ page }, testInfo) => {
+  test(`${layout} selection discloses hidden targets and preserves explicit choices through Trash`, async ({ page }) => {
     test.setTimeout(60_000);
     const view = page.getByRole("button", { name: `${layout} view` });
     await view.click();
@@ -48,12 +48,10 @@ for (const layout of ["Grid", "List"]) {
       await page.getByRole("menuitem", { name: label, exact: true }).click();
     };
     await expect(bulk).toContainText("1 hidden");
-    await page.screenshot({ path: testInfo.outputPath(`${layout.toLowerCase()}-hidden-selection.png`) });
     await page.setViewportSize({ width: 390, height: 844 });
     // Phones open navigation only from the toggle, so the resize leaves the bulk bar in view.
     await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
     await expect(bulk).toContainText("1 hidden");
-    await page.screenshot({ path: testInfo.outputPath(`${layout.toLowerCase()}-hidden-selection-mobile.png`) });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await bulkAction("Clear hidden selection");
     await expect(bulk).toContainText("1 selected");

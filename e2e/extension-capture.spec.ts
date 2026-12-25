@@ -262,7 +262,7 @@ test("Options explains the connection, flags bad addresses, and describes the ri
   }
 });
 
-test("Options tabs reveal one group, preserve edits, and support keyboard navigation", async ({}, testInfo) => {
+test("Options tabs reveal one group, preserve edits, and support keyboard navigation", async ({}) => {
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-options-tabs-"));
   const extensionPath = path.resolve("extension");
   const context = await chromium.launchPersistentContext(profile, {
@@ -304,7 +304,6 @@ test("Options tabs reveal one group, preserve edits, and support keyboard naviga
       for (const tab of ["General", "Saving", "Image access"]) {
         await page.getByRole("tab", { name: tab, exact: true }).click();
         await expect(page.getByRole("tabpanel")).toHaveCount(1);
-        await page.screenshot({ path: testInfo.outputPath(`tabs-${tab.toLowerCase()}-${colorScheme}.png`) });
       }
     }
     await page.setViewportSize({ width: 375, height: 812 });
@@ -315,7 +314,6 @@ test("Options tabs reveal one group, preserve edits, and support keyboard naviga
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
       await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveCSS("transition-duration", "0s");
     }
-    await page.screenshot({ path: testInfo.outputPath("tabs-mobile.png") });
     await page.getByRole("tab", { name: "Image access", exact: true }).click();
     await page.evaluate(() => window.scrollTo(0, 650));
     await expect(page.getByRole("tab", { name: "General", exact: true })).toBeInViewport();
@@ -330,7 +328,7 @@ test("Options tabs reveal one group, preserve edits, and support keyboard naviga
   }
 });
 
-test("Options shows the actual shortcut and refreshes after Chrome changes", async ({}, testInfo) => {
+test("Options shows the actual shortcut and refreshes after Chrome changes", async ({}) => {
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-shortcut-"));
   const extensionPath = path.resolve("extension");
   const context = await chromium.launchPersistentContext(profile, {
@@ -361,8 +359,6 @@ test("Options shows the actual shortcut and refreshes after Chrome changes", asy
     await expect.poll(getShortcut).toBe("Ctrl+Shift+Y");
     await options.bringToFront();
     await expect(value).toHaveText("Ctrl+Shift+Y");
-    await options.emulateMedia({ colorScheme: "light" });
-    await card.screenshot({ path: testInfo.outputPath("shortcut-assigned-light.png") });
 
     await settings.bringToFront();
     await settings.getByRole("button", { name: "Clear", exact: true }).last().click();
@@ -372,8 +368,6 @@ test("Options shows the actual shortcut and refreshes after Chrome changes", asy
     await expect(value).toBeHidden();
     expect((await card.boundingBox())!.height).toBe(initialHeight);
     await options.setViewportSize({ width: 375, height: 812 });
-    await options.emulateMedia({ colorScheme: "dark" });
-    await card.screenshot({ path: testInfo.outputPath("shortcut-unassigned-dark.png") });
     expect(await options.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
     await options.evaluate(() => {
@@ -474,7 +468,7 @@ test("Chrome access management preserves library recovery and saving", async () 
   }
 });
 
-test("connection checks, selected text, and appearance work together", async ({}, testInfo) => {
+test("connection checks, selected text, and appearance work together", async ({}) => {
   test.setTimeout(70_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-settings-"));
   const extensionPath = path.resolve("extension");
@@ -537,7 +531,6 @@ test("connection checks, selected text, and appearance work together", async ({}
     await expect(source.locator("#keepall-capture-ui")).toHaveAttribute("data-theme", "dark");
     await options.emulateMedia({ colorScheme: "light" });
     await expect(options.locator("html")).toHaveAttribute("data-theme", "dark");
-    await appearance.screenshot({ path: testInfo.outputPath("appearance-dark.png") });
     await options.reload();
     await expect(appearance.getByRole("radio", { name: "Dark", exact: true })).toBeChecked();
     await appearance.getByRole("radio", { name: "Light", exact: true }).check();
@@ -553,7 +546,6 @@ test("connection checks, selected text, and appearance work together", async ({}
     await options.locator("#connection-check").click();
     await expect(options.locator("#connection-status")).toHaveText("Connected to your library.");
     await options.setViewportSize({ width: 375, height: 812 });
-    await options.getByRole("region", { name: "Library address", exact: true }).screenshot({ path: testInfo.outputPath("connection-narrow.png") });
     expect(await options.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 
     await options.locator("#origin").fill("http://localhost:65534");
@@ -572,7 +564,7 @@ test("connection checks, selected text, and appearance work together", async ({}
   }
 });
 
-test("extension saves and edits links through the hidden Keepall bridge", { tag: "@smoke" }, async ({}, testInfo) => {
+test("extension saves and edits links through the hidden Keepall bridge", { tag: "@smoke" }, async ({}) => {
   test.setTimeout(60_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-"));
   const extensionPath = path.resolve("extension");
@@ -742,7 +734,6 @@ test("extension saves and edits links through the hidden Keepall bridge", { tag:
     })).toBe("Saved to Keepall");
     const complete = editor.locator(".save-complete");
     await expect(complete.getByRole("button", { name: "Open in Keepall", exact: true })).toBeFocused();
-    await editorPage.screenshot({ path: testInfo.outputPath("drawer-saved.png"), animations: "disabled" });
     const pageCount = context.pages().length;
     await complete.getByRole("button", { name: "Open in Keepall", exact: true }).click();
     await expect(openLibrary).toHaveURL(itemUrl);
@@ -891,8 +882,7 @@ test("extension saves and edits links through the hidden Keepall bridge", { tag:
   }
 });
 
-
-test("save notifications open the item and undo only new captures", { tag: "@smoke" }, async ({}, testInfo) => {
+test("save notifications open the item and undo only new captures", { tag: "@smoke" }, async ({}) => {
   test.setTimeout(90_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-actions-"));
   const extensionPath = path.resolve("extension");
@@ -940,7 +930,6 @@ test("save notifications open the item and undo only new captures", { tag: "@smo
       await expect(toast.locator(".toast-card .toast-action")).toHaveCount(0);
       await expect(toast.locator(".toast-action svg")).toHaveCount(4);
       await expect(toast.getByRole("button", { name: "Add screenshot" })).toBeInViewport();
-      await source.screenshot({ path: testInfo.outputPath(`save-actions-${colorScheme}.png`) });
     }
     await toast.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(toast).toContainText("Save undone");
@@ -989,7 +978,6 @@ test("save notifications open the item and undo only new captures", { tag: "@smo
     await picker.getByRole("searchbox").fill("");
     for (const colorScheme of ["light", "dark"] as const) {
       await source.emulateMedia({ colorScheme });
-      await source.screenshot({ path: testInfo.outputPath(`organize-${colorScheme}.png`), animations: "disabled" });
       const bounds = await picker.boundingBox();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
@@ -1015,10 +1003,6 @@ test("save notifications open the item and undo only new captures", { tag: "@smo
     expect(await picker.locator(".toast-collections-list").evaluate((list) => list.scrollHeight > list.clientHeight)).toBe(true);
     await picker.getByRole("searchbox").fill("  Side   projects ");
     await expect(picker.getByRole("button", { name: "Create “Side projects”" })).toBeVisible();
-    for (const colorScheme of ["light", "dark"] as const) {
-      await source.emulateMedia({ colorScheme });
-      await source.screenshot({ path: testInfo.outputPath(`organize-create-${colorScheme}.png`), animations: "disabled" });
-    }
     const panelAfter = (await picker.boundingBox())!;
     expect(panelAfter).toEqual(panelBefore);
     expect(await picker.getByRole("searchbox").boundingBox()).toEqual(inputBefore);
@@ -1052,7 +1036,6 @@ test("save notifications open the item and undo only new captures", { tag: "@smo
     await tagSearch.fill("  Planning ");
     await picker.getByRole("button", { name: "Create “Planning”" }).click();
     await expect(picker.getByRole("button", { name: "Planning", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await source.screenshot({ path: testInfo.outputPath("organize-tags.png"), animations: "disabled" });
     await tagSearch.fill("Reference");
     await picker.getByRole("button", { name: "Reference", exact: true }).click();
     await expect(picker.getByRole("button", { name: "Reference", exact: true })).toHaveAttribute("aria-pressed", "false");
@@ -1419,7 +1402,7 @@ test("extension saves a clicked link destination without opening it", async () =
   }
 });
 
-test("extension drafts stay isolated, survive failed saves, and can be discarded", async ({ page }, testInfo) => {
+test("extension drafts stay isolated, survive failed saves, and can be discarded", async ({ page }) => {
   await page.route(`${origin}/draft-fixture`, (route) => route.fulfill({
     contentType: "text/html", body: "<!doctype html><title>Draft fixture</title>",
   }));
@@ -1461,7 +1444,7 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
     await expect(editorHost.locator("dialog")).toHaveCount(0);
   };
 
-  for (const [index, siteStyle] of ["html { font-size: 10px; }", "html { zoom: .75; }", "html { zoom: 1.25; }"].entries()) {
+  for (const siteStyle of ["html { font-size: 10px; }", "html { zoom: .75; }", "html { zoom: 1.25; }"]) {
     const pageStyles = await page.addStyleTag({ content: siteStyle });
     await open();
     await editor.locator("dialog").evaluate(async (node) => {
@@ -1474,7 +1457,6 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
     expect(bounds.width, siteStyle).toBeCloseTo(480, 0);
     expect(bounds.height).toBeCloseTo(720, 0);
     expect(bounds.x + bounds.width).toBeCloseTo(1280, 0);
-    await page.screenshot({ path: testInfo.outputPath(`drawer-site-scale-${index}.png`) });
     await editor.getByRole("button", { name: "Close", exact: true }).click({ timeout: 2000 });
     await expect(editorHost.locator("dialog")).toHaveCount(0);
     await pageStyles.evaluate((node) => node.parentNode?.removeChild(node));
@@ -1511,7 +1493,6 @@ test("extension drafts stay isolated, survive failed saves, and can be discarded
     await expect(editor.getByRole("button", { name: "Discard draft" })).toBeInViewport();
     await expect(editor.getByRole("button", { name: "Save changes" })).toBeInViewport();
     expect(await editor.locator("dialog").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`restored-draft-${colorScheme}.png`) });
   }
   await close("Close drawer");
   await open(undefined, undefined, false);
@@ -1629,7 +1610,7 @@ async function drawerFixture(page: Page) {
   };
 }
 
-test("a note typed before the library answers is saved below the saved note", { tag: "@smoke" }, async ({}, testInfo) => {
+test("a note typed before the library answers is saved below the saved note", { tag: "@smoke" }, async ({}) => {
   test.setTimeout(60_000);
   const profile = await mkdtemp(path.join(tmpdir(), "keepall-extension-"));
   const extensionPath = path.resolve("extension");
@@ -1667,7 +1648,6 @@ test("a note typed before the library answers is saved below the saved note", { 
     await note.fill("Typed while loading");
     await worker.evaluate(() => (globalThis as unknown as { answerDrawer: () => void }).answerDrawer());
     await expect(editor.getByRole("heading", { name: "Edit saved link" })).toBeVisible();
-    await source.screenshot({ path: testInfo.outputPath("late-answer.png"), animations: "disabled" });
     await editor.getByRole("button", { name: "Save changes" }).click();
     await expect(editor.locator(".save-complete").getByRole("button", { name: "Open in Keepall", exact: true })).toBeFocused();
 

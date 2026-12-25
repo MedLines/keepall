@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("toolbar controls stay clickable across narrow panels and sidebar resizing", async ({ page }, testInfo) => {
+test("toolbar controls stay clickable across narrow panels and sidebar resizing", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   const header = page.locator(".library-top-bar");
@@ -24,7 +24,6 @@ test("toolbar controls stay clickable across narrow panels and sidebar resizing"
     await expect(drawer).toBeVisible();
     await drawer.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(drawer).toBeHidden();
-    if (width === 768) await header.screenshot({ path: testInfo.outputPath("toolbar-768.png") });
   }
   const resize = page.getByRole("separator", { name: "Resize sidebar", exact: true });
   await resize.focus();
@@ -34,7 +33,7 @@ test("toolbar controls stay clickable across narrow panels and sidebar resizing"
   await expect(page.getByRole("dialog", { name: "Save to Keepall", exact: true })).toBeVisible();
 });
 
-test("browse controls follow Search while filters and selection actions share the lower row", async ({ page }, testInfo) => {
+test("browse controls follow Search while filters and selection actions share the lower row", async ({ page }) => {
   // A collapsed desktop sidebar leaves the 1440px toolbar room for the full bulk row.
   await page.addInitScript(() => localStorage.setItem("keepall-shell-panel-open", "closed"));
   await page.goto("/");
@@ -155,11 +154,7 @@ test("browse controls follow Search while filters and selection actions share th
       for (const theme of ["light", "dark"]) {
         if (await page.locator("html").getAttribute("data-theme") !== theme) await page.getByRole("button", { name: "Theme", exact: true }).click();
         await expect(directDestructive).toHaveCSS("color", theme === "light" ? "oklch(0.500336 0.182051 29.5127)" : "oklch(0.80769 0.103486 19.5706)");
-        await page.screenshot({ path: testInfo.outputPath(`selection-${width}-${theme}.png`) });
       }
-    }
-    if (width === 320 || width === 1440) {
-      await page.screenshot({ path: testInfo.outputPath(`selection-toolbar-${width}.png`) });
     }
 
     if (width !== 1440) {

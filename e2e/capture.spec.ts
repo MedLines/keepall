@@ -37,7 +37,7 @@ test("empty Alt+K drawers have no type controls and close without a discard prom
 });
 
 for (const width of [320, 1024]) {
-  test(`URLs saved as notes stay within their card and reading page at ${width}px`, async ({ page }, testInfo) => {
+  test(`URLs saved as notes stay within their card and reading page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await openCaptureFromShortcut(page);
@@ -54,7 +54,6 @@ for (const width of [320, 1024]) {
     const open = page.getByRole("link", { name: `Open ${url}`, exact: true });
     const excerpt = open.locator(".library-text-preview");
     await expect(excerpt).toContainText(url);
-    await page.screenshot({ path: testInfo.outputPath("url-note-card.png") });
     expect(await excerpt.evaluate((preview) => preview.scrollWidth <= preview.clientWidth + 1)).toBe(true);
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
     await search.fill("atulchaurasia");
@@ -63,7 +62,6 @@ for (const width of [320, 1024]) {
     await search.fill("");
     await open.click();
     await expect(page.getByRole("button", { name: "Edit note", exact: true })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath("url-note-page.png") });
     const body = page.locator("article").filter({ hasText: url });
     expect(await body.evaluate((article) => article.scrollWidth <= article.clientWidth + 1)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -76,10 +74,9 @@ for (const width of [320, 1024]) {
       const viewBox = (await editor.getByRole("group", { name: "Note editor view", exact: true }).boundingBox())!;
       return Math.abs(field.x + field.width - viewBox.x - viewBox.width);
     }).toBeLessThan(1);
-    await editor.screenshot({ path: testInfo.outputPath("note-edit-controls.png") });
   });
 
-  test(`note editor view toggle aligns with the textarea end at ${width}px`, async ({ page }, testInfo) => {
+  test(`note editor view toggle aligns with the textarea end at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await openCaptureFromShortcut(page);
@@ -94,13 +91,12 @@ for (const width of [320, 1024]) {
     }).toBeLessThan(1);
     await capture.getByRole("button", { name: "Preview", exact: true }).click();
     await expect(capture.getByRole("region", { name: "Note preview", exact: true })).toBeVisible();
-    await capture.screenshot({ path: testInfo.outputPath("note-preview-controls.png") });
     await capture.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(input).toHaveValue("A note to preview");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test(`capture detects its type and preserves the URL override at ${width}px`, async ({ page }, testInfo) => {
+  test(`capture detects its type and preserves the URL override at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -140,7 +136,6 @@ for (const width of [320, 1024]) {
     await change.click();
     await page.getByRole("menuitemradio", { name: "Save as link", exact: true }).click();
     await expect(capture.getByRole("textbox", { name: "Your note (optional)", exact: true })).toHaveValue("Keep this context");
-    await capture.screenshot({ path: testInfo.outputPath("detected-link.png") });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await capture.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(capture).toBeHidden();
@@ -162,7 +157,7 @@ for (const width of [320, 1024]) {
   });
 }
 
-test("Save item and Alt+K open the capture flow from the side", async ({ page }, testInfo) => {
+test("Save item and Alt+K open the capture flow from the side", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const main = page.locator("main");
@@ -183,7 +178,6 @@ test("Save item and Alt+K open the capture flow from the side", async ({ page },
   const collectionField = capture.getByRole("textbox", { name: "Collection" });
   const tagsField = capture.getByRole("textbox", { name: "Tags" });
   expect((await collectionField.boundingBox())!.y).toBeLessThan((await tagsField.boundingBox())!.y);
-  await page.screenshot({ path: testInfo.outputPath("capture-drawer.png") });
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(capture).toBeHidden();
 
@@ -415,7 +409,7 @@ test("saving a link with Alt+K survives a reload", { tag: "@smoke" }, async ({ p
   ).toHaveAttribute("href", "https://example.com/path");
 });
 
-test("a link card opens the website while its note opens a Keepall page", async ({ page }, testInfo) => {
+test("a link card opens the website while its note opens a Keepall page", async ({ page }) => {
   await page.goto("/");
   await openCaptureFromShortcut(page);
   const capture = page.getByRole("dialog", { name: "Save to Keepall" });
@@ -431,7 +425,6 @@ test("a link card opens the website while its note opens a Keepall page", async 
   await expect(page).toHaveURL(/\/items\//);
   await expect(page.getByRole("heading", { name: "Try this layout" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Source link", exact: true })).toHaveAttribute("href", "https://example.com/design-reference");
-  await page.screenshot({ path: testInfo.outputPath("link-note-page.png"), fullPage: true });
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Try this layout" })).toBeVisible();
@@ -444,8 +437,7 @@ test("a link card opens the website while its note opens a Keepall page", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("heading", { name: "Try this layout" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.getByRole("heading", { name: "My note" }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("link-note-page-mobile.png") });
+  await expect(page.getByRole("heading", { name: "My note" })).toBeVisible();
 });
 
 test("Markdown preview is optional, bounded, and keeps the drawer width stable", async ({ page }) => {
@@ -634,7 +626,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-test("the footer morphs into a saved confirmation at the same height", async ({ page }, testInfo) => {
+test("the footer morphs into a saved confirmation at the same height", async ({ page }) => {
   await page.goto("/");
   await openCaptureFromShortcut(page);
   const capture = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
@@ -665,6 +657,5 @@ test("the footer morphs into a saved confirmation at the same height", async ({ 
 
   expect(Math.abs(after!.height - (before?.height ?? 0))).toBeLessThanOrEqual(0.5);
   expect(after!.submitInert).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("capture-saved-footer.png") });
   await expect(capture).toBeHidden();
 });

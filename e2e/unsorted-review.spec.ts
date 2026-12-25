@@ -377,7 +377,7 @@ test("reviews tags, navigation, filing, deletion and Undo through the last queue
   expect(errors).toEqual([]);
 });
 
-test("review controls fit at 320px and a one-item queue keeps Undo after deletion", async ({ page }, testInfo) => {
+test("review controls fit at 320px and a one-item queue keeps Undo after deletion", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await seed(page, 1);
   await page.getByRole("button", { name: "Review Unsorted" }).click();
@@ -392,7 +392,6 @@ test("review controls fit at 320px and a one-item queue keeps Undo after deletio
     expect(action!.y + action!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height);
   }
   expect(await dialog.locator("footer").evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("review-mobile.png") });
   await dialog.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog", { name: "Move to Trash?", exact: true }).getByRole("button", { name: "Move to Trash", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Review complete" })).toBeVisible();
@@ -430,7 +429,7 @@ test("review Previous, Next and arrows browse without mutating items or requirin
   expect(await rows(page)).toEqual(originals);
 });
 
-test("review reuses searchable organizer choices and stages collection selection", async ({ page }, testInfo) => {
+test("review reuses searchable organizer choices and stages collection selection", async ({ page }) => {
   await seed(page);
   await page.getByRole("button", { name: "Review Unsorted" }).click();
   const dialog = page.getByRole("dialog", { name: "Review item 1", exact: true });
@@ -462,12 +461,11 @@ test("review reuses searchable organizer choices and stages collection selection
   await page.getByRole("menuitemradio", { name: "Reading", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(dialog.getByRole("button", { name: "Apply changes", exact: true })).toBeEnabled();
-  await page.screenshot({ path: testInfo.outputPath("review-shared-organizer-desktop.png") });
   await dialog.getByRole("button", { name: "Apply changes", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Review item 2", exact: true })).toBeVisible();
 });
 
-test("review limits folder and tag rows while content scrolls and actions stay visible", async ({ page }, testInfo) => {
+test("review limits folder and tag rows while content scrolls and actions stay visible", async ({ page }) => {
   await seed(page);
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
@@ -519,7 +517,6 @@ test("review limits folder and tag rows while content scrolls and actions stay v
     expect(await content.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
     await content.evaluate(node => { node.scrollTop = 100; });
     expect(await content.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
-    await page.screenshot({ path: testInfo.outputPath(`review-dense-${width}.png`) });
   }
   await dialog.getByRole("button", { name: "Browse all tags", exact: true }).click();
   const picker = page.getByRole("menu", { name: "Browse all tags", exact: true });
@@ -568,7 +565,7 @@ test("review creates from an unmatched inline search and confirms recoverable Tr
   expect(restored).toMatchObject({ ...originals[0], updatedAt: expect.any(Number) });
 });
 
-test("review content card includes its header with equal insets and compact image controls", async ({ page }, testInfo) => {
+test("review content card includes its header with equal insets and compact image controls", async ({ page }) => {
   await seed(page, 2);
   await page.evaluate(async () => {
     const canvas = document.createElement("canvas"); canvas.width = 800; canvas.height = 500;
@@ -607,7 +604,6 @@ test("review content card includes its header with equal insets and compact imag
     await surface.getByRole("button", { name: "Scroll image", exact: true }).click();
     await surface.getByRole("button", { name: "Fit image", exact: true }).click();
     await expect(surface.locator('[data-preview-media] img')).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`review-image-${width}.png`) });
   }
   await dialog.getByRole("button", { name: "Next item", exact: true }).click();
   const surface = dialog.locator(".library-review-content");
@@ -619,9 +615,7 @@ test("review content card includes its header with equal insets and compact imag
   await surface.getByRole("button", { name: "Previous gallery image", exact: true }).click();
   await expect(surface.getByText("Image 1 of 2", { exact: true })).toBeVisible();
   expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("review-gallery-mobile.png") });
   await page.setViewportSize({ width: 1707, height: 825 });
-  await page.screenshot({ path: testInfo.outputPath("review-gallery-desktop.png") });
   await dialog.getByRole("button", { name: "Close preview", exact: true }).click();
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.locator('[data-item-id="review-1"]').click({ button: "right" });
@@ -634,7 +628,7 @@ test("review content card includes its header with equal insets and compact imag
   await expect(preview.getByRole("button", { name: "Scroll image", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("shortcut editing records, cancels, validates and saves before the app uses a new binding", async ({ page }, testInfo) => {
+test("shortcut editing records, cancels, validates and saves before the app uses a new binding", async ({ page }) => {
   await page.goto("/settings#keyboard-shortcuts-heading");
   const capture = page.getByRole("group", { name: "Shortcut for Save item", exact: true });
   const change = capture.getByRole("button", { name: "Change Save item shortcut", exact: true });
@@ -667,10 +661,8 @@ test("shortcut editing records, cancels, validates and saves before the app uses
   await expect(capture.locator("kbd")).toHaveText("Alt/Option+K");
   await change.click();
   await recorder.press("Alt+j");
-  await page.screenshot({ path: testInfo.outputPath("shortcut-recording-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await recorder.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("shortcut-recording-mobile.png") });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(dialog).toBeVisible();
   const bounds = await dialog.boundingBox(); expect(bounds!.width).toBeLessThanOrEqual(390);

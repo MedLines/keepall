@@ -55,7 +55,7 @@ async function snapshot(page: Page) {
 }
 
 for (const mode of ["merge", "replace"] as const) {
-  test(`canceling ${mode} while committing rolls back the whole backup`, async ({ page }, testInfo) => {
+  test(`canceling ${mode} while committing rolls back the whole backup`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await holdWrites(page, "preferences");
@@ -90,7 +90,6 @@ for (const mode of ["merge", "replace"] as const) {
     await page.keyboard.press("Escape");
     await expect(progress).toBeVisible();
     await expect(progress).toHaveCSS("opacity", "1");
-    await page.screenshot({ path: testInfo.outputPath(`${mode}-cancel-action.png`) });
     await progress.getByRole("button", { name: "Cancel import", exact: true }).click();
     await expect(progress).toBeHidden();
     await expect(page.getByRole("region", { name: "Backup", exact: true })).toContainText("Backup import canceled. Your library wasn't changed.");
@@ -102,7 +101,7 @@ for (const mode of ["merge", "replace"] as const) {
   });
 }
 
-test("canceling a file write preserves completed files and Continue skips them", async ({ page }, testInfo) => {
+test("canceling a file write preserves completed files and Continue skips them", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await holdWrites(page);
@@ -123,7 +122,6 @@ test("canceling a file write preserves completed files and Continue skips them",
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(progress.getByRole("button", { name: "Cancel import", exact: true })).toBeInViewport();
   await expect(progress).toHaveCSS("opacity", "1");
-  await page.screenshot({ path: testInfo.outputPath("file-cancel-mobile.png") });
   await progress.getByRole("button", { name: "Cancel import", exact: true }).click();
   await expect(progress).toBeHidden();
   await expect(drawer).toContainText("Import canceled. 1 saved, 0 failed, 2 not imported.");

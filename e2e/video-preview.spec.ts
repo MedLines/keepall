@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("quick preview uses shared playback controls without browsing away from the video", async ({ page }, testInfo) => {
+test("quick preview uses shared playback controls without browsing away from the video", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -68,7 +68,6 @@ test("quick preview uses shared playback controls without browsing away from the
     await expect(player.getByRole("button", { name: "Playback speed" })).toBeInViewport();
     expect(await player.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`video-preview-${width}.png`) });
   }
   await dialog.getByRole("button", { name: "Next item" }).click();
   await expect(page.getByRole("dialog", { name: "Next note" })).toBeVisible();

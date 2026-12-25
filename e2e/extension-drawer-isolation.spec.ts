@@ -221,7 +221,7 @@ for (const modifier of ["Control", "Meta"]) {
 
 for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 740 }, { width: 1000, height: 440 }]) {
   for (const theme of ["light", "dark"] as const) {
-    test(`drawer and Browse all remain usable at ${viewport.width}x${viewport.height} in ${theme}`, async ({ page }, testInfo) => {
+    test(`drawer and Browse all remain usable at ${viewport.width}x${viewport.height} in ${theme}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       const { bridge, editor } = await openDrawerOnShortcutPage(page);
@@ -246,7 +246,6 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 740 
       await expect(editor.getByRole("button", { name: /Create tag/ })).toHaveCount(0);
       await editor.getByRole("textbox", { name: "Filter or create tag" }).press("Enter");
       await expect(editor.getByRole("button", { name: "Remove tag Reference" })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath(`drawer-${theme}-${viewport.width}x${viewport.height}.png`) });
       await editor.getByRole("button", { name: "Browse all collections" }).click();
       const browse = editor.locator("dialog.browse");
       const bounds = (await browse.boundingBox())!;
@@ -265,7 +264,6 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 740 
       await page.mouse.wheel(0, 300);
       await expect.poll(() => results.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
       await expect(results).toHaveCSS("--fade-top", "12px");
-      await page.screenshot({ path: testInfo.outputPath(`browse-${theme}-${viewport.width}x${viewport.height}.png`) });
       await search.fill("Collection 39");
       await browse.getByRole("button", { name: "Collection 39", exact: true }).click();
       await expect(browse).toHaveCount(0);
