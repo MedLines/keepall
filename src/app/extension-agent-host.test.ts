@@ -1,12 +1,7 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { chromeI18n } from "./extension-test-i18n";
+import { listenerOf, runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const ORIGIN = "https://www.keepall.app";
-
-type Listener = (...args: unknown[]) => unknown;
 
 function worker({ stored = {}, offscreenOpen = false, hasAccess = true, alarmScheduled = false }: {
   stored?: Record<string, unknown>;
@@ -14,28 +9,11 @@ function worker({ stored = {}, offscreenOpen = false, hasAccess = true, alarmSch
   hasAccess?: boolean;
   alarmScheduled?: boolean;
 } = {}) {
-  const listeners: Record<string, Listener> = {};
-  const on = (name: string) => ({ addListener: vi.fn((listener: Listener) => { listeners[name] = listener; }) });
   const state = { offscreenOpen };
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: {
-      local: {
-        setAccessLevel: vi.fn(async () => {}),
-        get: vi.fn(async (key: string) => (key in stored ? { [key]: stored[key] } : {})),
-        set: vi.fn(async () => {}), remove: vi.fn(async () => {}),
-      },
-      session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) },
-      onChanged: on("storage"),
-    },
-    alarms: {
-      create: vi.fn(),
-      get: vi.fn(async (name: string) => (alarmScheduled && name === "pending-cleanup" ? { name, periodInMinutes: 1 } : undefined)),
-      onAlarm: on("alarm"),
-    },
+  const chrome = workerChrome({
+    storage: { local: { get: vi.fn(async (key: string) => (key in stored ? { [key]: stored[key] } : {})) } },
+    alarms: { get: vi.fn(async (name: string) => (alarmScheduled && name === "pending-cleanup" ? { name, periodInMinutes: 1 } : undefined)) },
     runtime: {
-      onInstalled: on("installed"), onStartup: on("startup"), onMessageExternal: on("external"), onMessage: on("message"),
-      getURL: (path: string) => `chrome-extension://test/${path}`,
       getContexts: vi.fn(async () => (state.offscreenOpen ? [{}] : [])),
       sendMessage: vi.fn<(message: unknown) => Promise<unknown>>(async () => ({ ok: true })),
     },
@@ -45,18 +23,15 @@ function worker({ stored = {}, offscreenOpen = false, hasAccess = true, alarmSch
         state.offscreenOpen = true;
       }),
     },
-    contextMenus: { onClicked: on("menu"), removeAll: vi.fn(), create: vi.fn() },
     permissions: { contains: vi.fn(async () => hasAccess) },
-    tabs: { query: vi.fn(async () => []), onUpdated: on("tabUpdated"), onRemoved: on("tabRemoved") },
-    action: { onClicked: on("action") },
-    commands: { getAll: vi.fn(async () => []), onCommand: on("command") },
+  });
+  const { checkLibraryConnection } = runWorker<{ checkLibraryConnection: () => Promise<unknown> }>(chrome);
+  const listeners = {
+    installed: listenerOf(chrome.runtime.onInstalled), startup: listenerOf(chrome.runtime.onStartup), alarm: listenerOf(chrome.alarms.onAlarm),
   };
-  const context: Record<string, unknown> = { chrome, crypto, URL, setTimeout, clearTimeout, btoa, fetch: vi.fn() };
-  runInNewContext(workerSource, context);
   const hostMessages = () => chrome.runtime.sendMessage.mock.calls
     .map(([message]) => message as { type?: string; origin?: string })
     .filter((message) => message.type === "agent-host");
-  const checkLibraryConnection = context.checkLibraryConnection as () => Promise<unknown>;
   return { chrome, listeners, hostMessages, checkLibraryConnection };
 }
 

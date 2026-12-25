@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { chromeI18n } from "./extension-test-i18n";
+import { runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const ORIGIN = "https://www.keepall.app";
 const TAB = { id: 1, url: "https://example.com/a", title: "A" };
 
@@ -18,37 +15,14 @@ function worker() {
   const sent = new Promise<{ payload: { captureId: string } }>((resolve) => { resolveSent = resolve; });
   let finish!: (value: unknown) => void;
   const reply = new Promise((resolve) => { finish = resolve; });
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: {
-      local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({ origin: ORIGIN })), set: vi.fn(async () => {}), remove: vi.fn(async () => {}) },
-      session: { get: vi.fn(async () => ({})), set: vi.fn(async () => {}) },
-      onChanged: { addListener: vi.fn() },
-    },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
-    runtime: {
-      onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: vi.fn() },
-      getURL: (path: string) => `chrome-extension://test/${path}`,
-      getContexts: vi.fn(async () => [{}]),
-      sendMessage: vi.fn((message: { payload: { captureId: string } }) => { resolveSent(message); return reply; }),
-    },
-    contextMenus: { onClicked: { addListener: vi.fn() } },
-    permissions: { contains: vi.fn(async () => true) },
-    tabs: {
-      get: vi.fn(async () => TAB), query: vi.fn(async () => []), sendMessage: vi.fn(async () => undefined),
-      onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() },
-    },
+  const chrome = workerChrome({
+    storage: { local: { get: vi.fn(async () => ({ origin: ORIGIN })) } },
+    runtime: { sendMessage: vi.fn((message: { payload: { captureId: string } }) => { resolveSent(message); return reply; }) },
+    tabs: { get: vi.fn(async () => TAB) },
     scripting: { executeScript: vi.fn(async () => [{ result: "Hello" }]) },
-    action: {
-      onClicked: { addListener: vi.fn() },
-      setBadgeText: vi.fn(async (details: { tabId: number; text: string }) => { badges.push(details); }),
-      setBadgeBackgroundColor: vi.fn(async () => {}), setTitle: vi.fn(async () => {}),
-    },
-    commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
-  const context = { chrome, crypto, URL, setTimeout, clearTimeout, btoa, fetch: vi.fn() } as Record<string, unknown>;
-  runInNewContext(workerSource, context);
-  return { api: context as unknown as Api, badges, sent, finish };
+    action: { setBadgeText: vi.fn(async (details: { tabId: number; text: string }) => { badges.push(details); }) },
+  });
+  return { api: runWorker<Api>(chrome), badges, sent, finish };
 }
 
 async function flush() {

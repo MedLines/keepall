@@ -1,13 +1,11 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, expect, test, vi } from "vitest";
-import { chromeI18n, extensionCatalogue } from "./extension-test-i18n";
+import { offscreenInterfaceText, runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const offscreenSource = readFileSync("extension/offscreen.js", "utf8");
 afterEach(() => { vi.useRealTimers(); });
-// The worker sends the offscreen document the text it may show (offscreen documents have no chrome.i18n).
-const interfaceText = Object.fromEntries(Object.entries(extensionCatalogue()).filter(([key]) => key.startsWith("offscreen")).map(([key, { message }]) => [key, message]));
+const interfaceText = offscreenInterfaceText();
 
 const ORIGIN = "https://www.keepall.app";
 const PAGE = "https://studio.example/work";
@@ -21,30 +19,20 @@ type WorkerApi = {
 function worker() {
   const session: Record<string, unknown> = {};
   const calls: string[] = [];
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}), get: vi.fn(async () => ({})) }, session: {
+  const chrome = workerChrome({
+    storage: { session: {
       get: vi.fn(async (key: string) => ({ [key]: session[key] })),
       set: vi.fn(async (values: object) => Object.assign(session, values)),
-    }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
-    runtime: { onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: vi.fn() }, getURL: (path: string) => `chrome-extension://test/${path}`,
-      getContexts: vi.fn(async () => [{}]), sendMessage: vi.fn(async (message: { payload: { captureId: string } }) => ({ captureId: message.payload.captureId, itemId: "item", count: 2, limit: 8 })) },
-    contextMenus: { onClicked: { addListener: vi.fn() } }, permissions: { contains: vi.fn(async () => true) },
+    } },
+    runtime: { sendMessage: vi.fn(async (message: { payload: { captureId: string } }) => ({ captureId: message.payload.captureId, itemId: "item", count: 2, limit: 8 })) },
     tabs: {
       get: vi.fn(async () => ({ id: 1, windowId: 4, url: `${PAGE}#section`, active: true })),
       captureVisibleTab: vi.fn(async () => { calls.push("capture"); return "data:image/png;base64,AAAA"; }),
       sendMessage: vi.fn(async (_tabId: number, message: { type: string }) => { calls.push(message.type); return message.type === "screenshot-hide" ? { hidden: true } : undefined; }),
-      query: vi.fn(async () => []),
-      onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() },
     },
-    scripting: { executeScript: vi.fn(async () => {}) },
-    action: { onClicked: { addListener: vi.fn() } }, commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
-  const context = { chrome, crypto, URL, setTimeout, clearTimeout, btoa } as Record<string, unknown>;
-  runInNewContext(workerSource, context);
-  const api = context as unknown as WorkerApi;
-  context.encodeScreenshot = vi.fn(async () => ({ bytes: new Uint8Array([1, 2, 3]), mimeType: "image/webp", width: 1600, height: 1000 }));
+  });
+  const api = runWorker<WorkerApi>(chrome);
+  api.encodeScreenshot = vi.fn(async () => ({ bytes: new Uint8Array([1, 2, 3]), mimeType: "image/webp", width: 1600, height: 1000 }));
   const record = { id: "action", origin: ORIGIN, itemId: "item", pageUrl: PAGE };
   return { chrome, api, calls, session, record };
 }

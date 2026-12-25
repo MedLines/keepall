@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { chromeI18n } from "./extension-test-i18n";
+import { runWorker, workerChrome } from "./extension-test-worker";
 
-const workerSource = readFileSync("extension/worker.js", "utf8");
 const MP4 = new Uint8Array([0, 0, 0, 24, ...[..."ftypisom"].map((c) => c.charCodeAt(0)), 0, 0, 2, 0]);
 const HLS = "https://v1.pinimg.com/videos/iht/hls/d4/e2/8c/clip";
 
@@ -13,12 +10,8 @@ type Routes = Record<string, Uint8Array | string | ResponseInit & { body?: Uint8
 function worker(routes: Routes, found: string[] = []) {
   const sessions: Array<{ operation: string; payload: Record<string, unknown> }> = [];
   let manifest: { itemIds: string[]; files: { name: string; type: string; size: number }[]; metadata: object } | undefined;
-  const chrome = {
-    i18n: chromeI18n(),
-    storage: { local: { setAccessLevel: vi.fn(async () => {}) }, session: { set: vi.fn(async () => {}) }, onChanged: { addListener: vi.fn() } },
-    alarms: { create: vi.fn(), get: vi.fn(async () => undefined), onAlarm: { addListener: vi.fn() } },
+  const chrome = workerChrome({
     runtime: {
-      onInstalled: { addListener: vi.fn() }, onStartup: { addListener: vi.fn() }, onMessageExternal: { addListener: vi.fn() }, onMessage: { addListener: vi.fn() },
       sendMessage: vi.fn(async (message: { operation: string; payload: Record<string, unknown> }) => {
         sessions.push(message);
         if (message.operation === "begin") manifest = message.payload as typeof manifest;
@@ -27,13 +20,8 @@ function worker(routes: Routes, found: string[] = []) {
         return { success: true, sessionId: "s", stage: "receiving", results: [] };
       }),
     },
-    contextMenus: { onClicked: { addListener: vi.fn() } },
-    permissions: { request: vi.fn(async () => true), contains: vi.fn(async () => true) },
     scripting: { executeScript: vi.fn(async () => [{ result: found }]) },
-    tabs: { onUpdated: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() } },
-    action: { onClicked: { addListener: vi.fn() }, setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) },
-    commands: { getAll: vi.fn(async () => []), onCommand: { addListener: vi.fn() } },
-  };
+  });
   const fetch = vi.fn(async (url: string) => {
     const route = routes[url];
     if (route === undefined) return new Response("missing", { status: 403 });
@@ -42,15 +30,16 @@ function worker(routes: Routes, found: string[] = []) {
     return new Response((body ?? null) as BodyInit | null, init);
   });
   const feedback: Feedback[] = [];
-  const context: Record<string, unknown> = { chrome, crypto, URL, Response, AbortSignal, btoa, fetch, TextDecoder, setTimeout: (fn: () => void) => setTimeout(fn, 0), clearTimeout };
-  runInNewContext(workerSource, context);
+  const context = runWorker<{ saveVideo: (tab: object, src: string, info: object) => Promise<void> }>(chrome, {
+    Response, AbortSignal, fetch, TextDecoder, setTimeout: (fn: () => void) => setTimeout(fn, 0),
+  });
   Object.assign(context, {
     keepallOrigin: async () => "https://www.keepall.app",
     ensureOffscreen: async () => {}, requireLibraryAccess: async () => {}, notifyOpenKeepallTabs: async () => {},
     showFeedback: async (...args: Feedback) => { feedback.push(args); },
   });
   const save = (srcUrl: string, pageUrl = "https://example.com/post") =>
-    (context.saveVideo as (tab: object, src: string, info: object) => Promise<void>)({ id: 3, url: pageUrl, title: "Neat interaction" }, srcUrl, { pageUrl, frameId: 2 });
+    context.saveVideo({ id: 3, url: pageUrl, title: "Neat interaction" }, srcUrl, { pageUrl, frameId: 2 });
   return { chrome, fetch, feedback, sessions, save, manifest: () => manifest };
 }
 
@@ -129,8 +118,7 @@ test("rejects a video over 100 MiB from its declared size", async () => {
 });
 
 test("finds the clicked player's address in nested React props and ignores other players", () => {
-  const context: Record<string, unknown> = { chrome: { i18n: chromeI18n(), storage: { local: { setAccessLevel: async () => {} }, onChanged: { addListener() {} } }, alarms: { create() {}, get: async () => undefined, onAlarm: { addListener() {} } }, runtime: { onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessageExternal: { addListener() {} }, onMessage: { addListener() {} } }, contextMenus: { onClicked: { addListener() {} } }, tabs: { onUpdated: { addListener() {} }, onRemoved: { addListener() {} } }, action: { onClicked: { addListener() {} } }, commands: { getAll: async () => [], onCommand: { addListener() {} } } }, crypto, URL };
-  runInNewContext(workerSource, context);
+  const context = runWorker(workerChrome({}));
   // Chrome serializes the function into the page, so run its source against this document.
   const find = new Function(`return ${String(context.findVideoSources)}`)() as (blobUrl: string) => string[];
   const player = (blob: string, src: unknown) => {
