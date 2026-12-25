@@ -56,10 +56,9 @@ jobs:
           pnpm --filter @keepall/mcp test
 
   # The rendering half of the button spec (e2e/button-spec.spec.ts): every Storybook story and the main app routes,
-  # measured in Chromium. A separate job so "CI checks" stays the quick gate; require both in branch protection.
+  # measured in Chromium. Runs beside "CI checks", like E2E smoke, so the slowest job sets the wait.
   button-spec:
     name: Button spec
-    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

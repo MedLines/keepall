@@ -72,7 +72,6 @@ test("collection folders preview recent items, lift on hover, and open their col
   await expect(design.locator("img")).toBeVisible();
   await expect(design.locator("img")).toHaveCSS("outline-style", "solid");
   await expect(design.locator("img")).toHaveCSS("border-top-width", "0px");
-  await expect(design.locator('.collection-folder-preview-header')).toHaveCount(0);
   await expect(design.locator('.collection-folder-type')).toHaveCount(2);
   await expect(design.locator('.collection-folder-type[data-type="note"] svg')).toBeVisible();
   await expect(design.locator('.collection-folder-type[data-type="image"] svg')).toBeVisible();

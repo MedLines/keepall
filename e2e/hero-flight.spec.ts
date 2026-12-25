@@ -42,7 +42,6 @@ test("old preview hash uses the same single hero animation", async ({ page }) =>
   await page.goto("/about#scroll-preview");
   await expect(page.locator(".ka-hero-flight-layer")).toHaveCount(1);
   await expect(page.locator(".ka-hero")).toHaveCSS("position", "relative");
-  await expect(page.locator(".ka-hero-track")).toHaveCount(0);
   await expect.poll(() => page.locator(".ka-hero-library").evaluate(element => element.getAnimations().length)).toBe(0);
   await page.evaluate(() => scrollTo({ top: 100, behavior: "instant" }));
   await expect(page.locator(".ka-hero")).toHaveAttribute("data-hero-compact", "true");

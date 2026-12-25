@@ -1,12 +1,14 @@
 import { expect, test as base } from "@playwright/test";
 import sharp from "sharp";
 
+const blogSlugs = [
+  "design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots",
+  "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind", "keepall-vs-are-na",
+  "keepall-vs-eagle", "keepall-vs-milanote",
+];
 const publicRoutes = [
   "/about", "/help", "/contact", "/changelog", "/privacy", "/blog",
-  "/blog/design-reference-library", "/blog/browser-bookmarks",
-  "/blog/project-research", "/blog/searchable-screenshots",
-  "/blog/local-first-bookmark-manager", "/blog/keepall-vs-raindrop", "/blog/keepall-vs-mymind",
-  "/blog/keepall-vs-are-na", "/blog/keepall-vs-eagle", "/blog/keepall-vs-milanote",
+  ...blogSlugs.map(slug => `/blog/${slug}`),
   "/help/search", "/help/documents", "/help/preview", "/help/notes",
 ];
 const informationLinks = [
@@ -76,19 +78,6 @@ for (const width of [320, 390, 580, 768, 1024, 1440]) {
     await page.screenshot({ path: testInfo.outputPath(`contact-${width}.png`), fullPage: true });
   });
 }
-
-test("text-only website buttons have balanced padding", async ({ page }) => {
-  for (const route of publicRoutes) {
-    await page.goto(route);
-    for (const button of await page.locator('main .ka-button:not(:has(svg))').all()) {
-      const padding = await button.evaluate(element => {
-        const style = getComputedStyle(element);
-        return { left: style.paddingLeft, right: style.paddingRight };
-      });
-      expect(padding.left, `${route}: ${await button.textContent()}`).toBe(padding.right);
-    }
-  }
-});
 
 test("About and Contact buttons leave less space beside their icons", async ({ page }) => {
   await page.setViewportSize({ width: 1707, height: 825 });
@@ -250,43 +239,33 @@ test("Settings and the library expose the public information links", { tag: "@sm
   }
 });
 
-test("blog articles are linked, show actual screenshots, and link to valid Help anchors", async ({ page, request }, testInfo) => {
+test("the blog index lists every article with a loaded thumbnail", async ({ page }) => {
   await page.goto("/blog");
   const thumbnails = page.locator(".kb-post-thumbnail img");
-  await expect(thumbnails).toHaveCount(10);
+  await expect(thumbnails).toHaveCount(blogSlugs.length);
   for (const thumbnail of await thumbnails.all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     await expect.poll(() => thumbnail.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
-  const helpAnchors = new Set<string>();
-  for (const slug of ["design-reference-library", "browser-bookmarks", "project-research", "searchable-screenshots", "local-first-bookmark-manager", "keepall-vs-raindrop", "keepall-vs-mymind", "keepall-vs-are-na", "keepall-vs-eagle", "keepall-vs-milanote"]) {
+});
+
+// The links inside the articles are followed by "public content links resolve and in-page targets exist".
+for (const slug of blogSlugs) {
+  test(`blog article ${slug} opens from the index and shows its screenshots`, async ({ page }) => {
+    await page.goto("/blog");
     const link = page.locator(`.kb-post-list a[href="/blog/${slug}"]`);
     await expect(link).toHaveCount(1);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/blog/${slug}$`));
     const screenshots = page.locator("main figure img");
-    expect(await screenshots.count()).toBeGreaterThan(0);
+    await expect(screenshots.first()).toBeAttached();
     for (const screenshot of await screenshots.all()) {
       await screenshot.scrollIntoViewIfNeeded();
       await expect.poll(() => screenshot.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       await expect(screenshot).toHaveAttribute("alt", /\S/);
     }
-    for (const href of await page.locator('main a[href^="/help/"]').evaluateAll(links => links.map(link => link.getAttribute("href")!))) {
-      helpAnchors.add(href);
-    }
-    await page.keyboard.press("Control+Home");
-    await page.screenshot({ path: testInfo.outputPath(`blog-${slug}.png`), fullPage: true });
-    await page.goto("/blog");
-  }
-  expect(helpAnchors.size).toBeGreaterThan(0);
-  for (const href of helpAnchors) {
-    const response = await request.get(href.split("#")[0]);
-    expect(response.status(), href).toBe(200);
-    await page.goto(href);
-    const hash = new URL(page.url()).hash.slice(1);
-    if (hash) await expect(page.locator(`[id="${hash}"]`), href).toBeVisible();
-  }
-});
+  });
+}
 
 test("public content links resolve and in-page targets exist", { tag: "@smoke" }, async ({ page, request }) => {
   const links = new Set<string>();

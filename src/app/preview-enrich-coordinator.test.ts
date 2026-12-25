@@ -3,6 +3,7 @@ import { buildLink } from "@/domain/link";
 import { listItems } from "@/persistence/items";
 import { enrichLinkPreview } from "./enrich-link-preview";
 import {
+  clearPendingViewportPreviewEnrich,
   pausePreviewEnrichForNavigation,
   requestPreviewEnrichViewport,
   resetPreviewEnrichCoordinatorForTests,
@@ -78,22 +79,29 @@ describe("preview-enrich-coordinator", () => {
   });
 
   test("clearPendingViewportPreviewEnrich drops queued viewport jobs only", async () => {
+    const finish = new Map<string, () => void>();
     vi.mocked(enrichLinkPreview).mockImplementation(
-      () => new Promise(() => {}),
+      (id) => new Promise<void>((resolve) => { finish.set(id, resolve); }),
     );
+    vi.mocked(listItems).mockResolvedValue([
+      buildLink({ url: "https://welcome.example" }, { id: "welcome", now: 1 }),
+    ]);
 
+    // Two requests fill every slot, so the viewport job and the welcome job both wait.
     requestPreviewEnrichViewport("a", "https://a.example");
     requestPreviewEnrichViewport("b", "https://b.example");
     requestPreviewEnrichViewport("c", "https://c.example");
+    await startPreviewWelcomeBatch(["welcome"]);
+    expect([...finish.keys()]).toEqual(["a", "b"]);
 
-    expect(enrichLinkPreview).toHaveBeenCalledTimes(2);
-
-    const { clearPendingViewportPreviewEnrich } = await import(
-      "./preview-enrich-coordinator"
-    );
     clearPendingViewportPreviewEnrich();
+    finish.get("a")!();
+    finish.get("b")!();
 
-    expect(enrichLinkPreview).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(finish.has("welcome")).toBe(true));
+    finish.get("welcome")!();
+    await vi.waitFor(() => expect(readStoredWelcomeBatch()).toBeNull());
+    expect(finish.has("c")).toBe(false);
   });
 
   test("disabled viewport enqueue ignores new requests", async () => {

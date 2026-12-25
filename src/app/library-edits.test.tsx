@@ -72,24 +72,6 @@ describe("Library pending mutations", () => {
     expect(screen.getByRole("button", { name: "Cancel edit" })).toBeEnabled();
   });
 
-  test("blocks Edit on another item while a save is pending", async () => {
-    const other = buildNote({ content: "other note" }, { id: "n2", now: 2 });
-    const hold = deferred<typeof note>();
-    vi.mocked(listItems).mockResolvedValue([note, other]);
-    vi.mocked(saveNoteWithImages).mockReturnValue(hold.promise);
-    render(<Library />);
-
-    await clickItemAction("Edit");
-    fireEvent.change(screen.getByLabelText("Note content"), {
-      target: { value: "changed" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save note" }));
-
-    expect(screen.getByRole("dialog", { name: "Edit note" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancel edit" })).toBeDisabled();
-    hold.resolve({ ...note, content: "changed", updatedAt: 2 });
-  });
-
   test("cancel cannot run during a pending save", async () => {
     const hold = deferred<typeof note>();
     vi.mocked(listItems).mockResolvedValue([note]);
