@@ -68,6 +68,10 @@ test("passing over a card does not load its video", async ({ page }) => {
   }
   expect(hovered).toBeLessThan(140);
   expect(loaded).toBe(0);
+  // The same hover does load the video once it lasts.
+  const before = (await probe(page)).reads;
+  await card.dispatchEvent("pointerover", { bubbles: true, pointerType: "mouse" });
+  await expect.poll(async () => (await probe(page)).reads).toBeGreaterThan(before);
 });
 
 test("card previews stay idle while browsing, sample silently, refresh the poster, and release on scroll", async ({ page }) => {

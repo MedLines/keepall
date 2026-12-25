@@ -50,7 +50,7 @@ export function SettingsTabs({ footer, ...content }: Record<Section, ReactNode> 
   const transitionRef = useRef<ViewTransition | null>(null);
   const requestRef = useRef(0);
   const keyboardRef = useRef(false);
-  const openedRef = useRef(false);
+  const shownHashRef = useRef("");
 
   useLayoutEffect(() => () => {
     requestRef.current += 1;
@@ -58,10 +58,9 @@ export function SettingsTabs({ footer, ...content }: Record<Section, ReactNode> 
   }, []);
 
   useLayoutEffect(() => {
-    const opening = !openedRef.current;
-    openedRef.current = true;
     // The page can be scrolled before its scripts are ready; opening it on no particular section must not undo that.
-    if (opening && !hash) return;
+    if (hash === shownHashRef.current) return;
+    shownHashRef.current = hash;
     const viewport = contentRef.current?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
     if (viewport) viewport.scrollTop = 0;
     // Heading links also work when their tab is already active.

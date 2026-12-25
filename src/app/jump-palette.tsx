@@ -115,6 +115,8 @@ function JumpPaletteBody({
   // later, even when something else has taken focus by then. Hand focus to the popup first so it never has to.
   useLayoutEffect(() => {
     const popup = inputRef.current?.closest<HTMLElement>('[role="dialog"]');
+    // In development React runs this twice on opening, so take back what the first cleanup handed over.
+    if (popup && document.activeElement === popup) inputRef.current?.focus();
     return () => { if (popup?.contains(document.activeElement)) popup.focus({ preventScroll: true }); };
   }, []);
   // Enter, Escape and blur can all end one rename; only the first may act on it.
