@@ -58,7 +58,7 @@ test("Bulk import is immediately available during a pending clipboard read", asy
   await expect(drawer.getByRole("textbox", { name: "Link, note, or image", exact: true })).toBeEnabled();
 });
 
-test("large batches show committed counts and failures, stay open, and retry without duplicates", async ({ page }, testInfo) => {
+test("large batches show committed counts and failures, stay open, and retry without duplicates", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await holdWrites(page);
@@ -92,13 +92,11 @@ test("large batches show committed counts and failures, stay open, and retry wit
     const bounds = dialog.getBoundingClientRect();
     return dialog.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
   })).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("bulk-progress-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(progress.getByRole("progressbar")).toBeInViewport();
   await page.mouse.click(8, 8);
   await page.keyboard.press("Escape");
   await expect(progress).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("bulk-progress-mobile.png") });
   await page.evaluate(() => Object.assign(window, { holdFileWrites: false }));
   await expect(progress).toBeHidden();
   await expect(drawer.getByRole("alert")).toContainText("25 saved, 1 failed");
@@ -111,7 +109,7 @@ test("large batches show committed counts and failures, stay open, and retry wit
   expect(errors).toEqual([]);
 });
 
-test("gallery saves show activity until the atomic write commits", async ({ page }, testInfo) => {
+test("gallery saves show activity until the atomic write commits", async ({ page }) => {
   await holdWrites(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Save your first item", exact: true }).click();
@@ -130,7 +128,6 @@ test("gallery saves show activity until the atomic write commits", async ({ page
   await page.keyboard.press("Escape");
   await expect(progress).toBeVisible();
   await expect(progress).toHaveCSS("opacity", "1");
-  await page.screenshot({ path: testInfo.outputPath("gallery-progress.png") });
   await page.evaluate(() => Object.assign(window, { holdFileWrites: false }));
   await expect(progress).toBeHidden();
   await expect(drawer).toBeHidden();

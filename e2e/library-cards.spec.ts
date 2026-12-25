@@ -66,7 +66,7 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("note page shows organization and keeps changes after reload", { tag: "@smoke" }, async ({ page }, testInfo) => {
+test("note page shows organization and keeps changes after reload", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/items/note");
   await expect(page.getByRole("heading", { level: 1, name: "Design notes" })).toBeVisible();
   const details = page.getByRole("complementary", { name: "Note details" });
@@ -81,13 +81,11 @@ test("note page shows organization and keeps changes after reload", { tag: "@smo
   await expect(details.getByRole("link", { name: "writing" })).toBeVisible();
   await page.reload();
   await expect(details.getByRole("link", { name: "writing" })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("note-details-desktop.png") });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("button", { name: "Organize" })).toBeVisible();
   await expect(details).toBeVisible();
   await expect(page.getByText("Let the image lead.")).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("note-details-mobile.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Move note to Trash" }).click();
   await expect(page.getByRole("heading", { name: "Move this note to Trash?" })).toBeVisible();
@@ -99,7 +97,7 @@ test("note page shows organization and keeps changes after reload", { tag: "@smo
   await expect(page.locator(".library-card").filter({ hasText: "Design notes" })).toHaveCount(0);
 });
 
-test("open note saves an image between paragraphs and keeps it after reload", async ({ page }, testInfo) => {
+test("open note saves an image between paragraphs and keeps it after reload", async ({ page }) => {
   await page.goto("/items/note");
   await page.getByRole("button", { name: "Add image", exact: true }).click();
   const editor = page.getByRole("textbox", { name: "Note content" });
@@ -123,7 +121,6 @@ test("open note saves an image between paragraphs and keeps it after reload", as
   await expect(images).toContainText("Image 1");
   await expect(images.locator("img[src^='blob:']")).toBeVisible();
   await expect(images.getByRole("button", { name: "Remove image 1" })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("note-editor-with-image.png") });
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(page.getByLabel("Note preview").locator("img[src^='blob:']")).toBeVisible();
   await page.getByRole("button", { name: "Save note" }).click();
@@ -142,7 +139,7 @@ test("open note saves an image between paragraphs and keeps it after reload", as
   await expect(page.locator("article img")).toHaveCount(0);
 });
 
-test("note editor bounds long content and keeps its footer visible", async ({ page }, testInfo) => {
+test("note editor bounds long content and keeps its footer visible", async ({ page }) => {
   await page.goto("/items/note");
   await page.getByRole("button", { name: "Edit note" }).click();
   const editor = page.getByRole("textbox", { name: "Note content" });
@@ -153,7 +150,6 @@ test("note editor bounds long content and keeps its footer visible", async ({ pa
   expect(size.height).toBe(initialHeight);
   expect(size.content).toBeGreaterThan(size.height);
   await expect(page.getByRole("dialog", { name: "Edit note" }).getByRole("button", { name: "Save note" })).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("long-note-editor.png") });
 });
 
 test("open link with a personal note can be organized", { tag: "@smoke" }, async ({ page }) => {
@@ -168,7 +164,7 @@ test("open link with a personal note can be organized", { tag: "@smoke" }, async
   await expect(page.getByRole("complementary", { name: "Link details" }).getByRole("link", { name: "reference" })).toBeVisible();
 });
 
-test("saved link preview stays visible while its personal note is added", async ({ page }, testInfo) => {
+test("saved link preview stays visible while its personal note is added", async ({ page }) => {
   const card = page.locator(".library-card").filter({ hasText: "Footer reference" });
   await expect(card.locator(".library-card-media a")).toHaveAttribute("href", "https://example.com/footer");
   const itemRoot = page.locator('[data-item-id="link"]');
@@ -186,10 +182,9 @@ test("saved link preview stays visible while its personal note is added", async 
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(viewer.getByText("The spacing works well here.")).toBeVisible();
   await expect(viewer.getByRole("main").locator("img[src^='blob:']")).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("link-with-preview-and-note.png") });
 });
 
-test("tag hover paints one full row with a separate remove highlight", async ({ page }, testInfo) => {
+test("tag hover paints one full row with a separate remove highlight", async ({ page }) => {
   const card = page.locator(".library-card").first();
   for (const theme of ["light", "dark"]) {
     if (await page.locator("html").getAttribute("data-theme") !== theme) await page.getByRole("button", { name: "Theme", exact: true }).click();
@@ -211,11 +206,9 @@ test("tag hover paints one full row with a separate remove highlight", async ({ 
     const rowFill = await row.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(rowFill).not.toBe("rgba(0, 0, 0, 0)");
     await expect(remove).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await tags.screenshot({ path: testInfo.outputPath(`${theme}-row.png`) });
     await remove.hover();
     await expect(row).toHaveCSS("background-color", rowFill);
     await expect(remove).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await tags.screenshot({ path: testInfo.outputPath(`${theme}-remove.png`) });
     await page.keyboard.press("Escape");
   }
 });
@@ -249,7 +242,7 @@ test("note card preview swaps with the editor without resizing the modal", async
   await expect(editor).toHaveValue("# Draft heading");
 });
 
-test("image titles can be cleared and restored without losing grid or list metadata", async ({ page }, testInfo) => {
+test("image titles can be cleared and restored without losing grid or list metadata", async ({ page }) => {
   const card = page.locator(".library-card").first();
   await expect(card.getByRole("heading", { name: "Customer support" })).toBeVisible();
   await card.hover();
@@ -276,7 +269,6 @@ test("image titles can be cleared and restored without losing grid or list metad
     }));
     for (const inset of insets) expect(inset).toBeCloseTo(8, 0);
   }).toPass();
-  await page.screenshot({ path: testInfo.outputPath("untitled-grid.png") });
 
   await page.getByRole("button", { name: "List view", exact: true }).click();
   const row = page.locator(".library-list-row").first();
@@ -298,7 +290,7 @@ test("image titles can be cleared and restored without losing grid or list metad
   await expect(row.getByText("My design reference", { exact: true })).toBeVisible();
 });
 
-test("bare untitled image cards have no empty footer in either theme", async ({ page }, testInfo) => {
+test("bare untitled image cards have no empty footer in either theme", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => {
       const request = indexedDB.open("keepall");
@@ -326,7 +318,6 @@ test("bare untitled image cards have no empty footer in either theme", async ({ 
       expect(outer.height - picture.height).toBeCloseTo(16, 0);
       expect(picture.y - outer.y).toBeCloseTo(8, 0);
     }).toPass();
-    await page.screenshot({ path: testInfo.outputPath(`bare-image-${theme}.png`) });
   }
   const imageLink = card.getByRole("link", { name: "Open Image", exact: true });
   await expect(imageLink).toHaveAttribute("href", /\/items\/image\?from=/);
@@ -340,7 +331,7 @@ test("bare untitled image cards have no empty footer in either theme", async ({ 
   await expect(page.getByRole("heading", { name: "From the image viewer" })).toBeVisible();
 });
 
-test("multi-image cards show a count and align their overlay controls", async ({ page }, testInfo) => {
+test("multi-image cards show a count and align their overlay controls", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open("keepall");
@@ -398,10 +389,9 @@ test("multi-image cards show a count and align their overlay controls", async ({
       await expect(control).toHaveCSS("corner-shape", /^(squircle|superellipse\(2\))$/);
     }
   }
-  await card.screenshot({ path: testInfo.outputPath("multi-image-card.png") });
 });
 
-test("grid media has one clipping edge and keeps its inset across themes and widths", async ({ page }, testInfo) => {
+test("grid media has one clipping edge and keeps its inset across themes and widths", async ({ page }) => {
   const panel = page.locator(".library-panel");
   const card = page.locator(".library-card").first();
   const media = card.locator(".library-card-media");
@@ -426,7 +416,6 @@ test("grid media has one clipping edge and keeps its inset across themes and wid
         expect(picture.y - outer.y).toBeCloseTo(8, 0);
         expect(outer.x + outer.width - picture.x - picture.width).toBeCloseTo(8, 0);
       }).toPass();
-      await card.screenshot({ path: testInfo.outputPath(`card-${width}-${theme}.png`) });
     }
   }
 
@@ -443,7 +432,7 @@ test("grid media has one clipping edge and keeps its inset across themes and wid
   }
 });
 
-test("media keeps its grid clipping after switching through list view", async ({ page }, testInfo) => {
+test("media keeps its grid clipping after switching through list view", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "List view", exact: true }).click();
   await expect(page.locator(".library-list-row").first()).toBeVisible();
@@ -486,14 +475,9 @@ test("media keeps its grid clipping after switching through list view", async ({
       }
     }
   }
-
-  await page.screenshot({
-    path: testInfo.outputPath("grid-after-list.png"),
-    fullPage: true,
-  });
 });
 
-test("a link without preview bytes shows its favicon", async ({ page }, testInfo) => {
+test("a link without preview bytes shows its favicon", async ({ page }) => {
   await page.unroute("https://www.google.com/s2/favicons**");
   await page.route("https://www.google.com/s2/favicons**", (route) =>
     route.fulfill({
@@ -510,7 +494,6 @@ test("a link without preview bytes shows its favicon", async ({ page }, testInfo
   const favicon = card.locator('.library-card-media img[src*="google.com/s2/favicons"]');
   await expect(favicon).toBeVisible();
   await expect(favicon).toHaveAttribute("src", /domain=example\.com/);
-  await card.screenshot({ path: testInfo.outputPath("favicon-fallback.png") });
 });
 
 test("list link media and title open the saved website", async ({ page }) => {
@@ -612,7 +595,7 @@ for (const view of ["Grid", "List"] as const) {
   });
 }
 
-test("active tag clears from the visible filter summary", async ({ page }, testInfo) => {
+test("active tag clears from the visible filter summary", async ({ page }) => {
   const card = page.locator(".library-card").filter({ hasText: "Customer support" });
   await card.hover();
   await card.getByRole("button", { name: "UI inspiration", exact: true }).click();
@@ -632,7 +615,6 @@ test("active tag clears from the visible filter summary", async ({ page }, testI
   expect(clearBox.x).toBeGreaterThanOrEqual(summaryBox.x);
   expect(clearBox.x + clearBox.width).toBeLessThanOrEqual(summaryBox.x + summaryBox.width);
   await expect(page.getByRole("main").getByText(/Tag:/)).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("active-tag-summary.png") });
 
   await clear.click();
   await expect(page).toHaveURL(/collection=c(?:&|$)/);
@@ -974,7 +956,7 @@ test("opening one card menu closes the menu left open on another card", { tag: "
   await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeHidden();
 });
 
-test("selecting a card keeps the library header in place and draws the state inside the card", async ({ page }, testInfo) => {
+test("selecting a card keeps the library header in place and draws the state inside the card", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const heading = page.getByRole("heading", { name: "All items", exact: true });
   const header = page.locator("header").filter({ has: page.locator("#library-heading") });
@@ -1015,7 +997,6 @@ test("selecting a card keeps the library header in place and draws the state ins
   expect(dialogBox.x + dialogBox.width).toBe(1440);
   expect(dialogBox.height).toBe(1000);
   await expect(tagDialog.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("bulk-tags-dialog.png") });
   await tagDialog.getByRole("button", { name: "Remove all tags" }).click();
   await expect(tagDialog.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
   expect(Math.abs((await header.boundingBox())!.height - headerAfter.height)).toBeLessThanOrEqual(1);
@@ -1031,7 +1012,6 @@ test("selecting a card keeps the library header in place and draws the state ins
   const collectionChoice = collectionDialog.getByRole("button", { name: "UI inspiration", exact: true });
   await expect(collectionChoice).toBeInViewport();
   await expect(page.getByRole("listbox")).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("bulk-collection-suggestions.png") });
   await page.keyboard.press("Escape");
   await expect(collectionDialog).toBeHidden();
 
@@ -1049,12 +1029,10 @@ test("selecting a card keeps the library header in place and draws the state ins
   const lightSelection = await card.evaluate(element => getComputedStyle(element).backgroundColor);
   expect(lightSelection).not.toBe(fillBefore);
   await expect(card.getByRole("checkbox")).toBeChecked();
-  await card.screenshot({ path: testInfo.outputPath("selected-light.png") });
 
   await page.getByRole("button", { name: "Theme", exact: true }).click();
   await expect.poll(() => card.evaluate(element => getComputedStyle(element).backgroundColor))
     .not.toBe(lightSelection);
-  await card.screenshot({ path: testInfo.outputPath("selected-dark.png") });
 
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(page.getByRole("dialog", { name: "Sidebar navigation" })).toHaveCount(0);
@@ -1233,7 +1211,7 @@ for (const width of [320, 768, 1024, 1440]) {
   });
 }
 
-test("image page shares the rounder card and panel curves", async ({ page }, testInfo) => {
+test("image page shares the rounder card and panel curves", async ({ page }) => {
   await page.setViewportSize({ width: 1707, height: 825 });
   const libraryImage = page.locator(".library-card-media img").first();
   for (const theme of ["light", "dark"]) {
@@ -1267,7 +1245,6 @@ test("image page shares the rounder card and panel curves", async ({ page }, tes
   expect(insetBorder.zIndex).toBe("20");
   expect(insetBorder.boxShadow).toMatch(/0px 0px 0px 1px inset$/);
   expect(insetBorder.pointerEvents).toBe("none");
-  await page.screenshot({ path: testInfo.outputPath("image-page-desktop.png") });
   await expect(gallery).toHaveCSS("border-radius", "64px");
   await expect(gallery).toHaveCSS("border-width", "8px");
   await expect(imageButton).toHaveCSS("border-radius", "0px");
@@ -1292,7 +1269,6 @@ test("image page shares the rounder card and panel curves", async ({ page }, tes
     expect(inner.y - outer.y).toBeCloseTo(8, 0);
     expect(outer.width - inner.width).toBeCloseTo(16, 0);
     expect(outer.height - inner.height).toBeCloseTo(16, 0);
-    await page.screenshot({ path: testInfo.outputPath(`image-page-${width}.png`) });
   }
   if (await page.evaluate(() => CSS.supports("corner-shape", "squircle"))) {
     for (const surface of [gallery, details]) {
@@ -1301,7 +1277,7 @@ test("image page shares the rounder card and panel curves", async ({ page }, tes
   }
 });
 
-test("image counter and arrow keys stay in sync in both views", async ({ page }, testInfo) => {
+test("image counter and arrow keys stay in sync in both views", async ({ page }) => {
   await page.setViewportSize({ width: 1707, height: 825 });
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
@@ -1337,7 +1313,6 @@ test("image counter and arrow keys stay in sync in both views", async ({ page },
   await expect(gallery.getByLabel("Current image", { exact: true })).toHaveAttribute("title", "Image 1 of 11");
   await page.keyboard.press("ArrowRight");
   await expect(gallery.getByLabel("Current image", { exact: true })).toHaveAttribute("title", "Image 2 of 11");
-  await page.screenshot({ path: testInfo.outputPath("image-counter-page.png") });
 
   await page.getByRole("button", { name: "View image full screen" }).click();
   const viewer = page.getByRole("dialog", { name: "Focused image viewer" });
@@ -1364,7 +1339,6 @@ test("image counter and arrow keys stay in sync in both views", async ({ page },
   await expect(zoomOut).toHaveCSS("border-radius", "0px");
   expect((await zoomOut.boundingBox())!.width).toBeCloseTo(zoomBox.width * 2, 0);
   await expect(zoomOut.locator("img")).toHaveCSS("border-radius", "0px");
-  await page.screenshot({ path: testInfo.outputPath("image-counter-zoomed.png") });
   await zoomOut.click();
   await expect(zoomIn).toBeVisible();
   await zoomIn.click();
@@ -1373,10 +1347,9 @@ test("image counter and arrow keys stay in sync in both views", async ({ page },
   await zoomIn.click();
   await next.click();
   await expect(zoomIn).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("image-counter-viewer.png") });
 });
 
-test("image page returns to a card with the same clipped media frame", async ({ page }, testInfo) => {
+test("image page returns to a card with the same clipped media frame", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const card = page.locator(".library-card").filter({ has: page.getByRole("heading", { name: "Customer support" }) });
   await expect(card.locator("img")).toBeVisible();
@@ -1407,7 +1380,6 @@ test("image page returns to a card with the same clipped media frame", async ({ 
   expect(
     await viewerImage.evaluate((image) => getComputedStyle(image).maxHeight),
   ).toBe("920px");
-  await page.screenshot({ path: testInfo.outputPath("focused-image-viewer.png") });
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
   await page.getByRole("link", { name: "Back to library" }).click();
@@ -1431,7 +1403,7 @@ test("image page returns to a card with the same clipped media frame", async ({ 
   await expectCardsNotToOverlap(page);
 });
 
-test("image page fits a narrow viewport with visual gallery controls", async ({ page }, testInfo) => {
+test("image page fits a narrow viewport with visual gallery controls", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
@@ -1473,7 +1445,6 @@ test("image page fits a narrow viewport with visual gallery controls", async ({ 
   const previewBox = (await firstPreview.boundingBox())!;
   expect(previewBox.x - mediaBox.x).toBeLessThanOrEqual(8);
   expect(await page.locator("body").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("image-item-page-mobile.png"), fullPage: true });
 });
 
 test("long image notes scroll inside the item page", async ({ page }) => {
@@ -1519,7 +1490,7 @@ test("long image notes scroll inside the item page", async ({ page }) => {
   await expect(page.getByText("Design observation 80.")).toBeInViewport();
 });
 
-test("image page edits details, removes a tag, and deletes the item", async ({ page }, testInfo) => {
+test("image page edits details, removes a tag, and deletes the item", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open("keepall");
@@ -1577,7 +1548,6 @@ test("image page edits details, removes a tag, and deletes the item", async ({ p
       await expect(control).toHaveCSS("corner-shape", "superellipse(1.5)");
     }
   }
-  await page.screenshot({ path: testInfo.outputPath("image-item-page-organizer.png") });
   await organizer.getByRole("button", { name: "Remove tag minimal" }).click();
   await expect(organizer.getByRole("button", { name: "Remove tag minimal" })).toHaveCount(0);
   await organizer.getByRole("button", { name: "Done" }).click();
@@ -1600,9 +1570,6 @@ test("image page edits details, removes a tag, and deletes the item", async ({ p
   await expect(page.getByRole("menuitem", { name: "Remove current image" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(imageMenu).toBeHidden();
-  await page.screenshot({
-    path: testInfo.outputPath("image-item-page-actions.png"),
-  });
 
   await page.getByRole("button", { name: "Move item to Trash" }).click();
   const confirmation = page.getByRole("dialog", { name: "Move this item to Trash?" });
@@ -1928,7 +1895,7 @@ test("sidebar right click shares collection actions with their button; tags offe
 
 for (const layout of ["Grid", "List"]) {
   // Grid is the default layout, so it stands for library search in the smoke set.
-  test(`${layout}: search highlights hidden notes and preview fields`, { tag: layout === "Grid" ? "@smoke" : [] }, async ({ page }, testInfo) => {
+  test(`${layout}: search highlights hidden notes and preview fields`, { tag: layout === "Grid" ? "@smoke" : [] }, async ({ page }) => {
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>(resolve => {
         const request = indexedDB.open("keepall");
@@ -1970,7 +1937,6 @@ for (const layout of ["Grid", "List"]) {
         await page.getByRole("button", { name: "Theme", exact: true }).click();
       }
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      await page.screenshot({ path: testInfo.outputPath(`${layout}-${theme}-search.png`) });
     }
     await item.getByRole("link", { name: /Open notes for/ }).focus();
     await page.keyboard.press("Enter");
@@ -1988,7 +1954,7 @@ for (const layout of ["Grid", "List"]) {
   });
 }
 
-test("search excerpts survive virtualized layout changes and clipped titles", async ({ page }, testInfo) => {
+test("search excerpts survive virtualized layout changes and clipped titles", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => {
       const request = indexedDB.open("keepall");
@@ -2035,7 +2001,6 @@ test("search excerpts survive virtualized layout changes and clipped titles", as
   const image = page.locator('[data-item-id="image"]');
   await expect(image.locator(".search-excerpt")).toContainText("Tag:");
   await expect(image.locator(".search-excerpt mark")).toHaveText("minimal");
-  await page.screenshot({ path: testInfo.outputPath("search-tag-image.png") });
   await search.fill("");
   await expect(page.locator(".search-excerpt")).toHaveCount(0);
 });

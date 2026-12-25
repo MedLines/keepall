@@ -45,7 +45,7 @@ async function probe(page: Page) {
   return page.evaluate(() => (window as unknown as { previewProbe: { reads: number; videoUrls: string[]; revoked: string[] } }).previewProbe);
 }
 
-test("card previews stay idle while browsing, sample silently, refresh the poster, and release on scroll", async ({ page, browserName }, testInfo) => {
+test("card previews stay idle while browsing, sample silently, refresh the poster, and release on scroll", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -64,7 +64,6 @@ test("card previews stay idle while browsing, sample silently, refresh the poste
   const poster = first.locator("img");
   const initialPoster = await poster.getAttribute("src");
   const initialSize = await first.boundingBox();
-  await first.screenshot({ path: testInfo.outputPath(`${browserName}-video-card.png`) });
   await first.hover();
   const preview = first.locator('video[data-video-preview="playing"]');
   await expect(preview).toBeVisible();
@@ -75,7 +74,6 @@ test("card previews stay idle while browsing, sample silently, refresh the poste
   expect(await poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(640);
   const playingSize = await first.boundingBox();
   expect(Math.abs(playingSize!.height - initialSize!.height)).toBeLessThan(1);
-  await first.screenshot({ path: testInfo.outputPath(`${browserName}-video-card-preview.png`) });
   await second.hover();
   await expect(first.locator("video")).toHaveCount(0);
   await expect(second.locator('video[data-video-preview="playing"]')).toBeVisible();

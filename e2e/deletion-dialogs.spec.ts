@@ -67,7 +67,7 @@ async function bulkAction(page: Page, action: string) {
   }
 }
 
-test("cards, bulk actions, folders, tags, and Trash share the same confirmation order", async ({ page }, testInfo) => {
+test("cards, bulk actions, folders, tags, and Trash share the same confirmation order", async ({ page }) => {
   const note = page.locator('[data-item-id="note"]');
   for (const layout of ["Grid", "List"]) {
     await page.getByRole("button", { name: `${layout} view` }).click();
@@ -88,7 +88,6 @@ test("cards, bulk actions, folders, tags, and Trash share the same confirmation 
     await note.locator("label:has([data-selection-indicator])").click();
     const bulk = page.getByRole("region", { name: "Bulk actions" });
     await bulkAction(page, "Move to Trash");
-    await page.screenshot({ path: testInfo.outputPath(`bulk-trash-${layout.toLowerCase()}.png`) });
     await verifyAndCancel(page, "Move to Trash");
     await expect(bulk).toContainText("1 selected");
     await bulkAction(page, "Deselect all");

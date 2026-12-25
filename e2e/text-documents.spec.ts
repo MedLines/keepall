@@ -54,7 +54,7 @@ test("a successful batch closes the empty drawer and a plain-text file opens wit
   await expect(page.getByRole("article", { name: "Document content" })).toHaveText("Changed plain file content");
 });
 
-test("images and Markdown save together, close the drawer, and remain editable after reload", async ({ page }, testInfo) => {
+test("images and Markdown save together, close the drawer, and remain editable after reload", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   const capture = await chooseDocuments(page, [
@@ -72,7 +72,6 @@ test("images and Markdown save together, close the drawer, and remain editable a
   const previewBox = await capture.getByRole("region", { name: "Image note preview" }).boundingBox();
   const paragraphBox = await capture.getByText("Saved with the photo.", { exact: true }).boundingBox();
   expect(paragraphBox!.y + paragraphBox!.height).toBeLessThanOrEqual(previewBox!.y + previewBox!.height);
-  await page.screenshot({ path: testInfo.outputPath("combined-draft.png") });
   await capture.getByRole("button", { name: "Save", exact: true }).click();
   await expect(capture).toBeHidden();
   await expect(page.locator("[data-item-id]")).toHaveCount(1);
@@ -85,12 +84,10 @@ test("images and Markdown save together, close the drawer, and remain editable a
   const editor = page.getByRole("dialog", { name: "Edit image details", exact: true });
   const caption = editor.getByRole("textbox", { name: "Notes", exact: true });
   await expect(caption).toHaveValue("# Edited text\n\nSaved with the photo.");
-  await page.screenshot({ path: testInfo.outputPath("combined-editor.png") });
   await caption.fill("# Updated after reload");
   await editor.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Updated after reload", exact: true })).toBeVisible();
 });
-
 
 test("one Add files picker detects mixed media and text without replacing an unfinished note", async ({ page }) => {
   await page.goto("/");
@@ -139,7 +136,7 @@ async function importAndOpen(page: Page, file: { name: string; mimeType: string;
   await expect(page).toHaveURL(/\/items\//);
 }
 
-test("Alt+K imports Markdown safely, edits personal notes, and downloads the unchanged original", async ({ page }, testInfo) => {
+test("Alt+K imports Markdown safely, edits personal notes, and downloads the unchanged original", async ({ page }) => {
   const errors: string[] = [];
   const externalRequests: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -160,7 +157,6 @@ test("Alt+K imports Markdown safely, edits personal notes, and downloads the unc
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`document-${width}.png`), fullPage: true });
   }
   await page.getByRole("button", { name: "Edit document", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Edit document", exact: true });
@@ -205,7 +201,7 @@ test("Alt+K imports Markdown safely, edits personal notes, and downloads the unc
   expect(errors).toEqual([]);
 });
 
-test("multi-file import reports invalid UTF-8 and supports empty files, preview, filtering and Trash recovery", async ({ page }, testInfo) => {
+test("multi-file import reports invalid UTF-8 and supports empty files, preview, filtering and Trash recovery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   const literal = '<script>literal text</script>\nمرحبا';
@@ -215,7 +211,6 @@ test("multi-file import reports invalid UTF-8 and supports empty files, preview,
     { name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from([0xc3, 0x28]) },
   ]);
   await review.getByRole("textbox", { name: "Collection" }).fill("Reading");
-  await page.screenshot({ path: testInfo.outputPath("document-import.png") });
   await review.getByRole("button", { name: "Save", exact: true }).click();
   const complete = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await expect(complete).toContainText("2 saved, 1 failed");
@@ -247,7 +242,7 @@ test("multi-file import reports invalid UTF-8 and supports empty files, preview,
   await expect(page.getByRole("article", { name: "Document content" })).toHaveText(literal);
 });
 
-test("bulk files keep images, TXT, and Markdown separate in one collection after reload", async ({ page }, testInfo) => {
+test("bulk files keep images, TXT, and Markdown separate in one collection after reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
@@ -268,7 +263,6 @@ test("bulk files keep images, TXT, and Markdown separate in one collection after
   await review.getByRole("textbox", { name: "Collection", exact: true }).fill("Mixed bulk library");
   await review.getByRole("button", { name: "Save", exact: true }).click();
   await expect(capture).toBeHidden();
-  await page.screenshot({ path: testInfo.outputPath("mixed-bulk-complete.png") });
   await jumpTo(page, "Mixed bulk library");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(/collection=/);

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("settings owns backup and import recovery", async ({ page }, testInfo) => {
+test("settings owns backup and import recovery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
@@ -25,7 +25,6 @@ test("settings owns backup and import recovery", async ({ page }, testInfo) => {
   await expect(storage).toContainText("Saved locally in this browser profile");
   await expect(storage.getByText("Site storage used")).toBeVisible();
   await expect(storage.getByRole("button", { name: "Refresh storage status" })).toBeEnabled();
-  await page.screenshot({ path: testInfo.outputPath("settings-desktop.png"), fullPage: true });
 
   for (const theme of ["light", "dark"] as const) {
     await page.getByRole("tab", { name: "General", exact: true }).click();
@@ -50,17 +49,14 @@ test("settings owns backup and import recovery", async ({ page }, testInfo) => {
     });
     expect(backdrop.backgroundImage).toContain("linear-gradient");
     expect(backdrop.backdropFilter).toContain("blur(8px)");
-    await page.screenshot({ path: testInfo.outputPath(`backup-${theme}.png`) });
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).toBeHidden();
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("link", { name: "Help & guides", exact: true })).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("settings-mobile.png"), fullPage: true });
   await page.getByRole("tab", { name: "Storage & backups", exact: true }).click();
-  await storage.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("storage-mobile.png") });
+  await expect(storage).toBeVisible();
 });
 
 test("validated review merges newer details and replacement requires confirmation", async ({ page }) => {
@@ -191,7 +187,7 @@ test("a backup exported from one browser restores the library in another", { tag
 });
 
 for (const mode of ["merge", "replace"] as const) {
-  test(`${mode} shows progress and cannot be dismissed while storage commits`, async ({ page }, testInfo) => {
+  test(`${mode} shows progress and cannot be dismissed while storage commits`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() => {
@@ -240,12 +236,10 @@ for (const mode of ["merge", "replace"] as const) {
     await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`${mode}-progress-desktop.png`) });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(dialog.getByRole("progressbar")).toBeInViewport();
     await page.mouse.click(8, 8);
     await expect(dialog).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`${mode}-progress-mobile.png`) });
     await page.evaluate(() => {
       (window as typeof window & { holdImportCommit?: boolean }).holdImportCommit = false;
     });

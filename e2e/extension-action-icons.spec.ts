@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { chromeI18nScript } from "../src/app/extension-test-i18n";
 
-test("extension Organize uses the app icon and still opens its collection and tag picker", async ({ page }, testInfo) => {
+test("extension Organize uses the app icon and still opens its collection and tag picker", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Save item", exact: true }).click();
   const capture = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
@@ -50,7 +50,6 @@ test("extension Organize uses the app icon and still opens its collection and ta
     const bounds = await clear.boundingBox();
     expect(bounds!.width).toBeGreaterThanOrEqual(40); expect(bounds!.height).toBeGreaterThanOrEqual(40);
     expect(await search.evaluate(node => [...(node.getRootNode() as ShadowRoot).querySelectorAll("style")].flatMap(style => [...(style.sheet?.cssRules ?? [])]).some(rule => (rule as CSSStyleRule).selectorText === ".toast-collections-search::-webkit-search-cancel-button" && (rule as CSSStyleRule).style.display === "none"))).toBe(true);
-    await toast.screenshot({ path: testInfo.outputPath(`extension-organize-${theme}.png`) });
     await clear.click({ position: { x: 3, y: 3 } });
     await expect(search).toHaveValue(""); await expect(search).toBeFocused();
     await expect(clear).toBeHidden(); await expect(picker).toBeVisible();

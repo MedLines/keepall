@@ -3,7 +3,7 @@ import { jumpPalette, openJumpPalette } from "./jump-palette";
 
 test.use({ serviceWorkers: "block" });
 
-test("toolbar dropdowns separate hovered and selected options", async ({ page }, testInfo) => {
+test("toolbar dropdowns separate hovered and selected options", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   for (const theme of ["light", "dark"]) {
@@ -32,13 +32,12 @@ test("toolbar dropdowns separate hovered and selected options", async ({ page },
       expect(second.y - first.y - first.height).toBe(4);
       // Toolbar select options are compact (28px) on fine pointers and 40px on coarse ones.
       await expect(options.first()).toHaveCSS("min-height", "28px");
-      await menu.screenshot({ path: testInfo.outputPath(`${theme}-${name}.png`) });
       await page.keyboard.press("Escape");
     }
   }
 });
 
-test("layout switch slides one inset thumb and respects reduced motion", async ({ page }, testInfo) => {
+test("layout switch slides one inset thumb and respects reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
@@ -64,7 +63,6 @@ test("layout switch slides one inset thumb and respects reduced motion", async (
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect.poll(async () => Math.round((await thumb.boundingBox())!.x - (await control.boundingBox())!.x))
         .toBe(layout === "List" ? 44 : 2);
-      await control.screenshot({ path: testInfo.outputPath(`${theme}-${layout}.png`) });
     }
   }
   await page.emulateMedia({ reducedMotion: "reduce" });

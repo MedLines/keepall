@@ -22,7 +22,7 @@ async function expectAlignedPage(canvas: Locator) {
 
 test.use({ serviceWorkers: "block" });
 
-test("page navigation never clears a painted canvas that is still visible", async ({ page }, testInfo) => {
+test("page navigation never clears a painted canvas that is still visible", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
   await page.keyboard.press("Alt+k");
@@ -51,7 +51,6 @@ test("page navigation never clears a painted canvas that is still visible", asyn
   const previewFirst = previewViewer.getByRole("img", { name: "PDF page 1", exact: true });
   await expect(previewFirst).toBeVisible();
   await expectAlignedPage(previewFirst);
-  await preview.screenshot({ path: testInfo.outputPath("pdf-card-preview.png") });
   await preview.getByRole("button", { name: "Close preview", exact: true }).click();
   const href = await page.locator('[data-item-id] a[href^="/items/"]').first().getAttribute("href");
   await page.goto(href!);
@@ -95,7 +94,7 @@ test("page navigation never clears a painted canvas that is still visible", asyn
   expect(await page.evaluate(() => Reflect.get(window, "visiblePdfResets"))).toEqual([]);
 });
 
-test("PDF imports search all pages, render locally, edit notes, and download exact originals", { tag: "@smoke" }, async ({ page }, testInfo) => {
+test("PDF imports search all pages, render locally, edit notes, and download exact originals", { tag: "@smoke" }, async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const bytes = pdfFixture(["First page", "Unicorn animation café"]);
@@ -147,20 +146,17 @@ test("PDF imports search all pages, render locally, edit notes, and download exa
   await expect(zoom150).toHaveAttribute("data-highlighted");
   await expect(fit).not.toHaveAttribute("data-highlighted");
   await expect(fit).toHaveAttribute("aria-selected", "true");
-  await zoomMenu.locator("..").screenshot({ path: testInfo.outputPath("pdf-zoom-menu-light.png") });
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Theme", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await zoomTrigger.click();
   await zoom150.hover();
-  await zoomMenu.locator("..").screenshot({ path: testInfo.outputPath("pdf-zoom-menu-dark.png") });
   await zoomMenu.press("ArrowUp");
   await expect(zoomMenu.getByRole("option", { name: "100%", exact: true })).toHaveAttribute("data-highlighted");
   await zoomMenu.press("Enter");
   await expect(zoomTrigger).toHaveAccessibleName("PDF zoom: 100%");
   await setZoom(page, "150%");
   await expect(viewer.locator(".keepall-pdf-text:visible")).toContainText("Unicorn animation café");
-  await page.screenshot({ path: testInfo.outputPath("pdf-reader-desktop.png") });
 
   await page.getByRole("button", { name: "Edit document", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Edit document", exact: true });
@@ -180,7 +176,6 @@ test("PDF imports search all pages, render locally, edit notes, and download exa
   await setZoom(page, "Fit width");
   await expect(viewer.locator(".keepall-pdf-text:visible")).toContainText("Unicorn animation café");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("pdf-reader-mobile.png") });
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/settings#storage");
@@ -210,7 +205,7 @@ test("PDF imports search all pages, render locally, edit notes, and download exa
   expect(errors).toEqual([]);
 });
 
-test("continuous PDF reading uses the item scrollbar, bounds canvases, and preserves the current page between views", async ({ page }, testInfo) => {
+test("continuous PDF reading uses the item scrollbar, bounds canvases, and preserves the current page between views", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -279,12 +274,10 @@ test("continuous PDF reading uses the item scrollbar, bounds canvases, and prese
   await expect(viewer.getByRole("status")).toHaveText(`Page ${number + 1} of 20`);
   await expect(viewer.getByRole("img", { name: `PDF page ${number + 1}`, exact: true })).toBeVisible();
   expect(await viewer.locator("canvas").count()).toBeLessThan(8);
-  await page.screenshot({ path: testInfo.outputPath("pdf-scroll-desktop.png") });
   await page.setViewportSize({ width: 320, height: 900 });
   await setZoom(page, "Fit width");
   await expect(viewer.getByRole("img", { name: `PDF page ${number + 1}`, exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("pdf-scroll-mobile.png") });
   await page.setViewportSize({ width: 1280, height: 900 });
   const pageNumber = viewer.getByRole("textbox", { name: "PDF page number", exact: true });
   await pageNumber.fill("12");

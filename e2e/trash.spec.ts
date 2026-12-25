@@ -39,7 +39,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 });
 
-test("card deletion moves to Trash and restore preserves search, tags and collection pins", { tag: "@smoke" }, async ({ page }, testInfo) => {
+test("card deletion moves to Trash and restore preserves search, tags and collection pins", { tag: "@smoke" }, async ({ page }) => {
   const card = page.locator('[data-item-id="link"]');
   await card.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to Trash", exact: true }).click();
@@ -58,7 +58,6 @@ test("card deletion moves to Trash and restore preserves search, tags and collec
   await page.getByRole("button", { name: "Actions for Saved reference", exact: true }).click();
   await expect(page.getByRole("menuitem")).toHaveText(["Restore", "Delete permanently"]);
   await page.keyboard.press("Escape");
-  await page.screenshot({ path: testInfo.outputPath("trash-light.png"), fullPage: true });
   await page.getByRole("button", { name: "Restore", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Trash is empty.", { exact: true })).toBeVisible();
@@ -74,7 +73,7 @@ test("card deletion moves to Trash and restore preserves search, tags and collec
   expect(restored).toMatchObject({ pinnedItemIds: ["link"] });
 });
 
-test("bulk deletion and permanent deletion work across reloads, with cancellation and mobile dark theme", async ({ page }, testInfo) => {
+test("bulk deletion and permanent deletion work across reloads, with cancellation and mobile dark theme", async ({ page }) => {
   for (const id of ["link", "note"]) {
     const card = page.locator(`[data-item-id="${id}"]`);
     await card.hover();
@@ -91,7 +90,6 @@ test("bulk deletion and permanent deletion work across reloads, with cancellatio
   await row.getByRole("button", { name: "Delete permanently" }).click();
   const dialog = page.getByRole("dialog", { name: "Permanently delete this item?" });
   await expect(dialog).toContainText("cannot be undone");
-  await page.screenshot({ path: testInfo.outputPath("trash-confirm-dark-mobile.png"), fullPage: true });
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: "Delete permanently" }).click();
@@ -104,7 +102,6 @@ test("bulk deletion and permanent deletion work across reloads, with cancellatio
   const navigation = page.getByRole("dialog", { name: "Sidebar navigation" });
   await navigation.getByRole("button", { name: "Trash", exact: true }).click();
   await expect(navigation).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath("trash-dark-mobile.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByText("Trash is empty.", { exact: true })).toBeVisible();
@@ -126,7 +123,7 @@ test("detail deletion is recoverable and a stale detail URL offers Trash", { tag
 });
 
 for (const layout of ["Grid", "List"]) {
-  test(`Trash ${layout} selection deletes only selected items and preserves cancellation`, async ({ page }, testInfo) => {
+  test(`Trash ${layout} selection deletes only selected items and preserves cancellation`, async ({ page }) => {
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => { const req = indexedDB.open("keepall"); req.onsuccess = () => resolve(req.result); });
       await new Promise<void>((resolve, reject) => {
@@ -170,7 +167,6 @@ for (const layout of ["Grid", "List"]) {
       await card.hover();
       await card.locator("label:has([data-selection-indicator])").click();
     }
-    await page.screenshot({ path: testInfo.outputPath(`trash-${layout.toLowerCase()}-selection.png`) });
     const dangerColor = await page.getByRole("button", { name: "Empty Trash", exact: true }).evaluate((button) => getComputedStyle(button).color);
     if (await trigger.isVisible()) {
       await trigger.click();
@@ -204,7 +200,7 @@ for (const layout of ["Grid", "List"]) {
   });
 }
 
-test("Trash uses the library shell and both sidebar menus can empty all matching and hidden cards", async ({ page }, testInfo) => {
+test("Trash uses the library shell and both sidebar menus can empty all matching and hidden cards", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // Keep both original active items and add a large, mixed Trash in this disposable context.
@@ -233,23 +229,15 @@ test("Trash uses the library shell and both sidebar menus can empty all matching
   const rowBounds = (await trashRow.boundingBox())!;
   const menuBounds = (await trashMenu.boundingBox())!;
   expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(rowBounds.x + rowBounds.width);
-  await trashRow.screenshot({ path: testInfo.outputPath("trash-row-hover.png") });
   await trash.click();
   await expect(trash).toHaveAttribute("aria-current", "page");
   await expect(trashRow).toHaveClass(/ui-selected/);
-  await trashMenu.hover();
-  await trashRow.screenshot({ path: testInfo.outputPath("trash-row-selected.png") });
-  await page.getByRole("button", { name: "Theme", exact: true }).click();
-  await trashMenu.hover();
-  await trashRow.screenshot({ path: testInfo.outputPath("trash-row-selected-dark.png") });
-  await page.getByRole("button", { name: "Theme", exact: true }).click();
   await expect(page).toHaveURL(/trash=1/);
   await expect(page.getByRole("heading", { name: "Trash", exact: true })).toBeVisible();
   expect((await panel.boundingBox())!.width).toBe(initialWidth);
   await expect(page.getByRole("button", { name: "Theme", exact: true })).toHaveCount(1);
   await expect(page.locator('.library-card').first()).toBeVisible();
   await expect(page.locator('[data-item-id="trashed-179"] img').first()).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("trash-library-grid.png") });
   for (const width of [2196, 975]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.library-card').first()).toBeVisible();
@@ -278,9 +266,8 @@ test("Trash uses the library shell and both sidebar menus can empty all matching
   expect(errors).toEqual([]);
 });
 
-
 for (const clearHidden of [false, true]) {
-  test(`selected restore preserves hidden selection and stored fields, clear hidden=${clearHidden}`, async ({ page }, testInfo) => {
+  test(`selected restore preserves hidden selection and stored fields, clear hidden=${clearHidden}`, async ({ page }) => {
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => { const req = indexedDB.open("keepall"); req.onsuccess = () => resolve(req.result); });
       const canvas = document.createElement("canvas"); canvas.width = 80; canvas.height = 60;
@@ -317,7 +304,6 @@ for (const clearHidden of [false, true]) {
       await expect(bulk).toContainText("1 selected");
       await expect(bulk).not.toContainText("hidden");
     }
-    await page.screenshot({ path: testInfo.outputPath(`restore-selected-${clearHidden ? "mobile" : "wide"}.png`) });
     const trigger = bulk.getByRole("button", { name: /Selection actions:/ });
     if (await trigger.isVisible()) {
       await trigger.click();

@@ -59,7 +59,6 @@ for (const source of ["capture", "files", "folder"] as const) {
         await capture.getByRole("textbox", { name: "Tags", exact: true }).fill("Reference");
         expect(Object.values(await counts(page))).toEqual([0, 0, 0, 0, 0, 0, 0]);
         await expect(capture.getByRole("button", { name: "Add files", exact: true })).toBeEnabled();
-        await capture.screenshot({ path: testInfo.outputPath(`drawer-${cancel ? "cancel" : "save"}.png`) });
         await capture.getByRole("button", { name: cancel ? "Cancel" : "Save", exact: true }).click();
         await expect(capture).toBeHidden();
         if (cancel) {
@@ -120,7 +119,7 @@ for (const source of ["capture", "files", "folder"] as const) {
 }
 
 for (const width of [320, 1024]) {
-  test(`image choices and caption keep their space at ${width}px with searchable filing and reduced motion`, async ({ page }, testInfo) => {
+  test(`image choices and caption keep their space at ${width}px with searchable filing and reduced motion`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
@@ -163,7 +162,6 @@ for (const width of [320, 1024]) {
     expect(await capture.getByTestId("capture-image-layout-slot").locator('[aria-hidden="false"]').evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s, 0s");
     await expect(capture.getByRole("button", { name: "Reading", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(capture.getByRole("button", { name: "Remove tag Reference", exact: true })).toBeEnabled();
-    await capture.screenshot({ path: testInfo.outputPath("caption-reserved-space.png") });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await capture.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(await counts(page)).toMatchObject({ items: 0, assets: 0, thumbnails: 0 });

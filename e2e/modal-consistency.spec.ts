@@ -72,7 +72,7 @@ async function assertOrder(page: Page, dialog: Locator, cancelName: string, acti
 }
 
 for (const width of [320, 768, 1024, 1440]) {
-  test(`note editing uses the same modal, controls, images and visible footer at ${width}px`, async ({ page }, testInfo) => {
+  test(`note editing uses the same modal, controls, images and visible footer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const card = await createNote(page);
     await cardAction(page, card, "Edit");
@@ -102,7 +102,6 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(dialog.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Add image at cursor", exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Remove image 1", exact: true })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`shared-note-editor-${width}.png`) });
     await dialog.getByRole("button", { name: "Remove image 1", exact: true }).click();
     await dialog.getByRole("button", { name: "Save note", exact: true }).click();
     await expect(dialog).toBeHidden();
@@ -113,7 +112,7 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(page.getByRole("img", { name: "Image", exact: true })).toHaveCount(0);
   });
 
-  test(`single and selected items share the organization drawer at ${width}px`, async ({ page }, testInfo) => {
+  test(`single and selected items share the organization drawer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const card = await createNote(page, true);
     await cardAction(page, card, "Organize");
@@ -133,7 +132,6 @@ for (const width of [320, 768, 1024, 1440]) {
     await expect(drawer.getByRole("textbox", { name: "Move selection to collection", exact: true })).toBeVisible();
     await expect(drawer.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
     expect((await drawer.boundingBox())!.width).toBeCloseTo(singleWidth, 0);
-    await page.screenshot({ path: testInfo.outputPath(`bulk-organizer-${width}.png`) });
     await drawer.getByRole("button", { name: "Remove tag ui-test from selection", exact: true }).click();
     await expect(drawer.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
     await drawer.getByRole("textbox", { name: "Add tag to selection", exact: true }).fill("ui-test");
@@ -176,7 +174,6 @@ test("duplicate links and every import dialog share close, footer and backdrop b
       const conflict = page.getByRole("dialog", { name: "Already saved", exact: true });
       await assertOrder(page, conflict, "Cancel", "Confirm");
       await expect(conflict.getByRole("button", { name: "Close", exact: true })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath("duplicate-link.png") });
       await page.mouse.click(8, 8);
       await expect(conflict).toBeHidden();
       await expect(capture).toBeVisible();
@@ -217,12 +214,10 @@ test("duplicate links and every import dialog share close, footer and backdrop b
     const dialog = page.getByRole("dialog", { name: kind === "backup" ? "Import backup" : "Import browser bookmarks", exact: true });
     await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeInViewport();
-    await page.screenshot({ path: testInfo.outputPath(`import-${kind}.png`) });
     await page.mouse.click(8, 8);
     await expect(dialog).toBeHidden();
   }
 });
-
 
 async function seedUnsortedOrganization(page: Page) {
   await page.goto("/");

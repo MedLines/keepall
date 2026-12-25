@@ -52,10 +52,9 @@ async function documentHashes(page: Page) {
 }
 const png = () => readFile(path.resolve("public/icons/icon-192.png"));
 
-test("files preserve page drafts, Markdown preview is local, and text bytes persist with organization", async ({}, info) => {
+test("files preserve page drafts, Markdown preview is local, and text bytes persist with organization", async ({}) => {
   test.setTimeout(90_000); const f = await setup();
   try {
-    await f.page.screenshot({ path: info.outputPath("fresh-open-drawer.png") });
     await f.editor.getByRole("textbox", { name: "Title", exact: true }).fill("My page draft");
     await f.editor.getByRole("textbox", { name: "Your note (optional)" }).fill("Page note");
     const bytes = Buffer.from("\ufeff# Document\r\n\r\n![remote](https://example.invalid/image.png)\r\n<script>evil()</script>\r\n");
@@ -77,7 +76,6 @@ test("files preserve page drafts, Markdown preview is local, and text bytes pers
     for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 360, 640], ["light", 1000, 440]] as const) {
       await f.page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" }); await f.page.setViewportSize({ width, height });
       await expect(f.editor.getByRole("button", { name: "Save files", exact: true })).toBeInViewport();
-      await f.page.screenshot({ path: info.outputPath(`files-${scheme}-${width}.png`) });
     }
     await f.editor.getByRole("button", { name: "Save files", exact: true }).click();
     await expect(f.editor.locator(".file-progress")).toHaveText("1 file saved to Keepall.", { timeout: 30_000 });

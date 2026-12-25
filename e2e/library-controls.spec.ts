@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator(".library-card")).toHaveCount(4);
 });
 
-test("multiple type selections stay open, show icons, and survive reload", async ({ page }, testInfo) => {
+test("multiple type selections stay open, show icons, and survive reload", async ({ page }) => {
   const filter = page.getByRole("combobox", { name: /^Filter by type:/ });
   const originalWidth = (await filter.boundingBox())!.width;
   await filter.click();
@@ -50,7 +50,6 @@ test("multiple type selections stay open, show icons, and survive reload", async
   await page.reload();
   await expect(filter).toHaveAccessibleName("Filter by type: Images, Videos, Links");
   await expect(page.locator(".library-card")).toHaveCount(3);
-  await page.screenshot({ path: testInfo.outputPath("multiple-type-filter.png") });
   await filter.click();
   await list.getByRole("option", { name: /Videos/ }).click();
   await expect(page.locator('[data-item-id="controls-video"]')).toHaveCount(0);
@@ -69,10 +68,9 @@ test("multiple type selections stay open, show icons, and survive reload", async
   const bounds = (await list.boundingBox())!;
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  await page.screenshot({ path: testInfo.outputPath("multiple-type-filter-mobile.png") });
 });
 
-test("tag search stays in place while results shrink, expand and create a new tag", async ({ page }, testInfo) => {
+test("tag search stays in place while results shrink, expand and create a new tag", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
   await page.locator('[data-item-id="controls-note"] .library-card').click({ button: "right" });
   await page.getByRole("menuitem", { name: "Tags", exact: true }).hover();
@@ -96,7 +94,6 @@ test("tag search stays in place while results shrink, expand and create a new ta
   await expect(search).toBeFocused();
   const after = (await search.boundingBox())!;
   expect(after.y).toBeCloseTo(before.y, 0);
-  await page.screenshot({ path: testInfo.outputPath("stable-tag-search.png") });
 });
 
 test("video download saves the original file", async ({ page }) => {

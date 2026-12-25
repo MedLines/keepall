@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("search matches remembered words, highlights them, and preserves best match after reload", async ({ page }, testInfo) => {
+test("search matches remembered words, highlights them, and preserves best match after reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -67,12 +67,10 @@ test("search matches remembered words, highlights them, and preserves best match
   const bounds = (await popup.boundingBox())!;
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
-  await page.screenshot({ path: testInfo.outputPath("best-match-mobile.png") });
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
   // The phone width never touched the desktop preference, so the sidebar comes back open.
   await expect(page.locator("[data-sidebar-panel]")).toHaveAttribute("data-state", "open");
   await expect(page.getByRole("complementary", { name: "Sidebar" })).toHaveCSS("width", "256px");
-  await page.screenshot({ path: testInfo.outputPath("search-and-sidebar-arrows.png") });
   expect(errors).toEqual([]);
 });

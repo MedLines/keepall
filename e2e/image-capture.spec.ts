@@ -60,7 +60,7 @@ for (const failFirstSave of [false, true]) {
     failFirstSave
       ? "failed image save rolls back bytes and allows retry"
       : "saving an image gallery survives reload",
-    async ({ page }, testInfo) => {
+    async ({ page }) => {
       const pageErrors: string[] = [];
       page.on("pageerror", (error) => pageErrors.push(error.message));
       if (failFirstSave) {
@@ -111,7 +111,6 @@ for (const failFirstSave of [false, true]) {
         .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0))
         .toBe(true);
       expect(pageErrors).toEqual([]);
-      await page.screenshot({ path: testInfo.outputPath("image-capture.png") });
     },
   );
 }
@@ -154,7 +153,7 @@ test("gallery append rejects a later invalid file, survives reload, and retries 
   expect(await storedGalleryHashes(page)).toEqual(expectedHashes);
 });
 
-test("drawer image controls remove individual photos and clear all attachments", async ({ page }, testInfo) => {
+test("drawer image controls remove individual photos and clear all attachments", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.setViewportSize({ width: 320, height: 900 });
@@ -189,14 +188,12 @@ test("drawer image controls remove individual photos and clear all attachments",
     const cancelBox = (await drawer.getByRole("button", { name: "Cancel", exact: true }).boundingBox())!;
     expect(bulkBox.x + bulkBox.width).toBeLessThanOrEqual(cancelBox.x);
     expect(bulkBox.y).toBeCloseTo(cancelBox.y, 0);
-    await page.screenshot({ path: testInfo.outputPath(`drawer-images-${width}.png`) });
     await bulkButton.click();
     const bulk = page.getByRole("dialog", { name: "Bulk import", exact: true });
     await expect(bulk.getByRole("button", { name: "Import folder" })).toBeVisible();
     await expect(bulk.getByRole("button", { name: "Import browser bookmarks" })).toBeVisible();
     const bulkModalBox = (await bulk.boundingBox())!;
     expect(bulkModalBox.x + bulkModalBox.width / 2).toBeCloseTo(width / 2, 0);
-    await page.screenshot({ path: testInfo.outputPath(`bulk-import-${width}.png`) });
     await bulk.getByRole("button", { name: "Done", exact: true }).click();
     await expect(bulk).toBeHidden();
   }
@@ -259,12 +256,10 @@ for (const width of [320, 1024]) {
     await expect(progress.getByRole("button", { name: "Close", exact: true })).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(progress).toBeVisible();
-    await progress.screenshot({ path: testInfo.outputPath(`image-import-progress-${entry}.png`) });
     await expect(progress).toBeHidden();
     await expect(review).toContainText("2 saved, 1 failed.");
     await expect(review).toContainText("unsupported.pdf");
     await expect(review.getByRole("button", { name: "Retry failed files", exact: true })).toBeEnabled();
-    await review.screenshot({ path: testInfo.outputPath(`image-import-complete-${entry}.png`) });
     expect(await storedRecordCounts(page)).toEqual([2, 2]);
     await review.getByRole("button", { name: "Done", exact: true }).click();
     // The note typed before the import isn't thrown away with the finished files.
@@ -293,7 +288,7 @@ for (const width of [320, 1024]) {
 
 for (const width of [320, 1024]) {
   const entry = "drawer";
-  test(`bookmark file import from ${entry} at ${width}px preserves the draft and survives reload`, async ({ page }, testInfo) => {
+  test(`bookmark file import from ${entry} at ${width}px preserves the draft and survives reload`, async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
@@ -312,7 +307,6 @@ for (const width of [320, 1024]) {
     await expect(review.getByRole("radio", { name: /Browser folder → Unsorted only/ })).toBeChecked();
     const radii = await review.locator(".bookmark-import-option").evaluateAll((rows) => rows.map((row) => getComputedStyle(row).borderTopLeftRadius));
     expect(radii).toEqual(["999px", "999px", "999px"]);
-    await review.screenshot({ path: testInfo.outputPath(`bookmark-import-options-${entry}.png`) });
     await review.getByRole("button", { name: "Import bookmarks", exact: true }).click();
     await expect(review).toBeHidden();
     await expect(page.getByRole("status").filter({ hasText: "Bookmarks: 1 added, 0 merged, 0 skipped." })).toBeVisible();
@@ -353,7 +347,7 @@ test("Open folder from an empty drawer closes the import dialogs and shows its i
   await expect(page.getByRole("main", { name: "New photos" }).getByRole("link", { name: "Open Image", exact: true })).toHaveCount(1);
 });
 
-test("read-only folder import scans nested files without triggering the upload chooser", async ({ page }, testInfo) => {
+test("read-only folder import scans nested files without triggering the upload chooser", async ({ page }) => {
   const pngs = ["icon-192.png", "icon-512.png"].map((name) => readFileSync(`public/icons/${name}`).toString("base64"));
   await page.addInitScript((images) => {
     const pickerWindow = window as unknown as {
@@ -396,7 +390,6 @@ test("read-only folder import scans nested files without triggering the upload c
   const reading = page.getByRole("dialog", { name: "Bulk import", exact: true });
   await expect(reading.getByRole("progressbar")).toBeVisible();
   await expect(reading.getByRole("button", { name: "Close", exact: true })).toBeDisabled();
-  await reading.screenshot({ path: testInfo.outputPath("image-folder-scanning.png") });
   const review = page.getByRole("dialog", { name: "Save to Keepall", exact: true });
   await expect(review.getByRole("button", { name: "Read-only photos", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(review).toContainText("3 files · Separate items");

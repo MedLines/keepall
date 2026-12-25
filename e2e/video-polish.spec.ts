@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-test("video uses the image frame and aligned details with working playback controls", async ({ page, browserName }, testInfo) => {
+test("video uses the image frame and aligned details with working playback controls", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -64,9 +64,13 @@ test("video uses the image frame and aligned details with working playback contr
   await player.getByRole("button", { name: "Playback speed" }).click();
   const speedMenu = page.getByRole("menu", { name: "Playback speed" });
   await expect(speedMenu).toBeVisible();
-  await speedMenu.screenshot({ path: testInfo.outputPath(`${browserName}-speed-menu.png`) });
+  // Each key acts on the item the menu has focused, so wait for the focus before the next one.
+  const speeds = speedMenu.getByRole("menuitemradio");
+  await expect.poll(() => speedMenu.evaluate((node) => node.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Home");
+  await expect(speeds.first()).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(speeds.nth(1)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect.poll(() => player.locator("video").evaluate((video: HTMLVideoElement) => video.playbackRate)).toBe(0.75);
   await player.getByRole("button", { name: "Playback speed" }).click();
@@ -95,7 +99,6 @@ test("video uses the image frame and aligned details with working playback contr
       await player.getByRole("button", { name: "Unmute", exact: true }).click();
       expect(await player.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath(`${browserName}-video-${width}-${theme}.png`) });
     }
   }
   expect(errors).toEqual([]);

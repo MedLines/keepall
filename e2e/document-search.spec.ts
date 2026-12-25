@@ -33,7 +33,7 @@ async function seed(page: Page, documents: { id: string; title: string; text?: s
   await expect(page.locator("[data-item-id]")).toHaveCount(documents.length);
 }
 
-test("imported file contents produce highlighted results through filters, editing, reload and Trash", async ({ page }, testInfo) => {
+test("imported file contents produce highlighted results through filters, editing, reload and Trash", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
@@ -78,7 +78,6 @@ test("imported file contents produce highlighted results through filters, editin
   await page.goto(`/?${params}`);
   await expect(page.locator("[data-item-id]")).toHaveCount(1);
   await expect(page.locator(".search-excerpt mark")).toHaveText(["مرحبا", "café"]);
-  await page.screenshot({ path: testInfo.outputPath("document-content-search-list.png") });
 
   await page.locator(".library-list-row").hover();
   await page.getByRole("button", { name: "Actions for reference", exact: true }).click();
@@ -112,7 +111,6 @@ test("imported file contents produce highlighted results through filters, editin
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(page.getByRole("dialog", { name: "Sidebar navigation", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("document-content-search-mobile.png") });
   expect(errors).toEqual([]);
 });
 

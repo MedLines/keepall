@@ -38,7 +38,7 @@ async function expectSameBounds(locator: Locator, before: NonNullable<Awaited<Re
   }).toPass({ timeout: 3000 });
 }
 
-test("full item action menus use the available viewport without unnecessary scrolling", async ({ page }, testInfo) => {
+test("full item action menus use the available viewport without unnecessary scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 917 });
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => { const request = indexedDB.open("keepall"); request.onsuccess = () => resolve(request.result); });
@@ -66,7 +66,6 @@ test("full item action menus use the available viewport without unnecessary scro
     const content = node.parentElement!.getBoundingClientRect();
     return Math.abs(row.width - content.width);
   })).toBeLessThanOrEqual(1);
-  await popup.screenshot({ path: testInfo.outputPath("item-actions-desktop.png") });
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 900, height: 360 });
   await card.click({ button: "right", position: { x: 30, y: 35 } });
@@ -84,12 +83,11 @@ test("full item action menus use the available viewport without unnecessary scro
   await page.keyboard.press("End");
   await expect(popup.getByRole("menuitem", { name: "Move to Trash", exact: true })).toBeFocused();
   await expect(popup.getByRole("menuitem", { name: "Move to Trash", exact: true })).toBeInViewport({ ratio: 1 });
-  await popup.screenshot({ path: testInfo.outputPath("item-actions-short-viewport.png") });
 });
 
 for (const kind of ["Tags", "Collections"] as const) {
   for (const entry of ["button", "context"] as const) {
-    test(`${kind} ${entry} submenu stays anchored while filtering and scrolling`, async ({ page }, testInfo) => {
+    test(`${kind} ${entry} submenu stays anchored while filtering and scrolling`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 1200 });
       const card = page.locator('[data-item-id="note"]');
       if (entry === "button") {
@@ -122,7 +120,6 @@ for (const kind of ["Tags", "Collections"] as const) {
       await expect(last).toBeInViewport();
       expect(await results.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
       await expectSameBounds(popup, before);
-      await page.screenshot({ path: testInfo.outputPath("anchored-menu.png") });
     });
   }
 }
@@ -166,7 +163,7 @@ for (const kind of ["collection", "tag"] as const) {
   });
 }
 
-test("organizer choices filter inline and the full picker stays stable", async ({ page }, testInfo) => {
+test("organizer choices filter inline and the full picker stays stable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 });
   await page.goto("/items/note");
   await page.getByRole("button", { name: "Organize", exact: true }).click();
@@ -185,7 +182,6 @@ test("organizer choices filter inline and the full picker stays stable", async (
   await expectSameBounds(picker, bounds);
   await picker.getByRole("button", { name: "Tag 29", exact: true }).click();
   await expect(drawer.getByRole("button", { name: "Remove tag Tag 29" })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("compact-organizer.png") });
 });
 
 type OpeningFrame = { x: number; y: number; right: number; bottom: number; side: string | null; align: string | null; transform: string };
