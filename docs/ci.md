@@ -18,7 +18,7 @@ Branch protection also requires the Vercel deployment. It names the jobs "CI che
 
 ## CI checks
 
-- **Extension build.** The extension ships files generated from `src/`: `extension/drawer-styles.js`, `extension/note-preview.js` and `extension/THIRD_PARTY_NOTICES.txt`. `pnpm check:extension` rebuilds them in memory and fails when the committed copies differ. To fix it, run `pnpm build:extension` and commit the result. A pre-push hook, installed by `pnpm install`, does this check first: when the copies are out of date it regenerates them and stops the push, so you commit them and push again. It skips the check when `src/` or `extension/` has uncommitted changes.
+- **Extension build.** The extension ships files generated from `src/`: `extension/drawer-styles.js`, `extension/note-preview.js` and `extension/THIRD_PARTY_NOTICES.txt`. `pnpm check:extension` rebuilds them in memory and fails when the committed copies differ. To fix it, run `pnpm build:extension` and commit the result. A pre-push hook, installed by `pnpm install`, does this check first: when the copies are out of date it regenerates them and stops the push, so you commit them and push again. It skips the check when `src/` or `extension/` has uncommitted changes, or when the installed packages don't match `pnpm-lock.yaml`.
 - The rest is lint, types and unit tests, the same commands you run locally.
 
 ### Unit tests locally

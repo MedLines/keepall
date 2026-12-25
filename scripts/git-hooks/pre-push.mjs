@@ -16,7 +16,11 @@ if (!readFileSync(0, "utf8").split("\n").some((line) => line.split(" ")[1] === h
 
 // No origin/main to compare with (status 128): check anyway.
 if (git("diff", "--quiet", "origin/main...HEAD", "--", ...INPUTS).status === 0) pass();
-if (!existsSync("node_modules")) pass("extension files not checked: run pnpm install first.");
+// The files depend on the installed package versions, so packages that don't match the lockfile would build wrong ones.
+const installed = "node_modules/.pnpm/lock.yaml";
+if (!existsSync(installed) || readFileSync(installed, "utf8") !== readFileSync("pnpm-lock.yaml", "utf8")) {
+  pass("extension files not checked: the installed packages don't match pnpm-lock.yaml. Run pnpm install.");
+}
 // A build would mix uncommitted source into the files, so leave this push to CI.
 const uncommitted = git("status", "--porcelain", "--", ...INPUTS, ...GENERATED.map((file) => `:(exclude)${file}`)).stdout;
 if (uncommitted) pass("extension files not checked: src/ or extension/ has uncommitted changes.");
