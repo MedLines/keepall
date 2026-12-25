@@ -240,6 +240,36 @@ test("scroll gallery opens the chosen original, navigates full screen, and retur
   await expect(page.getByRole("button", { name: "Show image 5", exact: true })).toHaveAttribute("aria-current", "true");
 });
 
+test("a press that starts on a placeholder still opens the image that replaces it", async ({ page }) => {
+  // Hold back the news that a row is near the screen, so its placeholder stays until the button is down.
+  await page.addInitScript(() => {
+    const Native = window.IntersectionObserver;
+    const held: (() => void)[] = [];
+    let holding = false;
+    window.IntersectionObserver = class extends Native {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, observer) => {
+          if (holding) held.push(() => callback(entries, observer)); else callback(entries, observer);
+        }, options);
+      }
+    };
+    Object.assign(window, { holdRows: () => { holding = true; }, releaseRows: () => { holding = false; held.splice(0).forEach(run => run()); } });
+  });
+  await seedGallery(page);
+  await page.evaluate(() => (window as unknown as { holdRows: () => void }).holdRows());
+  await page.getByRole("button", { name: "Scroll view" }).click();
+  const image = page.getByRole("button", { name: "View image 1 full screen", exact: true });
+  const placeholder = image.locator("svg");
+  await placeholder.scrollIntoViewIfNeeded();
+  const bounds = (await placeholder.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.evaluate(() => (window as unknown as { releaseRows: () => void }).releaseRows());
+  await expect(image.locator("img")).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByRole("dialog", { name: "Focused image viewer" })).toBeVisible();
+});
+
 test("zoomed originals remain fully reachable in the viewer", async ({ page }) => {
   await seedGallery(page);
   for (const width of [1440, 390]) {

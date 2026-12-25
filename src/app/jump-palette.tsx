@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@/components/ui/primitives/dialog";
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, IconButton } from "@/components/ui/primitives/button";
 import { trackEvent } from "./product-analytics";
 import { ScrollPanel } from "@/components/ui/primitives/scroll-panel";
@@ -10,6 +10,7 @@ import type { Item } from "@/domain/item";
 import type { Tag } from "@/domain/tag";
 import { useTranslations } from "@/i18n/use-translations";
 import { collectionMarkerStyle } from "./collection-marker";
+import { focusIsUnclaimed } from "./focus-handoff";
 import { CloseIcon, DeleteIcon, EditIcon, HashIcon, PinIcon, SearchIcon } from "@/components/ui/primitives/icons";
 import { useItemTitles } from "./use-item-titles";
 import { isolate } from "@/i18n/bidi";
@@ -84,6 +85,7 @@ type Props = {
  * @import import { JumpPalette } from "./jump-palette";
  */
 export function JumpPalette({ open, onOpenChange, returnFocus, ...props }: Props) {
+  const popupRef = useRef<HTMLDivElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <Dialog.Portal>
@@ -91,7 +93,7 @@ export function JumpPalette({ open, onOpenChange, returnFocus, ...props }: Props
         <Dialog.Viewport className="fixed inset-0 z-[80]">
           {/* The page-level scroll for a dialog taller than the screen; the dialog's own controls stay the tab stops. */}
           <ScrollPanel className="size-full" viewportProps={{ tabIndex: -1 }} contentClassName="flex justify-center min-h-full p-4 pt-20">
-          <Dialog.Popup finalFocus={() => returnFocus?.() ?? true} className="ui-popover flex h-fit max-h-[calc(100dvh-6rem)] w-full max-w-208 flex-col overflow-hidden p-0 outline-none">
+          <Dialog.Popup ref={popupRef} finalFocus={() => focusIsUnclaimed(popupRef.current) ? returnFocus?.() ?? true : false} className="ui-popover flex h-fit max-h-[calc(100dvh-6rem)] w-full max-w-208 flex-col overflow-hidden p-0 outline-none">
             {open ? <JumpPaletteBody {...props} onClose={() => onOpenChange(false)} /> : null}
           </Dialog.Popup>
           </ScrollPanel>
@@ -109,6 +111,12 @@ function JumpPaletteBody({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; draft: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The body goes as soon as the palette closes. If its focused field goes with it, Base UI focuses the popup a frame
+  // later, even when something else has taken focus by then. Hand focus to the popup first so it never has to.
+  useLayoutEffect(() => {
+    const popup = inputRef.current?.closest<HTMLElement>('[role="dialog"]');
+    return () => { if (popup?.contains(document.activeElement)) popup.focus({ preventScroll: true }); };
+  }, []);
   // Enter, Escape and blur can all end one rename; only the first may act on it.
   const renameSettled = useRef(true);
   const listId = useId();
