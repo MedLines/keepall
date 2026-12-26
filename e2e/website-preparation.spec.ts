@@ -194,19 +194,19 @@ test("every Help guide has a loaded preview image", async ({ page }) => {
   }
 });
 
-for (const width of [320, 1440]) {
-  test(`public pages scroll to their footer without overflow at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const route of publicRoutes) {
+  test(`${route} scrolls to its footer without overflow on narrow and wide screens`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const route of publicRoutes) {
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
       const response = await page.goto(route);
-      expect(response!.status(), route).toBe(200);
+      expect(response!.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBe(true);
       const footer = page.getByRole("navigation", { name: "Footer navigation" });
       await footer.getByRole("link").last().scrollIntoViewIfNeeded();
-      await expect(footer.getByRole("link").last(), route).toBeInViewport();
-      expect(await page.evaluate(() => scrollY), route).toBeGreaterThan(0);
+      await expect(footer.getByRole("link").last(), `${width}px`).toBeInViewport();
+      expect(await page.evaluate(() => scrollY), `${width}px`).toBeGreaterThan(0);
       for (const [name, href] of informationLinks) {
         await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
       }
@@ -265,6 +265,7 @@ for (const slug of blogSlugs) {
 }
 
 test("public content links resolve and in-page targets exist", { tag: "@smoke" }, async ({ page, request }) => {
+  test.slow(); // One pass over every public page, then over every link they share.
   const links = new Set<string>();
   for (const route of [...publicRoutes, "/extension-privacy"]) {
     await page.goto(route);
@@ -292,35 +293,35 @@ test("public content links resolve and in-page targets exist", { tag: "@smoke" }
   }
 });
 
-test("titles, descriptions and share images are usable on every public route", { tag: "@smoke" }, async ({ page, request }) => {
-  const imagePaths = new Set<string>();
-  for (const route of ["/", ...publicRoutes]) {
+for (const route of ["/", ...publicRoutes]) {
+  test(`${route} has a usable title, description and share image`, { tag: "@smoke" }, async ({ page, request }) => {
     await page.goto(route);
     await expect(page).toHaveTitle(/Keepall/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S.{30,}/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /\S.{10,}/);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /\S.{30,}/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+    const imagePaths = new Set<string>();
     for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       const url = new URL((await page.locator(selector).getAttribute("content"))!);
       expect(url.protocol).toBe("https:");
       expect(url.hostname).toBe("www.keepall.app");
       imagePaths.add(url.pathname + url.search);
     }
-    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
-    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
-  }
-  for (const path of imagePaths) {
-    const response = await request.get(path);
-    expect(response.status(), path).toBe(200);
-    expect(response.headers()["content-type"]).toMatch(/^image\//);
-    const bytes = await response.body();
-    expect(bytes.byteLength).toBeLessThan(5 * 1024 * 1024);
-    const dimensions = await sharp(bytes).metadata();
-    expect(dimensions.width).toBe(1200);
-    expect(dimensions.height).toBe(630);
-  }
-});
+    for (const path of imagePaths) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"]).toMatch(/^image\//);
+      const bytes = await response.body();
+      expect(bytes.byteLength).toBeLessThan(5 * 1024 * 1024);
+      const dimensions = await sharp(bytes).metadata();
+      expect(dimensions.width).toBe(1200);
+      expect(dimensions.height).toBe(630);
+    }
+  });
+}
 
 for (const width of [390, 1707]) {
   test(`About preserves the stack and uses seven live demos in an asymmetric bento at ${width}px`, async ({ page }) => {
@@ -583,6 +584,7 @@ for (const width of [390, 1707]) {
 
 for (const width of [320, 1440]) {
   test(`Help guides keep readable procedures and working section links at ${width}px`, async ({ page }) => {
+    test.slow(); // Opens all 14 guides.
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/help");

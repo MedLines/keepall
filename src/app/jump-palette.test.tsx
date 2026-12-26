@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import type { Collection } from "@/domain/collection";
 import type { Tag } from "@/domain/tag";
@@ -45,6 +46,13 @@ describe("JumpPalette", () => {
   beforeAll(() => {
     // jsdom has no layout, so it leaves scrollIntoView out.
     Element.prototype.scrollIntoView ??= () => {};
+  });
+
+  test("opens with the search field focused when React mounts it twice, as it does in development", async () => {
+    render(<StrictMode><JumpPalette open onOpenChange={vi.fn()} filter="collections" onFilterChange={vi.fn()} collections={collections} tags={tags}
+      pinnedCollectionIds={[]} collectionCounts={{}} tagCounts={tagCounts} mutationBusy={false} onGoCollection={vi.fn()} onGoTag={vi.fn()}
+      onGoCollections={vi.fn()} onGoTags={vi.fn()} onTogglePinnedCollection={vi.fn()} onRenameCollection={vi.fn()} onDeleteCollection={vi.fn()} onDeleteTag={vi.fn()} /></StrictMode>);
+    expect(screen.getByRole("combobox", { name: "Search collections and tags" })).toHaveFocus();
   });
 
   test("moves with the arrow keys and opens the highlighted result with Enter", () => {

@@ -35,7 +35,8 @@ for (const layout of ["grid", "list"]) {
     page.on("pageerror", error => errors.push(error.message));
     // Pin the list to one column so ArrowDown steps through result order.
     await page.goto(`/?layout=${layout}${layout === "list" ? "&columns=1" : ""}&collection=reading&q=Batch`);
-    const card = (index: number) => page.locator(`[data-item-id="note-${index}"]`);
+    // Not the hidden copies the grid renders in idle time to learn card heights.
+    const card = (index: number) => page.locator(`:not([inert]) > ul > [data-item-id="note-${index}"]`);
     await expect(card(0)).toBeVisible();
     await card(0).focus();
     await page.keyboard.press("Shift+ArrowRight");

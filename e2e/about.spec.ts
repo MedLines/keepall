@@ -279,12 +279,13 @@ test("CSS footer return can be interrupted and triggered again", async ({ page }
   // Stop the return 40 ms in, so that the next wheel event catches the footer part of the way back.
   await page.clock.runFor(FOOTER_HOLD_MS - 1);
   await expect(frame).toHaveAttribute("data-footer-pulled", "");
-  await cover.evaluate(element => element.addEventListener("transitionrun", event => {
-    if (event.target !== element) return;
+  // Pause it as soon as the footer lets go: the transitionrun event comes a frame later, when a busy machine may be done.
+  await cover.evaluate(element => new MutationObserver((_, observer) => {
+    observer.disconnect();
     const [transition] = element.getAnimations();
     transition.pause();
     transition.currentTime = 40;
-  }, { once: true }));
+  }).observe(element.closest(".ka-footer-elastic")!, { attributeFilter: ["data-footer-pulled"] }));
   await page.clock.runFor(1);
   await expect(frame).not.toHaveAttribute("data-footer-pulled", "");
   await expect.poll(offset).toBeGreaterThan(-90);

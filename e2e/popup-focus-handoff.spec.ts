@@ -57,12 +57,24 @@ test("opening the jump palette while the selection menu closes keeps focus in th
   await expect(search).toBeFocused();
 });
 
-test("focusing library search while the jump palette closes keeps focus in library search", async ({ page }) => {
+for (const opener of ["the page", "a button"]) {
+  test(`focusing library search while a jump palette opened from ${opener} closes keeps focus in library search`, async ({ page }) => {
+    if (opener === "a button") await page.getByRole("button", { name: "Save item", exact: true }).focus();
+    await page.keyboard.press("Control+k");
+    await expect(jumpPalette(page).getByRole("combobox", { name: "Search collections and tags" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("/");
+    await expect(page.locator("#library-search")).toBeFocused();
+    await page.waitForTimeout(EXIT_ANIMATION_MARGIN);
+    await expect(page.locator("#library-search")).toBeFocused();
+  });
+}
+
+test("closing the jump palette returns focus to the button it was opened from", async ({ page }) => {
+  const opener = page.getByRole("button", { name: "Save item", exact: true });
+  await opener.focus();
   await page.keyboard.press("Control+k");
   await expect(jumpPalette(page).getByRole("combobox", { name: "Search collections and tags" })).toBeFocused();
   await page.keyboard.press("Escape");
-  await page.keyboard.press("/");
-  await expect(page.locator("#library-search")).toBeFocused();
-  await page.waitForTimeout(EXIT_ANIMATION_MARGIN);
-  await expect(page.locator("#library-search")).toBeFocused();
+  await expect(opener).toBeFocused();
 });

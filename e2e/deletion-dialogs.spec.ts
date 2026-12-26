@@ -71,6 +71,7 @@ test("cards, bulk actions, folders, tags, and Trash share the same confirmation 
   const note = page.locator('[data-item-id="note"]');
   for (const layout of ["Grid", "List"]) {
     await page.getByRole("button", { name: `${layout} view` }).click();
+    await expect(page.getByRole("button", { name: `${layout} view` })).toHaveAttribute("aria-pressed", "true");
     for (const entry of ["menu", "context"]) {
       if (entry === "context") await note.click({ button: "right" });
       else {
