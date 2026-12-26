@@ -10,12 +10,6 @@ export const siteChangelogMessages: CatalogueOf<typeof english> = {
     eyebrow: "Actualizaciones de Keepall",
     description: "Funciones nuevas, mejoras útiles y correcciones. Esto es lo que ha cambiado en su biblioteca.",
     monthsLabel: "Meses del registro de novedades",
-    /** The month links at the top of the page. */
-    months: {
-      october: "Octubre",
-      september: "Septiembre",
-      august: "Agosto",
-    },
     /** An entry's date link. The date is already formatted, such as "October 19, 2026". */
     entryLink: "Enlace a {date}: {title}",
     latest: "Última actualización",

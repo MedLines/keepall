@@ -10,12 +10,6 @@ export const siteChangelogMessages = {
     eyebrow: "Keepall updates",
     description: "New features, useful improvements, and fixes. Here's what's changed in your library.",
     monthsLabel: "Changelog months",
-    /** The month links at the top of the page. */
-    months: {
-      october: "October",
-      september: "September",
-      august: "August",
-    },
     /** An entry's date link. The date is already formatted, such as "October 19, 2026". */
     entryLink: "Link to {date}: {title}",
     latest: "Latest update",
