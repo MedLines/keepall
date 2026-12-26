@@ -7,7 +7,7 @@ type SidebarMotionMeasurements = {
   copyScaleRatios: number[];
   panelWidths: number[];
   transforms: string[];
-  /** Set by the test once the motion is over, however long a busy machine takes. */
+  /** Set by the test once the motion is over. */
   finished: boolean;
 };
 
@@ -101,6 +101,7 @@ async function seedMeasuredLibrary(page: Page, options?: { imageOnly?: boolean }
 }
 
 test("sidebar reveals without scaling text or repeatedly resizing the library", async ({ page }) => {
+  await page.clock.install();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -164,18 +165,24 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
     window.__sidebarMotionMeasurements = measurements;
   });
 
+  // Step the page's own clock through the motion: a busy machine can draw no frame in the middle of it.
+  // Pausing needs a time still ahead when the call arrives, so leave a slow machine room.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10_000));
   await page.getByRole("button", { name: "Collapse", exact: true }).click();
+  await expect(sidebarPanel).toHaveAttribute("data-state", "closed");
+  await page.clock.runFor(1_000);
   await expect(sidebar).toHaveCSS("width", "56px");
   // The sidebar width animates; the panel clips its content by overflow.
   await expect.poll(() => page.evaluate(() =>
     new Set(window.__sidebarMotionMeasurements?.panelWidths.map(Math.round)).size > 2,
   )).toBe(true);
 
-  await page.waitForTimeout(350);
+  await expect.poll(() => page.evaluate(() => Math.min(...window.__sidebarMotionMeasurements!.sidebarWidths))).toBe(56);
   const collapseMeasurements = await page.evaluate(() => {
     if (window.__sidebarMotionMeasurements) window.__sidebarMotionMeasurements.finished = true;
     return window.__sidebarMotionMeasurements;
   });
+  await page.clock.resume();
   expect(collapseMeasurements).toBeDefined();
   const sidebarWidths = (collapseMeasurements?.sidebarWidths ?? []).map(Math.round);
   expect(Math.max(...sidebarWidths)).toBe(256);
