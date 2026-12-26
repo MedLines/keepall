@@ -12,12 +12,12 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Keepall protege sus cambios cuando usa dos pestañas o combina dos dispositivos, pregunta antes de perder cambios sin guardar y abre los elementos más rápido.",
     sections: [
       { label: "Improved", notes: [
-        "Al combinar una copia de seguridad, se conserva el cambio hecho en un solo dispositivo. Si modificó la misma nota en los dos, la nota conserva ambas versiones, una debajo de la otra. Actualice Keepall en todos los dispositivos antes de combinar.",
+        "Al combinar una copia de seguridad, se conserva el cambio de texto hecho en un solo dispositivo. Si modificó la misma nota en los dos, la nota conserva ambas versiones, una debajo de la otra. Actualice Keepall en todos los dispositivos antes de combinar. La primera combinación posterior puede conservar ambas versiones de un texto editado antes.",
         "Los elementos se abren al instante desde la biblioteca, sin esperar a la red. Las bibliotecas grandes responden más rápido al buscar o al volver a la pestaña.",
         "Keepall comprueba cada copia de seguridad antes de descargarla. Si un archivo que falta impide crearla, indica qué elementos hay que corregir.",
       ] },
       { label: "Fixed", notes: [
-        "Al editar el mismo elemento en dos pestañas, el segundo guardado ya no reemplaza al primero. Si el mismo texto cambió en ambas, Keepall le muestra la versión más reciente antes de guardar.",
+        "Al editar el mismo elemento en dos pestañas, el segundo guardado ya no reemplaza al primero. Si el mismo texto cambió en ambas, Keepall detiene el guardado y le muestra primero la versión más reciente.",
         "Volver atrás, recargar la página o cerrar una pestaña con cambios sin guardar en un editor ahora pide confirmación. El texto escrito en Guardar elemento se mantiene al adjuntar imágenes o un video.",
         "Después de una búsqueda o un filtro, los enlaces de etiqueta, colección y Sin clasificar de un elemento abierto vuelven a llevarlo al lugar correcto.",
         "Los marcadores importados conservan intactas las direcciones y etiquetas que contienen un &. Los enlaces que solo se diferencian por el puerto se guardan por separado.",

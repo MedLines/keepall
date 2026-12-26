@@ -12,12 +12,12 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Keepall protège vos modifications quand vous utilisez deux onglets ou fusionnez deux appareils, demande confirmation avant de perdre des modifications non enregistrées et ouvre les éléments plus vite.",
     sections: [
       { label: "Improved", notes: [
-        "Lors de la fusion d’une sauvegarde, une modification faite sur un seul appareil est conservée. Si vous avez modifié la même note sur les deux, elle garde les deux versions, l’une sous l’autre. Mettez Keepall à jour sur chaque appareil avant de fusionner.",
+        "Lors de la fusion d’une sauvegarde, une modification de texte faite sur un seul appareil est conservée. Si vous avez modifié la même note sur les deux, elle garde les deux versions, l’une sous l’autre. Mettez Keepall à jour sur chaque appareil avant de fusionner. La première fusion qui suit peut garder les deux versions d’un texte modifié auparavant.",
         "Les éléments s’ouvrent aussitôt depuis la bibliothèque, sans attendre le réseau. Les grandes bibliothèques répondent plus vite quand vous faites une recherche ou revenez sur l’onglet.",
         "Keepall vérifie chaque sauvegarde avant son téléchargement. Si un fichier manquant bloque une sauvegarde, il nomme les éléments à corriger.",
       ] },
       { label: "Fixed", notes: [
-        "Quand vous modifiez le même élément dans deux onglets, le second enregistrement ne remplace plus le premier. Si le même texte a changé des deux côtés, Keepall vous montre la version la plus récente avant d’enregistrer.",
+        "Quand vous modifiez le même élément dans deux onglets, le second enregistrement ne remplace plus le premier. Si le même texte a changé des deux côtés, Keepall suspend l’enregistrement et vous montre d’abord la version la plus récente.",
         "Revenir en arrière, recharger la page ou fermer un onglet demande confirmation si un éditeur contient des modifications non enregistrées. Le texte saisi dans « Enregistrer un élément » reste en place quand vous joignez des images ou une vidéo.",
         "Après une recherche ou un filtre, les liens d’étiquette, de collection et « Non classés » d’un élément ouvert mènent de nouveau au bon endroit.",
         "Les favoris importés gardent intactes les adresses et les étiquettes qui contiennent un &. Les liens qui ne diffèrent que par leur port sont enregistrés séparément.",

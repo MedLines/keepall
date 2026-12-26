@@ -15,12 +15,12 @@ export const changelogEntries: ChangelogEntry[] = [
     summary: "Keepall protects your edits when you use two tabs or merge two devices, asks before unsaved changes are lost, and opens items faster.",
     sections: [
       { label: "Improved", notes: [
-        "When you merge a backup, an edit made on one device is kept. If you changed the same note on both, the note keeps both versions, one under the other. Update Keepall on every device before you merge.",
+        "When you merge a backup, a text edit made on one device is kept. If you changed the same note on both, the note keeps both versions, one under the other. Update Keepall on every device before you merge. The first merge after that may keep both versions of text you edited earlier.",
         "Items open from the library right away, without waiting for the network. Large libraries respond faster when you search or return to the tab.",
         "Keepall checks each backup before you download it. If a missing file stops a backup, it names the items to fix.",
       ] },
       { label: "Fixed", notes: [
-        "When you edit the same item in two tabs, the second save no longer replaces the first. If both changed the same text, Keepall shows you the newer version before you save.",
+        "When you edit the same item in two tabs, the second save no longer replaces the first. If both changed the same text, Keepall holds the save and shows you the newer version first.",
         "Going back, reloading, or closing a tab with unsaved changes in an editor asks you first. Text typed in Save item stays when you attach images or a video.",
         "After a search or a filter, the tag, collection, and Unsorted links in an open item take you to the right place again.",
         "Imported bookmarks keep addresses and tags that contain an & intact. Links that differ only by their port are saved separately.",
