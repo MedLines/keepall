@@ -10,11 +10,6 @@ export const siteChangelogMessages: CatalogueOf<typeof english> = {
     eyebrow: "Mises à jour de Keepall",
     description: "Nouvelles fonctionnalités, améliorations utiles et corrections. Voici ce qui a changé dans votre bibliothèque.",
     monthsLabel: "Mois du journal des modifications",
-    months: {
-      october: "Octobre",
-      september: "Septembre",
-      august: "Août",
-    },
     entryLink: "Lien vers la mise à jour du {date} : {title}",
     latest: "Dernière mise à jour",
     kinds: {

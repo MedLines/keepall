@@ -6,6 +6,70 @@ import type { ChangelogEntry } from "./entries";
  */
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: "2026-12-24-safer-edits-and-faster-items",
+    date: "2026-12-24",
+    title: "Cambios más seguros y elementos que se abren al instante",
+    summary: "Keepall protege sus cambios cuando usa dos pestañas o combina dos dispositivos, pregunta antes de perder cambios sin guardar y abre los elementos más rápido.",
+    sections: [
+      { label: "Improved", notes: [
+        "Al combinar una copia de seguridad, se conserva el cambio de texto hecho en un solo dispositivo. Si modificó la misma nota en los dos, la nota conserva ambas versiones, una debajo de la otra. Actualice Keepall en todos los dispositivos antes de combinar. La primera combinación posterior puede conservar ambas versiones de un texto editado antes.",
+        "Los elementos se abren al instante desde la biblioteca, sin esperar a la red. Las bibliotecas grandes responden más rápido al buscar o al volver a la pestaña.",
+        "Keepall comprueba cada copia de seguridad antes de descargarla. Si un archivo que falta impide crearla, indica qué elementos hay que corregir.",
+      ] },
+      { label: "Fixed", notes: [
+        "Al editar el mismo elemento en dos pestañas, el segundo guardado ya no reemplaza al primero. Si el mismo texto cambió en ambas, Keepall detiene el guardado y le muestra primero la versión más reciente.",
+        "Volver atrás, recargar la página o cerrar una pestaña con cambios sin guardar en un editor ahora pide confirmación. El texto escrito en Guardar elemento se mantiene al adjuntar imágenes o un video.",
+        "Después de una búsqueda o un filtro, los enlaces de etiqueta, colección y Sin clasificar de un elemento abierto vuelven a llevarlo al lugar correcto.",
+        "Los marcadores importados conservan intactas las direcciones y etiquetas que contienen un &. Los enlaces que solo se diferencian por el puerto se guardan por separado.",
+      ] },
+    ],
+    guides: [{ label: "Importar una copia de seguridad de Keepall", href: "/help/import#backup" }],
+  },
+  {
+    id: "2026-12-20-phone-library",
+    date: "2026-12-20",
+    title: "Más espacio para su biblioteca en el teléfono",
+    summary: "En un teléfono, la biblioteca ocupa todo el ancho de la pantalla, bajo una barra superior más corta.",
+    sections: [
+      { label: "Improved", notes: [
+        "La barra lateral ya no ocupa una franja de la pantalla. Ábrala con el botón que está junto a la búsqueda. Al principio está cerrada.",
+        "La barra superior ocupa dos líneas en lugar de tres: primero la búsqueda y Guardar elemento, y después los controles de vista.",
+      ] },
+    ],
+  },
+  {
+    id: "2026-12-19-start-cards-and-capture",
+    date: "2026-12-19",
+    title: "Primeros pasos más fáciles y Keepall Capture 0.7.1",
+    summary: "Una biblioteca vacía ahora muestra cuatro formas de empezar, y la última versión de Keepall Capture está en Chrome Web Store.",
+    sections: [
+      { label: "New", notes: [
+        "Una biblioteca vacía ofrece cuatro tarjetas: guardar el primer elemento, probar con ejemplos, importar sus marcadores o instalar la extensión de Chrome.",
+        "Los ejemplos muestran todos los tipos de elementos: notas, enlaces, imágenes, un video y un PDF. Quitar los ejemplos, en la parte superior de la biblioteca, los mueve todos a la papelera.",
+        "Desde una biblioteca vacía, elija el archivo de marcadores de su navegador y se importará enseguida. Puede deshacerlo.",
+        "Keepall Capture 0.7.1 está en Chrome Web Store, en francés, árabe y español. Sigue el idioma de Chrome.",
+      ] },
+      { label: "Fixed", notes: [
+        "Con Keepall Capture 0.7.1, los agentes conectados siguen teniendo acceso a su biblioteca después de que la extensión se actualice o se recargue.",
+        "El aviso de guardado de Keepall Capture vuelve a cerrarse solo cuando el puntero sale de él.",
+      ] },
+    ],
+    guides: [{ label: "Importar marcadores del navegador", href: "/help/import#bookmarks" }],
+  },
+  {
+    id: "2026-12-18-usage-stats-switch",
+    date: "2026-12-18",
+    title: "Elija si quiere compartir estadísticas de uso",
+    summary: "Keepall cuenta qué funciones se usan, nunca lo que guarda. Ahora puede desactivarlo.",
+    sections: [
+      { label: "New", notes: [
+        "En Configuración, General, ponga Compartir estadísticas de uso anónimas en Desactivado. La elección se aplica a este navegador. Si su navegador envía Do Not Track, ya está desactivado.",
+        "Keepall cuenta el uso de las funciones desde el 12 de diciembre. Nunca envía títulos, enlaces, notas, archivos ni términos de búsqueda.",
+      ] },
+    ],
+    guides: [{ label: "Qué se comparte", href: "/privacy#hosting" }],
+  },
+  {
     id: "2026-12-02-tab-stays-in-dialogs",
     date: "2026-12-02",
     title: "El teclado se queda donde usted trabaja",
@@ -55,7 +119,7 @@ export const changelogEntries: ChangelogEntry[] = [
         "Elija su idioma en Configuración, General, Apariencia, Idioma. La elección se guarda en este dispositivo. Si su navegador prefiere el francés, Keepall se abre en francés.",
         "Personas que los hablan con fluidez aún están revisando el árabe y el español, así que Keepall no los elige según el idioma de su navegador. Elíjalos en Configuración.",
         "El sitio web y la Ayuda tienen páginas en francés, árabe y español. Cambie de idioma con los enlaces al pie de cada página. Con un idioma elegido en la aplicación, la Ayuda se abre en ese idioma.",
-        "En árabe, la aplicación y el sitio web se muestran de derecha a izquierda. Keepall Capture sigue el idioma de Chrome, incluida la dirección de derecha a izquierda, a partir de la versión 0.7.0, que aún no está en Chrome Web Store.",
+        "En árabe, la aplicación y el sitio web se muestran de derecha a izquierda. Keepall Capture sigue el idioma de Chrome, incluida la dirección de derecha a izquierda, a partir de la versión 0.7.0.",
       ] },
     ],
   },
@@ -113,7 +177,7 @@ export const changelogEntries: ChangelogEntry[] = [
       ] },
       { label: "Improved", notes: [
         "Las solicitudes y las respuestas van cifradas entre su navegador y la computadora del agente. El relé de Keepall las transmite sin poder leerlas. Lo que lee un agente se envía a su proveedor de IA, como todo lo que comparte con ese agente.",
-        "El agente puede acceder a su biblioteca mientras haya una pestaña de Keepall abierta. Keepall Capture 0.6.0, ahora en revisión en Chrome Web Store, la mantiene accesible mientras Chrome está en marcha y muestra las sugerencias pendientes en su icono de la barra de herramientas.",
+        "El agente puede acceder a su biblioteca mientras haya una pestaña de Keepall abierta. A partir de la versión 0.6.0, Keepall Capture la mantiene accesible mientras Chrome está en marcha y muestra las sugerencias pendientes en su icono de la barra de herramientas.",
       ] },
     ],
     guides: [
