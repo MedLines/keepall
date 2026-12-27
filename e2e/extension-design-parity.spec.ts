@@ -25,6 +25,9 @@ for (const theme of ["light", "dark"] as const) {
     const profile = await mkdtemp(path.join(tmpdir(), "keepall-parity-"));
     const extensionPath = path.resolve("extension");
     const context = await chromium.launchPersistentContext(profile, { channel: "chromium", headless: true, viewport: { width: 1280, height: 900 }, colorScheme: theme, args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`] });
+    // This context has no limit of its own, so a stuck step would only show as the whole test running out of time.
+    context.setDefaultTimeout(15_000);
+    context.setDefaultNavigationTimeout(30_000);
     try {
       const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
       await worker.evaluate(value => chrome.storage.local.set(value), { origin, theme });
@@ -38,6 +41,8 @@ for (const theme of ["light", "dark"] as const) {
         };
       }));
       await app.reload();
+      // The heading comes from the running app; before that, nothing hears the event below.
+      await expect(app.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
       await app.evaluate(theme => { document.documentElement.dataset.theme = theme; window.dispatchEvent(new Event("keepall:open-capture")); }, theme);
       const drawer = app.getByRole("dialog", { name: "Save to Keepall", exact: true });
       await drawer.getByRole("textbox", { name: "Link, note, or image", exact: true }).fill("https://example.com/reference");

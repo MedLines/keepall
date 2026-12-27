@@ -61,18 +61,22 @@ test("settings animates through intermediate frames without dimming and settles 
           samples: [] as { opacity: number; sum: number; x: number; y: number; selectionY: number }[],
         };
         frames.push(frame);
-        let finished = false;
-        void transition.finished.then(() => { finished = true; }, () => { finished = true; });
-        function sample() {
-          if (finished) return;
+        // Step through the motion and read each point, rather than count the frames a busy machine finds time to draw.
+        const animations = document.getAnimations().filter((animation) =>
+          animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement?.startsWith("::view-transition"));
+        for (const animation of animations) animation.pause();
+        for (let time = 0; time < 260; time += 20) {
+          for (const animation of animations) animation.currentTime = time;
           const entering = getComputedStyle(document.documentElement, "::view-transition-new(settings-content)");
           const leaving = getComputedStyle(document.documentElement, "::view-transition-old(settings-content)");
           const matrix = new DOMMatrixReadOnly(entering.transform);
           const selection = new DOMMatrixReadOnly(getComputedStyle(document.documentElement, "::view-transition-group(settings-selection)").transform);
           frame.samples.push({ opacity: Number(entering.opacity), sum: Number(entering.opacity) + Number(leaving.opacity), x: matrix.m41, y: matrix.m42, selectionY: selection.m42 });
-          requestAnimationFrame(sample);
         }
-        requestAnimationFrame(sample);
+        for (const animation of animations) {
+          animation.currentTime = 0;
+          animation.play();
+        }
       }, () => {});
       return transition;
     };

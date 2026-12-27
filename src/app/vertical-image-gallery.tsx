@@ -79,7 +79,8 @@ function ScrollImage({ item, assetId, index, active, busy, toolsDisabled, scroll
           {active && near ? (
             <LibraryItemMedia item={item} assetId={assetId} variant="viewer" onImageLoad={imageLoaded} />
           ) : (
-            <span className="flex size-full items-center justify-center text-text-secondary" aria-hidden="true"><ImageIcon className="size-8" /></span>
+            // Out of the pointer's way, like the placeholders in LibraryItemMedia.
+            <span className="pointer-events-none flex size-full items-center justify-center text-text-secondary" aria-hidden="true"><ImageIcon className="size-8" /></span>
           )}
         </button>
       </div>

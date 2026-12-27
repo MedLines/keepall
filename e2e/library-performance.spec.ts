@@ -7,6 +7,8 @@ type SidebarMotionMeasurements = {
   copyScaleRatios: number[];
   panelWidths: number[];
   transforms: string[];
+  /** Set by the test once the motion is over. */
+  finished: boolean;
 };
 
 declare global {
@@ -99,6 +101,7 @@ async function seedMeasuredLibrary(page: Page, options?: { imageOnly?: boolean }
 }
 
 test("sidebar reveals without scaling text or repeatedly resizing the library", async ({ page }) => {
+  await page.clock.install();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -131,13 +134,13 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
       copyScaleRatios: [copy.getBoundingClientRect().width / copy.offsetWidth],
       panelWidths: [panel.getBoundingClientRect().width],
       transforms: [] as string[],
+      finished: false,
     };
     const resizeObserver = new ResizeObserver(([entry]) => {
       measurements.sidebarWidths.push(entry.contentRect.width);
     });
     resizeObserver.observe(element);
 
-    let stopAt = 0;
     const sampleFrame = () => {
       const currentPanel = element.querySelector<HTMLElement>("[data-sidebar-panel]");
       const currentCopy = element.querySelector<HTMLElement>("[data-sidebar-copy]");
@@ -149,31 +152,37 @@ test("sidebar reveals without scaling text or repeatedly resizing the library", 
         measurements.panelWidths.push(currentPanel.getBoundingClientRect().width);
         measurements.transforms.push(getComputedStyle(currentPanel).transform);
       }
-      if (performance.now() < stopAt) {
-        requestAnimationFrame(sampleFrame);
-      } else {
+      if (measurements.finished) {
         resizeObserver.disconnect();
+      } else {
+        requestAnimationFrame(sampleFrame);
       }
     };
     // Sample from the collapse press, so a slow click cannot miss the motion.
     document.addEventListener("pointerdown", () => {
-      stopAt = performance.now() + 400;
       requestAnimationFrame(sampleFrame);
     }, { capture: true, once: true });
     window.__sidebarMotionMeasurements = measurements;
   });
 
+  // Step the page's own clock through the motion: a busy machine can draw no frame in the middle of it.
+  // Pausing needs a time still ahead when the call arrives, so leave a slow machine room.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10_000));
   await page.getByRole("button", { name: "Collapse", exact: true }).click();
+  await expect(sidebarPanel).toHaveAttribute("data-state", "closed");
+  await page.clock.runFor(1_000);
   await expect(sidebar).toHaveCSS("width", "56px");
   // The sidebar width animates; the panel clips its content by overflow.
   await expect.poll(() => page.evaluate(() =>
     new Set(window.__sidebarMotionMeasurements?.panelWidths.map(Math.round)).size > 2,
   )).toBe(true);
 
-  await page.waitForTimeout(350);
-  const collapseMeasurements = await page.evaluate(() =>
-    window.__sidebarMotionMeasurements,
-  );
+  await expect.poll(() => page.evaluate(() => Math.min(...window.__sidebarMotionMeasurements!.sidebarWidths))).toBe(56);
+  const collapseMeasurements = await page.evaluate(() => {
+    if (window.__sidebarMotionMeasurements) window.__sidebarMotionMeasurements.finished = true;
+    return window.__sidebarMotionMeasurements;
+  });
+  await page.clock.resume();
   expect(collapseMeasurements).toBeDefined();
   const sidebarWidths = (collapseMeasurements?.sidebarWidths ?? []).map(Math.round);
   expect(Math.max(...sidebarWidths)).toBe(256);
@@ -422,6 +431,7 @@ test("cards load only a favicon when local preview bytes are missing", async ({ 
 });
 
 test("sidebar dragging keeps a populated library virtualized and its cards within the grid", async ({ page }) => {
+  test.slow(); // Drags across a full library, which lays out again at each step.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();

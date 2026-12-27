@@ -95,6 +95,7 @@ test("page navigation never clears a painted canvas that is still visible", asyn
 });
 
 test("PDF imports search all pages, render locally, edit notes, and download exact originals", { tag: "@smoke" }, async ({ page }) => {
+  test.slow(); // One document followed from import to a restored backup.
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const bytes = pdfFixture(["First page", "Unicorn animation café"]);

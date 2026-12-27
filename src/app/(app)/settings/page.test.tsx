@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { expect, test, vi } from "vitest";
 import SettingsPage from "./page";
 import { SettingsTabs } from "./settings-tabs";
@@ -47,6 +48,16 @@ test("rapid tab changes retain form values and expose only the active panel", ()
   expect(screen.getByRole("textbox", { name: "Draft setting" })).toBe(input);
   expect(input).toHaveValue("Unsaved edit");
   expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+  window.history.replaceState(window.history.state, "", "/");
+});
+
+test("a page scrolled before the tabs are ready keeps its place", () => {
+  window.history.replaceState(window.history.state, "", "/settings");
+  const viewport = document.body.appendChild(document.createElement("div"));
+  viewport.dataset.slot = "scroll-area-viewport";
+  viewport.scrollTop = 300;
+  render(<StrictMode><SettingsTabs general={<p>General panel</p>} storage={<p>Storage panel</p>} installation={<p>Installation panel</p>} agents={<p>Agents panel</p>} /></StrictMode>, { container: viewport });
+  expect(viewport.scrollTop).toBe(300);
   window.history.replaceState(window.history.state, "", "/");
 });
 

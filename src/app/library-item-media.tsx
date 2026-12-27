@@ -165,21 +165,22 @@ function imageClassName(
   return `media-outline aspect-16/10 h-full w-full object-cover ${className}`;
 }
 
+/** Out of the pointer's way: when the picture replaces one mid-press, the browser drops the click on whatever was pressed. */
 function fallbackClassName(
   variant: MediaVariant,
   compact: boolean,
   className: string,
 ) {
   if (variant === "preview") {
-    return `flex size-full min-h-0 items-center justify-center rounded-input bg-bg-media text-5xl font-semibold text-text-on-media ${className}`;
+    return `pointer-events-none flex size-full min-h-0 items-center justify-center rounded-input bg-bg-media text-5xl font-semibold text-text-on-media ${className}`;
   }
   if (variant === "canvas" || variant === "viewer") {
-    return `flex min-h-48 items-center justify-center bg-bg-image-viewer text-5xl font-semibold text-text-primary ${className}`;
+    return `pointer-events-none flex min-h-48 items-center justify-center bg-bg-image-viewer text-5xl font-semibold text-text-primary ${className}`;
   }
   if (compact) {
-    return `flex size-full items-center justify-center bg-bg-raised text-sm font-semibold text-text-primary ${className}`;
+    return `pointer-events-none flex size-full items-center justify-center bg-bg-raised text-sm font-semibold text-text-primary ${className}`;
   }
-  return `flex aspect-16/10 items-center justify-center bg-bg-raised text-4xl font-semibold text-text-primary ${className}`;
+  return `pointer-events-none flex aspect-16/10 items-center justify-center bg-bg-raised text-4xl font-semibold text-text-primary ${className}`;
 }
 
 function FallbackContent({ item, compact }: { item: Item; compact: boolean }) {

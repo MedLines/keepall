@@ -18,7 +18,7 @@ declare const chrome: {
     setZoom(tabId: number, zoomFactor: number): Promise<void>;
   };
   scripting: { executeScript(options: { target: { tabId: number }; func: () => void }): Promise<unknown> };
-  action: { getTitle(details: { tabId: number }): Promise<string> };
+  action: { getTitle(details: { tabId: number }): Promise<string>; setTitle(details: { tabId: number; title: string }): Promise<void> };
   commands: { getAll(): Promise<Array<{ name: string; shortcut: string }>> };
   permissions: { contains(details: { origins: string[] }): Promise<boolean>; getAll(): Promise<{ origins?: string[] }>; remove(details: { origins: string[] }): Promise<boolean> };
 };
@@ -427,12 +427,20 @@ test("Chrome access management preserves library recovery and saving", async () 
     await management.close();
     const source = await context.newPage();
     await source.goto(`${origin}/help`);
-    const save = (url: string) => worker.evaluate(async (linkUrl) => {
+    // Every title the save sets. The worker clears the last one whenever the tab starts loading something, which can come first.
+    const save = (context: { linkUrl: string } | { mediaType: "image"; srcUrl: string }) => worker.evaluate(async (context) => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      await saveContext({ menuItemId: "save-to-keepall", linkUrl }, tab);
-      return chrome.action.getTitle({ tabId: tab.id });
-    }, url);
-    expect(await save("https://example.com/after-revoke")).toBe("Link saved to Keepall");
+      const titles: string[] = [];
+      const setTitle = chrome.action.setTitle;
+      chrome.action.setTitle = (details) => { titles.push(details.title); return setTitle.call(chrome.action, details); };
+      try {
+        await saveContext({ menuItemId: "save-to-keepall", ...context }, tab);
+      } finally {
+        chrome.action.setTitle = setTitle;
+      }
+      return titles;
+    }, context);
+    expect(await save({ linkUrl: "https://example.com/after-revoke" })).toContain("Link saved to Keepall");
     await expect(library.locator(".library-card")).toHaveCount(1);
     const sourceTab = await worker.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]);
     await worker.evaluate(() => chrome.permissions.remove({ origins: ["*://*/*"] }));
@@ -449,14 +457,9 @@ test("Chrome access management preserves library recovery and saving", async () 
     await options.getByRole("button", { name: "Restore library access" }).click();
     await expect(options.getByRole("button", { name: "Restore library access" })).toBeHidden();
     await source.bringToFront();
-    expect(await save("https://example.com/after-reconnect")).toBe("Link saved to Keepall");
+    expect(await save({ linkUrl: "https://example.com/after-reconnect" })).toContain("Link saved to Keepall");
     await expect(library.locator(".library-card")).toHaveCount(2);
-    const imageMessage = await worker.evaluate(async (origin) => {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      await saveContext({ menuItemId: "save-to-keepall", mediaType: "image", srcUrl: `${origin}/icons/icon-192.png` }, tab);
-      return chrome.action.getTitle({ tabId: tab.id });
-    }, origin);
-    expect(imageMessage).toBe("Image saved to Keepall");
+    expect(await save({ mediaType: "image", srcUrl: `${origin}/icons/icon-192.png` })).toContain("Image saved to Keepall");
     await expect(library.locator(".library-card")).toHaveCount(3);
     expect(await worker.evaluate(() => chrome.permissions.contains({ origins: ["*://*/*"] }))).toBe(false);
     await options.getByRole("tab", { name: "Image access", exact: true }).click();
@@ -771,10 +774,13 @@ test("extension saves and edits links through the hidden Keepall bridge", { tag:
     });
     await expect(editor.getByRole("button", { name: "Save changes" })).toBeVisible();
     const fields = editor.locator(".fields");
-    expect(await fields.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
-    await fields.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-    await editor.getByRole("button", { name: "Browse all tags" }).scrollIntoViewIfNeeded();
-    await expect(editor.getByRole("button", { name: "Browse all tags" })).toBeInViewport();
+    // The page lays out again some time after the zoom changes, which can move what was just scrolled into view.
+    await expect(async () => {
+      expect(await fields.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+      await fields.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+      await editor.getByRole("button", { name: "Browse all tags" }).scrollIntoViewIfNeeded({ timeout: 1_000 });
+      await expect(editor.getByRole("button", { name: "Browse all tags" })).toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await fields.evaluate((node) => { node.scrollTop = 0; });
     await worker.evaluate(async () => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

@@ -107,8 +107,9 @@ test("a large image uses a small card thumbnail and opens its original", async (
   await expect(page.getByRole("region", { name: "Image gallery" })).toBeVisible();
   const originalImage = page.locator(".item-workspace-media img").first();
   await expect(originalImage).toBeVisible();
-  const originalBytes = await originalImage.evaluate(async (element: HTMLImageElement) => (await fetch(element.src)).blob().then((blob) => blob.size));
-  expect(originalBytes).toBe(image.byteLength);
+  // The thumbnail stands in until the original has loaded. A URL released between the two reads as no bytes yet.
+  await expect.poll(() => originalImage.evaluate(async (element: HTMLImageElement) =>
+    fetch(element.src).then(async (response) => (await response.blob()).size, () => 0))).toBe(image.byteLength);
 });
 
 test("video details keep actions reachable and link metadata across widths", async ({ page }) => {

@@ -219,15 +219,20 @@ test("automatic flight keeps mobile copy anchored as icons leave and return", as
 });
 
 test("early scrolling waits for the hero entrance before starting the flight", async ({ page }) => {
-  await page.goto("/about", { waitUntil: "domcontentloaded" });
-  const library = page.locator(".ka-hero-library");
-  await library.evaluate(element => element.getAnimations()[0]?.pause());
+  // Hold the entrance from the start: on a busy machine it can be over before the test could pause it.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(".ka-hero-library { animation-play-state: paused !important; }");
+    document.adoptedStyleSheets = [sheet];
+  });
+  await page.goto("/about");
   await page.evaluate(() => scrollTo({ top: 100, behavior: "instant" }));
   await page.waitForTimeout(300);
   expect(await page.locator("[data-hero-icon]").evaluateAll(elements => elements.every(element =>
     getComputedStyle(element).visibility === "visible" && element.getBoundingClientRect().width > 30,
   ))).toBe(true);
-  await library.evaluate(element => element.getAnimations()[0]?.play());
+  await expect(page.locator(".ka-hero")).not.toHaveAttribute("data-hero-compact", "true");
+  await page.evaluate(() => { document.adoptedStyleSheets = []; });
   await expect(page.locator(".ka-hero")).toHaveAttribute("data-hero-compact", "true");
 });
 

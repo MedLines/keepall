@@ -440,6 +440,7 @@ test("media keeps its grid clipping after switching through list view", async ({
 
   const cards = page.locator(".library-card");
   await expect(cards.first()).toBeVisible();
+  let picturesMeasured = 0;
   for (const delay of [0, 75, 150, 250, 400]) {
     if (delay) await page.waitForTimeout(delay);
     const mediaFrames = await cards.evaluateAll((nodes) =>
@@ -448,7 +449,8 @@ test("media keeps its grid clipping after switching through list view", async ({
         if (!media) return [];
         const cardBox = card.getBoundingClientRect();
         const mediaBox = media.getBoundingClientRect();
-        const picture = media.querySelector<HTMLElement>("img");
+        // Saved pictures only: a link shows its small, centred favicon until its preview has loaded.
+        const picture = media.querySelector<HTMLElement>('img[src^="blob:"]');
         const pictureBox = picture?.getBoundingClientRect();
         const style = getComputedStyle(media);
         return [{
@@ -470,11 +472,13 @@ test("media keeps its grid clipping after switching through list view", async ({
       expect(frame.mediaLeft).toBeGreaterThanOrEqual(frame.cardLeft - 1);
       expect(frame.mediaRight).toBeLessThanOrEqual(frame.cardRight + 1);
       if (frame.pictureLeft !== undefined && frame.pictureRight !== undefined) {
+        picturesMeasured++;
         expect(frame.pictureLeft - frame.cardLeft).toBeCloseTo(8, 0);
         expect(frame.cardRight - frame.pictureRight).toBeCloseTo(8, 0);
       }
     }
   }
+  expect(picturesMeasured).toBeGreaterThan(0);
 });
 
 test("a link without preview bytes shows its favicon", async ({ page }) => {
@@ -1490,6 +1494,41 @@ test("long image notes scroll inside the item page", async ({ page }) => {
   await expect(page.getByText("Design observation 80.")).toBeInViewport();
 });
 
+test("a press that starts before a card's picture has loaded still opens the item", async ({ page }) => {
+  // Without a saved thumbnail the card has to make one, and making one waits here until the button is down.
+  // Clear them from a page without the app, which could still be saving one.
+  await page.goto("/icons/icon-192.png");
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("keepall");
+      request.onsuccess = () => resolve(request.result);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction("thumbnails", "readwrite");
+      transaction.objectStore("thumbnails").clear();
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+    db.close();
+  });
+  await page.addInitScript(() => {
+    const create = window.createImageBitmap.bind(window);
+    const released = new Promise<void>((resolve) => { Object.assign(window, { releasePictures: resolve }); });
+    window.createImageBitmap = (async (...args: Parameters<typeof create>) => { await released; return create(...args); }) as typeof window.createImageBitmap;
+  });
+  await page.goto("/");
+  const media = page.locator('[data-item-id="image"] .library-card-media');
+  await expect(media).toBeVisible();
+  await expect(media.locator("img")).toHaveCount(0);
+  const bounds = (await media.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.evaluate(() => (window as unknown as { releasePictures: () => void }).releasePictures());
+  await expect(media.locator("img")).toBeVisible();
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/items\/image/);
+});
+
 test("image page edits details, removes a tag, and deletes the item", async ({ page }) => {
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
@@ -1694,6 +1733,7 @@ test("action controls mirror in RTL and respect reduced motion", async ({ page }
 });
 
 test("large grids stay painted when card menus open after resizing", async ({ page }) => {
+  test.slow(); // Compares screenshots of a full library at several sizes.
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>(resolve => {
       const request = indexedDB.open("keepall");
@@ -1820,7 +1860,10 @@ for (const layout of ["Grid", "List"]) {
 
 for (const layout of ["Grid", "List"]) {
   test(`${layout.toLowerCase()} card buttons and right click share quick collection actions`, async ({ page }) => {
-    await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+    const layoutButton = page.getByRole("button", { name: `${layout} view`, exact: true });
+    await layoutButton.click();
+    // The cards change with it. Hovering one sooner would leave the pointer beside its replacement.
+    await expect(layoutButton).toHaveAttribute("aria-pressed", "true");
     const item = page.locator('[data-item-id="note"]');
     const trigger = item.getByRole("button", { name: "Actions for Design notes", exact: true });
     await item.hover();
@@ -1916,6 +1959,7 @@ for (const layout of ["Grid", "List"]) {
     });
     await page.goto("/?q=QUARTZ&collection=c&tag=t&type=link");
     await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `${layout} view`, exact: true })).toHaveAttribute("aria-pressed", "true");
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
     const item = page.locator('[data-item-id="link"]');
     await expect(page.locator("[data-item-id]")).toHaveCount(1);
@@ -1979,6 +2023,7 @@ test("search excerpts survive virtualized layout changes and clipped titles", as
     await expect(closeNavigation).toBeHidden();
     for (const layout of ["Grid", "List"]) {
       await page.getByRole("button", { name: `${layout} view`, exact: true }).click();
+      await expect(page.getByRole("button", { name: `${layout} view`, exact: true })).toHaveAttribute("aria-pressed", "true");
       const item = page.locator('[data-item-id="search-788"]');
       await expect(item.locator(".search-excerpt mark")).toBeVisible();
       await expect(item.locator(".search-excerpt mark")).toHaveText("Needle");
