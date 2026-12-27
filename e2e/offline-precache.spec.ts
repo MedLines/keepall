@@ -42,7 +42,7 @@ test("the website and the design site still open online with the service worker 
   await precachedPaths(page);
   const failed: string[] = [];
   page.on("response", (response) => { if (response.status() >= 400 && response.url().includes("/_next/")) failed.push(response.url()); });
-  page.on("pageerror", (error) => failed.push(error.message));
+  page.on("pageerror", (error) => failed.push(`${page.url()}: ${error.message}`));
   for (const route of ONLINE_ROUTES) {
     await page.goto(route);
     await expect(page.getByRole("heading").first()).toBeVisible();

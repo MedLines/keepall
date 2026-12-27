@@ -57,6 +57,7 @@ export function LibraryMainGrid({
   const instructionsId = useId();
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ id: string } | null>(null);
+  const answeredFocusRequest = useRef<{ id: string } | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [handoffActive, setHandoffActive] = useState(false);
   const [sharedOpening, setSharedOpening] = useState(false);
@@ -100,9 +101,13 @@ export function LibraryMainGrid({
   useEffect(() => {
     if (!focusRequest) return;
     const frame = requestAnimationFrame(() => {
+      // Another layout draws the cards again, which drops focus from the one that had it. Find that card again, but
+      // leave focus alone when it has moved elsewhere since the request.
+      if (answeredFocusRequest.current === focusRequest && document.activeElement !== document.body) return;
       const node = Array.from(browseRef.current?.querySelectorAll<HTMLElement>("[data-item-id]") ?? [])
         .find(node => node.dataset.itemId === focusRequest.id);
       if (!node) return;
+      answeredFocusRequest.current = focusRequest;
       node.focus({ preventScroll: true });
       const scroll = scrollRef.current;
       if (!scroll) return;

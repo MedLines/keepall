@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createRef, useState } from "react";
+import { createRef, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { buildNote } from "@/domain/note";
 import type { Item } from "@/domain/item";
@@ -7,6 +7,12 @@ import { LibraryMainGrid, type LibraryPreviewHandle } from "./library-main-grid"
 import { DEFAULT_SHORTCUTS } from "@/domain/keyboard-shortcuts";
 import { putKeyboardShortcuts } from "@/persistence/library-preferences";
 import { Button } from "@/components/ui/primitives/button";
+
+// The real one places cards by measured size, which jsdom doesn't have.
+vi.mock("./library-masonry", async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  LibraryMasonry: ({ items, renderItem }: { items: Item[]; renderItem: (item: Item) => ReactNode }) => <ol>{items.map(item => renderItem(item))}</ol>,
+}));
 
 const notes = ["Alpha", "Beta", "Gamma"].map((title, i) => buildNote(
   { title, content: `${title} body` }, { id: title.toLowerCase(), now: i },
@@ -42,6 +48,28 @@ test("list columns respond to width and the chosen limit; vertical arrows follow
   rerender(<LibraryMainGrid {...props} listColumns="1" />);
   expect(list.style.gridTemplateColumns).toBe("repeat(1, minmax(0, 1fr))");
   width.mockRestore();
+});
+
+test("switching layout brings focus back to a card that had it, and leaves it alone anywhere else", async () => {
+  const scrollRef = createRef<HTMLElement>();
+  const props = { visibleItems: notes, scopeKey: "all", scrollRef, empty: null,
+    selectedIds: new Set<string>(), onSelectIds: vi.fn(), onOpenItem: vi.fn(),
+    renderItem: (item: Item) => <li key={item.id} tabIndex={0} data-item-id={item.id}>{item.title}</li> };
+  const page = (layout: "grid" | "list") => <main ref={scrollRef}><Button>Elsewhere</Button><LibraryMainGrid {...props} layout={layout} /></main>;
+  const twoFrames = () => act(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  const { rerender } = render(page("list"));
+  act(() => screen.getByText("Alpha").focus());
+  fireEvent.keyDown(screen.getByText("Alpha"), { key: "ArrowDown" });
+  await waitFor(() => expect(screen.getByText("Beta")).toHaveFocus());
+
+  // The other layout draws the cards again.
+  rerender(page("grid"));
+  await waitFor(() => expect(screen.getByText("Beta")).toHaveFocus());
+
+  act(() => screen.getByRole("button", { name: "Elsewhere" }).focus());
+  rerender(page("list"));
+  await twoFrames();
+  expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
 });
 
 function setup(selectedIds = new Set<string>()) {

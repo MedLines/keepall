@@ -59,7 +59,27 @@ export function transitionLibraryLayout(update: () => void) {
   });
 }
 
-export function LibraryLayoutTransition({ children }: { children: React.ReactNode }) {
+/**
+ * Keeps focus where someone put it while a layout change was starting. React notes the focused element, asks the
+ * browser for a view transition, and changes the page only once the browser has its snapshot. It then focuses the
+ * element it noted again, which undoes a click or Tab made in between: the next keys would go to the layout button.
+ */
+function useFocusKeptThroughLayoutChange(layout: string) {
+  const shown = React.useRef(layout);
+  // An insertion effect runs while React changes the page, just before it puts the noted focus back.
+  React.useInsertionEffect(() => {
+    if (shown.current === layout) return;
+    shown.current = layout;
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLElement) || focused === document.body) return;
+    queueMicrotask(() => {
+      if (focused.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    });
+  }, [layout]);
+}
+
+export function LibraryLayoutTransition({ layout, children }: { layout: string; children: React.ReactNode }) {
+  useFocusKeptThroughLayoutChange(layout);
   if (!React.ViewTransition) return children;
   return <React.ViewTransition default="none" update={{ "library-layout": "library-layout-crossfade", default: "none" }}>{children}</React.ViewTransition>;
 }

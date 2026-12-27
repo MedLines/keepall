@@ -92,6 +92,9 @@ export function ItemRouteViewer({ itemId, children }: { itemId: string; children
         if ((event.target as HTMLElement).closest('[role="dialog"]') !== event.currentTarget) return;
         if (event.defaultPrevented) return;
         if (event.key === "Escape") {
+          // Escape belongs to an open menu or dialog. Base UI moves focus into it a frame after showing it, so until
+          // then the key still lands on the item, and this handler runs before the one that closes the popup.
+          if (document.querySelector(':is([role="menu"], [role="dialog"], [role="alertdialog"])[data-open]')) return;
           event.preventDefault();
           const libraryHref: string | undefined = window.history.state?.libraryHref;
           if (libraryHref) router.push(libraryHref);

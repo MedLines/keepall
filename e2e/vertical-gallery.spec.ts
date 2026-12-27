@@ -86,6 +86,8 @@ test("image header theme control stays on the far right and persists the selecte
     const selected = previous === "dark" ? "light" : "dark";
     await expect(page.locator("html")).toHaveAttribute("data-theme", selected);
     await page.reload();
+    // The page shown while the item loads has the same header; wait for the item's own, which replaces it.
+    await expect(page.getByRole("button", { name: "Scroll view", exact: true })).toBeVisible();
     await expect(theme).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", selected);
   }
