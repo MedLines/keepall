@@ -10,12 +10,6 @@ export const siteChangelogMessages: CatalogueOf<typeof english> = {
     eyebrow: "تحديثات Keepall",
     description: "ميزات جديدة وتحسينات مفيدة وإصلاحات. إليك ما تغيّر في مكتبتك.",
     monthsLabel: "أشهر سجل التغييرات",
-    /** The month links at the top of the page. */
-    months: {
-      october: "أكتوبر",
-      september: "سبتمبر",
-      august: "أغسطس",
-    },
     /** An entry's date link. The date is already formatted, such as "October 19, 2026". */
     entryLink: "رابط إلى {date}: {title}",
     latest: "آخر تحديث",

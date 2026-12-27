@@ -23,11 +23,25 @@ export function changelogMetadata(lang: SiteLanguage): Metadata {
 /** The year the month links cover. */
 const monthsYear = 2026;
 
-/** Catalogue keys for an entry's kinds of change. */
-const kindKeys = { New: "new", Improved: "improved", Fixed: "fixed" } as const satisfies Record<ChangelogEntry["sections"][number]["label"], string>;
-
 /** Dates in the page's language; English keeps US month-day order. */
 const dateLocales: Record<SiteLanguage, string> = { en: "en-US", fr: "fr-FR", ar: "ar", es: "es" };
+
+/** One link per month of `monthsYear`, newest first, to that month's newest entry. */
+function monthLinksFor(lang: SiteLanguage, entries: ChangelogEntry[]) {
+  const monthFormatter = new Intl.DateTimeFormat(dateLocales[lang], { month: "long", timeZone: "UTC" });
+  const newestByMonth = new Map<string, ChangelogEntry>();
+  for (const entry of entries) {
+    const month = entry.date.slice(0, 7);
+    if (month.startsWith(`${monthsYear}-`) && !newestByMonth.has(month)) newestByMonth.set(month, entry);
+  }
+  return Array.from(newestByMonth.values(), (entry) => {
+    const name = monthFormatter.format(new Date(`${entry.date}T00:00:00Z`));
+    return { id: entry.id, label: name.charAt(0).toLocaleUpperCase(lang) + name.slice(1) };
+  });
+}
+
+/** Catalogue keys for an entry's kinds of change. */
+const kindKeys = { New: "new", Improved: "improved", Fixed: "fixed" } as const satisfies Record<ChangelogEntry["sections"][number]["label"], string>;
 
 export function ChangelogPage({ lang }: { lang: SiteLanguage }) {
   const t = getTranslations(lang, "SiteChangelog");
@@ -49,9 +63,7 @@ export function ChangelogPage({ lang }: { lang: SiteLanguage }) {
       <div className="kc-changelog">
         <nav className="kc-years" aria-label={t("monthsLabel")}>
           <span>{monthsYear}</span>
-          <a href="#2026-10-19-trash-undo-and-untitled-notes">{t("months.october")}</a>
-          <a href="#2026-09-30-organize-and-restore">{t("months.september")}</a>
-          <a href="#2026-08-28-bookmarks-and-image-folders">{t("months.august")}</a>
+          {monthLinksFor(lang, changelogEntries).map((month) => <a key={month.id} href={`#${month.id}`}>{month.label}</a>)}
         </nav>
         <ol className="kc-timeline">
           {changelogEntries.map((entry, index) => {

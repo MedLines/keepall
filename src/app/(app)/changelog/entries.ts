@@ -9,6 +9,70 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    id: "2026-12-24-safer-edits-and-faster-items",
+    date: "2026-12-24",
+    title: "Safer edits, and items that open right away",
+    summary: "Keepall protects your edits when you use two tabs or merge two devices, asks before unsaved changes are lost, and opens items faster.",
+    sections: [
+      { label: "Improved", notes: [
+        "When you merge a backup, a text edit made on one device is kept. If you changed the same note on both, the note keeps both versions, one under the other. Update Keepall on every device before you merge. The first merge after that may keep both versions of text you edited earlier.",
+        "Items open from the library right away, without waiting for the network. Large libraries respond faster when you search or return to the tab.",
+        "Keepall checks each backup before you download it. If a missing file stops a backup, it names the items to fix.",
+      ] },
+      { label: "Fixed", notes: [
+        "When you edit the same item in two tabs, the second save no longer replaces the first. If both changed the same text, Keepall holds the save and shows you the newer version first.",
+        "Going back, reloading, or closing a tab with unsaved changes in an editor asks you first. Text typed in Save item stays when you attach images or a video.",
+        "After a search or a filter, the tag, collection, and Unsorted links in an open item take you to the right place again.",
+        "Imported bookmarks keep addresses and tags that contain an & intact. Links that differ only by their port are saved separately.",
+      ] },
+    ],
+    guides: [{ label: "Import a Keepall backup", href: "/help/import#backup" }],
+  },
+  {
+    id: "2026-12-20-phone-library",
+    date: "2026-12-20",
+    title: "More room for your library on phones",
+    summary: "On a phone, the library fills the width of the screen, under a shorter top bar.",
+    sections: [
+      { label: "Improved", notes: [
+        "The sidebar no longer takes a strip of the screen. Open it with the button beside search. It starts closed.",
+        "The top bar takes two lines instead of three: search and Save item first, then the view controls.",
+      ] },
+    ],
+  },
+  {
+    id: "2026-12-19-start-cards-and-capture",
+    date: "2026-12-19",
+    title: "Easier first steps, and Keepall Capture 0.7.1",
+    summary: "An empty library now shows four ways to begin, and the latest Keepall Capture is in the Chrome Web Store.",
+    sections: [
+      { label: "New", notes: [
+        "An empty library offers four cards: save your first item, try with sample items, import your bookmarks, or get the Chrome extension.",
+        "Sample items show every kind of save: notes, links, pictures, a video, and a PDF. Remove sample items, at the top of the library, moves them all to Trash.",
+        "From an empty library, choose your browser's bookmarks file and it imports straight away. You can undo it.",
+        "Keepall Capture 0.7.1 is in the Chrome Web Store, with French, Arabic, and Spanish. It follows Chrome's language.",
+      ] },
+      { label: "Fixed", notes: [
+        "In Keepall Capture 0.7.1, connected agents can still reach your library after the extension updates or reloads.",
+        "The Keepall Capture save notice closes on its own again after your pointer leaves it.",
+      ] },
+    ],
+    guides: [{ label: "Import browser bookmarks", href: "/help/import#bookmarks" }],
+  },
+  {
+    id: "2026-12-18-usage-stats-switch",
+    date: "2026-12-18",
+    title: "Choose whether to share usage stats",
+    summary: "Keepall counts which features are used, never what you save. You can now turn this off.",
+    sections: [
+      { label: "New", notes: [
+        "In Settings, General, set Share anonymous usage stats to Off. The choice applies to this browser. If your browser sends Do Not Track, it is already off.",
+        "Keepall started counting feature use on December 12. It never sends titles, links, notes, files, or search words.",
+      ] },
+    ],
+    guides: [{ label: "What is shared", href: "/privacy#hosting" }],
+  },
+  {
     id: "2026-12-02-tab-stays-in-dialogs",
     date: "2026-12-02",
     title: "The keyboard stays where you're working",
@@ -58,7 +122,7 @@ export const changelogEntries: ChangelogEntry[] = [
         "Choose your language in Settings, General, Appearance, Language. The choice is saved on this device. If your browser prefers French, Keepall starts in French.",
         "Arabic and Spanish are still being checked by fluent speakers, so Keepall doesn't pick them from your browser's language. Choose them in Settings.",
         "The website and Help have French, Arabic, and Spanish pages. Switch with the language links at the bottom of each page. With a language chosen in the app, Help opens in that language.",
-        "In Arabic, the app and website are laid out right to left. Keepall Capture follows Chrome's language, right to left included, from version 0.7.0, which isn't in the Chrome Web Store yet.",
+        "In Arabic, the app and website are laid out right to left. Keepall Capture follows Chrome's language, right to left included, from version 0.7.0.",
       ] },
     ],
   },
@@ -116,7 +180,7 @@ export const changelogEntries: ChangelogEntry[] = [
       ] },
       { label: "Improved", notes: [
         "Requests and answers are encrypted between your browser and the agent's computer. Keepall's relay passes them along without being able to read them. What an agent reads is sent to its AI provider, as with anything you share with that agent.",
-        "The agent can reach your library while a Keepall tab is open. Keepall Capture 0.6.0, now in Chrome Web Store review, keeps it reachable while Chrome runs and shows waiting suggestions on its toolbar icon.",
+        "The agent can reach your library while a Keepall tab is open. Keepall Capture 0.6.0 or later keeps it reachable while Chrome runs and shows waiting suggestions on its toolbar icon.",
       ] },
     ],
     guides: [
