@@ -464,6 +464,27 @@ test("sidebar dragging keeps a populated library virtualized and its cards withi
   expect(errors).toEqual([]);
 });
 
+test("focus moved while the layout is changing stays where it was put", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Start your library", exact: true })).toBeVisible();
+  await seedMeasuredLibrary(page);
+  await expect(page.locator(".library-item-root").first()).toBeVisible();
+  // The browser takes a picture of the old layout before React changes the page. Move focus in between, as a quick
+  // click or Tab does.
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      queueMicrotask(() => document.querySelector<HTMLElement>("#library-search")!.focus());
+      void transition.updateCallbackDone.then(() => { document.documentElement.dataset.layoutChange = "done"; });
+      return transition;
+    };
+  });
+  await page.getByRole("button", { name: "List view", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-layout-change", "done");
+  await expect(page.locator("#library-search")).toBeFocused();
+});
+
 for (const layout of ["Grid", "List"] as const) {
   test(`${layout} cards keep their layout throughout a sidebar drag and reflow on release`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

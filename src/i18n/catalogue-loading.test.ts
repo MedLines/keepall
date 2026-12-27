@@ -20,6 +20,16 @@ async function finishImport(language: string, messages: Messages) {
   await vi.waitFor(() => expect(loadedCatalogue(language as "fr")).toBe(messages));
 }
 
+/** Fails the import and the second try that follows it. */
+async function failImport(language: string) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await vi.waitFor(() => expect(imports.get(language)).toBeDefined());
+    const pending = imports.get(language);
+    imports.delete(language);
+    pending?.reject(new Error("offline"));
+  }
+}
+
 describe("catalogues loaded on demand", () => {
   beforeEach(() => {
     document.documentElement.lang = "en";
@@ -46,7 +56,7 @@ describe("catalogues loaded on demand", () => {
     expect(document.documentElement.lang).toBe("es");
     expect(getLanguageSnapshot()).toBe("es");
     // Arabic fails to load: the page keeps showing Spanish, left to right, rather than falling back to English.
-    imports.get("ar")?.reject(new Error("offline"));
+    await failImport("ar");
     await expect(loadCatalogue("ar")).resolves.toBe(en);
     expect(loadedCatalogue("ar")).toBeUndefined();
     expect(document.documentElement.dir).toBe("ltr");
@@ -57,14 +67,13 @@ describe("catalogues loaded on demand", () => {
   it("changes nothing when the chosen language fails to load, and fetches it again on the next choice", async () => {
     expect(getLanguageSnapshot()).toBe("en");
     setLanguagePreference("ar");
-    imports.get("ar")?.reject(new Error("offline"));
+    await failImport("ar");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.documentElement.lang).toBe("en");
     expect(document.documentElement.dir).toBe("ltr");
     expect(getLanguageSnapshot()).toBe("en");
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull();
 
-    imports.delete("ar");
     setLanguagePreference("ar");
     expect(imports.get("ar")).toBeDefined();
     await finishImport("ar", ar);

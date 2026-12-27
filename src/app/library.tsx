@@ -2022,7 +2022,7 @@ const LibraryView = memo(function LibraryView({ pathname, searchParams, router, 
               {" "}<Button size="sm" onClick={() => setLoadAttempt(attempt => attempt + 1)}>{tView("retry")}</Button>
             </p>
           ) : (
-            <LibraryLayoutTransition><LibraryStartupContent loading={loadState === "loading"} layout={browseLayout} columns={view.listColumns ?? "auto"}
+            <LibraryLayoutTransition layout={browseLayout}><LibraryStartupContent loading={loadState === "loading"} layout={browseLayout} columns={view.listColumns ?? "auto"}
               kind={view.collections ? "collections" : view.tags ? "tags" : "items"}>
               {documentSearch.error || documentSearch.unavailable > 0 ? <p role="status" className="mb-3 text-sm text-text-secondary">
                 {documentSearch.error ? tView("searchFailed") : tView("searchUnavailable", { count: documentSearch.unavailable })}

@@ -1,6 +1,6 @@
 import { createContext, use, useContext, useMemo, useSyncExternalStore } from "react";
 import { createTranslator } from "use-intl/core";
-import { loadCatalogue, loadedCatalogue, type Namespace } from "./catalogue";
+import { loadCatalogue, type Namespace } from "./catalogue";
 import { formatLocaleFor, type Language } from "./locales";
 import { getLanguageSnapshot, getServerLanguageSnapshot, readBrowserLanguages, subscribeToLanguage } from "./locale-preference";
 
@@ -61,7 +61,9 @@ export function useTranslations<N extends Namespace>(namespace: N) {
   // The saved language only reaches components once its catalogue is loaded (getLanguageSnapshot). A website
   // page's language, from its URL, may still be loading: hydration then waits with the server's HTML on
   // screen, and a client-side navigation waits on the current page.
-  const messages = loadedCatalogue(language) ?? use(loadCatalogue(language));
+  // Call use() on every render, never only while the catalogue is missing: when the catalogue arrives just after
+  // a component starts to wait, React resumes the component and counts on the same use() call to run the hooks after it.
+  const messages = use(loadCatalogue(language));
   return useMemo(
     () => createTranslator({ locale: language, messages, namespace }),
     [language, messages, namespace],
