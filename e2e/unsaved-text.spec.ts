@@ -147,16 +147,31 @@ for (const width of [390, 1280]) {
       await expect(viewer).toBeVisible();
     });
 
-    test("Escape on the item asks while its editor has changes", async ({ page }) => {
-      const { viewer, content } = await openEditor(page);
-      await typeInto(content);
-      await viewer.dispatchEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-      await question(page).getByRole("button", { name: "Keep editing", exact: true }).click();
-      await expect(content).toHaveValue("Stored text and more");
-      await viewer.dispatchEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-      await question(page).getByRole("button", { name: "Discard changes", exact: true }).click();
-      await expectLibrary(page);
-    });
+    // The key can still land on the item for a moment after the editor opens, before focus moves into it.
+    for (const target of ["editor", "item"] as const) {
+      test(`Escape on the ${target} asks about its changes, then closes only the editor`, async ({ page }) => {
+        const { viewer, editor, content } = await openEditor(page);
+        const pressEscape = () => target === "editor"
+          ? page.keyboard.press("Escape")
+          : viewer.dispatchEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+        await typeInto(content);
+        await pressEscape();
+        await question(page).getByRole("button", { name: "Keep editing", exact: true }).click();
+        await expect(question(page)).toHaveCount(0);
+        await expect(content).toHaveValue("Stored text and more");
+        await pressEscape();
+        await question(page).getByRole("button", { name: "Discard changes", exact: true }).click();
+        await expect(editor).toHaveCount(0);
+        await expect(page).toHaveURL(/\/items\/draft-note/);
+        await expect(viewer).toContainText("Stored text");
+        await expect(viewer).not.toContainText("and more");
+        expect(await storedText(page)).toBe("Stored text");
+        // With no dialog left, Escape leaves the item.
+        await expect(page.getByRole("dialog", { name: "Full item view", exact: true })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expectLibrary(page);
+      });
+    }
 
     test("reload asks only while the note has unsaved changes", async ({ page }) => {
       const { editor, content } = await openEditor(page);
