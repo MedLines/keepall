@@ -157,12 +157,14 @@ for (const width of [390, 1280]) {
         await typeInto(content);
         await pressEscape();
         await question(page).getByRole("button", { name: "Keep editing", exact: true }).click();
+        await expect(question(page)).toHaveCount(0);
         await expect(content).toHaveValue("Stored text and more");
         await pressEscape();
         await question(page).getByRole("button", { name: "Discard changes", exact: true }).click();
         await expect(editor).toHaveCount(0);
         await expect(page).toHaveURL(/\/items\/draft-note/);
         await expect(viewer).toContainText("Stored text");
+        await expect(viewer).not.toContainText("and more");
         expect(await storedText(page)).toBe("Stored text");
         // With no dialog left, Escape leaves the item.
         await expect(page.getByRole("dialog", { name: "Full item view", exact: true })).toBeVisible();
